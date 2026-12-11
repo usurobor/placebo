@@ -59,6 +59,6 @@ It adds the assembly: four mandatory arms, a placebo built from the skill under 
 
 Protocol draft. The pilot ran by hand in December 2026 on one results table, with a language model reading answers and one model in every seat.
 
-Next: the protocol and decision log as files in this repo, then a thin runner on Inspect, then a first trial of one real skill.
+The [casebook](cases/README.md) comes first: published trials read against one checklist, each checked against its source by a second reader. The protocol and decision log are derived from it, then a thin runner on Inspect, then a first trial of one real skill.
 
 One question is open by design: what makes a valid placebo for text. A model can tell an irrelevant skill is irrelevant, so the placebo has to look like the real thing.
