@@ -1,0 +1,2 @@
+# One URL per line. A push that changes this file fetches every URL.
+https://arxiv.org/pdf/2607.27250

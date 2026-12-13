@@ -1,0 +1,26 @@
+name: fetch-sources
+on:
+  workflow_dispatch:
+  push:
+    paths: [sources/urls.txt]
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir -p out
+          grep -v '^#' sources/urls.txt | grep -v '^$' | while read -r url; do
+            name="$(basename "$url").pdf"
+            curl -fsSL --retry 3 -A "placebo-casebook (github.com/usurobor/placebo)" -o "out/$name" -- "$url"
+            sleep 3
+          done
+          (cd out && sha256sum *.pdf | tee SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources
+          path: out/
+          retention-days: 14
