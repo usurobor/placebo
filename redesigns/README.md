@@ -31,3 +31,4 @@ The code of either version is never copied here. A locator points to it.
 |---|---|---|---|---|
 | [python-version-scheme-440](python-version-scheme-440/case.json) | specification: version scheme and specifiers | A specifier could accept a pre-release by accident, and dev releases sorted between release candidates and finals. | authors | no |
 | [python-annotations-649](python-annotations-649/case.json) | language semantics: annotation storage and evaluation | Stringized annotations lose the scope they were written in, so reading them back needs eval with the right globals and locals. | authors | no |
+| [manylinux-tags-600](manylinux-tags-600/case.json) | specification: platform tag naming | Each new manylinux edition needed its own PEP, a PyPI and pip change, and a fresh description of Linux distributions that keep moving. | authors | yes |
