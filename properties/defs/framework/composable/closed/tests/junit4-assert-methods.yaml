@@ -3,7 +3,6 @@ kind: same purpose
 article: https://en.wikipedia.org/wiki/JUnit
 verdict: fail
 mechanism: returns nothing to combine
-held_out: true
 receipt:
   claim: assertTrue is declared void and reports by throwing, so two assertions cannot be combined into an assertion;
     they can only be written one after another.

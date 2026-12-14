@@ -91,7 +91,7 @@ jobs:
           for f in $(find properties/defs -name property.yaml); do
             cue vet -c -d '#Property' properties/library.cue "$f"
           done
-          for f in $(find properties/defs -path '*/cases/*.yaml'); do
+          for f in $(find properties/defs -path '*/cases/*.yaml' -o -path '*/tests/*.yaml'); do
             cue vet -c -d '#Case' properties/library.cue "$f"
           done
           for f in assessments/*.yaml; do
@@ -165,7 +165,7 @@ jobs:
       - name: Case evidence resolves
         run: |
           status=0
-          for f in redesigns/*/case.json $(find properties/defs -path '*/cases/*.yaml') assessments/*.yaml; do
+          for f in redesigns/*/case.json $(find properties/defs -path '*/cases/*.yaml' -o -path '*/tests/*.yaml') assessments/*.yaml; do
             [ -e "$f" ] || continue
             python3 properties/verify.py "$f" || status=1
           done

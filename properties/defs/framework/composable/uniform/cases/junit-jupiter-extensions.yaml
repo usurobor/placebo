@@ -3,7 +3,6 @@ kind: same purpose
 article: https://en.wikipedia.org/wiki/JUnit
 verdict: pass
 mechanism: one type for every extension
-held_out: false
 receipt:
   claim: Its authors describe the extension model as one concept, the Extension API, in the sentence that begins
     with these words.

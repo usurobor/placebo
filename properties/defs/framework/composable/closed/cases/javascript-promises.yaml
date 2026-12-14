@@ -3,7 +3,6 @@ kind: language or spec
 article: https://en.wikipedia.org/wiki/Futures_and_promises
 verdict: pass
 mechanism: returns the same kind
-held_out: false
 receipt:
   claim: Calling then on a promise gives a promise, so a further then can be called on the result.
   quote: The then method returns a new Promise, which allows for method chaining.

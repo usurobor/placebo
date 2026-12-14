@@ -141,7 +141,8 @@
 }
 
 // ---- Case: one subject that passes or fails one property -------------------
-// A case lives in the cases/ directory of its property, so it does not name the property.
+// A case lives in its property's directory, so it does not name the property. The same type serves two directories:
+// cases/ is shown to a model to teach the property; tests/ is never shown, and its verdicts are what a run is scored on.
 
 #Case: {
 	subject:   string & !=""
@@ -149,7 +150,6 @@
 	article:   =~"^https://[^ ]+$" // an encyclopedia article on the subject: the check for case.established
 	verdict:   "pass" | "fail"
 	mechanism: string & !="" // how the subject passes or fails, in a few words; cases are compared on it
-	held_out:  bool
 	receipt:   #Receipt
 }
 

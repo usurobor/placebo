@@ -9,60 +9,18 @@
       "id": "hamcrest-matchers",
       "subject": "Hamcrest matchers",
       "url": "https://hamcrest.org/JavaHamcrest/javadoc/2.2/org/hamcrest/CoreMatchers.html",
-      "held_out": true,
       "key": {
         "verdict": "pass",
         "quote": "Creates a matcher that matches if the examined object matches"
       }
     },
     {
-      "id": "javascript-callback-style",
-      "subject": "JavaScript callback-passing style",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises",
-      "held_out": false,
-      "key": {
-        "verdict": "fail",
-        "quote": "attached to the returned promise object, instead of being passed into a function"
-      }
-    },
-    {
-      "id": "javascript-promises",
-      "subject": "JavaScript promises",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then",
-      "held_out": false,
-      "key": {
-        "verdict": "pass",
-        "quote": "The then method returns a new Promise, which allows for method chaining."
-      }
-    },
-    {
       "id": "junit4-assert-methods",
       "subject": "JUnit 4 assertion methods",
       "url": "https://junit.org/junit4/javadoc/latest/org/junit/Assert.html",
-      "held_out": true,
       "key": {
         "verdict": "fail",
         "quote": "If it isn't it throws an AssertionError without a message."
-      }
-    },
-    {
-      "id": "junit4-runners",
-      "subject": "JUnit 4 runners",
-      "url": "https://junit.org/junit4/javadoc/latest/org/junit/runner/RunWith.html",
-      "held_out": false,
-      "key": {
-        "verdict": "fail",
-        "quote": "instead of the runner built into JUnit"
-      }
-    },
-    {
-      "id": "linq-query-operators",
-      "subject": "LINQ standard query operators",
-      "url": "https://learn.microsoft.com/en-us/dotnet/visual-basic/programming-guide/concepts/linq/standard-query-operators-overview",
-      "held_out": false,
-      "key": {
-        "verdict": "pass",
-        "quote": "Methods that return a sequence defer the query execution and return an enumerable object."
       }
     }
   ]

@@ -2,7 +2,8 @@
 """The casebook of each leaf property, read from the cases/ directory beside each property. No model involved.
 
 A leaf's casebook is every finding about it on a known, quotable subject: ones that pass and ones that fail.
-Target per leaf: 3 passes and 3 fails, with at least one of each held out from tuning.
+Each leaf has cases/, shown to a model to teach the property, and tests/, never shown and used to score a run.
+Target per leaf: 3 passes and 3 fails in cases/, and 5 passes and 5 fails in tests/.
 
 Two things are listed and never counted: this project's own framework, which is the subject under test,
 and changes in this repository's own history, which are our decisions.
@@ -13,10 +14,10 @@ root = pathlib.Path(__file__).resolve().parent.parent
 defs = {d["name"]: d for d in (yaml.safe_load(p.read_text()) for p in (root / "properties" / "defs").glob("**/property.yaml"))}
 # Properties about cases and casebooks are settled by script or by a second reader, and get no casebook themselves.
 cases = {n: [] for n, d in defs.items() if d.get("by") == "reader" and n.split(".")[0] not in ("case", "casebook")}
-for p in sorted((root / "properties" / "defs").glob("**/cases/*.yaml")):
+for p in sorted(list((root / "properties" / "defs").glob("**/cases/*.yaml")) + list((root / "properties" / "defs").glob("**/tests/*.yaml"))):
     a = yaml.safe_load(p.read_text())
     prop = ".".join(p.parent.parent.relative_to(root / "properties" / "defs").parts)     # the path is the name
-    cases.setdefault(prop, []).append((a["verdict"], a["held_out"], a["subject"], (a["kind"], a["mechanism"])))
+    cases.setdefault(prop, []).append((a["verdict"], p.parent.name == "tests", a["subject"], (a["kind"], a["mechanism"])))
 # Cases from this repository's own history. A commit that applies a property carries the trailer
 #   Property: <name>
 # and a later commit can record an earlier one with
@@ -49,14 +50,14 @@ short = 0
 for name in sorted(cases):
     c = cases[name]
     n = lambda v, h=None: sum(1 for x in c if x[0] == v and (h is None or x[1] == h))
-    ready = n("pass") >= 3 and n("fail") >= 3 and n("pass", True) >= 1 and n("fail", True) >= 1
+    ready = n("pass", False) >= 3 and n("fail", False) >= 3 and n("pass", True) >= 5 and n("fail", True) >= 5
     short += not ready
-    print(f"{name}: {n('pass')} pass ({n('pass', True)} held out), {n('fail')} fail ({n('fail', True)} held out)"
-          f"{'' if ready else '  <- short of 3 and 3'}")
+    print(f"{name}: cases {n('pass', False)} pass, {n('fail', False)} fail; tests {n('pass', True)} pass, {n('fail', True)} fail"
+          f"{'' if ready else '  <- short of 3 and 3 cases, 5 and 5 tests'}")
     for v, h, s, cell in c:
-        print(f"    {v:7} {s}{' [held out]' if h else ''}  ({cell[0]}; {cell[1]})")
+        print(f"    {v:7} {s}{' [test]' if h else ''}  ({cell[0]}; {cell[1]})")
     for side in ("pass", "fail"):                      # casebook.diverse
-        cells = [x[3] for x in c if x[0] == side]
+        cells = [x[3] for x in c if x[0] == side and not x[1]]
         top = max((cells.count(k) for k in set(cells)), default=0)
         if len(cells) >= 2 and top * 2 > len(cells):
             print(f"    casebook.diverse fails on the {side} side: {top} of {len(cells)} cases share one kind and mechanism")

@@ -36,11 +36,12 @@ The record is the receipt. It must stay readable after its source is gone.
 A property is a directory under [defs/](defs/), and its name is its path: `framework.composable.closed` lives in `defs/framework/composable/closed/`. The layout is fixed:
 
     property.yaml          the definition
-    cases/<subject>.yaml   subjects that pass or fail it, each with its quoted receipt; some are held out
+    cases/<subject>.yaml   subjects that pass or fail it, each with its quoted receipt; shown to a model to teach the property
+    tests/<subject>.yaml   the same type; never shown, and what a run is scored on
 
 Files are YAML, checked against the types in `library.cue`: `#Property` for the definition and `#Case` for a case, which holds the subject, the verdict, how it passes or fails, and one `#Receipt` (the quoted words and who said them, then where to verify them). Why a case was added, edited or deleted is in the history: the commit carries a line `Lesson: <leaf> | <subject> | <action> | <why>`, and `casebook.py` prints those lines under the property.
 
-The directory serves two readers. A **generator** takes the statement, the reason and the cases that are not held out, and makes something that has the property. A **verifier** takes the statement and a subject and returns a finding; it is scored on the cases, the held-out ones as the test. `compile.py <name>` renders both prompts into one trial file.
+The directory serves two readers. A **generator** takes the statement, the reason and the cases, and makes something that has the property. A **verifier** takes the statement and a subject and returns a finding; it is scored on the tests. `compile.py <name>` renders both prompts into one trial file.
 
 The definition is one type with two forms:
 
@@ -49,7 +50,7 @@ The definition is one type with two forms:
 
 Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composable` is the first: its parts are closed, uniform and independent.
 
-A property's name is a predicate about its subject, so it reads as an adjective: `framework.composable`, `git-repo.alive`. A leaf is fully defined when its casebook, its `cases/` directory, holds 3 passes and 3 fails with one of each held out.
+A property's name is a predicate about its subject, so it reads as an adjective: `framework.composable`, `git-repo.alive`. A leaf is fully defined when `cases/` holds 3 passes and 3 fails and `tests/` holds 5 passes and 5 fails.
 
 Combining verdicts follows precedence: any fail gives fail, otherwise any unknown gives unknown, otherwise pass. Verdicts are never averaged, and the parts' evidence is kept.
 

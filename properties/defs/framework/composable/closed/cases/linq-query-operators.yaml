@@ -3,7 +3,6 @@ kind: framework
 article: https://en.wikipedia.org/wiki/Language_Integrated_Query
 verdict: pass
 mechanism: returns the same kind
-held_out: false
 receipt:
   claim: A query operator that returns a sequence returns an enumerable object, the same kind of thing it takes,
     so its output can feed the next operator.

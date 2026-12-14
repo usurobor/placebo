@@ -3,7 +3,6 @@ kind: same purpose
 article: https://en.wikipedia.org/wiki/JUnit
 verdict: fail
 mechanism: several unrelated extension types
-held_out: false
 receipt:
   claim: 'JUnit 4 had three different extension points, which the later authors call competing: Runner, TestRule
     and MethodRule.'

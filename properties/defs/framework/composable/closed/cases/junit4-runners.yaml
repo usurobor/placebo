@@ -3,7 +3,6 @@ kind: same purpose
 article: https://en.wikipedia.org/wiki/JUnit
 verdict: fail
 mechanism: no combining operation
-held_out: false
 receipt:
   claim: RunWith names one runner class, which replaces the built-in runner; its value is a single class, so two
     runners cannot be combined on one test class.
