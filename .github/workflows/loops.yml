@@ -146,6 +146,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the casebook reads commit trailers from the whole history
       - name: Case evidence resolves
         run: |
           status=0

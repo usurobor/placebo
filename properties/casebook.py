@@ -13,6 +13,23 @@ for p in sorted((root / "exemplars").glob("*/*.json")):
     a = json.loads(p.read_text())
     for f in a["findings"]:
         cases.setdefault(f["property"], []).append((f["verdict"], a["held_out"], a["subject"]["name"]))
+# Cases from this repository's own history. A commit that applies a property carries the trailer
+#   Property: <name>
+# and a later commit can record an earlier one with
+#   Property-Applied: <name> <commit>
+# The commit's parent is the fail case and the commit is the pass case. The verdict is ours.
+import subprocess
+log = subprocess.run(["git", "log", "--format=%H%x00%(trailers:key=Property,valueonly,separator=%x01)%x00"
+                      "%(trailers:key=Property-Applied,valueonly,separator=%x01)%x02"],
+                     cwd=root, capture_output=True, text=True).stdout
+for entry in filter(None, (e.strip("\n") for e in log.split("\x02"))):
+    sha, here, earlier = (entry.split("\x00") + ["", ""])[:3]
+    applied = [(n.strip(), sha) for n in here.split("\x01") if n.strip()]
+    applied += [tuple(x.split()[:2]) for x in earlier.split("\x01") if len(x.split()) >= 2]
+    for name, commit in applied:
+        if name in cases:
+            cases[name].append(("fail", False, f"this repository before {commit[:7]} (own history)"))
+            cases[name].append(("pass", False, f"this repository at {commit[:7]} (own history)"))
 short = 0
 for name in sorted(cases):
     c = cases[name]
