@@ -5,7 +5,7 @@
   "verify": [
     {
       "by": "reader",
-      "how": "Name the framework's parts and its operation for combining them. Give the type the operation takes and the type it returns. Pass when the returned type is the type of a part, so the result can be combined again. Fail when it returns a different kind of thing, or when no combining operation exists."
+      "how": "Name the framework's parts and its operation for combining them. Give the type the operation takes and the type it returns. Pass when the returned type is the type of a part, so the result can be combined again. Fail when it returns a different kind of thing, or when no combining operation exists. Return one finding as JSON matching #Finding: the verdict, the mechanism in a few words, and the quoted sentence that decides it."
     },
     {
       "by": "script",

@@ -139,24 +139,34 @@ for f in sys.argv[1:]:
             x = json.loads(d.read_text()); defs[x["name"]] = x
         found = {x["property"]: x for x in data["findings"]}
         for name, x in found.items():
-            if name not in defs or "all_of" in defs[name]:
+            if name not in defs or "parts" in defs[name]:
                 print(f"[UNRESOLVED] {name}: not a leaf property in properties/defs"); bad += 1
             if x["verdict"] != "unknown" and not x["shows"]:
                 print(f"[UNRESOLVED] {name}: verdict '{x['verdict']}' has no evidence"); bad += 1
         def verdict(name):
             d = defs.get(name, {})
-            if "all_of" not in d:
+            if "parts" not in d:
                 return found.get(name, {}).get("verdict", "unknown")
-            parts = [verdict(n) for n in d["all_of"]]          # precedence: fail, then unknown, then pass
+            parts = [verdict(n) for n in d["parts"]]          # precedence: fail, then unknown, then pass
             return "fail" if "fail" in parts else "unknown" if "unknown" in parts else "pass"
         def show(name, depth):
             print("  " * depth + f"{name}: {verdict(name)}")
-            for n in defs.get(name, {}).get("all_of", []):
+            for n in defs.get(name, {}).get("parts", []):
                 show(n, depth + 1)
-        tops = [n for n, d in defs.items() if "all_of" in d
-                and not any(n in o.get("all_of", []) for o in defs.values())
-                and any(leaf in found for leaf in d["all_of"])]
+        tops = [n for n, d in defs.items() if "parts" in d
+                and not any(n in o.get("parts", []) for o in defs.values())
+                and any(leaf in found for leaf in d["parts"])]
         print(f"== {data['subject']['name']}")
+        art = data["subject"].get("article")
+        if art:                                           # case.established: the subject has an encyclopedia article
+            try:
+                urllib.request.urlopen(urllib.request.Request(art, headers={
+                    "User-Agent": "placebo-evidence/1 (https://github.com/usurobor/placebo)"}), timeout=60).read(1)
+                print(f"[RESOLVED] case.established: {art}")
+            except Exception as e:
+                print(f"[UNRESOLVED] case.established: {art} ({type(e).__name__})"); bad += 1
+                if os.environ.get("GITHUB_ACTIONS"):
+                    print(f"::error title={pathlib.Path(f).name}::article could not be fetched | {art}")
         for n in tops:
             show(n, 1)
         data = [e for x in data["findings"] for e in x["shows"]]

@@ -1,12 +1,14 @@
 {
   "subject": {
     "name": "JavaScript callback-passing style",
-    "relation": "language or spec"
+    "relation": "language or spec",
+    "article": "https://en.wikipedia.org/wiki/Callback_(computer_programming)"
   },
   "findings": [
     {
       "property": "framework.composable.closed",
       "verdict": "fail",
+      "mechanism": "returns nothing to combine",
       "shows": [
         {
           "claim": "In the callback style the continuation is handed into the function, and the call gives back nothing that a next step can be attached to; the documentation contrasts this with attaching to a returned object.",

@@ -14,7 +14,7 @@ A leaf is fully defined when its casebook holds 3 passes and 3 fails, with at le
 
 ## framework.composable
 
-Combining parts gives a part. It is `all_of` three leaves:
+Combining parts gives a part. It has three parts, all leaves:
 
 | Leaf | Holds when |
 |---|---|

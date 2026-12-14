@@ -1,12 +1,14 @@
 {
   "subject": {
     "name": "JUnit Jupiter extension model",
-    "relation": "same purpose"
+    "relation": "same purpose",
+    "article": "https://en.wikipedia.org/wiki/JUnit"
   },
   "findings": [
     {
       "property": "framework.composable.uniform",
       "verdict": "pass",
+      "mechanism": "one type for every extension",
       "shows": [
         {
           "claim": "Its authors describe the extension model as one concept, the Extension API, in the sentence that begins with these words.",

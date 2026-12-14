@@ -120,7 +120,7 @@
 	name:      #Name
 	statement: string & !=""
 	why:       string & !=""
-	all_of: [#Name, #Name, ...#Name] // holds when every named property holds
+	parts: [#Name, #Name, ...#Name] // holds when every part holds; no other way of combining exists yet
 }
 
 #Check: {
@@ -136,13 +136,25 @@
 	subject: {
 		name:      string & !=""
 		relation?: "same purpose" | "framework" | "language or spec"
+		article?:  =~"^https://[^ ]+$" // an encyclopedia article on the subject: the check for case.established
 	}
 	findings: [#Finding, ...#Finding]
 	held_out: bool
 }
 
-#Finding: {
+// A pass or a fail is a verdict only with its receipt. An unknown may stand alone.
+// A reader asked to judge a subject returns one #Finding as JSON, and nothing else.
+#Finding: #Decided | #Undecided
+
+#Decided: {
+	property:   #Name
+	verdict:    "pass" | "fail"
+	mechanism?: string & !="" // how the subject passes or fails, in a few words; cases are compared on it
+	shows: [#Evidence, ...#Evidence]
+}
+
+#Undecided: {
 	property: #Name
-	verdict:  "pass" | "fail" | "unknown"
-	shows: [...#Evidence] // located facts behind the verdict; required unless the verdict is unknown
+	verdict:  "unknown"
+	shows: [...#Evidence]
 }

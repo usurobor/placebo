@@ -1,0 +1,11 @@
+{
+  "name": "case.agreed",
+  "statement": "A second reader given only the quoted evidence reaches the same verdict",
+  "why": "If the quote alone does not carry the verdict, the label depends on what the first reader already believed.",
+  "verify": [
+    {
+      "by": "reader",
+      "how": "Give a reader the property's statement and check text and the case's quotes, with the subject's name and the recorded verdict removed. The reader returns one finding as JSON. Pass when its verdict equals the recorded one. On disagreement the case is marked unknown and leaves the casebook. This check has no casebook of its own."
+    }
+  ]
+}

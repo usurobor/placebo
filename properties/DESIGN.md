@@ -34,7 +34,7 @@ It has three parts, and all three must hold:
 
 **Where we stand.** We lack it: closure fails, shared type fails, independence passes ([the check on ourselves](../assessments/placebo-property-framework.json)). A skill is a list of properties and is not itself a property. There are no combinators: no "all of", "any of", "for each", "this, then that". The script-then-reader split is a two-stage pipeline that the schema does not express.
 
-**First step taken.** The library now has one `Property` type that is either a leaf, settled by checks, or a composite, settled by other properties with `all_of`. Composability itself is the first composite. Skills are still a separate type and move onto this one next.
+**First step taken.** The library now has one `Property` type that is either a leaf, settled by checks, or a composite, settled by its parts: it holds when every part holds. Composability itself is the first composite. Skills are still a separate type and move onto this one next.
 
 ### 2. Evidence-carrying results
 

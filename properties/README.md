@@ -36,9 +36,9 @@ The record is the receipt. It must stay readable after its source is gone.
 A property is one type with two forms ([defs/](defs/)):
 
 - a **leaf** is settled by checks, each by script or by reader;
-- a **composite** is settled by other properties. `all_of` is the first combinator: the composite holds when every named property holds.
+- a **composite** is settled by its `parts`: it holds when every part holds. There is no other way to combine yet, so it has no name; one gets added when a real property needs it.
 
-Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composable` is the first: it is `all_of` closure, shared type and independence.
+Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composable` is the first: its parts are closed, uniform and independent.
 
 A property's name is a predicate about its subject, so it reads as an adjective: `framework.composable`, `git-repo.alive`. A leaf is fully defined when its casebook, the findings about it in [exemplars/](../exemplars/README.md), holds 3 passes and 3 fails with one of each held out.
 

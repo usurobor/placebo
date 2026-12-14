@@ -11,11 +11,16 @@ import json, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 defs = {d["name"]: d for d in (json.loads(p.read_text()) for p in (root / "properties" / "defs").glob("*.json"))}
-cases = {n: [] for n, d in defs.items() if "verify" in d}
+# Properties about cases and casebooks are settled by script or by a second reader, and get no casebook themselves.
+cases = {n: [] for n, d in defs.items() if "verify" in d and n.split(".")[0] not in ("case", "casebook")}
+loose = []
 for p in sorted((root / "exemplars").glob("*/*.json")):
     a = json.loads(p.read_text())
     for f in a["findings"]:
-        cases.setdefault(f["property"], []).append((f["verdict"], a["held_out"], a["subject"]["name"]))
+        cell = (a["subject"].get("relation", "?"), f.get("mechanism", "?"))
+        cases.setdefault(f["property"], []).append((f["verdict"], a["held_out"], a["subject"]["name"], cell))
+        if "?" in cell or "article" not in a["subject"]:
+            loose.append(f"{p.name}: needs subject.relation, subject.article and finding.mechanism")
 # Cases from this repository's own history. A commit that applies a property carries the trailer
 #   Property: <name>
 # and a later commit can record an earlier one with
@@ -45,8 +50,15 @@ for name in sorted(cases):
     short += not ready
     print(f"{name}: {n('pass')} pass ({n('pass', True)} held out), {n('fail')} fail ({n('fail', True)} held out)"
           f"{'' if ready else '  <- short of 3 and 3'}")
-    for v, h, s in c:
-        print(f"    {v:7} {s}{' [held out]' if h else ''}")
+    for v, h, s, cell in c:
+        print(f"    {v:7} {s}{' [held out]' if h else ''}  ({cell[0]}; {cell[1]})")
+    for side in ("pass", "fail"):                      # casebook.diverse
+        cells = [x[3] for x in c if x[0] == side]
+        top = max((cells.count(k) for k in set(cells)), default=0)
+        if len(cells) >= 2 and top * 2 > len(cells):
+            print(f"    casebook.diverse fails on the {side} side: {top} of {len(cells)} cases share one kind and mechanism")
     for line in own.get(name, []):
         print(f"    (not counted) {line}")
+for line in sorted(set(loose)):
+    print("case not fit: " + line)
 print(f"{short} of {len(cases)} leaves are short of a full casebook")

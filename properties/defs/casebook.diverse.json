@@ -1,0 +1,11 @@
+{
+  "name": "casebook.diverse",
+  "statement": "The cases differ from each other in kind of subject and in how they pass or fail",
+  "why": "Six cases of one kind teach one lesson six times; a property learned from them fits that kind only.",
+  "verify": [
+    {
+      "by": "script",
+      "how": "properties/casebook.py counts, per leaf, the distinct pairs of subject relation and finding mechanism. Pass when no pair holds more than half of the cases on its side."
+    }
+  ]
+}

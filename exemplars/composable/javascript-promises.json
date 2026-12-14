@@ -1,12 +1,14 @@
 {
   "subject": {
     "name": "JavaScript promises",
-    "relation": "language or spec"
+    "relation": "language or spec",
+    "article": "https://en.wikipedia.org/wiki/Futures_and_promises"
   },
   "findings": [
     {
       "property": "framework.composable.closed",
       "verdict": "pass",
+      "mechanism": "returns the same kind",
       "shows": [
         {
           "claim": "Calling then on a promise gives a promise, so a further then can be called on the result.",
