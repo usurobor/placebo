@@ -130,63 +130,67 @@ def resolve(x):
         return {"code": code, "pdf": pdf, "web": web, "run": run}[kind](x["at"])
     return {"git-repo.alive": repo_alive, "git-repo.licensed": repo_licensed}[x["property"]](x)
 
-bad = 0
-for f in sys.argv[1:]:
-    data = json.loads(pathlib.Path(f).read_text())
-    if isinstance(data, dict) and "findings" in data:    # an assessment: leaf findings; composites are derived
-        defs = {}
-        for d in (pathlib.Path(__file__).resolve().parent / "defs").glob("*.json"):
-            x = json.loads(d.read_text()); defs[x["name"]] = x
-        found = {x["property"]: x for x in data["findings"]}
-        for name, x in found.items():
-            if name not in defs or "parts" in defs[name]:
-                print(f"[UNRESOLVED] {name}: not a leaf property in properties/defs"); bad += 1
-            if x["verdict"] != "unknown" and not x["shows"]:
-                print(f"[UNRESOLVED] {name}: verdict '{x['verdict']}' has no evidence"); bad += 1
-        def verdict(name):
-            d = defs.get(name, {})
-            if "parts" not in d:
-                return found.get(name, {}).get("verdict", "unknown")
-            parts = [verdict(n) for n in d["parts"]]          # precedence: fail, then unknown, then pass
-            return "fail" if "fail" in parts else "unknown" if "unknown" in parts else "pass"
-        def show(name, depth):
-            print("  " * depth + f"{name}: {verdict(name)}")
-            for n in defs.get(name, {}).get("parts", []):
-                show(n, depth + 1)
-        tops = [n for n, d in defs.items() if "parts" in d
-                and not any(n in o.get("parts", []) for o in defs.values())
-                and any(leaf in found for leaf in d["parts"])]
-        print(f"== {data['subject']['name']}")
-        art = data["subject"].get("article")
-        if art:                                           # case.established: the subject has an encyclopedia article
-            try:
-                urllib.request.urlopen(urllib.request.Request(art, headers={
-                    "User-Agent": "placebo-evidence/1 (https://github.com/usurobor/placebo)"}), timeout=60).read(1)
-                print(f"[RESOLVED] case.established: {art}")
-            except Exception as e:
-                print(f"[UNRESOLVED] case.established: {art} ({type(e).__name__})"); bad += 1
-                if os.environ.get("GITHUB_ACTIONS"):
-                    print(f"::error title={pathlib.Path(f).name}::article could not be fetched | {art}")
-        for n in tops:
-            show(n, 1)
-        data = [e for x in data["findings"] for e in x["shows"]]
-    if isinstance(data, dict) and "before" in data:      # a redesign case
-        data = ([{"claim": f"before: {data['before']['label']}", "at": data["before"]["at"]},
-                 {"claim": f"after: {data['after']['label']}", "at": data["after"]["at"]}] + data["reasons"])
-    for x in data if isinstance(data, list) else [data]:
-        ok, detail = resolve(x)
-        if "at" in x:      # evidence: resolving is the script's whole job
-            tag = "RESOLVED" if ok else "UNRESOLVED" if ok is False else "SKIPPED"
-            bad += ok is False
-            label = x["claim"]
-        else:              # a check: the verdict is the result; only "could not run" is an error
-            could_not_run = detail.startswith("cannot fetch")
-            tag = "COULD NOT RUN" if could_not_run else "PASS" if ok else "FAIL"
-            bad += could_not_run
-            label = f"{x['property']} {x['repo']}"
-        print(f"[{tag}] {label}")
-        print("    " + detail.replace("\n", "\n    "))
-        if tag in ("UNRESOLVED", "COULD NOT RUN") and os.environ.get("GITHUB_ACTIONS"):
-            where = x.get("at", {}).get("url") or x.get("at", {}).get("path") or x.get("repo", "")
-            print(f"::error title={pathlib.Path(f).parent.name}/{pathlib.Path(f).name}::{detail.splitlines()[0]} | {where} | {label[:120]}")
-sys.exit(1 if bad else 0)
+def main(files):
+    bad = 0
+    for f in files:
+        data = json.loads(pathlib.Path(f).read_text())
+        if isinstance(data, dict) and "findings" in data:    # an assessment: leaf findings; composites are derived
+            defs = {}
+            for d in (pathlib.Path(__file__).resolve().parent / "defs").glob("*.json"):
+                x = json.loads(d.read_text()); defs[x["name"]] = x
+            found = {x["property"]: x for x in data["findings"]}
+            for name, x in found.items():
+                if name not in defs or "parts" in defs[name]:
+                    print(f"[UNRESOLVED] {name}: not a leaf property in properties/defs"); bad += 1
+                if x["verdict"] != "unknown" and not x["shows"]:
+                    print(f"[UNRESOLVED] {name}: verdict '{x['verdict']}' has no evidence"); bad += 1
+            def verdict(name):
+                d = defs.get(name, {})
+                if "parts" not in d:
+                    return found.get(name, {}).get("verdict", "unknown")
+                parts = [verdict(n) for n in d["parts"]]          # precedence: fail, then unknown, then pass
+                return "fail" if "fail" in parts else "unknown" if "unknown" in parts else "pass"
+            def show(name, depth):
+                print("  " * depth + f"{name}: {verdict(name)}")
+                for n in defs.get(name, {}).get("parts", []):
+                    show(n, depth + 1)
+            tops = [n for n, d in defs.items() if "parts" in d
+                    and not any(n in o.get("parts", []) for o in defs.values())
+                    and any(leaf in found for leaf in d["parts"])]
+            print(f"== {data['subject']['name']}")
+            art = data["subject"].get("article")
+            if art:                                           # case.established: the subject has an encyclopedia article
+                try:
+                    urllib.request.urlopen(urllib.request.Request(art, headers={
+                        "User-Agent": "placebo-evidence/1 (https://github.com/usurobor/placebo)"}), timeout=60).read(1)
+                    print(f"[RESOLVED] case.established: {art}")
+                except Exception as e:
+                    print(f"[UNRESOLVED] case.established: {art} ({type(e).__name__})"); bad += 1
+                    if os.environ.get("GITHUB_ACTIONS"):
+                        print(f"::error title={pathlib.Path(f).name}::article could not be fetched | {art}")
+            for n in tops:
+                show(n, 1)
+            data = [e for x in data["findings"] for e in x["shows"]]
+        if isinstance(data, dict) and "before" in data:      # a redesign case
+            data = ([{"claim": f"before: {data['before']['label']}", "at": data["before"]["at"]},
+                     {"claim": f"after: {data['after']['label']}", "at": data["after"]["at"]}] + data["reasons"])
+        for x in data if isinstance(data, list) else [data]:
+            ok, detail = resolve(x)
+            if "at" in x:      # evidence: resolving is the script's whole job
+                tag = "RESOLVED" if ok else "UNRESOLVED" if ok is False else "SKIPPED"
+                bad += ok is False
+                label = x["claim"]
+            else:              # a check: the verdict is the result; only "could not run" is an error
+                could_not_run = detail.startswith("cannot fetch")
+                tag = "COULD NOT RUN" if could_not_run else "PASS" if ok else "FAIL"
+                bad += could_not_run
+                label = f"{x['property']} {x['repo']}"
+            print(f"[{tag}] {label}")
+            print("    " + detail.replace("\n", "\n    "))
+            if tag in ("UNRESOLVED", "COULD NOT RUN") and os.environ.get("GITHUB_ACTIONS"):
+                where = x.get("at", {}).get("url") or x.get("at", {}).get("path") or x.get("repo", "")
+                print(f"::error title={pathlib.Path(f).parent.name}/{pathlib.Path(f).name}::{detail.splitlines()[0]} | {where} | {label[:120]}")
+    return 1 if bad else 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

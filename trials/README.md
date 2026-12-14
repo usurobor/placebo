@@ -34,3 +34,11 @@ After a run, a reviewer reads the plan, the predictions, the run records and the
 - **A protocol change makes a new version.** The plan gets a new version number, new predictions are committed, and the trial runs again on sources no earlier version used. Results of every earlier version stay in the report.
 - **When it stops.** The reviewer is satisfied when a round finds nothing rated `changes the conclusion` or `weakens the conclusion`. The trial also stops after three versions or at its token budget, whichever comes first, and then reports the open findings as its limits.
 - **The reviewer is itself a skill.** Its instructions are listed in [skills/README.md](../skills/README.md) and are untested until a trial seeds faults into a finished study and counts what it catches.
+
+## Trials compiled from a property
+
+A leaf property and its casebook compile into one trial file: `python3 properties/compile.py <leaf>` writes `trials/<leaf>/trial.json` with the prompt for each arm, the cases and the answer key. Reader answers go in `trials/<leaf>/runs/<arm>/<case>.json`. `trials/score_findings.py` scores them in the workflow: an answer is correct when its verdict equals the key's and its quote is found on the page. The scorer first proves itself on the key's own answers, on empty answers and on flipped verdicts.
+
+| Trial | State |
+|---|---|
+| [framework.composable.closed](framework.composable.closed/) | First run of the runner: two arms, six cases, one run each |

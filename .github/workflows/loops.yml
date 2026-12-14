@@ -157,3 +157,9 @@ jobs:
           done
           python3 properties/casebook.py
           exit $status
+      - name: Trial answers scored
+        run: |
+          for d in trials/*/trial.json; do
+            [ -e "$d" ] || continue
+            python3 trials/score_findings.py "$(dirname "$d")"
+          done
