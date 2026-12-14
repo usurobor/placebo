@@ -1,5 +1,6 @@
 # loop	kind	runs	what it does
 check	script	every push and daily	python3 ops/check.py
+pull	script	daily	python3 ops/pull.py, committed to sources/inbox.jsonl
 report	script	daily	python3 ops/report.py, committed to reviews/
 harvest	model	daily	ops/HARVEST.md
 review-daily	model	daily	ops/REVIEW-DAILY.md
