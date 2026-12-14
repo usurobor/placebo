@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The casebook of each leaf property, derived from exemplars/. No model involved.
+"""The casebook of each leaf property, read from the cases/ directory beside each property. No model involved.
 
 A leaf's casebook is every finding about it on a known, quotable subject: ones that pass and ones that fail.
 Target per leaf: 3 passes and 3 fails, with at least one of each held out from tuning.
@@ -10,11 +10,11 @@ and changes in this repository's own history, which are our decisions.
 import json, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
-defs = {d["name"]: d for d in (json.loads(p.read_text()) for p in (root / "properties" / "defs").glob("*.json"))}
+defs = {d["name"]: d for d in (json.loads(p.read_text()) for p in (root / "properties" / "defs").glob("*/property.json"))}
 # Properties about cases and casebooks are settled by script or by a second reader, and get no casebook themselves.
 cases = {n: [] for n, d in defs.items() if d.get("by") == "reader" and n.split(".")[0] not in ("case", "casebook")}
 loose = []
-for p in sorted((root / "exemplars").glob("*/*.json")):
+for p in sorted((root / "properties" / "defs").glob("*/cases/*.json")):
     a = json.loads(p.read_text())
     for f in a["findings"]:
         cell = (a["subject"].get("relation", "?"), f.get("mechanism", "?"))

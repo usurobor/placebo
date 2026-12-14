@@ -33,14 +33,22 @@ The record is the receipt. It must stay readable after its source is gone.
 
 ## Leaves and composites
 
-A property is one type with two forms ([defs/](defs/)):
+A property is a directory, [defs/](defs/)`<name>/`, with a fixed layout:
+
+    property.json      the definition
+    cases/<subject>.json   subjects that pass or fail it, each with its quoted receipt; some are held out
+    lessons.md         one row per change to a case, and why
+
+The directory serves two readers. A **generator** takes the statement, the reason and the cases that are not held out, and makes something that has the property. A **verifier** takes the statement and a subject and returns a finding; it is scored on the cases, the held-out ones as the test. `compile.py <name>` renders both prompts into one trial file.
+
+The definition is one type with two forms:
 
 - a **leaf** has a name, a statement, a reason, and who settles it: a reader or a named script. The statement is the whole property and the only thing a reader is asked; `compile.py` puts it in one fixed template and the answer is one finding (verdict, mechanism, quote). A statement too loose to judge by is fixed in the statement. Passing and failing examples live in the casebook;
 - a **composite** is settled by its `parts`: it holds when every part holds. There is no other way to combine yet, so it has no name; one gets added when a real property needs it.
 
 Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composable` is the first: its parts are closed, uniform and independent.
 
-A property's name is a predicate about its subject, so it reads as an adjective: `framework.composable`, `git-repo.alive`. A leaf is fully defined when its casebook, the findings about it in [exemplars/](../exemplars/README.md), holds 3 passes and 3 fails with one of each held out.
+A property's name is a predicate about its subject, so it reads as an adjective: `framework.composable`, `git-repo.alive`. A leaf is fully defined when its casebook, its `cases/` directory, holds 3 passes and 3 fails with one of each held out.
 
 Combining verdicts follows precedence: any fail gives fail, otherwise any unknown gives unknown, otherwise pass. Verdicts are never averaged, and the parts' evidence is kept.
 

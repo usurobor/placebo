@@ -1,6 +1,6 @@
 # Assessments of this project
 
-This project's own framework, checked against the same properties as the exemplars. These are results, and they never count toward a property's casebook: a rubric tuned on the thing it will judge proves nothing.
+This project's own framework, checked against the same properties as the cases in `properties/defs/`. These are results, and they never count toward a property's casebook: a rubric tuned on the thing it will judge proves nothing.
 
 | Subject | closed | uniform | independent | framework.composable |
 |---|---|---|---|---|
