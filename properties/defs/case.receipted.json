@@ -1,11 +1,7 @@
 {
   "name": "case.receipted",
-  "statement": "The verdict rests on the subject's own published words",
+  "statement": "The verdict carries a quote that is found at its address",
   "why": "A verdict with no receipt is an opinion; the quote lets anyone check it in a minute.",
-  "verify": [
-    {
-      "by": "script",
-      "how": "The finding has a pass or fail verdict and at least one piece of evidence; properties/verify.py finds each quote at its address."
-    }
-  ]
+  "by": "script",
+  "script": "properties/verify.py"
 }

@@ -1,11 +1,7 @@
 {
   "name": "property.verdict_derived",
-  "statement": "A composite's verdict is computed from its parts and stored nowhere",
+  "statement": "No assessment stores a finding for a composite; its verdict is computed from its parts",
   "why": "A stored verdict can disagree with its parts after one of them changes, and nothing would notice.",
-  "verify": [
-    {
-      "by": "script",
-      "how": "No assessment holds a finding for a composite property; properties/verify.py rejects one."
-    }
-  ]
+  "by": "script",
+  "script": "properties/verify.py"
 }

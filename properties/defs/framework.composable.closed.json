@@ -1,18 +1,6 @@
 {
   "name": "framework.composable.closed",
-  "statement": "Combining two parts gives a thing of the same kind as the parts",
+  "statement": "Parts can be combined, and the result is a thing of the same kind as the parts",
   "why": "If the result is a different kind of thing, composition stops after one step, and every larger thing is written by hand.",
-  "verify": [
-    {
-      "by": "reader",
-      "given": "the subject's documentation page",
-      "look_for": "The subject's parts, its operation for combining them, the type that operation takes and the type it returns.",
-      "pass_when": "The returned type is the type of a part, so the result can be combined again.",
-      "fail_when": "The operation returns a different kind of thing or nothing, or the page states that parts cannot be combined."
-    },
-    {
-      "by": "script",
-      "how": "Every finding cites the definition or documentation of the combining operation as located evidence, and properties/verify.py resolves it."
-    }
-  ]
+  "by": "reader"
 }

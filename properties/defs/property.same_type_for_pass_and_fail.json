@@ -2,13 +2,5 @@
   "name": "property.same_type_for_pass_and_fail",
   "statement": "A subject that passes a property and one that fails it are two instances of one type",
   "why": "A separate type for comparisons duplicates the property and hides that both sides answer the same question.",
-  "verify": [
-    {
-      "by": "reader",
-      "given": "the schema file",
-      "look_for": "A type whose purpose is to hold a good example beside a bad one.",
-      "pass_when": "No such type exists; a pass and a fail are both findings for the same property.",
-      "fail_when": "Such a type exists."
-    }
-  ]
+  "by": "reader"
 }

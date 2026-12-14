@@ -1,3 +1,7 @@
+// Changes to this file need the maintainer's explicit agreement. The commit carries the trailer
+//   Schema-Agreed: <who, date, their words>
+// and the workflow fails a commit that changes a .cue file without it.
+
 // The one schema for a skill in this repository.
 // Validate:  cue vet -c -d '#Skill' skills/skill.cue skills/*.json
 //            cue vet -c -d '#Property' skills/skill.cue skills/properties/*.json

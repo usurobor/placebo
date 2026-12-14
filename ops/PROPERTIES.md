@@ -12,7 +12,7 @@ This loop changes things only when something in use calls for it. A run that fin
 | Convert one instruction text into properties | model | Restating prose rules as single checkable statements |
 | Judge whether two flagged statements are one property | model | Same meaning in different words |
 | Turn a reader check into a script check | model | Writing the script; the check then runs without a model |
-| Change the schema | model | Deciding what a real skill could not express |
+| Propose a schema change | model | Deciding what a real skill could not express |
 
 ## 1. Read the facts
 
@@ -32,9 +32,9 @@ Act on the report, at most one change of each kind per run:
 - **Long.** A skill with more than seven properties is split by the work product each part describes.
 - **One statement, one check.** A property whose statement holds two claims joined by "and" is split.
 
-## 4. Change the schema only on evidence
+## 4. Propose schema changes; never make them
 
-Change `skills/skill.cue` when a skill in use could not be expressed, and record the case in the commit message: which skill, what it needed, and why existing fields could not carry it. Add the smallest construct that covers it. Remove any field that no skill uses. The schema's line count goes in the report; growth without a named case is reverted.
+A schema changes only with the maintainer's explicit agreement ([rule 13](README.md)). When a skill in use could not be expressed, or a field is unused, write one item in `QUEUE.md`: which skill, what it needed, why existing fields could not carry it, and the smallest change that covers it. Leave every `.cue` file as it is. The schema's line count goes in the report.
 
 ## 5. Report
 

@@ -12,7 +12,7 @@ import json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 defs = {d["name"]: d for d in (json.loads(p.read_text()) for p in (root / "properties" / "defs").glob("*.json"))}
 # Properties about cases and casebooks are settled by script or by a second reader, and get no casebook themselves.
-cases = {n: [] for n, d in defs.items() if "verify" in d and n.split(".")[0] not in ("case", "casebook")}
+cases = {n: [] for n, d in defs.items() if d.get("by") == "reader" and n.split(".")[0] not in ("case", "casebook")}
 loose = []
 for p in sorted((root / "exemplars").glob("*/*.json")):
     a = json.loads(p.read_text())

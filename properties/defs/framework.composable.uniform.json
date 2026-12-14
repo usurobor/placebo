@@ -2,13 +2,5 @@
   "name": "framework.composable.uniform",
   "statement": "Every part has the same interface, so any part fits any other",
   "why": "Parts with different interfaces combine only in the pairs someone planned for.",
-  "verify": [
-    {
-      "by": "reader",
-      "given": "the subject's documentation page",
-      "look_for": "The kinds of part the subject has, and the type or interface of each.",
-      "pass_when": "All parts are one type or implement one interface.",
-      "fail_when": "Two kinds of part have different interfaces, so one cannot stand where the other does."
-    }
-  ]
+  "by": "reader"
 }

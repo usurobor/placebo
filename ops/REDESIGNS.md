@@ -32,7 +32,7 @@ When adding, choose a subject that is widely known and publicly documented. Pref
 
 ## 3. Write the finding
 
-1. Read the leaf's `verify` text and apply it to the subject.
+1. Read the leaf's statement and apply it to the subject.
 2. Find the place where the subject's own authors or documentation state the deciding fact. A third party's opinion does not count.
 3. Record it as evidence: the claim in your own words; the source's exact words, under 15 words, chosen to carry the fact; the document's title and publisher; the URL and today's date. One quote per source page.
 4. Add the finding to `exemplars/composable/<subject>.json` (type `#Assessment`), creating the file if the subject is new. Record only leaves. Give the subject its `relation` and the address of an encyclopedia `article` about it; give the finding its `mechanism` in a few words, reusing an existing mechanism's wording when it is the same one. Mark every third new subject `held_out: true`.

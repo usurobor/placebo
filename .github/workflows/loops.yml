@@ -148,6 +148,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # the casebook reads commit trailers from the whole history
+      - name: Schema changes were agreed
+        run: |
+          status=0
+          for c in $(git log --format=%H 1a285e0..HEAD -- '*.cue'); do
+            if [ -z "$(git log -1 --format='%(trailers:key=Schema-Agreed,valueonly)' "$c")" ]; then
+              echo "::error title=schema::commit ${c:0:7} changes a .cue file without a Schema-Agreed trailer"; status=1
+            fi
+          done
+          exit $status
       - name: Case evidence resolves
         run: |
           status=0

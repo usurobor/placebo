@@ -2,13 +2,5 @@
   "name": "case.agreed",
   "statement": "A second reader given only the quoted evidence reaches the same verdict",
   "why": "If the quote alone does not carry the verdict, the label depends on what the first reader already believed.",
-  "verify": [
-    {
-      "by": "reader",
-      "given": "the property's statement and check, and the case's quotes, with the subject's name and the recorded verdict removed",
-      "look_for": "The verdict the quotes alone support.",
-      "pass_when": "The quotes alone support the recorded verdict.",
-      "fail_when": "The quotes support the opposite verdict or none; the case is then marked unknown and leaves the casebook."
-    }
-  ]
+  "by": "reader"
 }

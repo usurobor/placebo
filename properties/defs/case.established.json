@@ -1,11 +1,7 @@
 {
   "name": "case.established",
-  "statement": "The subject is widely known and publicly documented",
+  "statement": "The subject has an encyclopedia article about it",
   "why": "A reader can check the case without trusting us, and the documentation will still be there next year.",
-  "verify": [
-    {
-      "by": "script",
-      "how": "The subject carries the address of an encyclopedia article about it, and properties/verify.py fetches that address."
-    }
-  ]
+  "by": "script",
+  "script": "properties/verify.py"
 }
