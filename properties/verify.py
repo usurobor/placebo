@@ -80,17 +80,25 @@ def web(at):
         def handle_data(self, data):
             if not self.skip:
                 self.out.append(data)
-    try:
-        req = urllib.request.Request(at["url"], headers={"User-Agent": "placebo-evidence"})
-        raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
-    except Exception as e:
-        return False, f"cannot fetch page: {type(e).__name__}"
-    t = Text(); t.feed(raw)
     squash = lambda x: " ".join(x.split())
     bare = lambda x: "".join(x.split()).lower()      # inline markup splits text mid-sentence, so compare without spaces
-    if bare(at["quote"]) not in bare("".join(t.out)):
-        return False, "quote not found on the page as fetched today"
-    return True, f"found on the page: \"{squash(at['quote'])}\""
+    who = ", ".join(x for x in (at.get("title"), at.get("publisher")) if x)
+    said = f"\"{squash(at['quote'])}\"" + (f" ({who})" if who else "")
+    why = []
+    for label, url in (("the page", at["url"]), ("the archived copy", at.get("archive"))):
+        if not url:
+            continue
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "placebo-evidence"})
+            raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+        except Exception as e:
+            why.append(f"{label} could not be fetched ({type(e).__name__})"); continue
+        t = Text(); t.feed(raw)
+        if bare(at["quote"]) in bare("".join(t.out)):
+            return True, f"found on {label}: {said}"
+        why.append(f"{label} no longer holds the quote")
+    # the quote survives in the record; what is lost is the means to check it
+    return False, f"quote kept, not verifiable today: {'; '.join(why)}. Last seen {at['retrieved']}: {said}"
 
 def run(at):
     r = git("show", f"{at['commit']}:{at['path']}")

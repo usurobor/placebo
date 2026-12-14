@@ -40,11 +40,16 @@
 }
 
 // Evidence.web
+// The quote and its attribution are the evidence and stay readable if the page disappears.
+// The URL is how the quote is verified while the page lives; the archive is a second place to verify it.
 #WebAt: {
-	kind:      "web"
-	url:       =~"^https://[^ ]+$"
-	retrieved: =~"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-	quote:     string & !=""           // exact words found on the page
+	kind:       "web"
+	quote:      string & !=""          // the source's exact words, chosen to carry the fact; under 15 words
+	title?:     string                 // the page or document the words come from
+	publisher?: string                 // who published it
+	url:        =~"^https://[^ ]+$"
+	retrieved:  =~"^[0-9]{4}-[0-9]{2}-[0-9]{2}$" // the day the quote was last seen on the page
+	archive?:   =~"^https://[^ ]+$"    // an archived copy of the page, if one is known
 }
 
 // Evidence.run: something this repository itself produced

@@ -21,6 +21,16 @@ Names read `Family.member`. `Evidence` is one type, and `code`, `pdf`, `web` and
 
 The types are in [library.cue](library.cue). The four evidence properties are one type, `#Evidence`, with a locator per kind of source. A new kind of source adds one locator and one resolver function.
 
+## What an evidence record keeps
+
+The record is the receipt. It must stay readable after its source is gone.
+
+- **The quote and its attribution are the evidence.** The source's exact words, the document's title and its publisher sit in the record. A reader can weigh the claim from the record alone.
+- **The locator is how the quote is verified.** A URL, an archived copy, a file hash and page, or a commit and lines. Verification is strongest while the source lives.
+- **Losing the source lowers the grade and keeps the evidence.** The resolver then reports "quote kept, not verifiable today", with the day it was last seen. It never drops the record.
+- **The quote carries the fact where a short quote can.** It stays under 15 words, out of respect for the source's copyright. Where the fact needs more, the claim states it in our words and the quote marks the place.
+- **Pinned sources lose nothing.** A commit hash or a file hash identifies the exact text for as long as any copy exists.
+
 ## Leaves and composites
 
 A property is one type with two forms ([defs/](defs/)):

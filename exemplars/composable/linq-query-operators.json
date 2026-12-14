@@ -12,9 +12,11 @@
           "claim": "A query operator that returns a sequence returns an enumerable object, the same kind of thing it takes, so its output can feed the next operator.",
           "at": {
             "kind": "web",
+            "quote": "Methods that return a sequence defer the query execution and return an enumerable object.",
+            "title": "Standard Query Operators Overview (Visual Basic)",
+            "publisher": "Microsoft Learn",
             "url": "https://learn.microsoft.com/en-us/dotnet/visual-basic/programming-guide/concepts/linq/standard-query-operators-overview",
-            "retrieved": "2026-12-14",
-            "quote": "Methods that return a sequence defer the query execution and return an enumerable object."
+            "retrieved": "2026-12-14"
           }
         }
       ]
