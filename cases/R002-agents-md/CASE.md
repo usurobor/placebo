@@ -6,6 +6,8 @@ Gloaguen, Mündler-Sasahara, Müller, Raychev and Vechev (ETH Zurich and LogicSt
 
 Read on 11 December 2026 from the PDF, with its text extracted by `pdftotext`. Section, table and figure numbers below are the paper's.
 
+Source record: [sources/SOURCES.md](../../sources/SOURCES.md), SHA-256 `e945b406…`.
+
 ## 2. Question
 
 Do repository context files such as AGENTS.md improve a coding agent's success on real tasks, for files a model generates and for files developers committed (Abstract, §1).

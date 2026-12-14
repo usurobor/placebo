@@ -6,6 +6,8 @@ Sha, Zhao, Sun and Dong, "SkillCenter: A Large-Scale Source-Grounded Skill Libra
 
 First read on 11 December 2026 through a web fetch tool that returns extracted answers. Re-read the same day from the PDF (47 pages), with its text extracted by `pdftotext`. Section and table numbers below are the paper's.
 
+Source record: [sources/SOURCES.md](../../sources/SOURCES.md), SHA-256 `aae691d0…`.
+
 ## 2. Question
 
 When do skills help, as distinct from whether they help. The study separates the value of a skill's content from the effect of adding context, and the value of the retrieval mechanism from whether the library covers what a task needs (§4 opening).

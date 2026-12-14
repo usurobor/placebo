@@ -21,6 +21,7 @@ Each case is a folder with a `CASE.md` that holds, in this order:
 ## Rules
 
 - **Facts come from the source.** Every factual line carries a section or table number from the paper. A fact the paper does not give is recorded as "not stated".
+- **The source can be validated later.** Each case names a row in [sources/SOURCES.md](../sources/SOURCES.md): reference, version, URL, date obtained and the SHA-256 of the file read. A case from this project's own trial names the commit that holds its receipts.
 - **A second reader checks each case.** An agent that did not write the case reads the source itself and confirms or corrects each line. Its findings are recorded in the case.
 - **Reading and judgment stay apart.** Sections 1 to 5 report the study. Section 6 is ours.
 - **A case is corrected only for errors of fact.** A newer version of a paper is a new reading, recorded in the same case with its date.
