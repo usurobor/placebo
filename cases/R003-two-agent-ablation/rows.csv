@@ -1,0 +1,19 @@
+case,source,agent,model,arm,tasks,runs,passes
+R003,Table 1,Claude Code,claude-sonnet-4-6,none,15,45,24
+R003,Table 1,Claude Code,claude-sonnet-4-6,always_on,15,45,25
+R003,Table 1,Claude Code,claude-sonnet-4-6,selective,15,45,25
+R003,Table 1,Codex CLI,gpt-5.5,none,17,51,30
+R003,Table 1,Codex CLI,gpt-5.5,always_on,17,51,29
+R003,Table 1,Codex CLI,gpt-5.5,selective,17,51,27
+R003,Table 4 task 907,Claude Code,claude-sonnet-4-6,none,1,3,2
+R003,Table 4 task 907,Claude Code,claude-sonnet-4-6,always_on,1,3,1
+R003,Table 4 task 907,Claude Code,claude-sonnet-4-6,selective,1,3,0
+R003,Table 4 task 554,Claude Code,claude-sonnet-4-6,none,1,3,0
+R003,Table 4 task 554,Claude Code,claude-sonnet-4-6,always_on,1,3,0
+R003,Table 4 task 554,Claude Code,claude-sonnet-4-6,selective,1,3,0
+R003,Table 4 task 907,Codex CLI,gpt-5.5,none,1,3,0
+R003,Table 4 task 907,Codex CLI,gpt-5.5,always_on,1,3,0
+R003,Table 4 task 907,Codex CLI,gpt-5.5,selective,1,3,0
+R003,Table 4 task 554,Codex CLI,gpt-5.5,none,1,3,0
+R003,Table 4 task 554,Codex CLI,gpt-5.5,always_on,1,3,0
+R003,Table 4 task 554,Codex CLI,gpt-5.5,selective,1,3,0
