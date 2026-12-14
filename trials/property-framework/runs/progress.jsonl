@@ -9,3 +9,4 @@
 {"ts": "2026-12-14T02:23:10Z", "step": "guidance", "status": "ok", "note": "five texts in runs/guidance: none 0 words, v1 1054, placebo 1052, self 1178, v2 1197; author tokens: self 45303, v2 102304; v2 could not open usurobor/tsc (see v2-notes.md)"}
 {"ts": "2026-12-14T02:23:12Z", "step": "write", "status": "start", "note": "repeat 1: 15 writers in parallel, ordered by source then arm"}
 {"ts": "2026-12-14T02:25:05Z", "step": "write", "status": "start", "note": "repeat 1 done: 15 skills on disk; repeat 2 starting"}
+{"ts": "2026-12-14T02:26:57Z", "step": "write", "status": "ok", "note": "30 skills on disk, 2 repeats x 3 sources x 5 arms; writer tokens in tokens.jsonl and meta.json"}
