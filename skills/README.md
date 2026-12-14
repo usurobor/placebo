@@ -8,6 +8,7 @@ A skill is tested when it has a task, a scorer and four arms (none, placebo, sel
 |---|---|---|---|---|---|
 | Case checklist | [cases/CHECKLIST.md](../cases/CHECKLIST.md) | harvest, the independent check | A reader with the checklist finds more unsupported claims in a paper, at an acceptable cost in false alarms | Blind grading of findings against an answer key on unseen papers; seeded errors caught | No. First trial planned |
 | Case writing | [case-writing.md](case-writing.md) | harvest, when it writes a case | A case written with it has fewer errors of substance and is faster to check | Errors found per case by the independent check; minutes to verify ten random lines | No |
+| Build or borrow | [build-or-borrow.md](build-or-borrow.md) | design check, weekly simplifier | Decisions adopt a fitting project more often and leave fewer uncheckable claims | Verdicts against a key on the same briefs; claims without a working locator | No |
 | Harvest runbook | [ops/HARVEST.md](../ops/HARVEST.md) | harvest loop | A run following it produces a case that survives the independent check with fewer errors of substance | Errors of substance per case found by the checker and by the daily spot check | No |
 | Daily review runbook | [ops/REVIEW-DAILY.md](../ops/REVIEW-DAILY.md) | daily review loop | The review catches real problems in the day's commits | Seeded faults in a copy of the repository: caught or missed | No |
 | Weekly review runbook | [ops/REVIEW-WEEKLY.md](../ops/REVIEW-WEEKLY.md) | weekly review loop | The review's recommendations improve yield or cut cost the following week | Before and after: cost per accepted case, steps moved to scripts | No |
@@ -21,6 +22,8 @@ The format of a skill is defined once, in [skill.cue](skill.cue). A skill is a J
 A skill is a short list of properties of the finished work. Each property has a statement, a reason, one or more checks (each by script or by reader), and one real miss with its fix.
 
 To change the format, change `skill.cue`. Every push validates all skills against it and confirms that it rejects a deliberately broken one.
+
+A property that two skills share lives once in [properties/](properties/), and each skill uses it with its own example. The first is [located-claim](properties/located-claim.json): every claim about something outside the text carries a locator. A property moves there when a second skill needs it, and no sooner.
 
 A runbook is a different thing: it gives the order of steps, and points to skills for what good output looks like.
 

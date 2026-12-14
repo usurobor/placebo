@@ -4,7 +4,7 @@ Before anything is built here, existing projects are searched. One that is simpl
 
 ## The adoption test
 
-Write the component's requirements first, one line each, before looking at any project. Then open the candidate's repository (a search summary is not evidence) and answer six gates. Each answer carries a link, a file name or a command that a reader can check.
+Write the component's requirements first, one line each, before looking at any project. Then open the candidate's repository (a search summary is not evidence) and answer six gates. Each answer carries a locator a reader can follow: for code, the repository, commit, file and line range.
 
 | Gate | Passes when | Evidence |
 |---|---|---|
@@ -32,29 +32,29 @@ Requirements, written 14 Dec 2026 (after the code, which this rule now forbids):
 - R3 output is a file of items, with no model call
 - R4 an item is never delivered twice
 
-**Candidate: [tatsu-lab/gpt_paper_assistant](https://github.com/tatsu-lab/gpt_paper_assistant)**, read from its repository page on 14 Dec 2026 (a stored copy dated 20 Sep 2026).
+**Candidate: [tatsu-lab/gpt_paper_assistant](https://github.com/tatsu-lab/gpt_paper_assistant)**, read from a clone at commit `5fbf245` (26 Mar 2024) on 14 Dec 2026.
 
 | Gate | Result | Evidence |
 |---|---|---|
-| G1 Fit | fail | R1: fetches arXiv RSS feeds by category, set in `config.ini`; no keyword search described. R2: Semantic Scholar is used for author matching only. R3: no mode that writes fetched papers without calling the model is described. R4: partly; each run reads the last day's feed and drops updated papers |
-| G2 No new secret | fail | `OAI_KEY` is a required setup step; `S2_KEY` is recommended |
-| G3 Glue is smaller | unknown | Not measured; G1 and G2 already fail |
-| G4 Nothing to switch off | fail | Publishes a static site and filters by author h-index before the model; whether the cutoff can be disabled is not stated |
-| G5 Alive and licensed | unknown | Apache-2.0. The page shows 20 commits and no date for the latest |
+| G1 Fit | fail | R1: papers come from one RSS feed per arXiv category ([arxiv_scraper.py, lines 73-79](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/arxiv_scraper.py#L73-L79)); the category is a config value ([configs/config.ini, line 14](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/configs/config.ini#L14)). No keyword query exists. R2: Semantic Scholar is called for author data only ([filter_papers.py, lines 39-49](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/filter_papers.py#L39-L49)). R3: the run stops without a model key ([main.py, lines 190-193](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/main.py#L190-L193)). R4: partly; it reads the newest feed and avoids re-announcing ([README.md, line 86](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/README.md#L86)) |
+| G2 No new secret | fail | `OAI_KEY` is mandatory ([main.py, lines 190-193](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/main.py#L190-L193)) |
+| G3 Glue is smaller | not measured | G1 and G2 already fail |
+| G4 Nothing to switch off | fail | Drops papers with no author at h-index 15 or above ([filter_papers.py, lines 39-49](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/filter_papers.py#L39-L49), [configs/config.ini, line 19](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/configs/config.ini#L19)); Slack posting is on by default ([configs/config.ini, line 32](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/configs/config.ini#L32)); a workflow publishes to GitHub Pages ([.github/workflows/publish_md_test.yml, line 1](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/.github/workflows/publish_md_test.yml#L1)) |
+| G5 Alive and licensed | fail | Apache-2.0 ([LICENSE](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/LICENSE)). The latest commit is dated 26 Mar 2024, more than 12 months ago |
 | G6 Runs here | not run | |
 
-Verdict: `build`. Three gates fail.
+Verdict: `build`. Four gates fail.
 
 Lessons:
 
 | What it does | Where | For us |
 |---|---|---|
-| The filter runs standalone on a saved batch of papers, so a prompt change can be tested against known cases | `filter_papers.py`, `in/debug_papers.json` | queued. Our `sources/triage.jsonl` already holds judged items; a command that re-runs triage on them after the triage text changes gives the agreement rate. This is "retest on change" for the triage step |
-| Reads only the last day's feed, so a missed day loses papers | README, crontab section | adopted in this commit: `pull.py` reports a feed as saturated when every returned item is new, which is the sign that older new items were cut off |
-| Drops updated versions of papers | README, filtering section | queued, in the opposite direction. A new version of a paper that has a case is a new reading by our rules, and `pull.py` ignores versions today |
-| Follows a list of authors | `authors.txt` | queued as a feed kind: authors of studies that became cases |
-| A cheap title filter runs before any model call | README, cost section | declined. Our feeds are keyword queries already and a normal day brings a handful of items. Reopen when a pull leaves more than 50 pending |
-| The model scores relevance and novelty from 1 to 10 in batches of five | prompt template | declined. A verdict with a reason is what our log needs; a score adds a threshold to tune |
+| The filter runs standalone on a saved batch of papers, so a prompt change can be tested against known cases | [filter_papers.py, lines 252-253](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/filter_papers.py#L252-L253); [README.md, lines 123-124](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/README.md#L123-L124) | queued. Our `sources/triage.jsonl` already holds judged items; a command that re-runs triage on them after the triage text changes gives the agreement rate. This is "retest on change" for the triage step |
+| Reads only the last day's feed, so a missed day loses papers | [README.md, line 86](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/README.md#L86) | adopted in this commit: `pull.py` reports a feed as saturated when every returned item is new, which is the sign that older new items were cut off |
+| Drops updated versions of papers | [README.md, line 86](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/README.md#L86) | queued, in the opposite direction. A new version of a paper that has a case is a new reading by our rules, and `pull.py` ignores versions today |
+| Follows a list of authors | [filter_papers.py, line 15](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/filter_papers.py#L15) | queued as a feed kind: authors of studies that became cases |
+| A cheap title filter runs before any model call | [filter_papers.py, line 121](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/filter_papers.py#L121); [README.md, line 12](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/README.md#L12) | declined. Our feeds are keyword queries already and a normal day brings a handful of items. Reopen when a pull leaves more than 50 pending |
+| The model scores relevance and novelty from 1 to 10 in batches of five | [filter_papers.py, line 156](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/filter_papers.py#L156), [filter_papers.py, line 172](https://github.com/tatsu-lab/gpt_paper_assistant/blob/5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d/filter_papers.py#L172) | declined. A verdict with a reason is what our log needs; a score adds a threshold to tune |
 
 **Candidate: [Research Intelligence System](https://mahdims.github.io/blog/research-intelligence-system.html)**: not opened. From its author's description it uses the same two search strategies as `pull.py` (keyword search and citation crawling from seed papers) inside a larger pipeline for trends and briefings. All six gates are `unknown` until the repository is read. This is the first candidate for the next weekly simplifier.
 

@@ -9,7 +9,12 @@ def render(s):
            f"<!-- Generated from {s['name']}.json by ops/render_skills.py. Edit the JSON. -->", "",
            s["purpose"], ""]
     for n, p in enumerate(s["properties"], 1):
-        out += [f"### {n}. {p['statement']}", "", f"**Why.** {p['why']}", "", "**Verify.**", ""]
+        shared = ""
+        if "use" in p:
+            base = json.loads((root / "skills" / "properties" / (p["use"] + ".json")).read_text())
+            shared = f"Shared property: [{p['use']}](properties/{p['use']}.json).\n\n"
+            p = {**base, "miss": p["miss"], "fix": p["fix"]}
+        out += [f"### {n}. {p['statement']}", "", shared + f"**Why.** {p['why']}", "", "**Verify.**", ""]
         out += [f"- By {c['by']}: {c['how']}" for c in p["verify"]]
         out += ["", f"- ❌ {p['miss']}", f"- ✅ {p['fix']}", ""]
     return "\n".join(out)

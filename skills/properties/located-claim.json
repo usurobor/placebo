@@ -1,0 +1,16 @@
+{
+  "statement": "Every claim about something outside this text carries a locator a reader can follow in under a minute",
+  "why": "A claim with a locator costs a minute to check. A claim without one costs a search, so nobody checks it, and an unchecked claim is an opinion.",
+  "verify": [
+    {
+      "by": "script",
+      "how": "Each claim line contains a locator of the kind that fits its source. A paper: section, table or figure, with the file's hash on record. Code: repository, commit, file and line range. A web page: URL and retrieval date. Our own run: the commit."
+    },
+    {
+      "by": "reader",
+      "how": "Follow three locators at random and find the claim there."
+    }
+  ],
+  "miss": "The tool needs an API key.",
+  "fix": "The tool raises an error without OAI_KEY (main.py, lines 190-193, at commit 5fbf245)."
+}

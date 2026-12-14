@@ -68,6 +68,8 @@ jobs:
           version: "v0.17.1"
       - name: Skills match the schema
         run: cue vet -c -d '#Skill' skills/skill.cue skills/*.json
+      - name: Shared properties match the schema
+        run: cue vet -c -d '#Property' skills/skill.cue skills/properties/*.json
       - name: Schema rejects a broken skill
         run: "! cue vet -c -d '#Skill' skills/skill.cue skills/tests/broken.json"
       - name: Pull

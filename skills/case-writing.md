@@ -4,13 +4,16 @@
 
 A case reports what a published study did and found, so that a reader can check each line against the source in under a minute.
 
-### 1. Every fact carries its location
+### 1. Every claim about something outside this text carries a locator a reader can follow in under a minute
 
-**Why.** A fact with a section or table number costs a minute to check. A fact without one costs a search of the whole paper, so nobody checks it.
+Shared property: [located-claim](properties/located-claim.json).
+
+**Why.** A claim with a locator costs a minute to check. A claim without one costs a search, so nobody checks it, and an unchecked claim is an opinion.
 
 **Verify.**
 
-- By script: Every bullet and table row in sections 3 and 4 contains a reference such as (§4.1), (Table 5) or (Appendix A).
+- By script: Each claim line contains a locator of the kind that fits its source. A paper: section, table or figure, with the file's hash on record. Code: repository, commit, file and line range. A web page: URL and retrieval date. Our own run: the commit.
+- By reader: Follow three locators at random and find the claim there.
 
 - ❌ Each task ran 3 repeats per strategy.
 - ✅ Each task ran 3 repeats per strategy (§3.1).
