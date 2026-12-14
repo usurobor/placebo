@@ -151,7 +151,12 @@ jobs:
           status=0
           for f in redesigns/*/case.json exemplars/*/*.json; do
             [ -e "$f" ] || continue
-            python3 properties/verify.py "$f" || status=1
+            python3 properties/verify.py "$f" > out.txt || status=1
+            cat out.txt
+            # surface each unresolved locator as an annotation, readable through the API
+            grep -A1 -E "^\\[(UNRESOLVED|COULD NOT RUN)\\]" out.txt | paste -sd' ' - | sed 's/ -- /\n/g' | while read -r line; do
+              [ -n "$line" ] && echo "::error file=$f::$line"
+            done
           done
           python3 properties/casebook.py
           exit $status
