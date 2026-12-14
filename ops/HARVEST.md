@@ -2,6 +2,18 @@
 
 Find studies worth a case, record every decision, and write at most one new case per run.
 
+## Steps by kind
+
+| Step | Kind | Why a model |
+|---|---|---|
+| Pull new items from the feeds | script | |
+| Triage each new item from its abstract | model | Relevance to "what enters" is a judgment on meaning |
+| Fetch the chosen file and hash it | script | |
+| Read the paper and write the case | model | Reading comprehension and summary |
+| Independent check against the file | model | Reading comprehension, by a second reader |
+| Format check and recomputed rates | script | |
+| Log each step | script | |
+
 ## 1. Read the state
 
 Read `cases/README.md`, `cases/CHECKLIST.md`, `sources/SOURCES.md`, `cases/CANDIDATES.md` and the newest case as the format example. Run `python3 ops/check.py`; on failure, fix that first and stop.

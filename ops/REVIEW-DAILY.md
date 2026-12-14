@@ -4,6 +4,15 @@ Tell the maintainer in under a minute of reading what changed in the last day an
 
 The `report` loop has already written the mechanical part of today's file: commits, check result, casebook counts and the queue with ages. This job adds only what needs reading.
 
+## Steps by kind
+
+| Step | Kind | Why a model |
+|---|---|---|
+| List commits, run the check, count cases, age the queue | script | |
+| Read each diff and check it against the rules | model | The rules are stated in prose |
+| Spot-check three facts against the source | model | Matching a sentence to a passage |
+| Keep the queue to short answerable items | model | Wording a decision for a person |
+
 ## Steps
 
 1. Read `reviews/YYYY-MM-DD.md` for today. If the mechanical report is missing, run `python3 ops/report.py`.

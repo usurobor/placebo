@@ -2,6 +2,15 @@
 
 Judge direction. The daily review judges commits.
 
+## Steps by kind
+
+| Step | Kind | Why a model |
+|---|---|---|
+| Yield per feed, counts per week, check results | script | |
+| Judge coverage, yield, quality and next step | model | Weighing evidence about direction |
+| Review the loops and the feed list | model | Deciding what to add, remove or mechanize |
+| Look for sources the feeds miss | model | Open-ended search |
+
 ## Steps
 
 1. Read the week's daily reviews, `cases/README.md`, `sources/SOURCES.md`, `cases/CANDIDATES.md`, `QUEUE.md` and the root `README.md`.
@@ -17,6 +26,7 @@ Judge direction. The daily review judges commits.
    - **Remove.** Which loop produced nothing the maintainer or another loop used?
    - **Keep.** Which loops earned their cost, and on what evidence?
    - **Mechanize.** For each step where a language model ran, ask whether a script could do it: fetching, hashing, format checks, recomputing rates from counts, comparing a case's numbers with released data. Move one such step into `ops/check.py` or a workflow each week, and record the tokens it saves.
+   - **Skills.** Read `skills/README.md`. Name the untested skill with the most exposure, and say what its trial needs that is still missing.
    - **Cost.** Report the week's model usage per loop where it is known, and the cost per accepted case.
 4. Name one thing to stop doing if the evidence supports it.
 5. Write `reviews/week-YYYY-MM-DD.md`, one screen long, ending with **For you**.

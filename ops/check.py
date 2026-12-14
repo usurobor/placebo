@@ -39,6 +39,28 @@ for d in sorted((root / "cases").glob("R[0-9][0-9][0-9]-*")):
             except (KeyError, ValueError):
                 fails.append(f"{d.name}/rows.csv line {i}: bad row")
 
+# Every runbook declares its steps by kind, and every model step says why a script cannot do it.
+for rb in sorted((root / "ops").glob("*.md")):
+    if rb.name in ("README.md", "DESIGN-CHECK.md"):
+        continue
+    text = rb.read_text()
+    if "## Steps by kind" not in text:
+        fails.append(f"ops/{rb.name}: no 'Steps by kind' table"); continue
+    block = text.split("## Steps by kind", 1)[1].split("\n## ", 1)[0]
+    for m in re.finditer(r"^\| (.+?) \| (\w+) \| (.*?) \|$", block, re.M):
+        step, kind, why = m.groups()
+        if kind == "Kind":
+            continue
+        if kind not in ("script", "model"):
+            fails.append(f"ops/{rb.name}: step '{step}' has kind '{kind}'")
+        if kind == "model" and len(why.strip()) < 10:
+            fails.append(f"ops/{rb.name}: model step '{step}' gives no reason")
+# Every instruction text a model follows is listed in the skills registry.
+registry = (root / "skills" / "README.md").read_text()
+for rb in sorted((root / "ops").glob("*.md")):
+    if rb.name != "README.md" and f"ops/{rb.name}" not in registry:
+        fails.append(f"ops/{rb.name}: not listed in skills/README.md")
+
 urls = [l for l in (root / "sources" / "urls.txt").read_text().splitlines()
         if l.strip() and not l.startswith("#")]
 if urls:
