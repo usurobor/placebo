@@ -95,13 +95,6 @@ jobs:
             [ -e "$f" ] || continue
             cue vet -c -d '#Assessment' properties/library.cue "$f"
           done
-      - name: Redesign evidence resolves
-        continue-on-error: true
-        run: |
-          for f in redesigns/*/case.json exemplars/*/*.json; do
-            [ -e "$f" ] || continue
-            python3 properties/verify.py "$f"
-          done
       - name: Schema rejects a broken skill
         run: "! cue vet -c -d '#Skill' skills/skill.cue skills/tests/broken.json"
       - name: Pull
@@ -144,3 +137,21 @@ jobs:
       - name: Check after the model loop
         if: steps.pick.outputs.runbook != '' && env.HAS_MODEL == 'true'
         run: git pull -q --ff-only && python3 ops/check.py
+
+  # Web pages change and can fail to load, so this runs apart from the check: a red result here
+  # means a locator needs attention, and does not stop the loops.
+  evidence:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Case evidence resolves
+        run: |
+          status=0
+          for f in redesigns/*/case.json exemplars/*/*.json; do
+            [ -e "$f" ] || continue
+            python3 properties/verify.py "$f" || status=1
+          done
+          python3 properties/casebook.py
+          exit $status

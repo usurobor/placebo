@@ -105,6 +105,7 @@ Written 13 Dec 2026 without the search this file requires. Owed, in this order: 
 | Component | What it does | Size |
 |---|---|---|
 | `trials/score.py` | Scores reported line numbers against a seeding key | 45 lines |
+| `properties/casebook.py` | Lists each leaf's pass and fail cases from the assessments | 25 lines |
 | `ops/metrics.py` | Appends one row of process measures per day | 45 lines |
 | `ops/properties_report.py` | Counts skills, properties, shared uses, near-duplicate statements and reader-only checks | 45 lines |
 

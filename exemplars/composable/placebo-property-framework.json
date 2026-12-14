@@ -5,7 +5,7 @@
   },
   "findings": [
     {
-      "property": "framework.composability.closure",
+      "property": "framework.composable.closed",
       "verdict": "fail",
       "shows": [
         {
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "property": "framework.composability.shared_type",
+      "property": "framework.composable.uniform",
       "verdict": "fail",
       "shows": [
         {
@@ -69,7 +69,7 @@
       ]
     },
     {
-      "property": "framework.composability.independence",
+      "property": "framework.composable.independent",
       "verdict": "pass",
       "shows": [
         {

@@ -28,7 +28,9 @@ A property is one type with two forms ([defs/](defs/)):
 - a **leaf** is settled by checks, each by script or by reader;
 - a **composite** is settled by other properties. `all_of` is the first combinator: the composite holds when every named property holds.
 
-Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composability` is the first: it is `all_of` closure, shared type and independence.
+Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composable` is the first: it is `all_of` closure, shared type and independence.
+
+A property's name is a predicate about its subject, so it reads as an adjective: `framework.composable`, `git-repo.alive`. A leaf is fully defined when its casebook, the findings about it in [exemplars/](../exemplars/README.md), holds 3 passes and 3 fails with one of each held out.
 
 Combining verdicts follows precedence: any fail gives fail, otherwise any unknown gives unknown, otherwise pass. Verdicts are never averaged, and the parts' evidence is kept.
 

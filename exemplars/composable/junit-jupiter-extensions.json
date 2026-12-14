@@ -1,0 +1,24 @@
+{
+  "subject": {
+    "name": "JUnit Jupiter extension model",
+    "relation": "same purpose"
+  },
+  "findings": [
+    {
+      "property": "framework.composable.uniform",
+      "verdict": "pass",
+      "shows": [
+        {
+          "claim": "Its authors describe the extension model as one concept, the Extension API, in the sentence that begins with these words.",
+          "at": {
+            "kind": "web",
+            "url": "https://docs.junit.org/6.1.1/extensions/overview.html",
+            "retrieved": "2026-12-14",
+            "quote": "competing Runner, TestRule, and MethodRule extension points in JUnit 4"
+          }
+        }
+      ]
+    }
+  ],
+  "held_out": false
+}

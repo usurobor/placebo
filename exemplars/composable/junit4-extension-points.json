@@ -1,0 +1,24 @@
+{
+  "subject": {
+    "name": "JUnit 4 extension points",
+    "relation": "same purpose"
+  },
+  "findings": [
+    {
+      "property": "framework.composable.uniform",
+      "verdict": "fail",
+      "shows": [
+        {
+          "claim": "JUnit 4 had three different extension points, which the later authors call competing: Runner, TestRule and MethodRule.",
+          "at": {
+            "kind": "web",
+            "url": "https://docs.junit.org/6.1.1/extensions/overview.html",
+            "retrieved": "2026-12-14",
+            "quote": "competing Runner, TestRule, and MethodRule extension points in JUnit 4"
+          }
+        }
+      ]
+    }
+  ],
+  "held_out": false
+}

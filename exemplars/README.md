@@ -4,16 +4,27 @@ Real frameworks checked against the design properties in [properties/DESIGN.md](
 
 `python3 properties/verify.py exemplars/composability/<file>.json` resolves the evidence and prints the verdict for the whole, which is derived from the parts.
 
-## Framework.composability
+## The casebook of a leaf
 
-Combining parts gives a part. Three parts, all required:
+A leaf property's casebook is every finding about it here: subjects that pass and subjects that fail, each with located evidence. It is never written as a list; `python3 properties/casebook.py` derives it.
 
-| Part | Holds when |
+A leaf is fully defined when its casebook holds 3 passes and 3 fails, with at least one of each held out. The cases tune the reader's check and the held-out ones test it.
+
+## framework.composable
+
+Combining parts gives a part. It is `all_of` three leaves:
+
+| Leaf | Holds when |
 |---|---|
-| Closure | Combining two parts gives a thing of the same kind, which can be combined again |
-| Shared type | Every part has the same interface, so any part fits any other |
-| Independence | A part behaves the same wherever it is placed; it knows nothing of its neighbours |
+| `framework.composable.closed` | Combining two parts gives a thing of the same kind as the parts |
+| `framework.composable.uniform` | Every part has the same interface, so any part fits any other |
+| `framework.composable.independent` | A part behaves the same wherever it is placed |
 
-| Subject | Closure | Shared type | Independence | Whole |
-|---|---|---|---|---|
-| [This project's property framework](composability/placebo-property-framework.json) | fail | fail | pass | fail |
+| Subject | closed | uniform | independent |
+|---|---|---|---|
+| [This project's property framework](composable/placebo-property-framework.json) | fail | fail | pass |
+| [LINQ standard query operators](composable/linq-query-operators.json) | pass | | |
+| [JUnit Jupiter extension model](composable/junit-jupiter-extensions.json) | | pass | |
+| [JUnit 4 extension points](composable/junit4-extension-points.json) | | fail | |
+
+An empty cell is a leaf not yet assessed for that subject, which counts as unknown.
