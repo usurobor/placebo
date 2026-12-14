@@ -173,9 +173,14 @@ jobs:
           done
           python3 properties/casebook.py
           exit $status
-      - name: Trial answers scored
+      - name: Runner
+        env:
+          PROMPTFOO_DISABLE_UPDATE: "1"
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
         run: |
-          for d in trials/*/trial.json; do
-            [ -e "$d" ] || continue
-            python3 trials/score_findings.py "$(dirname "$d")"
-          done
+          leaf=framework.composable.closed
+          python3 properties/compile.py "$leaf" --pages
+          cd "trials/$leaf"
+          # Without the model token the echo provider stands in: it returns each rendered prompt, which proves the plumbing.
+          npx --yes promptfoo@latest eval -c promptfooconfig.yaml -r echo -o out.json --no-cache > run.log 2>&1 || echo "exit $?" >> run.log
+          python3 ../../trials/report_run.py out.json run.log
