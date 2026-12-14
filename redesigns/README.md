@@ -22,7 +22,8 @@ The code of either version is never copied here. A locator points to it.
 - **A quote is at most 15 words** and is used only to locate the reason on its page.
 - **Every third case is held out** (`held_out: true`) and stays away from rubric tuning.
 - **Names stay in the case.** A judge is later shown the two versions with names removed.
-- **Target: 12 cases.** Eight tune the rubric and four test it. More are added only if rubric items remain undecided after twelve.
+- **The target is set per principle.** A case shows one or two flaws, so it tests only the rubric items about those flaws. The casebook is complete when at least six principles each have 3 tuning cases and 1 held-out case, with a ceiling of 40 cases. Eight cases in all would leave most items resting on one case.
+- **Constructed cases fill gaps.** Where real cases for a principle are scarce, a good design damaged on purpose can stand in, marked `constructed`. Real cases anchor what counts; constructed ones add numbers.
 
 ## Cases
 

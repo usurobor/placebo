@@ -1,0 +1,8 @@
+# name	where	how its entries are listed	where the authors' reasons sit
+python-peps	https://peps.python.org/	An index of numbered proposals; a proposal's header names what it Replaces and what it is Superseded-By	The "Motivation" and "Rationale" sections of the replacing proposal
+rust-rfcs	https://rust-lang.github.io/rfcs/	A numbered list of accepted proposals	The "Motivation" section of each
+swift-evolution	https://www.swift.org/swift-evolution/	A numbered list with status	The "Motivation" section of each
+java-jeps	https://openjdk.org/jeps/0	A numbered index	The "Motivation" section of each
+kubernetes-keps	https://github.com/kubernetes/enhancements/tree/master/keps	Folders by group, one per enhancement	The "Motivation" section of each
+refactoring-catalogue	https://refactoring.com/catalog/	A named list of refactorings, each with a before and an after	The catalogue entry itself; verdict_by is "catalogue"
+migration-guides	(search)	No list; found by searching for a project's "migrating to version 2" guide	The guide's own explanation of what changed and why
