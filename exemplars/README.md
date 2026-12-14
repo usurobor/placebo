@@ -1,5 +1,7 @@
 # Exemplars
 
+The casebook: well-known frameworks, with verdicts that rest on what their own authors or documentation say. A subject enters only if a reader can open the source and see it. This project's own framework is the subject under test and is kept apart, in [assessments/](../assessments/).
+
 Real frameworks checked against the design properties in [properties/DESIGN.md](../properties/DESIGN.md). Each file is an assessment of one subject: a finding for each leaf property, with located evidence. The properties are defined in [properties/defs/](../properties/defs/). A composite property's verdict is never stored; the script derives it from its parts. A framework that has the property and one that lacks it are two instances of the same type.
 
 `python3 properties/verify.py exemplars/composability/<file>.json` resolves the evidence and prints the verdict for the whole, which is derived from the parts.
@@ -22,7 +24,6 @@ Combining parts gives a part. It is `all_of` three leaves:
 
 | Subject | closed | uniform | independent |
 |---|---|---|---|
-| [This project's property framework](composable/placebo-property-framework.json) | fail | fail | pass |
 | [LINQ standard query operators](composable/linq-query-operators.json) | pass | | |
 | [JUnit Jupiter extension model](composable/junit-jupiter-extensions.json) | | pass | |
 | [JUnit 4 extension points](composable/junit4-extension-points.json) | | fail | |

@@ -40,9 +40,9 @@ When a change to this repository applies a rule that would apply again, the rule
 
     Property: property.predicate_named
 
-A later commit can record an earlier one with `Property-Applied: <name> <commit>`. `python3 properties/casebook.py` reads these trailers and lists them beside the cases from other frameworks, marked "own history".
+A later commit can record an earlier one with `Property-Applied: <name> <commit>`. `python3 properties/casebook.py` reads these trailers and lists them under the property as decisions made here. They are not counted as casebook cases.
 
-Two limits. A typo fix or a one-off choice is not a rule and gets no property. And a case from our own history carries our own verdict: it is sound for conventions that are ours to set, such as naming, and it is no evidence that a design is good in general. That needs cases from outside.
+Two limits. A typo fix or a one-off choice is not a rule and gets no property. And a decision made here records what we chose and when; the casebook that defines and tests a property holds only well-known subjects whose sources a reader can open.
 
 ## Using it
 

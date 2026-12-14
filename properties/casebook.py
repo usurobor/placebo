@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""The casebook of each leaf property, derived from the assessments in exemplars/. No model involved.
+"""The casebook of each leaf property, derived from exemplars/. No model involved.
 
-A leaf's casebook is every finding about it: subjects that pass and subjects that fail, with evidence.
+A leaf's casebook is every finding about it on a known, quotable subject: ones that pass and ones that fail.
 Target per leaf: 3 passes and 3 fails, with at least one of each held out from tuning.
+
+Two things are listed and never counted: this project's own framework, which is the subject under test,
+and changes in this repository's own history, which are our decisions.
 """
 import json, pathlib
 
@@ -19,6 +22,7 @@ for p in sorted((root / "exemplars").glob("*/*.json")):
 #   Property-Applied: <name> <commit>
 # The commit's parent is the fail case and the commit is the pass case. The verdict is ours.
 import subprocess
+own = {}
 log = subprocess.run(["git", "log", "--format=%H%x00%(trailers:key=Property,valueonly,separator=%x01)%x00"
                       "%(trailers:key=Property-Applied,valueonly,separator=%x01)%x02"],
                      cwd=root, capture_output=True, text=True).stdout
@@ -28,8 +32,11 @@ for entry in filter(None, (e.strip("\n") for e in log.split("\x02"))):
     applied += [tuple(x.split()[:2]) for x in earlier.split("\x01") if len(x.split()) >= 2]
     for name, commit in applied:
         if name in cases:
-            cases[name].append(("fail", False, f"this repository before {commit[:7]} (own history)"))
-            cases[name].append(("pass", False, f"this repository at {commit[:7]} (own history)"))
+            own.setdefault(name, []).append(f"decided here: fails before {commit[:7]}, passes at {commit[:7]}")
+for p in sorted((root / "assessments").glob("*.json")):
+    a = json.loads(p.read_text())
+    for f in a["findings"]:
+        own.setdefault(f["property"], []).append(f"under test: {a['subject']['name']} -> {f['verdict']}")
 short = 0
 for name in sorted(cases):
     c = cases[name]
@@ -40,4 +47,6 @@ for name in sorted(cases):
           f"{'' if ready else '  <- short of 3 and 3'}")
     for v, h, s in c:
         print(f"    {v:7} {s}{' [held out]' if h else ''}")
+    for line in own.get(name, []):
+        print(f"    (not counted) {line}")
 print(f"{short} of {len(cases)} leaves are short of a full casebook")

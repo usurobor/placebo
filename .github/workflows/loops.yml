@@ -91,7 +91,7 @@ jobs:
           for f in properties/defs/*.json; do
             cue vet -c -d '#Property' properties/library.cue "$f"
           done
-          for f in exemplars/*/*.json; do
+          for f in exemplars/*/*.json assessments/*.json; do
             [ -e "$f" ] || continue
             cue vet -c -d '#Assessment' properties/library.cue "$f"
           done
@@ -151,7 +151,7 @@ jobs:
       - name: Case evidence resolves
         run: |
           status=0
-          for f in redesigns/*/case.json exemplars/*/*.json; do
+          for f in redesigns/*/case.json exemplars/*/*.json assessments/*.json; do
             [ -e "$f" ] || continue
             python3 properties/verify.py "$f" || status=1
           done
