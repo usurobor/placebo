@@ -88,10 +88,14 @@ jobs:
             [ -e "$f" ] || continue
             cue vet -c -d '#Redesign' properties/library.cue "$f"
           done
+          for f in redesigns/*/contrast.json; do
+            [ -e "$f" ] || continue
+            cue vet -c -d '#Contrast' properties/library.cue "$f"
+          done
       - name: Redesign evidence resolves
         continue-on-error: true
         run: |
-          for f in redesigns/*/case.json; do
+          for f in redesigns/*/case.json redesigns/*/contrast.json; do
             [ -e "$f" ] || continue
             python3 properties/verify.py "$f"
           done

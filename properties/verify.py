@@ -124,6 +124,8 @@ def resolve(x):
 bad = 0
 for f in sys.argv[1:]:
     data = json.loads(pathlib.Path(f).read_text())
+    if isinstance(data, dict) and "exemplar" in data:    # a contrast case
+        data = data["exemplar"]["shows"] + data["alternative"]["shows"]
     if isinstance(data, dict) and "before" in data:      # a redesign case
         data = ([{"claim": f"before: {data['before']['label']}", "at": data["before"]["at"]},
                  {"claim": f"after: {data['after']['label']}", "at": data["after"]["at"]}] + data["reasons"])

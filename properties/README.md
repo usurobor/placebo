@@ -1,5 +1,7 @@
 # Property library
 
+The design goals of this framework, and what it deliberately leaves aside, are in [DESIGN.md](DESIGN.md).
+
 Properties used across skills, written once, each with typed parameters, a script that resolves it, and a question for a reader where judgment is needed.
 
 A property here works like a type in code. You ask for an instance by name, the instance is data, and the checking is already written.

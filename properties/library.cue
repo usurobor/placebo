@@ -94,3 +94,20 @@
 	label: string & !=""
 	at:    #CodeAt | #WebAt              // where the version can be read; the code itself is not copied here
 }
+
+// ---- Contrast: an exemplar of a design property, and an alternative that shows the opposite ----
+// The alternative is a contrast, not a verdict of bad design. It may come from a different project.
+
+#Contrast: {
+	name:     =~"^[a-z][a-z0-9-]*$"
+	property: =~"^[a-z][a-z -]*$"        // a property named in properties/DESIGN.md
+	exemplar:    #Side
+	alternative: #Side
+	difference: string & !=""            // what the exemplar has that the alternative lacks, in one line
+	held_out:   bool
+}
+
+#Side: {
+	label: string & !=""
+	shows: [#Evidence, ...#Evidence]     // located facts that show this side has, or lacks, the property
+}
