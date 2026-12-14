@@ -69,6 +69,8 @@ It adds the assembly: four mandatory arms, a placebo built from the skill under 
 
 Protocol draft. The pilot ran by hand in December 2026 on one results table, with a language model reading answers and one model in every seat.
 
+Planned trials of this project's own skills are listed in [trials/](trials/README.md).
+
 The [casebook](cases/README.md) comes first: published trials read against one checklist, each checked against its source by a second reader. The protocol and decision log are derived from it, then a thin runner on Inspect, then a first trial of one real skill.
 
 The pilot's limits set the next step: every question came from one table, so it says nothing yet about new tables.
