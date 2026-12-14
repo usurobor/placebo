@@ -53,6 +53,7 @@ def feeds():
 
 def pull():
     seen = {i["id"] for i in lines(INBOX)}
+    seen_before = bool(seen)
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     failed = 0
     with INBOX.open("a") as out:
@@ -67,6 +68,8 @@ def pull():
                 seen.add(i["id"])
                 out.write(json.dumps({**i, "feed": name, "pulled": today}) + "\n")
             print(f"{name}: {len(items)} returned, {len(new)} new")
+            if len(items) == PER_FEED and len(new) == PER_FEED and seen_before:
+                print(f"{name}: SATURATED - every returned item was new, so older new items may have been missed")
             time.sleep(3)                               # arXiv asks for 3 seconds between calls
     return 1 if failed == sum(1 for _ in feeds()) else 0
 

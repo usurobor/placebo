@@ -27,7 +27,7 @@ Judge direction. The daily review judges commits.
    - **Remove.** Which loop produced nothing the maintainer or another loop used?
    - **Keep.** Which loops earned their cost, and on what evidence?
    - **Mechanize.** For each step where a language model ran, ask whether a script could do it: fetching, hashing, format checks, recomputing rates from counts, comparing a case's numbers with released data. Move one such step into `ops/check.py` or a workflow each week, and record the tokens it saves.
-   - **Simplify.** Open `ops/log/build-or-borrow.md`. Take the rows marked `unchecked` first, then the two rows with the oldest check. For each, search for existing projects and open the closest one or two. If one is simpler to use than our code, replace our code with it in one commit and delete what it replaces; otherwise record what you looked at and why ours stays. Ask the same of the project as a whole once a month.
+   - **Simplify.** Open `ops/log/build-or-borrow.md`. Take the next `unchecked` item, or the decision with the oldest date. Write its requirements if missing, open the closest one or two existing projects, and apply the six gates with evidence. If all pass, replace our code with the project in one commit and delete what it replaces. Record the lessons either way, and act on one queued lesson. Ask the same of the project as a whole once a month.
    - **Skills.** Read `skills/README.md`. Name the untested skill with the most exposure, and say what its trial needs that is still missing.
    - **Cost.** Report the week's model usage per loop where it is known, and the cost per accepted case.
 4. Name one thing to stop doing if the evidence supports it.
