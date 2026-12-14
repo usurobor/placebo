@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Mechanical checks on the casebook. Exit 1 on any failure."""
+import csv, pathlib, re, sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+fails = []
+sources = (root / "sources" / "SOURCES.md").read_text()
+index = (root / "cases" / "README.md").read_text()
+sections = ["## 1. Source", "## 2. Question", "## 3. Result", "## 4. Design",
+            "## 5. Checklist", "## 6. What this project takes", "## 7. Verification"]
+
+for d in sorted((root / "cases").glob("R[0-9][0-9][0-9]-*")):
+    cid = d.name[:4]
+    case = d / "CASE.md"
+    if not case.exists():
+        fails.append(f"{d.name}: no CASE.md"); continue
+    text = case.read_text()
+    for s in sections:
+        if s not in text:
+            fails.append(f"{d.name}: missing section '{s}'")
+    ver = text.split("## 7. Verification")[-1].strip()
+    if len(ver) < 200 or ver.startswith("Pending"):
+        fails.append(f"{d.name}: verification section is empty or pending")
+    if len(re.findall(rf"^\| {cid} \|", sources, re.M)) != 2:
+        fails.append(f"{cid}: needs one row in each table of sources/SOURCES.md")
+    if not re.search(rf"^\| {cid} \|.*`[0-9a-f]{{64}}`", sources, re.M):
+        fails.append(f"{cid}: no SHA-256 in sources/SOURCES.md")
+    if f"({d.name}/CASE.md)" not in index:
+        fails.append(f"{cid}: not listed in cases/README.md")
+    for n in range(1, 19):
+        if not re.search(rf"^\| C{n} \|", text, re.M):
+            fails.append(f"{d.name}: checklist row C{n} missing")
+    rows = d / "rows.csv"
+    if rows.exists():
+        for i, r in enumerate(csv.DictReader(rows.open()), 2):
+            try:
+                if not 0 <= int(r["passes"]) <= int(r["runs"]):
+                    fails.append(f"{d.name}/rows.csv line {i}: passes outside 0..runs")
+            except (KeyError, ValueError):
+                fails.append(f"{d.name}/rows.csv line {i}: bad row")
+
+urls = [l for l in (root / "sources" / "urls.txt").read_text().splitlines()
+        if l.strip() and not l.startswith("#")]
+if urls:
+    print(f"note: {len(urls)} URL(s) waiting in sources/urls.txt")
+for f in fails:
+    print("FAIL", f)
+print(f"{len(fails)} failure(s)")
+sys.exit(1 if fails else 0)
