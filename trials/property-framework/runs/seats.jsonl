@@ -4,3 +4,18 @@
 {"seat": "f60392effa5a", "kind": "check", "source": "writing", "arm": "calibration-after", "repeat": "1", "docs": {"doc-1": "doc-a", "doc-2": "doc-b", "doc-3": "doc-clean", "doc-4": "doc-c"}}
 {"seat": "5b2e6a5d51a0", "kind": "check", "source": "code-review", "arm": "calibration-after", "repeat": "1", "docs": {"doc-1": "doc-clean", "doc-2": "doc-a", "doc-3": "doc-c", "doc-4": "doc-b"}}
 {"seat": "ac5f7fd7a14c", "kind": "check", "source": "data-reporting", "arm": "calibration-after", "repeat": "1", "docs": {"doc-1": "doc-c", "doc-2": "doc-b", "doc-3": "doc-clean", "doc-4": "doc-a"}}
+{"seat": "8c25c593bb68", "kind": "write", "source": "writing", "arm": "none", "repeat": "1"}
+{"seat": "26de0086c3e6", "kind": "write", "source": "writing", "arm": "placebo", "repeat": "1"}
+{"seat": "f80d876dd738", "kind": "write", "source": "writing", "arm": "self", "repeat": "1"}
+{"seat": "dfdbcc82db0a", "kind": "write", "source": "writing", "arm": "v1", "repeat": "1"}
+{"seat": "56503d89f641", "kind": "write", "source": "writing", "arm": "v2", "repeat": "1"}
+{"seat": "80c62c7306bd", "kind": "write", "source": "code-review", "arm": "none", "repeat": "1"}
+{"seat": "0abdeed363a6", "kind": "write", "source": "code-review", "arm": "placebo", "repeat": "1"}
+{"seat": "42348b3b06f6", "kind": "write", "source": "code-review", "arm": "self", "repeat": "1"}
+{"seat": "0827f8fcfd1a", "kind": "write", "source": "code-review", "arm": "v1", "repeat": "1"}
+{"seat": "4233844a3cbc", "kind": "write", "source": "code-review", "arm": "v2", "repeat": "1"}
+{"seat": "10e6526a3823", "kind": "write", "source": "data-reporting", "arm": "none", "repeat": "1"}
+{"seat": "dc794edcda83", "kind": "write", "source": "data-reporting", "arm": "placebo", "repeat": "1"}
+{"seat": "61d8123ea980", "kind": "write", "source": "data-reporting", "arm": "self", "repeat": "1"}
+{"seat": "8e2f8fc2f5fc", "kind": "write", "source": "data-reporting", "arm": "v1", "repeat": "1"}
+{"seat": "4d61ea895879", "kind": "write", "source": "data-reporting", "arm": "v2", "repeat": "1"}
