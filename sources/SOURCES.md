@@ -1,14 +1,16 @@
 # Sources
 
-Every case names one source here. The first table says what each source is and what it gives. The second lets a later reader fetch the same file and confirm it is the one that was read: `sha256sum` of the fetched file must equal the hash.
+Every case names one source here. The first table says what work the agent did in each study, what was added, and how the result was scored. The second lets a later reader fetch the same file and confirm it is the one that was read: `sha256sum` of the fetched file must equal the hash.
 
-## What each source provides
+## What the agent did in each study
 
-| Case | Study | Kind of case | Data it provides |
-|---|---|---|---|
-| R001 | SkillCenter, Section 4: downstream evaluation | Trial of retrieved skills with a placebo arm and a positive control | Pass rates and paired net changes per solver and arm (Tables 16, 17). Two analysis scripts named as released; task pool and run logs not stated |
-| R002 | Evaluating AGENTS.md (ETH Zurich, LogicStar.ai) | Trial of repository context files: none, model-generated, developer-written | Success rates with standard errors per model and setting, steps and cost (Tables 2, 5). No location for data or logs stated |
-| R003 | Do Context Files Help Coding Agents? A Two-Agent Ablation (Khatri) | Ablation of how a context file is delivered: none, always in prompt, on demand | Pass counts per agent and strategy (Tables 1, 4). Run-level SQLite databases and code in a public repository |
+| Case | Study | Work the agent did | What was added | How it was scored |
+|---|---|---|---|---|
+| R001 | SkillCenter, Section 4: downstream evaluation | Solve short algorithmic and data-processing tasks in one shot: SQL, parsing, encoding, graphs, file transforms (about 2,000 tasks, 51 domains) | Skills retrieved from a library, a placebo, or one hand-picked skill | A verify script checks a hidden reference: exact pass or fail |
+| R002 | Evaluating AGENTS.md (ETH Zurich, LogicStar.ai) | Write a code patch in a real Python repository to resolve an issue or implement a merged pull request (300 + 138 tasks) | A repository context file, model-generated or developer-written | The task's test suite: every test passes or the run fails |
+| R003 | Do Context Files Help Coding Agents? A Two-Agent Ablation (Khatri) | Write a code patch in a real Python repository to implement a merged pull request (17 tasks, 3 repositories) | The repository's AGENTS.md, always in the prompt or as wiki files read on demand | The pull request's own tests, hidden from the agent: all pass or the run fails |
+
+All three measure code or exact-answer work with a mechanical scorer. None measures writing, summarising, reviewing or any work that needs a judge.
 
 ## How to validate each source
 
