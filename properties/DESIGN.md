@@ -12,7 +12,7 @@ It exists so that a check written once is found and reused, by a person or by a 
 
 ## How "good" is defined here
 
-Each property below is anchored by frameworks known for it. The casebook in [redesigns/](../redesigns/README.md) holds, for each property, exemplars and an alternative that shows the opposite. An alternative is a contrast; it may be a sound design that made a different trade. The rubric used to score a framework, ours included, comes from what separates the two sides.
+Each property below is anchored by frameworks known for it. Each property is a type in the library, such as `Framework.composability`, with parts. The casebook in [exemplars/](../exemplars/README.md) holds instances of it: real frameworks that pass and real frameworks that fail, each verdict with located evidence. A framework that fails one property may be a sound design that made a different trade. Redesigns explained by their own authors, in [redesigns/](../redesigns/README.md), are a second source of such instances. The rubric used to score a framework, ours included, comes from what separates the two sides.
 
 The exemplars named here come from general knowledge. Each becomes a claim only when the casebook locates it in a source.
 
@@ -22,11 +22,17 @@ The exemplars named here come from general knowledge. Each becomes a claim only 
 
 Combining two checks gives a check, which can be combined again.
 
+It has three parts, and all three must hold:
+
+- **Closure.** Combining two parts gives a thing of the same kind, which can be combined again.
+- **Shared type.** Every part has the same interface, so any part fits any other.
+- **Independence.** A part behaves the same wherever it is placed; it knows nothing of its neighbours.
+
 **Why.** Skills are built from parts. If the result of combining parts is a different kind of thing, composition stops after one step and every larger skill is written by hand.
 
 **Known for it.** Rx and LINQ: one central type, and operators that take it and return it, so calls chain. Unix pipes. Parser combinators.
 
-**Where we stand.** We lack it. A skill is a list of properties and is not itself a property. There are no combinators: no "all of", "any of", "for each", "this, then that". The script-then-reader split is a two-stage pipeline that the schema does not express.
+**Where we stand.** We lack it: closure fails, shared type fails, independence passes ([the check on ourselves](../exemplars/composability/placebo-property-framework.json)). A skill is a list of properties and is not itself a property. There are no combinators: no "all of", "any of", "for each", "this, then that". The script-then-reader split is a two-stage pipeline that the schema does not express.
 
 ### 2. Evidence-carrying results
 

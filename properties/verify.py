@@ -124,8 +124,15 @@ def resolve(x):
 bad = 0
 for f in sys.argv[1:]:
     data = json.loads(pathlib.Path(f).read_text())
-    if isinstance(data, dict) and "exemplar" in data:    # a contrast case
-        data = data["exemplar"]["shows"] + data["alternative"]["shows"]
+    if isinstance(data, dict) and "parts" in data:       # a Framework.* check with findings per part
+        verdicts = {k: v["verdict"] for k, v in data["parts"].items()}
+        for k, v in data["parts"].items():
+            if v["verdict"] != "unknown" and not v["shows"]:
+                print(f"[UNRESOLVED] {k}: verdict '{v['verdict']}' has no evidence"); bad += 1
+        whole = "fail" if "fail" in verdicts.values() else "unknown" if "unknown" in verdicts.values() else "pass"
+        print(f"== {data['property']} for {data['subject']['name']}: {whole}  " +
+              ", ".join(f"{k} {v}" for k, v in verdicts.items()))
+        data = [e for v in data["parts"].values() for e in v["shows"]]
     if isinstance(data, dict) and "before" in data:      # a redesign case
         data = ([{"claim": f"before: {data['before']['label']}", "at": data["before"]["at"]},
                  {"claim": f"after: {data['after']['label']}", "at": data["after"]["at"]}] + data["reasons"])

@@ -95,19 +95,26 @@
 	at:    #CodeAt | #WebAt              // where the version can be read; the code itself is not copied here
 }
 
-// ---- Contrast: an exemplar of a design property, and an alternative that shows the opposite ----
-// The alternative is a contrast, not a verdict of bad design. It may come from a different project.
+// ---- Framework: design properties of a framework, judged with located evidence ----
+// A case in the casebook is an instance of one of these with its verdicts. A framework that passes
+// and one that fails are two instances of the same type.
 
-#Contrast: {
-	name:     =~"^[a-z][a-z0-9-]*$"
-	property: =~"^[a-z][a-z -]*$"        // a property named in properties/DESIGN.md
-	exemplar:    #Side
-	alternative: #Side
-	difference: string & !=""            // what the exemplar has that the alternative lacks, in one line
-	held_out:   bool
+// Framework.composability: combining parts gives a part. It holds when all three of its parts hold.
+#FrameworkComposability: {
+	property: "framework.composability"
+	subject: {
+		name:      string & !=""
+		relation?: "same purpose" | "framework" | "language or spec"
+	}
+	parts: {
+		closure:      #Finding // combining two parts gives a thing of the same kind, which can be combined again
+		shared_type:  #Finding // every part has the same interface, so any part fits any other
+		independence: #Finding // a part behaves the same wherever it is placed; it knows nothing of its neighbours
+	}
+	held_out: bool
 }
 
-#Side: {
-	label: string & !=""
-	shows: [#Evidence, ...#Evidence]     // located facts that show this side has, or lacks, the property
+#Finding: {
+	verdict: "pass" | "fail" | "unknown"
+	shows: [...#Evidence] // located facts behind the verdict; required unless the verdict is unknown
 }
