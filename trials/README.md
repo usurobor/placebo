@@ -5,7 +5,7 @@ Trials this project runs on its own skills, in order. A trial has a plan and pre
 | Order | Trial | The question | State |
 |---|---|---|---|
 | 1 | Checklist audit | Does a reader with the case checklist find more unsupported claims in an unseen paper, at an acceptable cost in false alarms? | Plan not yet written |
-| 2 | [Property framework](property-framework/PLAN.md) | Does guidance built on shared, checkable properties produce better skills than what a model writes unaided, and does a from-scratch rewrite beat our first version? | Planned; predictions committed 14 Dec 2026 |
+| 2 | [Property framework](property-framework/PLAN.md) | Does guidance built on shared, checkable properties produce better skills than what a model writes unaided, and does a from-scratch rewrite beat our first version? | Pilot scheduled for the night of 13 to 14 Dec 2026 ([how it runs](property-framework/RUN.md)); predictions committed 14 Dec 2026 |
 
 ## Rules for every trial
 

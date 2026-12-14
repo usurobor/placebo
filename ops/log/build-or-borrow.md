@@ -83,6 +83,7 @@ Written on 14 Dec 2026 without first reading the maintainer's own earlier work. 
 
 | Component | What it does | Size |
 |---|---|---|
+| `trials/score.py` | Scores reported line numbers against a seeding key | 45 lines |
 | `ops/properties_report.py` | Counts skills, properties, shared uses, near-duplicate statements and reader-only checks | 45 lines |
 
 ### Unchecked
