@@ -75,8 +75,8 @@ jobs:
         run: cue vet -c -d '#Property' skills/skill.cue skills/properties/*.json
       - name: Library instances match their types
         run: |
-          cue vet -c -d '#Evidence' properties/library.cue properties/examples/evidence-*.json
-          cue vet -c -d '#GitRepoCheck' properties/library.cue properties/examples/git-repo-*.json
+          cue vet -c -d '#EvidenceList' properties/library.cue properties/examples/evidence-*.json
+          cue vet -c -d '#GitRepoCheckList' properties/library.cue properties/examples/git-repo-*.json
       - name: Evidence resolves
         run: |
           sudo apt-get install -y -q poppler-utils > /dev/null

@@ -2,12 +2,15 @@
 // A property here is a type. An instance of it is data that a script can resolve
 // and a reader can then judge.
 //
-// Validate instances:  cue vet -c -d '#Evidence' properties/library.cue properties/examples/evidence-*.json
-//                      cue vet -c -d '#GitRepoCheck' properties/library.cue properties/examples/git-repo-*.json
+// A file holds a list of instances.
+// Validate:  cue vet -c -d '#EvidenceList' properties/library.cue properties/examples/evidence-*.json
+//            cue vet -c -d '#GitRepoCheckList' properties/library.cue properties/examples/git-repo-*.json
 
 // ---- Evidence: a claim and where a reader can see it hold ----------------
 // Script: resolve the locator and return the exact text found there.
 // Reader: does that text support the claim?
+
+#EvidenceList: [...#Evidence]
 
 #Evidence: {
 	claim: string & !=""
@@ -52,6 +55,8 @@
 }
 
 // ---- GitRepo: facts about a repository, checked by script alone ----------
+
+#GitRepoCheckList: [...#GitRepoCheck]
 
 #GitRepoCheck: #GitRepoAlive | #GitRepoLicensed
 
