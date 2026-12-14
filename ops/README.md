@@ -2,13 +2,15 @@
 
 The casebook maintains itself on a schedule. Each job follows one runbook in this folder. The runbook is the authority; whatever triggers the job only says "follow this file".
 
-| Loop | Kind | When (Moscow time) | What runs | Output |
+| Loop | Kind | When (US Eastern) | What runs | Output |
 |---|---|---|---|---|
-| Check | script | every push, and daily 09:10 | [check.py](check.py) | pass or fail on the commit |
-| Report | script | daily 09:10 | [report.py](report.py) | the mechanical part of `reviews/YYYY-MM-DD.md` |
-| Harvest | model | daily 05:23 | [HARVEST.md](HARVEST.md) | at most one new case, and decision-log rows |
-| Daily review | model | daily 09:41 | [REVIEW-DAILY.md](REVIEW-DAILY.md) | spot checks and judgment added to the day's review |
-| Weekly review | model | Sundays 11:07 | [REVIEW-WEEKLY.md](REVIEW-WEEKLY.md) | `reviews/week-YYYY-MM-DD.md` |
+| Check | script | every push, and daily 01:10 | [check.py](check.py) | pass or fail on the commit |
+| Report | script | daily 01:10 | [report.py](report.py) | the mechanical part of `reviews/YYYY-MM-DD.md` |
+| Harvest | model | daily 21:23 | [HARVEST.md](HARVEST.md) | at most one new case, and decision-log rows |
+| Daily review | model | daily 01:41 | [REVIEW-DAILY.md](REVIEW-DAILY.md) | spot checks and judgment added to the day's review |
+| Weekly review | model | Sundays 03:07 | [REVIEW-WEEKLY.md](REVIEW-WEEKLY.md) | `reviews/week-YYYY-MM-DD.md` |
+
+Times are Eastern Standard Time. GitHub schedules run on UTC, so the workflow's loops fire one hour later by the clock during daylight saving time.
 
 One workflow, [loops.yml](../.github/workflows/loops.yml), dispatches every loop on its schedule or by hand (Actions, loops, Run workflow); [loops.tsv](loops.tsv) lists them. Script loops always run inside it. Model loops run inside it through the Claude Code GitHub Action once the repository has the secret `CLAUDE_CODE_OAUTH_TOKEN`. Until then the workflow skips them with a notice, and scheduled Claude sessions run the same runbooks.
 

@@ -4,10 +4,10 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "23 2 * * *"   # 05:23 Moscow: harvest
-    - cron: "10 6 * * *"   # 09:10 Moscow: check, then the mechanical report
-    - cron: "41 6 * * *"   # 09:41 Moscow: daily review
-    - cron: "7 8 * * 0"    # 11:07 Moscow, Sundays: weekly review
+    - cron: "23 2 * * *"   # 21:23 ET: harvest
+    - cron: "10 6 * * *"   # 01:10 ET: check, then the mechanical report
+    - cron: "41 6 * * *"   # 01:41 ET: daily review
+    - cron: "7 8 * * 0"    # 03:07 ET, Sundays: weekly review
   workflow_dispatch:
     inputs:
       loop:
