@@ -90,7 +90,13 @@ def web(at):
             continue
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "placebo-evidence"})
-            raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+            for attempt in (1, 2, 3):                      # a site refusing once is not a lost source
+                try:
+                    raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace"); break
+                except Exception:
+                    if attempt == 3:
+                        raise
+                    import time; time.sleep(10 * attempt)
         except Exception as e:
             why.append(f"{label} could not be fetched ({type(e).__name__})"); continue
         t = Text(); t.feed(raw)
