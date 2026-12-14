@@ -58,6 +58,17 @@ Lessons:
 
 **Candidate: [Research Intelligence System](https://mahdims.github.io/blog/research-intelligence-system.html)**: not opened. From its author's description it uses the same two search strategies as `pull.py` (keyword search and citation crawling from seed papers) inside a larger pipeline for trends and briefings. All six gates are `unknown` until the repository is read. This is the first candidate for the next weekly simplifier.
 
+### Skill schema and shared properties (`skills/skill.cue`, 40 lines)
+
+Written on 14 Dec 2026 without first reading the maintainer's own earlier work. That broke this file's rule. Read afterwards, from a clone of `usurobor/tsc` at commit `5a946a3` (12 Nov 2026):
+
+| What exists there | Where | For us |
+|---|---|---|
+| A CUE schema for a skill's header: name, description, governing question, triggers, scope, class, inputs, outputs | [schemas/skill.cue, lines 18-43](https://github.com/usurobor/tsc/blob/5a946a3/schemas/skill.cue#L18-L43) | queued. Ours describes a skill's body as properties; this describes its header. They fit together. Take its header fields when a skill first moves between repositories |
+| Steps typed as mechanical or as a model judgment, each naming its inputs, output and evidence | [research/cm-language/LANGUAGE.md, lines 127-137](https://github.com/usurobor/tsc/blob/5a946a3/research/cm-language/LANGUAGE.md#L127-L137) | adopted already, arrived at separately: each check here is `by: script` or `by: reader` |
+| A compiler from a small language to JSON, with CUE validating the JSON | [research/cm-language/LANGUAGE.md, lines 3-6](https://github.com/usurobor/tsc/blob/5a946a3/research/cm-language/LANGUAGE.md#L3-L6) | declined for now. Our properties are written as JSON directly, so there is nothing to compile. Reopen when plain data cannot express something three real skills need |
+| The property library is listed as a later stage, after the language and toolchain | [docs/product/ADOPTION.md, line 196](https://github.com/usurobor/tsc/blob/5a946a3/docs/product/ADOPTION.md#L196) | adopted as its opposite: properties first, taken from real work; a language only if the properties demand one |
+
 ### Borrowed
 
 | Component | Uses | Since |
