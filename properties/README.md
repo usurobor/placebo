@@ -79,3 +79,10 @@ prints the exact lines found at each locator, or says the locator does not resol
 3. **Script first.** Whatever a script can settle, it settles. The reader gets the smallest text that still needs judgment.
 4. **A check's verdict is data.** `GitRepo.alive` failing is a result. Only "could not run" is an error.
 5. **Borrow the format where one exists.** A GitHub permalink carries the same four parameters as `Evidence.code`.
+
+## What makes a good one
+
+The schema checks shape. Two properties check quality, one per form, and their part names follow requirements engineering (ISO/IEC/IEEE 29148, characteristics of individual requirements and of a set), where a property is called a requirement:
+
+- `atom.sound`: `singular`, `verifiable`, `necessary`, `exemplified`. The last has no counterpart in the standard.
+- `compound.sound`: `relevant`, `distinct`, `complete`.

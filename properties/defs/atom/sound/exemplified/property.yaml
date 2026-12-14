@@ -1,0 +1,5 @@
+statement: It has at least one passing and one failing case
+why: A case settles what the words leave open, and a property with no failing case has never been shown to exclude
+  anything.
+by: script
+script: properties/casebook.py
