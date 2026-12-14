@@ -9,12 +9,13 @@ on:
     - cron: "10 6 * * *"   # 01:10 ET: check, then the mechanical report
     - cron: "41 6 * * *"   # 01:41 ET: daily review
     - cron: "7 8 * * 0"    # 03:07 ET, Sundays: weekly review
+    - cron: "17 3 * * 4"   # 22:17 ET, Wednesdays: properties
   workflow_dispatch:
     inputs:
       loop:
         description: "Loop to run (see ops/loops.tsv)"
         type: choice
-        options: [check, pull, report, harvest, review-daily, review-weekly]
+        options: [check, pull, report, harvest, review-daily, review-weekly, properties]
         default: check
 permissions:
   contents: write
@@ -43,12 +44,14 @@ jobs:
             "schedule:10 6 * * *") loop=report ;;
             "schedule:41 6 * * *") loop=review-daily ;;
             "schedule:7 8 * * 0")  loop=review-weekly ;;
+            "schedule:17 3 * * 4") loop=properties ;;
             *)                    loop="${{ inputs.loop }}" ;;
           esac
           case "$loop" in
             harvest)       echo "runbook=ops/HARVEST.md" >> "$GITHUB_OUTPUT" ;;
             review-daily)  echo "runbook=ops/REVIEW-DAILY.md" >> "$GITHUB_OUTPUT" ;;
             review-weekly) echo "runbook=ops/REVIEW-WEEKLY.md" >> "$GITHUB_OUTPUT" ;;
+            properties)    echo "runbook=ops/PROPERTIES.md" >> "$GITHUB_OUTPUT" ;;
           esac
           echo "loop=$loop" >> "$GITHUB_OUTPUT"
       # These three steps show which model credentials the repository can see: success = present, skipped = absent.

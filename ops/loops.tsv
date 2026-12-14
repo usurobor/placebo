@@ -5,3 +5,4 @@ report	script	daily	python3 ops/report.py, committed to reviews/
 harvest	model	daily	ops/HARVEST.md
 review-daily	model	daily	ops/REVIEW-DAILY.md
 review-weekly	model	Sundays	ops/REVIEW-WEEKLY.md
+properties	model	Wednesdays	ops/PROPERTIES.md

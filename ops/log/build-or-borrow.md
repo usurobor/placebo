@@ -15,6 +15,8 @@ Write the component's requirements first, one line each, before looking at any p
 | G5 Alive and licensed | A commit in the last 12 months, and a licence that allows our use | The commit list and the licence file |
 | G6 Runs here | One command on a GitHub runner produces the output we need from our own input | The command and its output |
 
+A component under 50 lines with no dependency needs no search; it is recorded as `small`.
+
 **Adopt as is** when all six pass. Otherwise the verdict is `build`, and the row names each gate that failed with its evidence. A gate that could not be checked is recorded as `unknown`, never as a pass.
 
 ## Lessons
@@ -76,6 +78,12 @@ Written on 14 Dec 2026 without first reading the maintainer's own earlier work. 
 | Skill schema | the `cue` binary | 14 Dec 2026 |
 | Model loops in Actions | the Claude Code GitHub Action | 14 Dec 2026 |
 | Trial runner (planned) | Inspect | 11 Dec 2026 |
+
+### Small
+
+| Component | What it does | Size |
+|---|---|---|
+| `ops/properties_report.py` | Counts skills, properties, shared uses, near-duplicate statements and reader-only checks | 45 lines |
 
 ### Unchecked
 

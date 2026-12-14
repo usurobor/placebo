@@ -10,6 +10,7 @@ The casebook maintains itself on a schedule. Each job follows one runbook in thi
 | Harvest | model | daily 21:23 | [HARVEST.md](HARVEST.md) | a verdict on every new item, and at most one new case |
 | Daily review | model | daily 01:41 | [REVIEW-DAILY.md](REVIEW-DAILY.md) | spot checks and judgment added to the day's review |
 | Weekly review | model | Sundays 03:07 | [REVIEW-WEEKLY.md](REVIEW-WEEKLY.md) | `reviews/week-YYYY-MM-DD.md` |
+| Properties | model | Wednesdays 22:17 | [PROPERTIES.md](PROPERTIES.md) | one text converted, one decomposition fix, schema changes only on evidence |
 
 Times are Eastern Standard Time. GitHub schedules run on UTC, so the workflow's loops fire one hour later by the clock during daylight saving time.
 

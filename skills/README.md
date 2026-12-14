@@ -12,6 +12,7 @@ A skill is tested when it has a task, a scorer and four arms (none, placebo, sel
 | Harvest runbook | [ops/HARVEST.md](../ops/HARVEST.md) | harvest loop | A run following it produces a case that survives the independent check with fewer errors of substance | Errors of substance per case found by the checker and by the daily spot check | No |
 | Daily review runbook | [ops/REVIEW-DAILY.md](../ops/REVIEW-DAILY.md) | daily review loop | The review catches real problems in the day's commits | Seeded faults in a copy of the repository: caught or missed | No |
 | Weekly review runbook | [ops/REVIEW-WEEKLY.md](../ops/REVIEW-WEEKLY.md) | weekly review loop | The review's recommendations improve yield or cut cost the following week | Before and after: cost per accepted case, steps moved to scripts | No |
+| Properties runbook | [ops/PROPERTIES.md](../ops/PROPERTIES.md) | properties loop | Skills kept by it have fewer duplicate and uncheckable properties | The report's counts over time: near-duplicates, reader-only checks, schema lines | No |
 | Design check | [ops/DESIGN-CHECK.md](../ops/DESIGN-CHECK.md) | anyone writing or changing a loop | A loop designed with it uses a model in fewer steps | Count of model steps in designs for the same task, judged for correctness | No |
 | `write` | the maintainer's writing skill, kept outside this repository | all prose written here | Text written with it is understood on the first read | Readers answer questions from the text; fewer errors, less time | No |
 
