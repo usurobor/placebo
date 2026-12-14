@@ -152,7 +152,7 @@ jobs:
         run: |
           status=0
           for c in $(git log --format=%H 1a285e0..HEAD -- '*.cue'); do
-            if [ -z "$(git log -1 --format='%(trailers:key=Schema-Agreed,valueonly)' "$c")" ]; then
+            if ! git log -1 --format=%B "$c" | grep -q '^Schema-Agreed: '; then
               echo "::error title=schema::commit ${c:0:7} changes a .cue file without a Schema-Agreed trailer"; status=1
             fi
           done
