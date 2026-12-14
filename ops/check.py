@@ -55,6 +55,20 @@ for rb in sorted((root / "ops").glob("*.md")):
             fails.append(f"ops/{rb.name}: step '{step}' has kind '{kind}'")
         if kind == "model" and len(why.strip()) < 10:
             fails.append(f"ops/{rb.name}: model step '{step}' gives no reason")
+# A skill is a list of properties; each has a reason, a way to verify it, a miss and a fix.
+for sk in sorted((root / "skills").glob("*.md")):
+    if sk.name == "README.md":
+        continue
+    blocks = sk.read_text().split("\n### ")[1:]
+    if not blocks:
+        fails.append(f"skills/{sk.name}: no properties")
+    for b in blocks:
+        title = b.splitlines()[0]
+        for mark in ("**Why.**", "**Verify.**", "\u274c", "\u2705"):
+            if mark not in b:
+                fails.append(f"skills/{sk.name}: property '{title}' lacks {mark}")
+    if f"({sk.name})" not in (root / "skills" / "README.md").read_text():
+        fails.append(f"skills/{sk.name}: not listed in skills/README.md")
 # Every instruction text a model follows is listed in the skills registry.
 registry = (root / "skills" / "README.md").read_text()
 for rb in sorted((root / "ops").glob("*.md")):
