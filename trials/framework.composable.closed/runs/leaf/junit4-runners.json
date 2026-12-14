@@ -1,0 +1,5 @@
+{
+  "verdict": "unknown",
+  "mechanism": "Suite runner combines test classes, but page never says a suite can nest in another",
+  "quote": "suites in JUnit 4 are built using RunWith, and a custom runner named Suite:"
+}

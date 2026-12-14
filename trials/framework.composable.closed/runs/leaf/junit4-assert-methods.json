@@ -1,0 +1,5 @@
+{
+  "verdict": "fail",
+  "mechanism": "no combining operation; assertions are static-only, not composable",
+  "quote": "Protect constructor since it is a static only class."
+}

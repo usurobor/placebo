@@ -1,0 +1,5 @@
+{
+  "verdict": "unknown",
+  "mechanism": "page never defines combining; most methods return void",
+  "quote": "If it does, the exception object is returned."
+}

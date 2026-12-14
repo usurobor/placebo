@@ -1,0 +1,5 @@
+{
+  "verdict": "pass",
+  "mechanism": "allOf, anyOf and not return matchers, same kind as parts",
+  "quote": "Creates a matcher that matches if the examined object matches"
+}

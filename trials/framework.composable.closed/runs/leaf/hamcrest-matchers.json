@@ -1,0 +1,5 @@
+{
+  "verdict": "pass",
+  "mechanism": "allOf and not take and return Matcher<T>",
+  "quote": "Creates a matcher that wraps an existing matcher"
+}

@@ -1,0 +1,5 @@
+{
+  "verdict": "unknown",
+  "mechanism": "page names combination operators but never states their return type",
+  "quote": "Methods that return a sequence defer the query execution and return an enumerable object."
+}

@@ -1,0 +1,5 @@
+{
+  "verdict": "pass",
+  "mechanism": "then() returns a new Promise, same kind as the original, chainable",
+  "quote": "Returns a new `Promise` immediately."
+}

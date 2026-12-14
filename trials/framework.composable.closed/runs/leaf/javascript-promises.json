@@ -1,0 +1,5 @@
+{
+  "verdict": "pass",
+  "mechanism": "then() returns a new Promise, so results chain",
+  "quote": "immediately returns another `Promise` object, allowing you to chain calls"
+}

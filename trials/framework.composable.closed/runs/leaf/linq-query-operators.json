@@ -1,0 +1,5 @@
+{
+  "verdict": "pass",
+  "mechanism": "sequence operators take and return sequences, so they chain",
+  "quote": "Calls to query methods can be chained together in one query"
+}

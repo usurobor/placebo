@@ -1,0 +1,5 @@
+{
+  "verdict": "unknown",
+  "mechanism": "page covers promise chaining, not callback-passing style",
+  "quote": "Here's the magic: the `then()` function returns a **new promise**, different from the original:"
+}

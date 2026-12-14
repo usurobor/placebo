@@ -1,0 +1,5 @@
+{
+  "verdict": "unknown",
+  "mechanism": "page is silent on combining runners; no composition rule",
+  "quote": "must have a constructor that takes a single Class to run"
+}

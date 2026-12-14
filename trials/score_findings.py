@@ -16,6 +16,7 @@ d = pathlib.Path(sys.argv[1])
 trial = json.loads((d / "trial.json").read_text())
 pages = {}
 def on_page(url, quote):
+    quote = quote.replace("`", "").replace("*", "")   # readers see the page rendered as markdown; its marks are not page text
     if not quote or len(quote.split()) < 3:
         return False
     key = (url, quote)

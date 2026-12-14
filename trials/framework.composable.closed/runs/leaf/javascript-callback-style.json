@@ -1,0 +1,5 @@
+{
+  "verdict": "pass",
+  "mechanism": "then() takes a promise and returns a new promise",
+  "quote": "Here's the magic: the `then()` function returns a **new promise**, different from the original:"
+}
