@@ -95,9 +95,10 @@ jobs:
         if: steps.pick.outputs.loop == 'report'
         run: |
           python3 ops/report.py
+          python3 ops/metrics.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reviews
+          git add reviews ops/log/metrics.csv
           git diff --cached --quiet || { git commit -q -m "review: mechanical report"; git push -q; }
       - name: Model loop skipped
         if: steps.pick.outputs.runbook != '' && env.HAS_MODEL != 'true'

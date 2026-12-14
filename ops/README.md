@@ -29,6 +29,8 @@ The loops feed one another. Each turn of the cycle has the same four parts: pred
 | 3. Revise properties | The library and the skills built from it | The properties report, and which properties trials showed to matter |
 | 4. Revise the framework | The schemas and the guidance for writing properties | A real skill or property that could not be expressed |
 
+The cycle is judged by its trend. [metrics.py](metrics.py) appends one row a day to [log/metrics.csv](log/metrics.csv): cases, untriaged items, steps by script and by model, checks by script and by reader, trials reported, the queue's size and oldest item. A process that is improving shows it there; one that is only busy shows commits and nothing else moving.
+
 Steps can run in parallel. Three rules keep parallel change from becoming drift:
 
 1. **Every change answers a signal from outside the thing changed.** A loop never grades its own output. No signal, no change.
