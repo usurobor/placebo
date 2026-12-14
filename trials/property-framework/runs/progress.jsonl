@@ -1,1 +1,2 @@
 {"ts": "2026-12-14T02:02:07Z", "step": "sources", "status": "start", "note": "fetching candidate pages through the fetch-sources workflow"}
+{"ts": "2026-12-14T02:04:34Z", "step": "sources", "status": "ok", "note": "writing: digital.gov Short and simple (public domain, 447 words, 6 rules); code-review: Google eng-practices excerpt (CC BY 3.0, 474 words, 10 rules); data-reporting: ONS Writing numbers excerpt (OGL v3.0, 481 words, 19 rules); fetched by the fetch-sources workflow, hashes in each source.md"}
