@@ -2,6 +2,7 @@
 
 Answer these before writing or changing a loop. Put the step table in the runbook itself.
 
+0. **Borrow first.** Search for existing projects that do this. If using one is simpler than building, use it. Record what you looked at and the verdict in [log/build-or-borrow.md](log/build-or-borrow.md) before writing any code.
 1. **Steps.** List them. For each: its input, its output, and whether it needs a model.
 2. **Why a model.** For each model step, one line on why a script cannot do it. "It lists, fetches, counts, compares or formats" is a script.
 3. **Split.** Can a model step be cut into a script part that gathers and a smaller model part that judges?

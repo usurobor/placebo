@@ -63,6 +63,11 @@ if subprocess.run([sys.executable, "ops/render_skills.py", "--check"], cwd=root)
 for sk in sorted((root / "skills").glob("*.json")):
     if f"({sk.stem}.md)" not in (root / "skills" / "README.md").read_text():
         fails.append(f"skills/{sk.name}: not listed in skills/README.md")
+# Every script we wrote has a build-or-borrow row.
+borrow = (root / "ops" / "log" / "build-or-borrow.md").read_text()
+for py in sorted((root / "ops").glob("*.py")):
+    if py.name not in ("render_skills.py",) and f"`ops/{py.name}`" not in borrow:
+        fails.append(f"ops/{py.name}: no row in ops/log/build-or-borrow.md")
 # Every instruction text a model follows is listed in the skills registry.
 registry = (root / "skills" / "README.md").read_text()
 for rb in sorted((root / "ops").glob("*.md")):

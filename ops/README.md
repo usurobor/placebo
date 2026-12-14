@@ -33,6 +33,7 @@ A step belongs in a script whenever a script can do it. The model loops do only 
 3. **Ask the maintainer only for what the job cannot do.** Each ask goes in [QUEUE.md](../QUEUE.md) as one line that takes under two minutes, with a default the job follows if no answer comes.
 4. **Stay inside this repository.** No messages, posts, pull requests or changes anywhere else.
 5. **Stop on a failed check.** Fix it or revert the commit that caused it before any new work.
+10. **Borrow before building.** Before implementing anything, search for existing projects; if using one is simpler, use it. Every component built here has a row in [log/build-or-borrow.md](log/build-or-borrow.md), and the weekly review repeats the search.
 7. **A loop passes the [design check](DESIGN-CHECK.md) before it is committed.** Each runbook carries its steps by kind, and each model step says why a script cannot do it. `check.py` enforces the table.
 8. **Every instruction text is a skill** and is listed in [skills/README.md](../skills/README.md), to be tested with this project's own method.
 9. **Scripts use the Python standard library only.** A dependency is a queue item for the maintainer. The one accepted dependency is the `cue` binary, pinned in the workflow, for the skill schema.
