@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Compile one reader leaf into the one file a runner takes. No model involved.
+"""Compile one reader atom into the one file a runner takes. No model involved.
 
-  compile.py framework.composable.closed            ->  trials/<leaf>/promptfooconfig.yaml
-  compile.py framework.composable.closed --pages    also fetches each test's page into trials/<leaf>/pages/
+  compile.py framework.composable.closed            ->  trials/<atom>/promptfooconfig.yaml
+  compile.py framework.composable.closed --pages    also fetches each test's page into trials/<atom>/pages/
 
 The output is a Promptfoo config: the arms as prompts, the tests/ directory as tests, each with its expected verdict.
 Every word a model sees comes from the templates below, the property's own files, or the fetched page.
@@ -19,7 +19,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 name = sys.argv[1]
 home = load.DEFS / name.replace(".", "/")           # the name is the path
 leaf = yaml.safe_load((home / "property.yaml").read_text())
-assert leaf.get("by") == "reader", "only a reader leaf compiles into a trial"
+assert leaf.get("by") == "reader", "only a reader atom compiles into a trial"
 
 def cases(d, kind):
     return [(p.stem, yaml.safe_load(p.read_text())) for p in sorted((d / kind).glob("*.yaml"))]
@@ -30,7 +30,7 @@ def teaching(prop, d):
               for _, c in cases(d, "cases")]
     return "\n".join(lines) + "\n"
 
-donor = next(d for d in sorted(home.parent.iterdir())      # the placebo's content: the first sibling leaf with cases
+donor = next(d for d in sorted(home.parent.iterdir())      # the placebo's content: the first sibling atom with cases
              if d != home and (d / "cases").is_dir() and any((d / "cases").iterdir()))
 
 TASK = ("Subject: {{subject}}\nOne page of its documentation:\n<page>\n{{page}}\n</page>\n"

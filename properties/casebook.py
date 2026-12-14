@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The casebook of each leaf property, read from the cases/ directory beside each property. No model involved.
+"""The casebook of each atom property, read from the cases/ directory beside each property. No model involved.
 
-A leaf's casebook is every finding about it on a known, quotable subject: ones that pass and ones that fail.
-Each leaf has cases/, shown to a model to teach the property, and tests/, never shown and used to score a run.
-Target per leaf: 3 passes and 3 fails in cases/, and 5 passes and 5 fails in tests/.
+An atom's casebook is every finding about it on a known, quotable subject: ones that pass and ones that fail.
+Each atom has cases/, shown to a model to teach the property, and tests/, never shown and used to score a run.
+Target per atom: 3 passes and 3 fails in cases/, and 5 passes and 5 fails in tests/.
 
 Two things are listed and never counted: this project's own framework, which is the subject under test,
 and changes in this repository's own history, which are our decisions.
@@ -43,7 +43,7 @@ for p in sorted((root / "assessments").glob("*.yaml")):
     for f in a["findings"]:
         own.setdefault(f["property"], []).append(f"under test: {a['subject']['name']} -> {f['verdict']}")
 # Lessons live in the history: a commit that changes a case says why in a line
-#   Lesson: <leaf> | <subject> | <added, edited, deleted, agreed, disagreed> | <why>
+#   Lesson: <atom> | <subject> | <added, edited, deleted, agreed, disagreed> | <why>
 lessons = {}
 for line in subprocess.run(["git", "log", "--format=%h %as%n%B"], cwd=root, capture_output=True, text=True).stdout.splitlines():
     if line.startswith("Lesson: "):
@@ -68,5 +68,5 @@ for name in sorted(cases):
         print(f"    (not counted) {line}")
     for line in lessons.get(name, []):
         print(f"    lesson: {line}")
-print(f"{short} of {len(cases)} leaves are short of a full casebook")
+print(f"{short} of {len(cases)} atoms are short of a full casebook")
 sys.exit(1 if load.problems(defs) else 0)

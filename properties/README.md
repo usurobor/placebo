@@ -1,6 +1,6 @@
 # Property library
 
-The design goals of this framework, and what it deliberately leaves aside, are in [DESIGN.md](DESIGN.md).
+The design goals of this framework, and what it deliberately atoms aside, are in [DESIGN.md](DESIGN.md).
 
 Properties used across skills, written once, each with typed parameters, a script that resolves it, and a question for a reader where judgment is needed.
 
@@ -31,7 +31,7 @@ The record is the receipt. It must stay readable after its source is gone.
 - **The quote carries the fact where a short quote can.** It stays under 15 words, out of respect for the source's copyright. Where the fact needs more, the claim states it in our words and the quote marks the place.
 - **Pinned sources lose nothing.** A commit hash or a file hash identifies the exact text for as long as any copy exists.
 
-## Leaves and composites
+## Atoms and compounds
 
 A property is a directory under [defs/](defs/), and its name is its path, and the file does not repeat it: `framework.composable.closed` lives in `defs/framework/composable/closed/`. The layout is fixed:
 
@@ -39,18 +39,18 @@ A property is a directory under [defs/](defs/), and its name is its path, and th
     cases/<subject>.yaml   subjects that pass or fail it, each with its quoted receipt; shown to a model to teach the property
     tests/<subject>.yaml   the same type; never shown, and what a run is scored on
 
-Files are YAML, checked against the types in `library.cue`: `#Property` for the definition and `#Case` for a case, which holds the subject, the verdict, how it passes or fails, and one `#Receipt` (the quoted words and who said them, then where to verify them). Why a case was added, edited or deleted is in the history: the commit carries a line `Lesson: <leaf> | <subject> | <action> | <why>`, and `casebook.py` prints those lines under the property.
+Files are YAML, checked against the types in `library.cue`: `#Property` for the definition and `#Case` for a case, which holds the subject, the verdict, how it passes or fails, and one `#Receipt` (the quoted words and who said them, then where to verify them). Why a case was added, edited or deleted is in the history: the commit carries a line `Lesson: <atom> | <subject> | <action> | <why>`, and `casebook.py` prints those lines under the property.
 
 The directory serves two readers. A **generator** takes the statement, the reason and the cases, and makes something that has the property. A **verifier** takes the statement and a subject and returns a finding; it is scored on the tests. `compile.py <name>` renders both prompts into one trial file.
 
 The definition is one type with two forms:
 
-- a **leaf** has a name, a statement, a reason, and who settles it: a reader or a named script. The statement is the whole property and the only thing a reader is asked; `compile.py` puts it in one fixed template and the answer is one finding (verdict, mechanism, quote). A statement too loose to judge by is fixed in the statement. Passing and failing examples live in the casebook;
-- a **composite** is settled by its parts, which are the properties in the directories beneath it: it holds when every part holds. The file lists nothing; the tree is the list.
+- a **atom** has a name, a statement, a reason, and who settles it: a reader or a named script. The statement is the whole property and the only thing a reader is asked; `compile.py` puts it in one fixed template and the answer is one finding (verdict, mechanism, quote). A statement too loose to judge by is fixed in the statement. Passing and failing examples live in the casebook;
+- a **compound** is settled by its parts, which are the properties in the directories beneath it: it holds when every part holds. The file lists nothing; the tree is the list.
 
-Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composable` is the first: its parts are closed, uniform and independent.
+Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a compound can be a part of another compound. `framework.composable` is the first: its parts are closed, uniform and independent.
 
-A property's name is a predicate about its subject, so it reads as an adjective: `framework.composable`, `git-repo.alive`. A leaf is fully defined when `cases/` holds 3 passes and 3 fails and `tests/` holds 5 passes and 5 fails.
+A property's name is a predicate about its subject, so it reads as an adjective: `framework.composable`, `git-repo.alive`. An atom is fully defined when `cases/` holds 3 passes and 3 fails and `tests/` holds 5 passes and 5 fails.
 
 Combining verdicts follows precedence: any fail gives fail, otherwise any unknown gives unknown, otherwise pass. Verdicts are never averaged, and the parts' evidence is kept.
 

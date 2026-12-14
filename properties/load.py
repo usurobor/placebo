@@ -1,4 +1,4 @@
-"""Read the property tree. A property's name is its path under defs/; a composite's parts are its subdirectories."""
+"""Read the property tree. A property's name is its path under defs/; a compound's parts are its subdirectories."""
 import pathlib, yaml
 
 DEFS = pathlib.Path(__file__).resolve().parent / "defs"

@@ -154,12 +154,12 @@ def main(files):
             r = data["receipt"]                               # case.fit.receipted
             data = [{"claim": r["claim"], "at": {"kind": "web", "quote": r["quote"], "title": r["from"],
                                                  "url": r["verify"]["url"], "retrieved": r["verify"]["retrieved"]}}]
-        if isinstance(data, dict) and "findings" in data:    # an assessment: leaf findings; composites are derived
+        if isinstance(data, dict) and "findings" in data:    # an assessment: atom findings; compounds are derived
             import load; defs = load.properties()
             found = {x["property"]: x for x in data["findings"]}
             for name, x in found.items():
                 if name not in defs or "parts" in defs[name]:
-                    print(f"[UNRESOLVED] {name}: not a leaf property in properties/defs"); bad += 1
+                    print(f"[UNRESOLVED] {name}: not an atom in properties/defs"); bad += 1
                 if x["verdict"] != "unknown" and not x["shows"]:
                     print(f"[UNRESOLVED] {name}: verdict '{x['verdict']}' has no evidence"); bad += 1
             def verdict(name):

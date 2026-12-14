@@ -104,36 +104,37 @@
 	at:    #CodeAt | #WebAt              // where the version can be read; the code itself is not copied here
 }
 
-// ---- Property: one type for every property, leaf or composite --------------
-// A leaf is settled by checks. A composite is settled by other properties.
+// ---- Property: one type for every property, atom or compound --------------
+// The names are logic's: an atomic proposition cannot be split; a compound one is built from others.
+// An atom is settled by checks. A compound is settled by other properties.
 // Both answer the same question about a subject: pass, fail or unknown, with evidence.
-// So a composite can be a part of another composite.
+// So a compound can be a part of another compound.
 
 #Name: =~"^[a-z][a-z-]*(\\.[a-z][a-z_-]*)+$" // family.member, or family.member.part
 
-#Property: #Leaf | #Composite
+#Property: #Atom | #Compound
 
 // The statement is the whole property: precise enough to judge a subject by, and the only thing a reader is asked.
-// A leaf says who settles it: a reader, or a script, which is then the definition.
-// Examples of passing and failing subjects live in the casebook, outside the leaf.
-#Leaf: #ReaderLeaf | #ScriptLeaf
+// An atom says who settles it: a reader, or a script, which is then the definition.
+// Examples of passing and failing subjects live in the casebook, outside the atom.
+#Atom: #ReaderAtom | #ScriptAtom
 
-#ReaderLeaf: {
+#ReaderAtom: {
 	statement: string & !="" // one positive sentence
 	why:       string & !=""
 	by:        "reader"
 }
 
-#ScriptLeaf: {
+#ScriptAtom: {
 	statement: string & !=""
 	why:       string & !=""
 	by:        "script"
 	script:    string & !="" // path of the script that settles it
 }
 
-// A composite holds when every part holds. Its parts are the properties in the directories beneath it;
+// A compound holds when every part holds. Its parts are the properties in the directories beneath it;
 // the file lists none. A property's name is its path. Both are read from the directory tree (properties/load.py).
-#Composite: {
+#Compound: {
 	statement: string & !=""
 	why:       string & !=""
 }
@@ -164,7 +165,7 @@
 }
 
 // ---- Assessment: findings about one subject --------------------------------
-// Only leaves are recorded. A composite's verdict is derived from its parts by
+// Only atoms are recorded. A compound's verdict is derived from its parts by
 // precedence: fail, then unknown, then pass. The parts' evidence is kept.
 
 #Assessment: {

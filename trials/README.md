@@ -12,7 +12,7 @@ Trials this project runs on its own skills, in order. A trial has a plan and pre
 A trial starts only after its task passes two gates. The first pilot skipped both and learned little: with no guidance the checker already found 92.3% of the seeded lines, and 30 of the 41 lines were found by every run.
 
 1. **The scorer is proven.** Feed it a perfect answer and an empty one. It must return the top score and the bottom score. Then score one real answer by hand and compare.
-2. **The baseline leaves room.** Run the None arm alone, on every source, with repeats. Continue only when its score sits between 30% and 70% on each source, and at least half of the scored items are neither always passed nor always failed. A source outside the window is made harder or easier and tried again, or dropped.
+2. **The baseline atoms room.** Run the None arm alone, on every source, with repeats. Continue only when its score sits between 30% and 70% on each source, and at least half of the scored items are neither always passed nor always failed. A source outside the window is made harder or easier and tried again, or dropped.
 
 The runs used for these gates are thrown away. The trial then runs None afresh, so the baseline in the report was not the one used to choose the task.
 
@@ -37,7 +37,7 @@ After a run, a reviewer reads the plan, the predictions, the run records and the
 
 ## Trials compiled from a property
 
-`python3 properties/compile.py <leaf>` writes one file, `trials/<leaf>/promptfooconfig.yaml`: four arms as prompts and the property's `tests/` as tests, each with its expected verdict. [Promptfoo](https://www.promptfoo.dev), an existing open tool, is the runner: it asks every arm about every test and writes the answers to one file. `trials/score_run.py` scores that file: an answer is correct when its verdict equals the expected one and its quote is found in the page the model was given. The scorer first proves itself on the key's own answers, on empty answers and on flipped verdicts.
+`python3 properties/compile.py <atom>` writes one file, `trials/<atom>/promptfooconfig.yaml`: four arms as prompts and the property's `tests/` as tests, each with its expected verdict. [Promptfoo](https://www.promptfoo.dev), an existing open tool, is the runner: it asks every arm about every test and writes the answers to one file. `trials/score_run.py` scores that file: an answer is correct when its verdict equals the expected one and its quote is found in the page the model was given. The scorer first proves itself on the key's own answers, on empty answers and on flipped verdicts.
 
 The `loops` workflow runs all three steps on every push. Until the model token is set it uses Promptfoo's echo provider, which returns each prompt unanswered, so the plumbing is proven and every arm scores zero.
 
