@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 60
     env:
       HAS_MODEL: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+      HAS_ALT: ${{ secrets.CLAUDE_OAUTH_TOKEN != '' }}
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,6 +49,16 @@ jobs:
             review-weekly) echo "runbook=ops/REVIEW-WEEKLY.md" >> "$GITHUB_OUTPUT" ;;
           esac
           echo "loop=$loop" >> "$GITHUB_OUTPUT"
+      # These three steps show which model credentials the repository can see: success = present, skipped = absent.
+      - name: "Secret present: CLAUDE_CODE_OAUTH_TOKEN"
+        if: env.HAS_MODEL == 'true'
+        run: "true"
+      - name: "Secret present: CLAUDE_OAUTH_TOKEN"
+        if: env.HAS_ALT == 'true'
+        run: "true"
+      - name: "Secret present: ANTHROPIC_API_KEY"
+        if: env.HAS_KEY == 'true'
+        run: "true"
       - name: Check
         run: python3 ops/check.py
       - name: Report
