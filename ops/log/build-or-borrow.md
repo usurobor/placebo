@@ -119,3 +119,20 @@ Built before this rule. Requirements and a search are owed for each, in this ord
 4. `ops/report.py`: the daily mechanical report (50 lines)
 5. Feed triage by a model: read the paper scouts' filter prompts before ours is revised
 6. The project itself: "Certifying That an Agent Skill Helps" (29 Nov 2026) is in the inbox, unread
+
+## Runner for compiled properties: Promptfoo, adopted (14 December 2026)
+
+Need: ask every arm about every test, several times, and save the answers.
+
+| Gate | Result | Evidence |
+|---|---|---|
+| Fit | pass | Its config is prompts x tests x providers; run 49364657850 of the `loops` workflow produced 8 answers from our 4 arms and 2 tests |
+| No new secret | unknown | Its Claude Agent SDK provider can skip the API-key check (`apiKeyRequired: false`, promptfoo.dev/docs/providers/claude-agent-sdk); untested with our token, which is not set |
+| Glue is smaller | pass | `properties/compile.py` writes the config; `trials/score_run.py` reads the output; no runner code of ours |
+| Nothing to switch off | pass | Update check and telemetry are off by environment variable in the workflow; no assertions or grading of its own are used |
+| Alive and licensed | unknown | Not checked against the repository yet |
+| Runs here | pass on echo | Same run; the model call is untested |
+
+Adopted for the echo run. Two gates are unknown, so the adoption is provisional until the token is set and the repository is checked. Version is unpinned (`promptfoo@latest`); pin it at the first model run.
+
+Lesson: the runner was searched for before one was written, and the search took two queries.
