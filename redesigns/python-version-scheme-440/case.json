@@ -1,0 +1,60 @@
+{
+  "name": "python-version-scheme-440",
+  "title": "Python version identifiers: PEP 386 replaced by PEP 440",
+  "kind": "specification: version scheme and version specifiers",
+  "before": {
+    "label": "PEP 386, the verlib version algorithm and its ordering examples",
+    "at": {
+      "kind": "code",
+      "repo": "https://github.com/python/peps",
+      "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
+      "path": "peps/pep-0386.rst",
+      "lines": {"begin": 286, "end": 338}
+    }
+  },
+  "after": {
+    "label": "PEP 440, handling of pre-releases in version specifiers",
+    "at": {
+      "kind": "code",
+      "repo": "https://github.com/python/peps",
+      "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
+      "path": "peps/pep-0440.rst",
+      "lines": {"begin": 1050, "end": 1082}
+    }
+  },
+  "flaw": "A specifier could accept a pre-release by accident, and dev releases sorted between release candidates and finals.",
+  "principle": "safe by default",
+  "verdict_by": "authors",
+  "reasons": [
+    {
+      "claim": "The earlier interpretation of version specifiers made accidental downloads of pre-releases easy, which also made publishing pre-releases to the index hard.",
+      "at": {
+        "kind": "web",
+        "url": "https://peps.python.org/pep-0440/",
+        "retrieved": "2026-12-14",
+        "quote": "made it very easy to accidentally download a pre-release version"
+      }
+    },
+    {
+      "claim": "The new order puts dev releases ahead of alphas, because projects do not want them sorted between their release candidates and their final releases.",
+      "at": {
+        "kind": "code",
+        "repo": "https://github.com/python/peps",
+        "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
+        "path": "peps/pep-0440.rst",
+        "lines": {"begin": 1266, "end": 1275}
+      }
+    },
+    {
+      "claim": "Excluding date-based versions caused significant problems in moving pytz to the new metadata standards, and concerned the OpenStack developers.",
+      "at": {
+        "kind": "code",
+        "repo": "https://github.com/python/peps",
+        "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
+        "path": "peps/pep-0440.rst",
+        "lines": {"begin": 1378, "end": 1386}
+      }
+    }
+  ],
+  "held_out": false
+}

@@ -29,3 +29,4 @@ The code of either version is never copied here. A locator points to it.
 
 | Case | Kind | Flaw before | Verdict by | Held out |
 |---|---|---|---|---|
+| [python-version-scheme-440](python-version-scheme-440/case.json) | specification: version scheme and specifiers | A specifier could accept a pre-release by accident, and dev releases sorted between release candidates and finals. | authors | no |
