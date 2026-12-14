@@ -1,18 +1,13 @@
-subject:
-  name: Hamcrest matchers
-  relation: same purpose
-  article: https://en.wikipedia.org/wiki/Hamcrest
-findings:
-- property: framework.composable.closed
-  verdict: pass
-  mechanism: returns the same kind
-  shows:
-  - claim: allOf takes matchers and returns a Matcher, so its result can be passed to allOf, anyOf or not again.
-    at:
-      kind: web
-      quote: Creates a matcher that matches if the examined object matches
-      title: CoreMatchers (Hamcrest 2.2 API)
-      publisher: hamcrest.org
-      url: https://hamcrest.org/JavaHamcrest/javadoc/2.2/org/hamcrest/CoreMatchers.html
-      retrieved: '2026-12-14'
+subject: Hamcrest matchers
+kind: same purpose
+article: https://en.wikipedia.org/wiki/Hamcrest
+verdict: pass
+mechanism: returns the same kind
 held_out: true
+receipt:
+  claim: allOf takes matchers and returns a Matcher, so its result can be passed to allOf, anyOf or not again.
+  quote: Creates a matcher that matches if the examined object matches
+  from: CoreMatchers (Hamcrest 2.2 API), hamcrest.org
+  verify:
+    url: https://hamcrest.org/JavaHamcrest/javadoc/2.2/org/hamcrest/CoreMatchers.html
+    retrieved: '2026-12-14'

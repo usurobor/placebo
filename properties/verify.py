@@ -141,6 +141,19 @@ def main(files):
     bad = 0
     for f in files:
         data = yaml.safe_load(pathlib.Path(f).read_text())      # YAML reads JSON too
+        if isinstance(data, dict) and "receipt" in data:     # a case: its article and its receipt
+            print(f"== {data['subject']}: {data['verdict']}")
+            try:                                              # case.established
+                urllib.request.urlopen(urllib.request.Request(data["article"], headers={
+                    "User-Agent": "placebo-evidence/1 (https://github.com/usurobor/placebo)"}), timeout=60).read(1)
+                print(f"[RESOLVED] case.established: {data['article']}")
+            except Exception as e:
+                print(f"[UNRESOLVED] case.established: {data['article']} ({type(e).__name__})"); bad += 1
+                if os.environ.get("GITHUB_ACTIONS"):
+                    print(f"::error title={pathlib.Path(f).name}::article could not be fetched | {data['article']}")
+            r = data["receipt"]                               # case.receipted
+            data = [{"claim": r["claim"], "at": {"kind": "web", "quote": r["quote"], "title": r["from"],
+                                                 "url": r["verify"]["url"], "retrieved": r["verify"]["retrieved"]}}]
         if isinstance(data, dict) and "findings" in data:    # an assessment: leaf findings; composites are derived
             defs = {}
             for d in (pathlib.Path(__file__).resolve().parent / "defs").glob("**/property.yaml"):
@@ -165,16 +178,6 @@ def main(files):
                     and not any(n in o.get("parts", []) for o in defs.values())
                     and any(leaf in found for leaf in d["parts"])]
             print(f"== {data['subject']['name']}")
-            art = data["subject"].get("article")
-            if art:                                           # case.established: the subject has an encyclopedia article
-                try:
-                    urllib.request.urlopen(urllib.request.Request(art, headers={
-                        "User-Agent": "placebo-evidence/1 (https://github.com/usurobor/placebo)"}), timeout=60).read(1)
-                    print(f"[RESOLVED] case.established: {art}")
-                except Exception as e:
-                    print(f"[UNRESOLVED] case.established: {art} ({type(e).__name__})"); bad += 1
-                    if os.environ.get("GITHUB_ACTIONS"):
-                        print(f"::error title={pathlib.Path(f).name}::article could not be fetched | {art}")
             for n in tops:
                 show(n, 1)
             data = [e for x in data["findings"] for e in x["shows"]]

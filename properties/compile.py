@@ -22,11 +22,8 @@ arms = {"statement": ask}       # a trial adds arms by adding text to this one; 
 cases = []
 for p in sorted((home / "cases").glob("*.yaml")):
     a = yaml.safe_load(p.read_text())
-    for f in a["findings"]:
-        if f["property"] == leaf["name"]:
-            at = f["shows"][0]["at"]
-            cases.append({"id": p.stem, "subject": a["subject"]["name"], "url": at["url"], "held_out": a["held_out"],
-                          "key": {"verdict": f["verdict"], "quote": at["quote"]}})
+    cases.append({"id": p.stem, "subject": a["subject"], "url": a["receipt"]["verify"]["url"], "held_out": a["held_out"],
+                  "key": {"verdict": a["verdict"], "quote": a["receipt"]["quote"]}})
 # The same definition serves a generator: the statement, the reason, and the cases that are not held out.
 shown = [c for c in cases if not c["held_out"]]
 generate = (f"Make the subject satisfy this property: {leaf['statement']}.\nWhy it matters: {leaf['why']}\n"

@@ -1,19 +1,14 @@
-subject:
-  name: JUnit 4 runners
-  relation: same purpose
-  article: https://en.wikipedia.org/wiki/JUnit
-findings:
-- property: framework.composable.closed
-  verdict: fail
-  mechanism: no combining operation
-  shows:
-  - claim: RunWith names one runner class, which replaces the built-in runner; its value is a single class, so two
-      runners cannot be combined on one test class.
-    at:
-      kind: web
-      quote: instead of the runner built into JUnit
-      title: RunWith (JUnit API)
-      publisher: junit.org
-      url: https://junit.org/junit4/javadoc/latest/org/junit/runner/RunWith.html
-      retrieved: '2026-12-14'
+subject: JUnit 4 runners
+kind: same purpose
+article: https://en.wikipedia.org/wiki/JUnit
+verdict: fail
+mechanism: no combining operation
 held_out: false
+receipt:
+  claim: RunWith names one runner class, which replaces the built-in runner; its value is a single class, so two
+    runners cannot be combined on one test class.
+  quote: instead of the runner built into JUnit
+  from: RunWith (JUnit API), junit.org
+  verify:
+    url: https://junit.org/junit4/javadoc/latest/org/junit/runner/RunWith.html
+    retrieved: '2026-12-14'

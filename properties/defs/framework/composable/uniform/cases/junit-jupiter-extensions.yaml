@@ -1,19 +1,14 @@
-subject:
-  name: JUnit Jupiter extension model
-  relation: same purpose
-  article: https://en.wikipedia.org/wiki/JUnit
-findings:
-- property: framework.composable.uniform
-  verdict: pass
-  mechanism: one type for every extension
-  shows:
-  - claim: Its authors describe the extension model as one concept, the Extension API, in the sentence that begins
-      with these words.
-    at:
-      kind: web
-      quote: competing Runner, TestRule, and MethodRule extension points in JUnit 4
-      title: JUnit User Guide 6.1.1, Extension Model, Overview
-      publisher: the JUnit team
-      url: https://docs.junit.org/6.1.1/extensions/overview.html
-      retrieved: '2026-12-14'
+subject: JUnit Jupiter extension model
+kind: same purpose
+article: https://en.wikipedia.org/wiki/JUnit
+verdict: pass
+mechanism: one type for every extension
 held_out: false
+receipt:
+  claim: Its authors describe the extension model as one concept, the Extension API, in the sentence that begins
+    with these words.
+  quote: competing Runner, TestRule, and MethodRule extension points in JUnit 4
+  from: JUnit User Guide 6.1.1, Extension Model, Overview, the JUnit team
+  verify:
+    url: https://docs.junit.org/6.1.1/extensions/overview.html
+    retrieved: '2026-12-14'

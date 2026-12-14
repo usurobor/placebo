@@ -140,6 +140,31 @@
 	parts: [#Name, #Name, ...#Name] // holds when every part holds; no other way of combining exists yet
 }
 
+// ---- Case: one subject that passes or fails one property -------------------
+// A case lives in the cases/ directory of its property, so it does not name the property.
+
+#Case: {
+	subject:   string & !=""
+	kind:      "same purpose" | "framework" | "language or spec" // how close the subject is to a library of checks
+	article:   =~"^https://[^ ]+$" // an encyclopedia article on the subject: the check for case.established
+	verdict:   "pass" | "fail"
+	mechanism: string & !="" // how the subject passes or fails, in a few words; cases are compared on it
+	held_out:  bool
+	receipt:   #Receipt
+}
+
+// The quote and who said it are the receipt. The address is how to check it;
+// if the address is lost the quote remains, unverifiable.
+#Receipt: {
+	claim: string & !="" // what the quote shows, in our words
+	quote: string & !="" // the source's exact words
+	from:  string & !="" // document and publisher
+	verify: {
+		url:       =~"^https://[^ ]+$"
+		retrieved: =~"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+	}
+}
+
 // ---- Assessment: findings about one subject --------------------------------
 // Only leaves are recorded. A composite's verdict is derived from its parts by
 // precedence: fail, then unknown, then pass. The parts' evidence is kept.

@@ -13,14 +13,10 @@ root = pathlib.Path(__file__).resolve().parent.parent
 defs = {d["name"]: d for d in (yaml.safe_load(p.read_text()) for p in (root / "properties" / "defs").glob("**/property.yaml"))}
 # Properties about cases and casebooks are settled by script or by a second reader, and get no casebook themselves.
 cases = {n: [] for n, d in defs.items() if d.get("by") == "reader" and n.split(".")[0] not in ("case", "casebook")}
-loose = []
 for p in sorted((root / "properties" / "defs").glob("**/cases/*.yaml")):
     a = yaml.safe_load(p.read_text())
-    for f in a["findings"]:
-        cell = (a["subject"].get("relation", "?"), f.get("mechanism", "?"))
-        cases.setdefault(f["property"], []).append((f["verdict"], a["held_out"], a["subject"]["name"], cell))
-        if "?" in cell or "article" not in a["subject"]:
-            loose.append(f"{p.name}: needs subject.relation, subject.article and finding.mechanism")
+    prop = ".".join(p.parent.parent.relative_to(root / "properties" / "defs").parts)     # the path is the name
+    cases.setdefault(prop, []).append((a["verdict"], a["held_out"], a["subject"], (a["kind"], a["mechanism"])))
 # Cases from this repository's own history. A commit that applies a property carries the trailer
 #   Property: <name>
 # and a later commit can record an earlier one with
@@ -68,6 +64,4 @@ for name in sorted(cases):
         print(f"    (not counted) {line}")
     for line in lessons.get(name, []):
         print(f"    lesson: {line}")
-for line in sorted(set(loose)):
-    print("case not fit: " + line)
 print(f"{short} of {len(cases)} leaves are short of a full casebook")

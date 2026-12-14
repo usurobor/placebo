@@ -38,7 +38,7 @@ A property is a directory under [defs/](defs/), and its name is its path: `frame
     property.yaml          the definition
     cases/<subject>.yaml   subjects that pass or fail it, each with its quoted receipt; some are held out
 
-Files are YAML, checked against the types in `library.cue`. Why a case was added, edited or deleted is in the history: the commit carries a line `Lesson: <leaf> | <subject> | <action> | <why>`, and `casebook.py` prints those lines under the property.
+Files are YAML, checked against the types in `library.cue`: `#Property` for the definition and `#Case` for a case, which holds the subject, the verdict, how it passes or fails, and one `#Receipt` (the quoted words and who said them, then where to verify them). Why a case was added, edited or deleted is in the history: the commit carries a line `Lesson: <leaf> | <subject> | <action> | <why>`, and `casebook.py` prints those lines under the property.
 
 The directory serves two readers. A **generator** takes the statement, the reason and the cases that are not held out, and makes something that has the property. A **verifier** takes the statement and a subject and returns a finding; it is scored on the cases, the held-out ones as the test. `compile.py <name>` renders both prompts into one trial file.
 

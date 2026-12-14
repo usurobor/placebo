@@ -91,7 +91,10 @@ jobs:
           for f in $(find properties/defs -name property.yaml); do
             cue vet -c -d '#Property' properties/library.cue "$f"
           done
-          for f in $(find properties/defs -path '*/cases/*.yaml') assessments/*.yaml; do
+          for f in $(find properties/defs -path '*/cases/*.yaml'); do
+            cue vet -c -d '#Case' properties/library.cue "$f"
+          done
+          for f in assessments/*.yaml; do
             [ -e "$f" ] || continue
             cue vet -c -d '#Assessment' properties/library.cue "$f"
           done
