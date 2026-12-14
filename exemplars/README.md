@@ -29,5 +29,8 @@ Combining parts gives a part. It has three parts, all leaves:
 | [JUnit 4 extension points](composable/junit4-extension-points.json) | | fail | |
 | [JavaScript promises](composable/javascript-promises.json) | pass | | |
 | [JavaScript callback-passing style](composable/javascript-callback-style.json) | fail | | |
+| [Hamcrest matchers](composable/hamcrest-matchers.json) (held out) | pass | | |
+| [JUnit 4 assertion methods](composable/junit4-assert-methods.json) (held out) | fail | | |
+| [JUnit 4 runners](composable/junit4-runners.json) | fail | | |
 
 An empty cell is a leaf not yet assessed for that subject, which counts as unknown.
