@@ -89,7 +89,9 @@ jobs:
             cue vet -c -d '#Redesign' properties/library.cue "$f"
           done
           for f in $(find properties/defs -name property.yaml); do
-            cue vet -c -d '#Property' properties/library.cue "$f"
+            # a file that says who settles it is a leaf; one that does not is a composite, settled by its subdirectories
+            if grep -q '^by:' "$f"; then t='#Leaf'; else t='#Composite'; fi
+            cue vet -c -d "$t" properties/library.cue "$f"
           done
           for f in $(find properties/defs -path '*/cases/*.yaml' -o -path '*/tests/*.yaml'); do
             cue vet -c -d '#Case' properties/library.cue "$f"
