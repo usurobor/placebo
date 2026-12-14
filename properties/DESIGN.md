@@ -106,6 +106,18 @@ A property, its resolver and the skill that uses it can each change without the 
 
 **Where we stand.** Fair. Skills refer to properties by name. The resolver is one file that knows every kind.
 
+### 9. Concise
+
+**What it is.** Each fact is written once, and nothing is written that the framework can work out for itself. The property is `framework.concise`.
+
+**Why we care.** A repeated fact is a place where two copies can disagree. Ceremony hides the point from the reader, and here the reader is a person checking a machine's work.
+
+**Known for it.** Ruby on Rails, whose conventions stand in for configuration; REST, which reuses HTTP's own verbs and addresses.
+
+**Known for lacking it.** Enterprise JavaBeans 2.0, with several interfaces and a deployment descriptor per bean; SOAP web services, with an envelope and a service description around every call.
+
+**In our own framework.** A case file names its property although it sits in that property's directory. That is the first fail to fix.
+
 ## Properties we leave aside
 
 | Property | Why it is left aside |

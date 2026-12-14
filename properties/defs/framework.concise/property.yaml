@@ -1,0 +1,5 @@
+name: framework.concise
+statement: Each fact is written once, and nothing is written that the framework can work out for itself
+why: Every repeated or ceremonial line is one more place for two copies to disagree, and one more line a reader
+  must skip to find the point.
+by: reader
