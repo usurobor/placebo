@@ -5,8 +5,9 @@ The casebook maintains itself on a schedule. Each job follows one runbook in thi
 | Loop | Kind | When (US Eastern) | What runs | Output |
 |---|---|---|---|---|
 | Check | script | every push, and daily 01:10 | [check.py](check.py) | pass or fail on the commit |
+| Pull | script | daily 20:53 | [pull.py](pull.py) | new items from the feeds in `sources/feeds.tsv`, into `sources/inbox.jsonl` |
 | Report | script | daily 01:10 | [report.py](report.py) | the mechanical part of `reviews/YYYY-MM-DD.md` |
-| Harvest | model | daily 21:23 | [HARVEST.md](HARVEST.md) | at most one new case, and decision-log rows |
+| Harvest | model | daily 21:23 | [HARVEST.md](HARVEST.md) | a verdict on every new item, and at most one new case |
 | Daily review | model | daily 01:41 | [REVIEW-DAILY.md](REVIEW-DAILY.md) | spot checks and judgment added to the day's review |
 | Weekly review | model | Sundays 03:07 | [REVIEW-WEEKLY.md](REVIEW-WEEKLY.md) | `reviews/week-YYYY-MM-DD.md` |
 

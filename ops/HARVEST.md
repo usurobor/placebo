@@ -22,9 +22,11 @@ The item name is the case folder name, such as `R004-short-name`. Around each of
 
 The log in `ops/log/events.jsonl` is the only record of progress. A step counts as done only when its `ok` event is pushed. After three failed attempts at one step the item is stuck: add one line to `QUEUE.md` and stop.
 
-## 2. Search
+## 2. Triage the inbox
 
-Look for studies that compare agent or model performance with and without added context (a skill, an instruction file, a prompt, a checklist) on tasks with a scorer. See "What enters" in `cases/README.md`.
+The `pull` loop has already fetched new items from the feeds in `sources/feeds.tsv` into `sources/inbox.jsonl`. No searching is needed.
+
+Run `python3 ops/pull.py pending`. It prints each untriaged item with its title and abstract. Judge each from the title and abstract alone, against "What enters" in `cases/README.md`: a study that compares agent or model performance with and without added context (a skill, an instruction file, a prompt, a checklist) on tasks with a scorer.
 
 Prefer, in this order:
 
@@ -32,11 +34,13 @@ Prefer, in this order:
 2. Studies that release run-level data.
 3. Studies with a placebo arm, repeats, or a preregistration.
 
-Use three to six searches. Follow the references of existing cases.
+## 3. Record every verdict
 
-## 3. Log every candidate
+- Append one line per item to `sources/triage.jsonl`: `{"id": "arXiv:...", "verdict": "take" | "watch" | "skip", "reason": "one short line"}`. Every pending item gets a line, so it is never judged twice.
+- For each `take` and `watch`, also add a row to `cases/CANDIDATES.md`: date, study with its URL, the work the agent did, how it was scored, verdict and reason.
+- Commit and push.
 
-Append one row per study to `cases/CANDIDATES.md`: date, study with its URL, the work the agent did, how it was scored, verdict (`take`, `skip` or `watch`) and a one-line reason. A study already in the file gets no second row unless its verdict changes. Commit.
+If the inbox is empty and the last pull is more than two days old, note it in `QUEUE.md` and stop: the pull loop is broken.
 
 ## 4. Take one
 

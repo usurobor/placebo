@@ -12,6 +12,7 @@ Judge direction. The daily review judges commits.
    - **Queue.** Which items have waited more than three days? Rewrite each one smaller, or act on its default and say so.
    - **Next step.** Is the casebook ready for the next stage in the README's status section (protocol, then a first trial)? Name what is missing.
 3. Review the loops themselves. A loop is any job in `ops/README.md`, or any step a job repeats.
+   - **Feeds.** Run `python3 ops/pull.py yield`. For each feed in `sources/feeds.tsv`: retain it if it produced a take or watch in the last four weeks, tighten its query if it pulls mostly skips, and remove it after four weeks with none. Add a feed when a taken study came from outside every feed, or when a kind of work has no feed. Use web search here, once a week, to look for sources the feeds miss.
    - **Add.** Which recurring manual step or recurring failure this week has no loop?
    - **Remove.** Which loop produced nothing the maintainer or another loop used?
    - **Keep.** Which loops earned their cost, and on what evidence?
