@@ -79,6 +79,10 @@ Written on 14 Dec 2026 without first reading the maintainer's own earlier work. 
 | Model loops in Actions | the Claude Code GitHub Action | 14 Dec 2026 |
 | Trial runner (planned) | Inspect | 11 Dec 2026 |
 
+### `properties/verify.py`: resolve evidence and repository checks (120 lines)
+
+Written 13 Dec 2026 without the search this file requires. Owed, in this order: the W3C Web Annotation selectors (quote, position and fragment selectors) as the format for `Pdf.evidence` and `Web.evidence`; OpenSSF Scorecard for the `GitRepo` checks; GitHub permalinks, whose four parts `Code.evidence` already mirrors. All three are named from the writer's general knowledge and none has been opened.
+
 ### Small
 
 | Component | What it does | Size |

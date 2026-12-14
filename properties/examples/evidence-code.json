@@ -1,0 +1,41 @@
+[
+  {
+    "claim": "The run stops without an OpenAI key.",
+    "at": {
+      "kind": "code",
+      "repo": "https://github.com/tatsu-lab/gpt_paper_assistant",
+      "commit": "5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d",
+      "path": "main.py",
+      "lines": {
+        "begin": 190,
+        "end": 193
+      }
+    }
+  },
+  {
+    "claim": "Papers with no author at h-index 15 or above are dropped before the model runs.",
+    "at": {
+      "kind": "code",
+      "repo": "https://github.com/tatsu-lab/gpt_paper_assistant",
+      "commit": "5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d",
+      "path": "configs/config.ini",
+      "lines": {
+        "begin": 19,
+        "end": 19
+      }
+    }
+  },
+  {
+    "claim": "Papers come from one RSS feed per arXiv category.",
+    "at": {
+      "kind": "code",
+      "repo": "https://github.com/tatsu-lab/gpt_paper_assistant",
+      "commit": "5fbf2459ef6b95ea0da0baf5ec6a4083f15bcc5d",
+      "path": "arxiv_scraper.py",
+      "lines": {
+        "begin": 73,
+        "end": 79
+      }
+    }
+  }
+]

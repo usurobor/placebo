@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Resolve instances of library properties. No model involved.
+
+  verify.py FILE.json [FILE.json ...]
+
+Each file holds one instance or a list of instances (see library.cue).
+For evidence, the script finds the exact text at the locator and prints it; a reader then
+judges whether that text supports the claim. For git-repo checks the script gives the verdict.
+Exit code 1 if any evidence does not resolve or any check could not run. A check that fails is a result, not an error.
+"""
+import datetime, hashlib, json, os, pathlib, subprocess, sys, tempfile, urllib.request
+
+CACHE = pathlib.Path(os.environ.get("EVIDENCE_CACHE", tempfile.gettempdir())) / "evidence-cache"
+FILES = [pathlib.Path(p) for p in os.environ.get("EVIDENCE_FILES", "").split(":") if p]
+
+def git(*a, cwd=None):
+    return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, timeout=120)
+
+def checkout(repo, rev):
+    d = CACHE / hashlib.sha256(repo.encode()).hexdigest()[:16]
+    if not d.exists():
+        d.mkdir(parents=True); git("init", "-q", cwd=d)
+    if git("cat-file", "-e", rev + "^{commit}", cwd=d).returncode:
+        r = git("fetch", "-q", "--depth", "1", repo, rev, cwd=d)
+        if r.returncode:
+            return None, r.stderr.strip().splitlines()[-1:] or ["fetch failed"]
+        if rev == "HEAD":
+            git("update-ref", "refs/evidence/head", "FETCH_HEAD", cwd=d)
+    return d, None
+
+def code(at):
+    d, err = checkout(at["repo"], at["commit"])
+    if err:
+        return False, f"cannot fetch commit: {err[0]}"
+    r = git("show", f"{at['commit']}:{at['path']}", cwd=d)
+    if r.returncode:
+        return False, f"no file {at['path']} at {at['commit'][:7]}"
+    text = r.stdout.splitlines()
+    b, e = at["lines"]["begin"], at["lines"]["end"]
+    if e > len(text):
+        return False, f"{at['path']} has {len(text)} lines; asked for {b}-{e}"
+    return True, "\n".join(f"{n:>5}  {text[n - 1]}" for n in range(b, e + 1))
+
+def find_file(at):
+    for root in FILES + [CACHE]:
+        for p in root.glob("*") if root.exists() else []:
+            if p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == at["sha256"]:
+                return p
+    CACHE.mkdir(parents=True, exist_ok=True)
+    p = CACHE / (at["sha256"][:16] + ".pdf")
+    try:
+        req = urllib.request.Request(at["url"], headers={"User-Agent": "placebo-evidence"})
+        p.write_bytes(urllib.request.urlopen(req, timeout=60).read())
+    except Exception as e:
+        return None
+    return p if hashlib.sha256(p.read_bytes()).hexdigest() == at["sha256"] else None
+
+def pdf(at):
+    p = find_file(at)
+    if not p:
+        return False, "file with this SHA-256 is not available and the URL does not return it"
+    r = subprocess.run(["pdftotext", "-f", str(at["page"]), "-l", str(at["page"]), str(p), "-"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return False, "pdftotext failed on that page"
+    squash = lambda s: " ".join(s.split())
+    if squash(at["quote"]) not in squash(r.stdout):
+        return False, f"quote not found on page {at['page']}"
+    return True, f"page {at['page']}: \"{squash(at['quote'])}\""
+
+def run(at):
+    r = git("show", f"{at['commit']}:{at['path']}")
+    return (True, f"{at['path']} exists at {at['commit'][:7]}") if r.returncode == 0 else (False, "no such path at that commit")
+
+def repo_alive(c):
+    d, err = checkout(c["repo"], "HEAD")
+    if err:
+        return False, f"cannot fetch: {err[0]}"
+    when = git("log", "-1", "--format=%cI", "FETCH_HEAD", cwd=d).stdout.strip()
+    age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(when)).days / 30.44
+    ok = age <= c["within_months"]
+    return ok, f"latest commit {when[:10]}, {age:.0f} months ago; limit {c['within_months']}"
+
+def repo_licensed(c):
+    d, err = checkout(c["repo"], "HEAD")
+    if err:
+        return False, f"cannot fetch: {err[0]}"
+    names = git("ls-tree", "--name-only", "FETCH_HEAD", cwd=d).stdout.split()
+    lic = [n for n in names if n.upper().split(".")[0] in ("LICENSE", "LICENCE", "COPYING")]
+    if not lic:
+        return False, "no licence file at the top level"
+    first = git("show", f"FETCH_HEAD:{lic[0]}", cwd=d).stdout.strip().splitlines()[:1]
+    return True, f"{lic[0]}: {first[0].strip() if first else ''}"
+
+def resolve(x):
+    if "at" in x:
+        kind = x["at"]["kind"]
+        if kind == "web":
+            return None, "web evidence is not resolved by this script yet"
+        return {"code": code, "pdf": pdf, "run": run}[kind](x["at"])
+    return {"git-repo.alive": repo_alive, "git-repo.licensed": repo_licensed}[x["property"]](x)
+
+bad = 0
+for f in sys.argv[1:]:
+    data = json.loads(pathlib.Path(f).read_text())
+    for x in data if isinstance(data, list) else [data]:
+        ok, detail = resolve(x)
+        if "at" in x:      # evidence: resolving is the script's whole job
+            tag = "RESOLVED" if ok else "UNRESOLVED" if ok is False else "SKIPPED"
+            bad += ok is False
+            label = x["claim"]
+        else:              # a check: the verdict is the result; only "could not run" is an error
+            could_not_run = detail.startswith("cannot fetch")
+            tag = "COULD NOT RUN" if could_not_run else "PASS" if ok else "FAIL"
+            bad += could_not_run
+            label = f"{x['property']} {x['repo']}"
+        print(f"[{tag}] {label}")
+        print("    " + detail.replace("\n", "\n    "))
+sys.exit(1 if bad else 0)

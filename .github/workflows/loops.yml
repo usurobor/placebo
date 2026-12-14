@@ -73,6 +73,14 @@ jobs:
         run: cue vet -c -d '#Skill' skills/skill.cue skills/*.json
       - name: Shared properties match the schema
         run: cue vet -c -d '#Property' skills/skill.cue skills/properties/*.json
+      - name: Library instances match their types
+        run: |
+          cue vet -c -d '#Evidence' properties/library.cue properties/examples/evidence-*.json
+          cue vet -c -d '#GitRepoCheck' properties/library.cue properties/examples/git-repo-*.json
+      - name: Evidence resolves
+        run: |
+          sudo apt-get install -y -q poppler-utils > /dev/null
+          python3 properties/verify.py properties/examples/*.json
       - name: Schema rejects a broken skill
         run: "! cue vet -c -d '#Skill' skills/skill.cue skills/tests/broken.json"
       - name: Pull

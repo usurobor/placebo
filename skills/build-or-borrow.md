@@ -12,8 +12,8 @@ Shared property: [located-claim](properties/located-claim.json).
 
 **Verify.**
 
-- By script: Each claim line contains a locator of the kind that fits its source. A paper: section, table or figure, with the file's hash on record. Code: repository, commit, file and line range. A web page: URL and retrieval date. Our own run: the commit.
-- By reader: Follow three locators at random and find the claim there.
+- By script: Each claim is an instance of an evidence type in properties/library.cue, and properties/verify.py resolves it: code by repository, commit, file and lines; a PDF by file hash, page and quote; our own run by commit and path.
+- By reader: For each resolved instance, read the text the script printed and judge whether it supports the claim.
 
 - ❌ It requires an OpenAI key.
 - ✅ It raises an error without OAI_KEY (main.py, lines 190-193, at commit 5fbf245).

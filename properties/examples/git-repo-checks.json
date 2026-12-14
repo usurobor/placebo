@@ -1,0 +1,11 @@
+[
+  {
+    "property": "git-repo.alive",
+    "repo": "https://github.com/tatsu-lab/gpt_paper_assistant",
+    "within_months": 12
+  },
+  {
+    "property": "git-repo.licensed",
+    "repo": "https://github.com/tatsu-lab/gpt_paper_assistant"
+  }
+]

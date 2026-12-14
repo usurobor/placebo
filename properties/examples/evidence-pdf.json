@@ -1,0 +1,13 @@
+[
+  {
+    "claim": "Each task ran under all three strategies with 3 repeats.",
+    "at": {
+      "kind": "pdf",
+      "url": "https://arxiv.org/pdf/2607.27250v1",
+      "sha256": "fcf153dbd49b7faea48e9c0a83697942b1e5ecde89524421cf3b7a963fa57967",
+      "page": 2,
+      "quote": "all three strategies with 3 independent repeats",
+      "where": "\u00a73.1"
+    }
+  }
+]

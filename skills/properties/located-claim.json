@@ -4,11 +4,11 @@
   "verify": [
     {
       "by": "script",
-      "how": "Each claim line contains a locator of the kind that fits its source. A paper: section, table or figure, with the file's hash on record. Code: repository, commit, file and line range. A web page: URL and retrieval date. Our own run: the commit."
+      "how": "Each claim is an instance of an evidence type in properties/library.cue, and properties/verify.py resolves it: code by repository, commit, file and lines; a PDF by file hash, page and quote; our own run by commit and path."
     },
     {
       "by": "reader",
-      "how": "Follow three locators at random and find the claim there."
+      "how": "For each resolved instance, read the text the script printed and judge whether it supports the claim."
     }
   ],
   "miss": "The tool needs an API key.",
