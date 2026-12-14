@@ -41,4 +41,4 @@ A leaf property and its casebook compile into one trial file: `python3 propertie
 
 | Trial | State |
 |---|---|
-| [framework.composable.closed](framework.composable.closed/) | First run of the runner: two arms, six cases, one run each |
+| [framework.composable.closed](framework.composable.closed/) | First run done: machinery works; none 2 of 6, leaf 3 of 6; all three fail cases need better pages ([report](framework.composable.closed/REPORT.md)) |
