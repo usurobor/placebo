@@ -167,4 +167,7 @@ for f in sys.argv[1:]:
             label = f"{x['property']} {x['repo']}"
         print(f"[{tag}] {label}")
         print("    " + detail.replace("\n", "\n    "))
+        if tag in ("UNRESOLVED", "COULD NOT RUN") and os.environ.get("GITHUB_ACTIONS"):
+            where = x.get("at", {}).get("url") or x.get("at", {}).get("path") or x.get("repo", "")
+            print(f"::error title={pathlib.Path(f).parent.name}/{pathlib.Path(f).name}::{detail.splitlines()[0]} | {where} | {label[:120]}")
 sys.exit(1 if bad else 0)
