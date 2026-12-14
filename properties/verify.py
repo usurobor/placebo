@@ -87,7 +87,8 @@ def web(at):
         return False, f"cannot fetch page: {type(e).__name__}"
     t = Text(); t.feed(raw)
     squash = lambda x: " ".join(x.split())
-    if squash(at["quote"]).lower() not in squash(" ".join(t.out)).lower():
+    bare = lambda x: "".join(x.split()).lower()      # inline markup splits text mid-sentence, so compare without spaces
+    if bare(at["quote"]) not in bare("".join(t.out)):
         return False, "quote not found on the page as fetched today"
     return True, f"found on the page: \"{squash(at['quote'])}\""
 
