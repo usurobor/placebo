@@ -81,7 +81,7 @@ Written on 14 Dec 2026 without first reading the maintainer's own earlier work. 
 
 ### `properties/verify.py`: resolve evidence and repository checks (120 lines)
 
-Written 13 Dec 2026 without the search this file requires. Owed, in this order: the W3C Web Annotation selectors (quote, position and fragment selectors) as the format for `Pdf.evidence` and `Web.evidence`; OpenSSF Scorecard for the `GitRepo` checks; GitHub permalinks, whose four parts `Code.evidence` already mirrors. All three are named from the writer's general knowledge and none has been opened.
+Written 13 Dec 2026 without the search this file requires. Owed, in this order: the W3C Web Annotation selectors (quote, position and fragment selectors) as the format for `Evidence.pdf` and `Evidence.web`; OpenSSF Scorecard for the `GitRepo` checks; GitHub permalinks, whose four parts `Evidence.code` already mirrors. All three are named from the writer's general knowledge and none has been opened.
 
 ### Small
 

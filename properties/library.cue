@@ -17,7 +17,7 @@
 	at:    #CodeAt | #PdfAt | #WebAt | #RunAt
 }
 
-// Code.evidence
+// Evidence.code
 #CodeAt: {
 	kind:   "code"
 	repo:   =~"^https://[^ ]+$"        // clone URL
@@ -29,7 +29,7 @@
 	}
 }
 
-// Pdf.evidence
+// Evidence.pdf
 #PdfAt: {
 	kind:   "pdf"
 	url:    =~"^https://[^ ]+$"
@@ -39,7 +39,7 @@
 	where?: string                     // section, table or figure, for the reader
 }
 
-// Web.evidence
+// Evidence.web
 #WebAt: {
 	kind:      "web"
 	url:       =~"^https://[^ ]+$"
@@ -47,7 +47,7 @@
 	quote:     string & !=""           // exact words found on the page
 }
 
-// Run.evidence: something this repository itself produced
+// Evidence.run: something this repository itself produced
 #RunAt: {
 	kind:   "run"
 	commit: =~"^[0-9a-f]{7,40}$"

@@ -8,18 +8,20 @@ A property here works like a type in code. You ask for an instance by name, the 
 
 | Property | Parameters | Script does | Reader does |
 |---|---|---|---|
-| `Code.evidence` | claim; repo, commit, path, lines begin to end | Fetches that commit and prints those lines | Judges whether the lines support the claim |
-| `Pdf.evidence` | claim; url, sha256, page, quote | Confirms the file's hash and that the quote is on that page | Judges whether the quote supports the claim |
-| `Web.evidence` | claim; url, retrieved date, quote | Not written yet | Same |
-| `Run.evidence` | claim; commit, path in this repository | Confirms the path exists at that commit | Same |
+| `Evidence.code` | claim; repo, commit, path, lines begin to end | Fetches that commit and prints those lines | Judges whether the lines support the claim |
+| `Evidence.pdf` | claim; url, sha256, page, quote | Confirms the file's hash and that the quote is on that page | Judges whether the quote supports the claim |
+| `Evidence.web` | claim; url, retrieved date, quote | Not written yet | Same |
+| `Evidence.run` | claim; commit, path in this repository | Confirms the path exists at that commit | Same |
 | `GitRepo.alive` | repo, within_months | Reads the latest commit date and gives the verdict | Nothing |
 | `GitRepo.licensed` | repo | Finds the licence file and gives the verdict | Nothing |
+
+Names read `Family.member`. `Evidence` is one type, and `code`, `pdf`, `web` and `run` are its kinds of locator. `GitRepo` is a subject, and `alive` and `licensed` are facts about it.
 
 The types are in [library.cue](library.cue). The four evidence properties are one type, `#Evidence`, with a locator per kind of source. A new kind of source adds one locator and one resolver function.
 
 ## Using it
 
-Tell a model: "When you state a decision about someone's code, give each claim as `Code.evidence`." It returns instances like those in [examples/](examples/). Then:
+Tell a model: "When you state a decision about someone's code, give each claim as `Evidence.code`." It returns instances like those in [examples/](examples/). Then:
 
     python3 properties/verify.py properties/examples/evidence-code.json
 
@@ -31,4 +33,4 @@ prints the exact lines found at each locator, or says the locator does not resol
 2. **Parameters are what a script needs to resolve the instance,** and nothing a reader could work out from them.
 3. **Script first.** Whatever a script can settle, it settles. The reader gets the smallest text that still needs judgment.
 4. **A check's verdict is data.** `GitRepo.alive` failing is a result. Only "could not run" is an error.
-5. **Borrow the format where one exists.** A GitHub permalink carries the same four parameters as `Code.evidence`.
+5. **Borrow the format where one exists.** A GitHub permalink carries the same four parameters as `Evidence.code`.
