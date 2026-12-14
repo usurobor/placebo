@@ -13,3 +13,7 @@
 {"ts": "2026-12-14T02:27:00Z", "step": "check", "status": "start", "note": "repeat 1: 15 skill checkers and 3 rules checkers in parallel"}
 {"ts": "2026-12-14T02:28:46Z", "step": "check", "status": "start", "note": "repeat 1 done: 18 findings files on disk; repeat 2 starting"}
 {"ts": "2026-12-14T02:30:33Z", "step": "check", "status": "ok", "note": "36 findings files: 30 skill runs and 6 rules runs; checker documents were renamed doc-1 to doc-4 per seat so the file name did not show the clean one"}
+{"ts": "2026-12-14T02:30:35Z", "step": "score", "status": "start", "note": ""}
+{"ts": "2026-12-14T02:33:29Z", "step": "score", "status": "ok", "note": "table.csv: 36 runs, none missing or unreadable"}
+{"ts": "2026-12-14T02:33:30Z", "step": "report", "status": "start", "note": ""}
+{"ts": "2026-12-14T02:33:30Z", "step": "report", "status": "ok", "note": "REPORT.md written by tools/report.py; prediction 11 stays open until the review and is filled in by rerunning the script"}

@@ -1,0 +1,11 @@
+{
+ "note": "Agent calls that have no seat folder made by seats.py: the count each call reported (subagent_tokens), typed in when the call returned.",
+ "seeder writing": 58576,
+ "seeder code-review": 70062,
+ "seeder data-reporting": 60331,
+ "seeder revision writing": 54405,
+ "seeder revision code-review": 73454,
+ "seeder revision data-reporting": 56903,
+ "author self-written": 45303,
+ "author version 2": 102304
+}
