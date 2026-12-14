@@ -10,3 +10,5 @@
 {"ts": "2026-12-14T02:23:12Z", "step": "write", "status": "start", "note": "repeat 1: 15 writers in parallel, ordered by source then arm"}
 {"ts": "2026-12-14T02:25:05Z", "step": "write", "status": "start", "note": "repeat 1 done: 15 skills on disk; repeat 2 starting"}
 {"ts": "2026-12-14T02:26:57Z", "step": "write", "status": "ok", "note": "30 skills on disk, 2 repeats x 3 sources x 5 arms; writer tokens in tokens.jsonl and meta.json"}
+{"ts": "2026-12-14T02:27:00Z", "step": "check", "status": "start", "note": "repeat 1: 15 skill checkers and 3 rules checkers in parallel"}
+{"ts": "2026-12-14T02:28:46Z", "step": "check", "status": "start", "note": "repeat 1 done: 18 findings files on disk; repeat 2 starting"}

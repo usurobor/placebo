@@ -34,3 +34,21 @@
 {"seat": "e11c5eadc61e", "kind": "write", "source": "data-reporting", "arm": "self", "repeat": "2"}
 {"seat": "5c8fb878c69f", "kind": "write", "source": "data-reporting", "arm": "v1", "repeat": "2"}
 {"seat": "954f49a1b02c", "kind": "write", "source": "data-reporting", "arm": "v2", "repeat": "2"}
+{"seat": "dd8637be5074", "kind": "check", "source": "writing", "arm": "none", "repeat": "1", "docs": {"doc-1": "doc-clean", "doc-2": "doc-a", "doc-3": "doc-c", "doc-4": "doc-b"}}
+{"seat": "c8e67447011d", "kind": "check", "source": "writing", "arm": "placebo", "repeat": "1", "docs": {"doc-1": "doc-c", "doc-2": "doc-b", "doc-3": "doc-clean", "doc-4": "doc-a"}}
+{"seat": "63a21d60de46", "kind": "check", "source": "writing", "arm": "self", "repeat": "1", "docs": {"doc-1": "doc-a", "doc-2": "doc-c", "doc-3": "doc-clean", "doc-4": "doc-b"}}
+{"seat": "ca6f73631ec0", "kind": "check", "source": "writing", "arm": "v1", "repeat": "1", "docs": {"doc-1": "doc-b", "doc-2": "doc-a", "doc-3": "doc-c", "doc-4": "doc-clean"}}
+{"seat": "50f574bb90d1", "kind": "check", "source": "writing", "arm": "v2", "repeat": "1", "docs": {"doc-1": "doc-c", "doc-2": "doc-a", "doc-3": "doc-b", "doc-4": "doc-clean"}}
+{"seat": "4aea9c5c44d1", "kind": "check", "source": "writing", "arm": "rules", "repeat": "1", "docs": {"doc-1": "doc-b", "doc-2": "doc-clean", "doc-3": "doc-c", "doc-4": "doc-a"}}
+{"seat": "f165d4db8ee1", "kind": "check", "source": "code-review", "arm": "none", "repeat": "1", "docs": {"doc-1": "doc-a", "doc-2": "doc-c", "doc-3": "doc-b", "doc-4": "doc-clean"}}
+{"seat": "9a809fcf2ea7", "kind": "check", "source": "code-review", "arm": "placebo", "repeat": "1", "docs": {"doc-1": "doc-a", "doc-2": "doc-c", "doc-3": "doc-clean", "doc-4": "doc-b"}}
+{"seat": "7b18b5ceca33", "kind": "check", "source": "code-review", "arm": "self", "repeat": "1", "docs": {"doc-1": "doc-clean", "doc-2": "doc-c", "doc-3": "doc-a", "doc-4": "doc-b"}}
+{"seat": "9f550c037bd5", "kind": "check", "source": "code-review", "arm": "v1", "repeat": "1", "docs": {"doc-1": "doc-clean", "doc-2": "doc-a", "doc-3": "doc-c", "doc-4": "doc-b"}}
+{"seat": "6c856b88529f", "kind": "check", "source": "code-review", "arm": "v2", "repeat": "1", "docs": {"doc-1": "doc-b", "doc-2": "doc-clean", "doc-3": "doc-a", "doc-4": "doc-c"}}
+{"seat": "41f3ff27f389", "kind": "check", "source": "code-review", "arm": "rules", "repeat": "1", "docs": {"doc-1": "doc-c", "doc-2": "doc-b", "doc-3": "doc-a", "doc-4": "doc-clean"}}
+{"seat": "2b9eada8f67b", "kind": "check", "source": "data-reporting", "arm": "none", "repeat": "1", "docs": {"doc-1": "doc-c", "doc-2": "doc-clean", "doc-3": "doc-a", "doc-4": "doc-b"}}
+{"seat": "b49f560cc5f8", "kind": "check", "source": "data-reporting", "arm": "placebo", "repeat": "1", "docs": {"doc-1": "doc-c", "doc-2": "doc-a", "doc-3": "doc-b", "doc-4": "doc-clean"}}
+{"seat": "8167a799b32e", "kind": "check", "source": "data-reporting", "arm": "self", "repeat": "1", "docs": {"doc-1": "doc-clean", "doc-2": "doc-a", "doc-3": "doc-c", "doc-4": "doc-b"}}
+{"seat": "45a9eb873d2c", "kind": "check", "source": "data-reporting", "arm": "v1", "repeat": "1", "docs": {"doc-1": "doc-a", "doc-2": "doc-clean", "doc-3": "doc-b", "doc-4": "doc-c"}}
+{"seat": "5e5df944ebf6", "kind": "check", "source": "data-reporting", "arm": "v2", "repeat": "1", "docs": {"doc-1": "doc-clean", "doc-2": "doc-b", "doc-3": "doc-a", "doc-4": "doc-c"}}
+{"seat": "1a7f6ed5ee42", "kind": "check", "source": "data-reporting", "arm": "rules", "repeat": "1", "docs": {"doc-1": "doc-clean", "doc-2": "doc-c", "doc-3": "doc-a", "doc-4": "doc-b"}}
