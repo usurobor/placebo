@@ -11,7 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Delete the temporary branch when the list is empty
+        id: empty
+        run: |
+          if ! grep -v '^#' sources/urls.txt | grep -q .; then
+            git push -q origin --delete sources-tmp || true
+            echo "empty=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Download
+        if: steps.empty.outputs.empty != 'true'
         run: |
           mkdir -p out
           grep -v '^#' sources/urls.txt | grep -v '^$' | while read -r url; do
@@ -21,6 +29,7 @@ jobs:
           done
           (cd out && sha256sum *.pdf | tee SHA256SUMS)
       - name: Push to a temporary branch
+        if: steps.empty.outputs.empty != 'true'
         run: |
           cd out
           git init -q -b sources-tmp

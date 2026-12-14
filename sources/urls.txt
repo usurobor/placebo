@@ -1,3 +1,2 @@
 # One URL per line. A push that changes this file fetches every URL
-# to the temporary branch sources-tmp. The reader deletes that branch after reading.
-https://arxiv.org/pdf/2607.27250
+# to the temporary branch sources-tmp. Emptying the list deletes that branch.
