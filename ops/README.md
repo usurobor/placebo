@@ -18,6 +18,23 @@ One workflow, [loops.yml](../.github/workflows/loops.yml), dispatches every loop
 
 A step belongs in a script whenever a script can do it. The model loops do only what needs reading and judgment.
 
+## The improvement cycle
+
+The loops feed one another. Each turn of the cycle has the same four parts: predict, run, review, change.
+
+| Step | What improves | Signal it improves against |
+|---|---|---|
+| 1. Run a trial | Knowledge of whether a skill works | Committed predictions and a script-scored outcome |
+| 2. Revise the trial skills | The plan, the seeding, the scorer, the reviewer | The reviewer's findings on the run |
+| 3. Revise properties | The library and the skills built from it | The properties report, and which properties trials showed to matter |
+| 4. Revise the framework | The schemas and the guidance for writing properties | A real skill or property that could not be expressed |
+
+Steps can run in parallel. Three rules keep parallel change from becoming drift:
+
+1. **Every change answers a signal from outside the thing changed.** A loop never grades its own output. No signal, no change.
+2. **A run pins what it uses.** A trial records the commit of every skill, property and schema it ran with, so later changes cannot alter what a result means.
+3. **A failed check stops the line.** Every loop stops on a red check until it is fixed or the cause is reverted.
+
 ## State and recovery
 
 [state.py](state.py) keeps an append-only event log in [log/events.jsonl](log/events.jsonl): one line per step started, finished or failed, with time, item, attempt and run. Nothing else stores progress. Every run begins by asking the log what to do: resume an unfinished item, wait for a running one, or start a new one.
