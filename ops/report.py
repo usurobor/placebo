@@ -24,6 +24,9 @@ out = [f"# Review, {today:%d %B %Y}", "", "## Mechanical report", "",
 out += [f"- `{c}`" for c in commits[:15]]
 out += ["", f"**Check:** {'pass' if check.returncode == 0 else 'FAIL'}"]
 out += [f"- {l}" for l in check.stdout.splitlines() if l.startswith(("FAIL", "note"))]
+state = sh(sys.executable, "ops/state.py", "status").splitlines()
+open_items = [l for l in state if ": published;" not in l and l != "no items"]
+out += ["", f"**In progress:** {len(open_items) or 'nothing'}"] + [f"- {l}" for l in open_items]
 out += ["", f"**Casebook:** {len(cases)} cases. Candidates logged: "
         f"{verdicts['take']} take, {verdicts['skip']} skip, {verdicts['watch']} watch.", "",
         "**For you:**" + ("" if queue else " nothing")]

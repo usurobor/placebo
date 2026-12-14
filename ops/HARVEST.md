@@ -6,6 +6,22 @@ Find studies worth a case, record every decision, and write at most one new case
 
 Read `cases/README.md`, `cases/CHECKLIST.md`, `sources/SOURCES.md`, `cases/CANDIDATES.md` and the newest case as the format example. Run `python3 ops/check.py`; on failure, fix that first and stop.
 
+Then run `python3 ops/state.py next`. It answers one of three things:
+
+- `resume ITEM at STEP`: an earlier run stopped partway. Skip the search and continue that item at that step. A draft from the earlier run is in `cases/_drafts/ITEM/`.
+- `wait`: another run is working. Stop.
+- `new`: go on to the search. Items it lists as stuck already sit in `QUEUE.md`; leave them.
+
+## Logging
+
+The item name is the case folder name, such as `R004-short-name`. Around each of the four steps of section 4 (`fetch`, `draft`, `check`, `publish`) write two events and commit and push after each `ok`:
+
+    python3 ops/state.py event ITEM STEP start
+    python3 ops/state.py event ITEM STEP ok "one line: the hash, the count of findings, the commit"
+    python3 ops/state.py event ITEM STEP fail "one line: what went wrong"
+
+The log in `ops/log/events.jsonl` is the only record of progress. A step counts as done only when its `ok` event is pushed. After three failed attempts at one step the item is stuck: add one line to `QUEUE.md` and stop.
+
 ## 2. Search
 
 Look for studies that compare agent or model performance with and without added context (a skill, an instruction file, a prompt, a checklist) on tasks with a scorer. See "What enters" in `cases/README.md`.
@@ -28,11 +44,11 @@ Pick the best `take` that has no case yet. If none, stop here.
 
 1. Get the PDF. If the shell can reach the URL, download it with `curl -fsSL` into a folder outside the repository and compute its SHA-256. If the host is blocked, add the URL to `sources/urls.txt`, commit and push; the `fetch-sources` workflow delivers the file on branch `sources-tmp` within a minute or two, and `git fetch origin sources-tmp` brings it in. Check it against `SHA256SUMS`.
 2. Read the whole file. Extract text with `pdftotext -layout`; confirm tables against the pages. The PDF never enters a commit.
-3. Write `cases/RNNN-short-name/CASE.md` in the format of the newest case, with every fact carrying a section or table number. Record what the paper does not state as "not stated". Mark lines that rest on your own arithmetic.
+3. Write the draft as `cases/_drafts/RNNN-short-name/CASE.md` and commit it, so a crash keeps it. Use the format of the newest case, with every fact carrying a section or table number. Record what the paper does not state as "not stated". Mark lines that rest on your own arithmetic.
 4. Where the paper prints counts per arm, add `rows.csv`.
 5. Add the case's row to both tables of `sources/SOURCES.md` and to `cases/README.md`.
 6. Have an independent subagent, given only the case file, the checklist and the PDF, check every factual line and report discrepancies without editing. The maintainer requires this check for every case. Recompute anything it reports before adding it.
-7. Apply the findings and write section 7.
+7. Apply the findings and write section 7. Move the folder from `cases/_drafts/` to `cases/`.
 8. If you used `sources/urls.txt`, empty it (keep the comment lines) so the workflow deletes the temporary branch.
 9. Run `python3 ops/check.py`. Commit and push.
 

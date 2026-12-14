@@ -14,6 +14,15 @@ One workflow, [loops.yml](../.github/workflows/loops.yml), dispatches every loop
 
 A step belongs in a script whenever a script can do it. The model loops do only what needs reading and judgment.
 
+## State and recovery
+
+[state.py](state.py) keeps an append-only event log in [log/events.jsonl](log/events.jsonl): one line per step started, finished or failed, with time, item, attempt and run. Nothing else stores progress. Every run begins by asking the log what to do: resume an unfinished item, wait for a running one, or start a new one.
+
+- A step started and not finished within 2 hours counts as abandoned, and the next run resumes it.
+- A step gets 3 attempts. Then the item is stuck and becomes one line in the queue.
+- A fetched file is identified by its SHA-256, so a repeated fetch is checked against the first.
+- Drafts are committed under `cases/_drafts/` before the check, so a crash keeps the work.
+
 ## Rules for every job
 
 1. **Act, then show.** Commit small, independent changes to `main`. One commit does one thing, so a later rejection is one `git revert`.
