@@ -50,6 +50,8 @@ tests = [{"description": stem,
                    # the key: never referenced by a prompt, read by the scorer
                    "expected": c["verdict"], "key_quote": c["receipt"]["quote"], "url": c["receipt"]["verify"]["url"]}}
          for stem, c in cases(home, "tests")]
+shown = {stem for stem, _ in cases(home, "cases")} | {stem for stem, _ in cases(donor, "cases")}
+assert not shown & {t["description"] for t in tests}, "a test subject is also shown as a case"
 config = {
     "description": name,
     "prompts": [{"label": k, "raw": v} for k, v in arms.items()],

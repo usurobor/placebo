@@ -37,8 +37,10 @@ After a run, a reviewer reads the plan, the predictions, the run records and the
 
 ## Trials compiled from a property
 
-A leaf property and its casebook compile into one trial file: `python3 properties/compile.py <leaf>` writes `trials/<leaf>/trial.json` with the prompt for each arm, the cases and the answer key. Reader answers go in `trials/<leaf>/runs/<arm>/<case>.json`. `trials/score_findings.py` scores them in the workflow: an answer is correct when its verdict equals the key's and its quote is found on the page. The scorer first proves itself on the key's own answers, on empty answers and on flipped verdicts.
+`python3 properties/compile.py <leaf>` writes one file, `trials/<leaf>/promptfooconfig.yaml`: four arms as prompts and the property's `tests/` as tests, each with its expected verdict. [Promptfoo](https://www.promptfoo.dev), an existing open tool, is the runner: it asks every arm about every test and writes the answers to one file. `trials/score_run.py` scores that file: an answer is correct when its verdict equals the expected one and its quote is found in the page the model was given. The scorer first proves itself on the key's own answers, on empty answers and on flipped verdicts.
+
+The `loops` workflow runs all three steps on every push. Until the model token is set it uses Promptfoo's echo provider, which returns each prompt unanswered, so the plumbing is proven and every arm scores zero.
 
 | Trial | State |
 |---|---|
-| [framework.composable.closed](framework.composable.closed/) | First run done: machinery works; none 2 of 6, leaf 3 of 6; all three fail cases need better pages ([report](framework.composable.closed/REPORT.md)) |
+| [framework.composable.closed](framework.composable.closed/) | Compiles to 4 arms and 2 tests; runs on echo. An earlier hand-run is in its [report](framework.composable.closed/REPORT.md) |

@@ -183,4 +183,5 @@ jobs:
           cd "trials/$leaf"
           # Without the model token the echo provider stands in: it returns each rendered prompt, which proves the plumbing.
           npx --yes promptfoo@latest eval -c promptfooconfig.yaml -r echo -o out.json --no-cache > run.log 2>&1 || echo "exit $?" >> run.log
-          python3 ../../trials/report_run.py out.json run.log
+          [ -e out.json ] || { echo "::error title=runner::no output | $(tail -3 run.log | tr '\n' ' ')"; exit 1; }
+          cd ../.. && python3 trials/score_run.py "trials/$leaf"
