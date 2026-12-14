@@ -4,3 +4,4 @@
 {"ts": "2026-12-14T02:06:00Z", "step": "guidance", "status": "start", "note": "none.md and v1.md built by script; the self-written and version 2 authors run beside the seeders"}
 {"ts": "2026-12-14T02:16:54Z", "step": "seed", "status": "ok", "note": "four documents, key.json and key-notes.md per source; seeded lines: writing 12, code-review 13, data-reporting 15; format checked by tools/check_seed.py; seeder tokens: writing 58576, code-review 70062, data-reporting 60331"}
 {"ts": "2026-12-14T02:16:54Z", "step": "calibrate", "status": "start", "note": "step 2b: one rules checker per source"}
+{"ts": "2026-12-14T02:18:24Z", "step": "calibrate", "status": "start", "note": "rules checker recall before revision: writing 1.0, code-review 0.923, data-reporting 1.0; all above 0.85, so each seeder revises once; calibration checker tokens 49735, 51175, 49969"}
