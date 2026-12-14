@@ -2,14 +2,17 @@
 
 The casebook maintains itself on a schedule. Each job follows one runbook in this folder. The runbook is the authority; whatever triggers the job only says "follow this file".
 
-| Job | When (Moscow time) | Runbook | Output |
-|---|---|---|---|
-| Check | every push, and daily | [check.py](check.py) | pass or fail on the commit |
-| Harvest | daily | [HARVEST.md](HARVEST.md) | at most one new case, and decision-log entries |
-| Daily review | daily, after the harvest | [REVIEW-DAILY.md](REVIEW-DAILY.md) | `reviews/YYYY-MM-DD.md`, and items in [QUEUE.md](../QUEUE.md) |
-| Weekly review | Sundays | [REVIEW-WEEKLY.md](REVIEW-WEEKLY.md) | `reviews/week-YYYY-MM-DD.md` |
+| Loop | Kind | When (Moscow time) | What runs | Output |
+|---|---|---|---|---|
+| Check | script | every push, and daily 09:10 | [check.py](check.py) | pass or fail on the commit |
+| Report | script | daily 09:10 | [report.py](report.py) | the mechanical part of `reviews/YYYY-MM-DD.md` |
+| Harvest | model | daily 05:23 | [HARVEST.md](HARVEST.md) | at most one new case, and decision-log rows |
+| Daily review | model | daily 09:41 | [REVIEW-DAILY.md](REVIEW-DAILY.md) | spot checks and judgment added to the day's review |
+| Weekly review | model | Sundays 11:07 | [REVIEW-WEEKLY.md](REVIEW-WEEKLY.md) | `reviews/week-YYYY-MM-DD.md` |
 
-The check runs in GitHub Actions. The other three need a language model and run as scheduled Claude sessions. Moving them into GitHub Actions needs one repository secret holding a model API key and no change to the runbooks.
+One workflow, [loops.yml](../.github/workflows/loops.yml), dispatches the loops; [loops.tsv](loops.tsv) lists them. Script loops run inside it. Model loops run as scheduled Claude sessions until the repository holds a model API key secret; then the same workflow calls them and the runbooks stay as they are.
+
+A step belongs in a script whenever a script can do it. The model loops do only what needs reading and judgment.
 
 ## Rules for every job
 
