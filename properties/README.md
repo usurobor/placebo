@@ -35,9 +35,10 @@ The record is the receipt. It must stay readable after its source is gone.
 
 A property is a directory, [defs/](defs/)`<name>/`, with a fixed layout:
 
-    property.json      the definition
-    cases/<subject>.json   subjects that pass or fail it, each with its quoted receipt; some are held out
-    lessons.md         one row per change to a case, and why
+    property.yaml          the definition
+    cases/<subject>.yaml   subjects that pass or fail it, each with its quoted receipt; some are held out
+
+Files are YAML, checked against the types in `library.cue`. Why a case was added, edited or deleted is in the history: the commit carries a line `Lesson: <leaf> | <subject> | <action> | <why>`, and `casebook.py` prints those lines under the property.
 
 The directory serves two readers. A **generator** takes the statement, the reason and the cases that are not held out, and makes something that has the property. A **verifier** takes the statement and a subject and returns a finding; it is scored on the cases, the held-out ones as the test. `compile.py <name>` renders both prompts into one trial file.
 

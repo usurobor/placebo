@@ -1,0 +1,5 @@
+name: property.predicate_named
+statement: A property's name reads as a predicate about its subject
+why: A check decides whether something is true of a subject. A noun names a topic and leaves open what is being
+  claimed.
+by: reader

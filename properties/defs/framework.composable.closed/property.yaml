@@ -1,0 +1,5 @@
+name: framework.composable.closed
+statement: Parts can be combined, and the result is a thing of the same kind as the parts
+why: If the result is a different kind of thing, composition stops after one step, and every larger thing is written
+  by hand.
+by: reader

@@ -6,11 +6,11 @@
 The file holds everything a run needs: the prompt, the cases, and the answer key.
 The prompt is the property's statement inside one fixed template.
 """
-import json, pathlib, sys
+import json, pathlib, yaml, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 home = root / "properties" / "defs" / sys.argv[1]
-leaf = json.loads((home / "property.json").read_text())
+leaf = yaml.safe_load((home / "property.yaml").read_text())
 assert leaf.get("by") == "reader", "only a reader leaf compiles into a trial"
 # The one template. Every word a reader sees comes from here or from the property's statement.
 ask = ("You are given the subject's name and one page of its documentation.\n"
@@ -20,8 +20,8 @@ ask = ("You are given the subject's name and one page of its documentation.\n"
        '"quote": "<the words on the page that decide it, copied exactly, under 15 words>"}')
 arms = {"statement": ask}       # a trial adds arms by adding text to this one; the property adds none
 cases = []
-for p in sorted((home / "cases").glob("*.json")):
-    a = json.loads(p.read_text())
+for p in sorted((home / "cases").glob("*.yaml")):
+    a = yaml.safe_load(p.read_text())
     for f in a["findings"]:
         if f["property"] == leaf["name"]:
             at = f["shows"][0]["at"]

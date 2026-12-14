@@ -1,6 +1,0 @@
-{
-  "name": "framework.composable.independent",
-  "statement": "A part behaves the same wherever it is placed and knows nothing of its neighbours",
-  "why": "A part that depends on what surrounds it cannot be reused or reasoned about alone.",
-  "by": "reader"
-}

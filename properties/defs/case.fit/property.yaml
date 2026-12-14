@@ -1,0 +1,7 @@
+name: case.fit
+statement: The case is a sound example for its property
+why: A casebook teaches and tests only as well as its labels hold.
+parts:
+- case.established
+- case.receipted
+- case.agreed

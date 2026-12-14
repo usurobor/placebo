@@ -4,4 +4,4 @@ This project's own framework, checked against the same properties as the cases i
 
 | Subject | closed | uniform | independent | framework.composable |
 |---|---|---|---|---|
-| [Property framework, 14 Dec 2026](placebo-property-framework.json) | fail | fail | pass | fail |
+| [Property framework, 14 Dec 2026](placebo-property-framework.yaml) | fail | fail | pass | fail |

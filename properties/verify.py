@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Resolve instances of library properties. No model involved.
 
-  verify.py FILE.json [FILE.json ...]
+  verify.py FILE [FILE ...]   (YAML or JSON)
 
 Each file holds one instance or a list of instances (see library.cue).
 For evidence, the script finds the exact text at the locator and prints it; a reader then
 judges whether that text supports the claim. For git-repo checks the script gives the verdict.
 Exit code 1 if any evidence does not resolve or any check could not run. A check that fails is a result, not an error.
 """
+import yaml
 import datetime, hashlib, json, os, pathlib, subprocess, sys, tempfile, urllib.request
 
 CACHE = pathlib.Path(os.environ.get("EVIDENCE_CACHE", tempfile.gettempdir())) / "evidence-cache"
@@ -139,11 +140,11 @@ def resolve(x):
 def main(files):
     bad = 0
     for f in files:
-        data = json.loads(pathlib.Path(f).read_text())
+        data = yaml.safe_load(pathlib.Path(f).read_text())      # YAML reads JSON too
         if isinstance(data, dict) and "findings" in data:    # an assessment: leaf findings; composites are derived
             defs = {}
-            for d in (pathlib.Path(__file__).resolve().parent / "defs").glob("*/property.json"):
-                x = json.loads(d.read_text()); defs[x["name"]] = x
+            for d in (pathlib.Path(__file__).resolve().parent / "defs").glob("*/property.yaml"):
+                x = yaml.safe_load(d.read_text()); defs[x["name"]] = x
             found = {x["property"]: x for x in data["findings"]}
             for name, x in found.items():
                 if name not in defs or "parts" in defs[name]:

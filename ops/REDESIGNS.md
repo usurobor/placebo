@@ -14,14 +14,14 @@ Keep the casebook of each leaf of `framework.composable` fit and diverse. Each r
 
 ## 1. Read the state
 
-Read `properties/DESIGN.md`, `properties/README.md`, and the directories in `properties/defs/`: each property's `property.json`, `cases/` and `lessons.md` (the leaves of `framework.composable`, `case.fit` and its parts, `casebook.diverse`). Run `python3 ops/check.py` and `python3 properties/casebook.py`.
+Read `properties/DESIGN.md`, `properties/README.md`, and the directories in `properties/defs/`: each property's `property.yaml` and `cases/`; `python3 properties/casebook.py` prints the cases and the lessons recorded so far (the leaves of `framework.composable`, `case.fit` and its parts, `casebook.diverse`). Run `python3 ops/check.py` and `python3 properties/casebook.py`.
 
 ## 2. Review, then choose one change
 
 Work through this list and take the first that applies.
 
 1. **A case is not fit.** The script reports a missing article, relation or mechanism, or the workflow reports a quote that no longer resolves. Edit the case to repair it. If it cannot be repaired, delete it.
-2. **A case has not been re-read.** Take the oldest case with no `agreed` line in the property's `lessons.md`. Read only the property's statement and check text and the case's quotes; ignore the subject's name and the recorded verdict. Give your verdict. Same verdict: record `agreed`. Different verdict: look for a quote that carries the verdict better and edit the case; if none exists, delete the case.
+2. **A case has not been re-read.** Take the oldest case with no `agreed` lesson. Read only the property's statement and check text and the case's quotes; ignore the subject's name and the recorded verdict. Give your verdict. Same verdict: record `agreed`. Different verdict: look for a quote that carries the verdict better and edit the case; if none exists, delete the case.
 3. **A side is not diverse.** The script names it. Add a case of a kind or mechanism that side lacks, or delete the weaker of two cases that teach the same thing.
 4. **A leaf is short of 3 passes and 3 fails, one of each held out.** Add a case to the shortest side of the shortest leaf.
 5. **Nothing applies.** Write one line in `QUEUE.md` ("The casebook for framework.composable is fit, diverse and full; decide the next property"), turn this scheduled task off, and stop.
@@ -35,12 +35,12 @@ When adding, choose a subject that is widely known and publicly documented. Pref
 1. Read the leaf's statement and apply it to the subject.
 2. Find the place where the subject's own authors or documentation state the deciding fact. A third party's opinion does not count.
 3. Record it as evidence: the claim in your own words; the source's exact words, under 15 words, chosen to carry the fact; the document's title and publisher; the URL and today's date. One quote per source page.
-4. Add the finding to `properties/defs/<leaf>/cases/<subject>.json` (type `#Assessment`, one finding). Give the subject its `relation` and the address of an encyclopedia `article` about it; give the finding its `mechanism` in a few words, reusing an existing mechanism's wording when it is the same one. Mark every third new subject `held_out: true`.
+4. Add the finding to `properties/defs/<leaf>/cases/<subject>.yaml` (type `#Assessment`, one finding). Give the subject its `relation` and the address of an encyclopedia `article` about it; give the finding its `mechanism` in a few words, reusing an existing mechanism's wording when it is the same one. Mark every third new subject `held_out: true`.
 6. Commit and push, then read the latest `loops` workflow run with `gh api`: the `run` job validates the file and the `evidence` job confirms each quote is on its page; its annotations name any locator that failed. Correct a failed locator once. If it still fails, remove the finding.
 
 ## 4. Record the lesson
 
-Append one row to the property's `lessons.md` for every change and every re-read: date, leaf, subject, action (`added`, `edited`, `deleted`, `agreed`), and one sentence on why. Before choosing a subject in step 2, read the rows: they say which kinds of subject and source produced sound cases and which did not.
+Every commit that changes a case carries one line in its message: `Lesson: <leaf> | <subject> | <added, edited, deleted> | <one sentence on why>`. A re-read that changes nothing is recorded with an empty commit (`git commit --allow-empty`) and the action `agreed`. Before choosing a subject in step 2, read the lessons the script prints: they say which kinds of subject and source produced sound cases and which did not.
 
 ## Limits
 

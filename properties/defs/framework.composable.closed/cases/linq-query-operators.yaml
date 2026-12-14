@@ -1,0 +1,19 @@
+subject:
+  name: LINQ standard query operators
+  relation: framework
+  article: https://en.wikipedia.org/wiki/Language_Integrated_Query
+findings:
+- property: framework.composable.closed
+  verdict: pass
+  mechanism: returns the same kind
+  shows:
+  - claim: A query operator that returns a sequence returns an enumerable object, the same kind of thing it takes,
+      so its output can feed the next operator.
+    at:
+      kind: web
+      quote: Methods that return a sequence defer the query execution and return an enumerable object.
+      title: Standard Query Operators Overview (Visual Basic)
+      publisher: Microsoft Learn
+      url: https://learn.microsoft.com/en-us/dotnet/visual-basic/programming-guide/concepts/linq/standard-query-operators-overview
+      retrieved: '2026-12-14'
+held_out: false

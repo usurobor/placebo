@@ -1,0 +1,4 @@
+name: property.family_first
+statement: A property's name puts the family first and the member second
+why: Sorting by name then groups every member of a family, and a new member has an obvious place.
+by: reader

@@ -1,7 +1,0 @@
-{
-  "name": "casebook.diverse",
-  "statement": "No pairing of subject kind and mechanism holds more than half of the passes or of the fails",
-  "why": "Six cases of one kind teach one lesson six times; a property learned from them fits that kind only.",
-  "by": "script",
-  "script": "properties/casebook.py"
-}

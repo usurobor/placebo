@@ -1,0 +1,6 @@
+name: property.self_asking
+statement: The property's statement is the whole question put to a reader
+why: If someone has to compose the question, two runs of one property test two different things, and a second description
+  of the property can drift from the first.
+by: script
+script: properties/compile.py
