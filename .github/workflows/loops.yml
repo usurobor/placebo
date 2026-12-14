@@ -4,7 +4,10 @@ on:
   push:
     branches: [main]
   schedule:
+    - cron: "23 2 * * *"   # 05:23 Moscow: harvest
     - cron: "10 6 * * *"   # 09:10 Moscow: check, then the mechanical report
+    - cron: "41 6 * * *"   # 09:41 Moscow: daily review
+    - cron: "7 8 * * 0"    # 11:07 Moscow, Sundays: weekly review
   workflow_dispatch:
     inputs:
       loop:
@@ -14,9 +17,15 @@ on:
         default: check
 permissions:
   contents: write
+  id-token: write
+concurrency:
+  group: loops-${{ github.event_name }}-${{ github.event.schedule || inputs.loop || 'push' }}
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HAS_MODEL: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,11 +33,20 @@ jobs:
       - name: Pick the loop
         id: pick
         run: |
-          case "${{ github.event_name }}" in
-            push) echo "loop=check" >> "$GITHUB_OUTPUT" ;;
-            schedule) echo "loop=report" >> "$GITHUB_OUTPUT" ;;
-            *) echo "loop=${{ inputs.loop }}" >> "$GITHUB_OUTPUT" ;;
+          case "${{ github.event_name }}:${{ github.event.schedule }}" in
+            push:*)               loop=check ;;
+            "schedule:23 2 * * *") loop=harvest ;;
+            "schedule:10 6 * * *") loop=report ;;
+            "schedule:41 6 * * *") loop=review-daily ;;
+            "schedule:7 8 * * 0")  loop=review-weekly ;;
+            *)                    loop="${{ inputs.loop }}" ;;
           esac
+          case "$loop" in
+            harvest)       echo "runbook=ops/HARVEST.md" >> "$GITHUB_OUTPUT" ;;
+            review-daily)  echo "runbook=ops/REVIEW-DAILY.md" >> "$GITHUB_OUTPUT" ;;
+            review-weekly) echo "runbook=ops/REVIEW-WEEKLY.md" >> "$GITHUB_OUTPUT" ;;
+          esac
+          echo "loop=$loop" >> "$GITHUB_OUTPUT"
       - name: Check
         run: python3 ops/check.py
       - name: Report
@@ -39,7 +57,25 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reviews
           git diff --cached --quiet || { git commit -q -m "review: mechanical report"; git push -q; }
-      - name: Model loops
-        if: contains(fromJSON('["harvest","review-daily","review-weekly"]'), steps.pick.outputs.loop)
-        run: |
-          echo "::notice::'${{ steps.pick.outputs.loop }}' needs a language model. It runs as a scheduled Claude session until this repository has a model API key secret; see ops/README.md."
+      - name: Model loop skipped
+        if: steps.pick.outputs.runbook != '' && env.HAS_MODEL != 'true'
+        run: echo "::notice::'${{ steps.pick.outputs.loop }}' needs the CLAUDE_CODE_OAUTH_TOKEN secret. Until it exists this loop runs as a scheduled Claude session; see ops/README.md."
+      - name: Tools for reading PDFs
+        if: steps.pick.outputs.runbook != '' && env.HAS_MODEL == 'true'
+        run: sudo apt-get install -y -q poppler-utils
+      - name: Model loop
+        if: steps.pick.outputs.runbook != '' && env.HAS_MODEL == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            You maintain this repository for its owner. Read ops/README.md and follow ${{ steps.pick.outputs.runbook }} exactly. Those files are the authority for this job.
+            Work on branch main in the checked-out repository and push with git. Act without asking; commit small independent changes. Do nothing outside this repository: no pull requests, issues or comments.
+            End every commit message with the line: Co-Authored-By: Claude <noreply@anthropic.com>
+          claude_args: |
+            --max-turns 150
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
+      - name: Check after the model loop
+        if: steps.pick.outputs.runbook != '' && env.HAS_MODEL == 'true'
+        run: git pull -q --ff-only && python3 ops/check.py

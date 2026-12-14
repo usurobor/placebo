@@ -26,14 +26,14 @@ Append one row per study to `cases/CANDIDATES.md`: date, study with its URL, the
 
 Pick the best `take` that has no case yet. If none, stop here.
 
-1. Add its PDF URL to `sources/urls.txt`, commit, push. The `fetch-sources` workflow delivers the file on branch `sources-tmp` within a minute or two.
-2. `git fetch origin sources-tmp`, check the file against `SHA256SUMS`, and read the whole file. Extract text with `pdftotext -layout`; confirm tables against the pages.
+1. Get the PDF. If the shell can reach the URL, download it with `curl -fsSL` into a folder outside the repository and compute its SHA-256. If the host is blocked, add the URL to `sources/urls.txt`, commit and push; the `fetch-sources` workflow delivers the file on branch `sources-tmp` within a minute or two, and `git fetch origin sources-tmp` brings it in. Check it against `SHA256SUMS`.
+2. Read the whole file. Extract text with `pdftotext -layout`; confirm tables against the pages. The PDF never enters a commit.
 3. Write `cases/RNNN-short-name/CASE.md` in the format of the newest case, with every fact carrying a section or table number. Record what the paper does not state as "not stated". Mark lines that rest on your own arithmetic.
 4. Where the paper prints counts per arm, add `rows.csv`.
 5. Add the case's row to both tables of `sources/SOURCES.md` and to `cases/README.md`.
 6. Have an independent subagent, given only the case file, the checklist and the PDF, check every factual line and report discrepancies without editing. The maintainer requires this check for every case. Recompute anything it reports before adding it.
 7. Apply the findings and write section 7.
-8. Empty `sources/urls.txt` (keep the comment lines) so the workflow deletes the temporary branch.
+8. If you used `sources/urls.txt`, empty it (keep the comment lines) so the workflow deletes the temporary branch.
 9. Run `python3 ops/check.py`. Commit and push.
 
 ## 5. Limits

@@ -10,7 +10,7 @@ The casebook maintains itself on a schedule. Each job follows one runbook in thi
 | Daily review | model | daily 09:41 | [REVIEW-DAILY.md](REVIEW-DAILY.md) | spot checks and judgment added to the day's review |
 | Weekly review | model | Sundays 11:07 | [REVIEW-WEEKLY.md](REVIEW-WEEKLY.md) | `reviews/week-YYYY-MM-DD.md` |
 
-One workflow, [loops.yml](../.github/workflows/loops.yml), dispatches the loops; [loops.tsv](loops.tsv) lists them. Script loops run inside it. Model loops run as scheduled Claude sessions until the repository holds a model API key secret; then the same workflow calls them and the runbooks stay as they are.
+One workflow, [loops.yml](../.github/workflows/loops.yml), dispatches every loop on its schedule or by hand (Actions, loops, Run workflow); [loops.tsv](loops.tsv) lists them. Script loops always run inside it. Model loops run inside it through the Claude Code GitHub Action once the repository has the secret `CLAUDE_CODE_OAUTH_TOKEN`. Until then the workflow skips them with a notice, and scheduled Claude sessions run the same runbooks.
 
 A step belongs in a script whenever a script can do it. The model loops do only what needs reading and judgment.
 
