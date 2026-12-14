@@ -54,6 +54,14 @@ Give each seat its files by path and ask for its output as a file. Have it make 
    - what the pilot cannot show; cells that are missing; total tokens.
 8. **review.** The reviewer checks the run against `cases/CHECKLIST.md` and the trial rules, and writes `REVIEW.md`: each finding with its location in `runs/`, rated `changes the conclusion`, `weakens the conclusion` or `cosmetic`, and for the first two a proposed change to the plan. Do not rerun tonight. Add one line to `QUEUE.md` naming the top proposed change, with the default "adopt it in plan version 2".
 
+## Amendment A, committed before the first run
+
+Two additions, made on 13 December 2026 at about 8:56 PM Eastern, before any run. `PLAN.md` and `PREDICTIONS.md` stay as they are; the two extra predictions are in `PREDICTIONS-A.md`.
+
+- **A reference arm, `rules`.** For each source and repeat, one checker receives the source's rules themselves in place of a produced skill, with the same instruction, and writes `runs/<source>/rules/<repeat>/findings.json` and `meta.json`. It answers whether writing a skill adds anything over handing the checker the rules. Report it beside the five arms.
+- **Calibration of difficulty, as step 2b.** After seeding a source, run the `rules` checker once. If its recall on that source is above 0.85, the seeder revises the three faulty documents once, making the violations subtler, and the key is rewritten. Record the recall before and after in `runs/<source>/calibration.json`. Tasks that every arm passes carry no information.
+- **In the report**, list every false alarm on a line the key does not name, and have the reviewer judge whether the line does break a rule. A key that misses real violations overstates false alarms.
+
 ## Rules
 
 - Facts in the report come from `table.csv`. Compute every number with a script.
