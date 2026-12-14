@@ -15,7 +15,7 @@ on:
       loop:
         description: "Loop to run (see ops/loops.tsv)"
         type: choice
-        options: [check, pull, report, harvest, review-daily, review-weekly, properties]
+        options: [check, pull, report, harvest, review-daily, review-weekly, properties, redesigns]
         default: check
 permissions:
   contents: write
@@ -52,6 +52,7 @@ jobs:
             review-daily)  echo "runbook=ops/REVIEW-DAILY.md" >> "$GITHUB_OUTPUT" ;;
             review-weekly) echo "runbook=ops/REVIEW-WEEKLY.md" >> "$GITHUB_OUTPUT" ;;
             properties)    echo "runbook=ops/PROPERTIES.md" >> "$GITHUB_OUTPUT" ;;
+            redesigns)     echo "runbook=ops/REDESIGNS.md" >> "$GITHUB_OUTPUT" ;;
           esac
           echo "loop=$loop" >> "$GITHUB_OUTPUT"
       # These three steps show which model credentials the repository can see: success = present, skipped = absent.
@@ -81,6 +82,19 @@ jobs:
         run: |
           sudo apt-get install -y -q poppler-utils > /dev/null
           python3 properties/verify.py properties/examples/*.json
+      - name: Redesign cases match their type
+        run: |
+          for f in redesigns/*/case.json; do
+            [ -e "$f" ] || continue
+            cue vet -c -d '#Redesign' properties/library.cue "$f"
+          done
+      - name: Redesign evidence resolves
+        continue-on-error: true
+        run: |
+          for f in redesigns/*/case.json; do
+            [ -e "$f" ] || continue
+            python3 properties/verify.py "$f"
+          done
       - name: Schema rejects a broken skill
         run: "! cue vet -c -d '#Skill' skills/skill.cue skills/tests/broken.json"
       - name: Pull

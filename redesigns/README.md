@@ -1,0 +1,30 @@
+# Redesign casebook
+
+Public cases where a project replaced one of its own designs and said why. Each case is a pair: the design before, the design after, and the authors' reasons.
+
+The casebook exists to define "well designed" from outside this project. A rubric item earns its place when the "after" side passes it and the "before" side fails it. The rubric is then used to score frameworks, ours included.
+
+## What enters
+
+1. **Same project, both versions public.** The pair differs in design and in little else.
+2. **The verdict is the authors' own.** A design document, proposal, release note or maintainer's post says what was wrong and why the new design is better. A refactoring catalogue's before-and-after also counts, marked `catalogue`.
+3. **Small enough to read whole.** The changed part fits in about 300 lines a side, or an excerpt of that size carries the change.
+4. **Of a comparable kind:** schemas, validators, check and assertion libraries, configuration languages, small API surfaces.
+
+## What a case holds
+
+One file, `redesigns/<name>/case.json`, of type `#Redesign` in [properties/library.cue](../properties/library.cue): the two versions by locator, the flaw in one line, the principle, who gave the verdict, and each stated reason as located evidence. `python3 properties/verify.py redesigns/<name>/case.json` resolves every locator.
+
+The code of either version is never copied here. A locator points to it.
+
+## Rules
+
+- **A quote is at most 15 words** and is used only to locate the reason on its page.
+- **Every third case is held out** (`held_out: true`) and stays away from rubric tuning.
+- **Names stay in the case.** A judge is later shown the two versions with names removed.
+- **Target: 12 cases.** Eight tune the rubric and four test it. More are added only if rubric items remain undecided after twelve.
+
+## Cases
+
+| Case | Kind | Flaw before | Verdict by | Held out |
+|---|---|---|---|---|

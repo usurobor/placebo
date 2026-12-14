@@ -14,6 +14,7 @@ A skill is tested when it has a task, a scorer and four arms (none, placebo, sel
 | Weekly review runbook | [ops/REVIEW-WEEKLY.md](../ops/REVIEW-WEEKLY.md) | weekly review loop | The review's recommendations improve yield or cut cost the following week | Before and after: cost per accepted case, steps moved to scripts | No |
 | Properties runbook | [ops/PROPERTIES.md](../ops/PROPERTIES.md) | properties loop | Skills kept by it have fewer duplicate and uncheckable properties | The report's counts over time: near-duplicates, reader-only checks, schema lines | No |
 | Trial reviewer | [trials/README.md](../trials/README.md) | every trial, after each run | A reviewed trial has fewer faults that change its conclusion | Faults seeded into a finished study: caught or missed | No |
+| Redesigns runbook | [ops/REDESIGNS.md](../ops/REDESIGNS.md) | redesigns loop | Cases found with it carry reasons that resolve and a verdict from outside this project | Share of locators that resolve; share of cases a second reader accepts | No |
 | Design check | [ops/DESIGN-CHECK.md](../ops/DESIGN-CHECK.md) | anyone writing or changing a loop | A loop designed with it uses a model in fewer steps | Count of model steps in designs for the same task, judged for correctness | No |
 | `write` | the maintainer's writing skill, kept outside this repository | all prose written here | Text written with it is understood on the first read | Readers answer questions from the text; fewer errors, less time | No |
 

@@ -68,6 +68,29 @@ def pdf(at):
         return False, f"quote not found on page {at['page']}"
     return True, f"page {at['page']}: \"{squash(at['quote'])}\""
 
+def web(at):
+    import html.parser
+    class Text(html.parser.HTMLParser):
+        def __init__(self):
+            super().__init__(); self.out = []; self.skip = 0
+        def handle_starttag(self, tag, attrs):
+            self.skip += tag in ("script", "style")
+        def handle_endtag(self, tag):
+            self.skip -= tag in ("script", "style") and self.skip > 0
+        def handle_data(self, data):
+            if not self.skip:
+                self.out.append(data)
+    try:
+        req = urllib.request.Request(at["url"], headers={"User-Agent": "placebo-evidence"})
+        raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+    except Exception as e:
+        return False, f"cannot fetch page: {type(e).__name__}"
+    t = Text(); t.feed(raw)
+    squash = lambda x: " ".join(x.split())
+    if squash(at["quote"]).lower() not in squash(" ".join(t.out)).lower():
+        return False, "quote not found on the page as fetched today"
+    return True, f"found on the page: \"{squash(at['quote'])}\""
+
 def run(at):
     r = git("show", f"{at['commit']}:{at['path']}")
     return (True, f"{at['path']} exists at {at['commit'][:7]}") if r.returncode == 0 else (False, "no such path at that commit")
@@ -95,14 +118,15 @@ def repo_licensed(c):
 def resolve(x):
     if "at" in x:
         kind = x["at"]["kind"]
-        if kind == "web":
-            return None, "web evidence is not resolved by this script yet"
-        return {"code": code, "pdf": pdf, "run": run}[kind](x["at"])
+        return {"code": code, "pdf": pdf, "web": web, "run": run}[kind](x["at"])
     return {"git-repo.alive": repo_alive, "git-repo.licensed": repo_licensed}[x["property"]](x)
 
 bad = 0
 for f in sys.argv[1:]:
     data = json.loads(pathlib.Path(f).read_text())
+    if isinstance(data, dict) and "before" in data:      # a redesign case
+        data = ([{"claim": f"before: {data['before']['label']}", "at": data["before"]["at"]},
+                 {"claim": f"after: {data['after']['label']}", "at": data["after"]["at"]}] + data["reasons"])
     for x in data if isinstance(data, list) else [data]:
         ok, detail = resolve(x)
         if "at" in x:      # evidence: resolving is the script's whole job

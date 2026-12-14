@@ -72,3 +72,24 @@
 	property: "git-repo.licensed"
 	repo:     =~"^https://[^ ]+$"
 }
+
+// ---- Redesign: one case of a design that its own authors replaced --------
+// The verdict "before is worse" comes from outside this project.
+
+#Redesign: {
+	name:      =~"^[a-z][a-z0-9-]*$"
+	title:     string & !=""
+	kind:      string & !=""             // what sort of thing: schema, validator, API, configuration language, ...
+	before: #Version
+	after:  #Version
+	flaw:      string & !=""             // what was wrong before, in one line
+	principle: string & !=""             // the design principle the authors' reasons point to, in their terms where possible
+	verdict_by: "authors" | "catalogue" | "constructed"
+	reasons: [#Evidence, ...#Evidence]   // the stated reasons, each located
+	held_out: bool                       // true: kept away from rubric tuning
+}
+
+#Version: {
+	label: string & !=""
+	at:    #CodeAt | #WebAt              // where the version can be read; the code itself is not copied here
+}
