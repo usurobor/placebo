@@ -9,9 +9,9 @@
 9: Keep your laptop with you; do not pack it.
 10: Movers collect the boxes at 7 a.m. on 6 January.
 11: The movers carry the boxes to the third floor and place them beside each desk.
-12: Facilities installs the new monitors on 7 January.
-13: Employees work from home on 6 and 7 January.
-14: It is important to note that the help desk will be opening a ticket line for move problems on 6 January.
+12: Facilities carries out the installation of the new monitors on 7 January.
+13: Staff work from home on 6 and 7 January.
+14: The help desk opens a ticket line for move problems on 6 January.
 15: Call extension 4410 to reach the help desk.
 16: The help desk answers calls from 8 a.m. to 6 p.m.
 17: Your phone number stays the same after the move.
@@ -23,17 +23,17 @@
 23: The new kitchen has two refrigerators, a microwave, and a dishwasher.
 24: Label your food, because the cleaners empty the refrigerators every Friday.
 25: Meeting rooms 3A and 3B seat eight people each.
-26: Room 3C seats twenty people and has a really good projector.
+26: Room 3C seats twenty people and has a projector.
 27: Book meeting rooms through the calendar system, as you do now.
 28: The printer on the third floor needs your badge to release a print job.
 29: Install the new printer driver from the intranet before 8 January.
 30: Staff with a standing desk request should tell facilities by 3 January.
 31: Facilities orders a standing desk within two days of your request.
-32: The architect who designed the Harbor Building also designed a footbridge in Lisbon.
+32: Facilities bought the standing desks from a supplier in Porto after comparing three quotes.
 33: Ask your manager to send desk changes to facilities by 4 January.
-34: Facilities cannot change desk numbers after 5 January.
+34: Facilities cannot change seat numbers after 5 January.
 35: Check your boxes on 8 January before you unpack.
-36: Report any damaged box to facilities the same day.
+36: Report any damaged box to facilities the very same day.
 37: Facilities repairs or replaces damaged items within a week.
 38: Unpack your boxes by 12 January.
 39: Facilities collects empty boxes on 13 January.

@@ -1,14 +1,15 @@
 # Seeded lines
 
-- doc-a, line 13, R6: uses a different term for a concept named consistently elsewhere in the document.
-- doc-a, line 14, R1: opens with filler words that add nothing.
-- doc-a, line 26, R4: adds an unnecessary modifier.
-- doc-a, line 32, R3: gives information the audience does not need.
-- doc-b, line 10, R5: repeats one concept with two words.
-- doc-b, line 19, R3: gives information the audience does not need.
-- doc-b, line 26, R2: uses passive voice or a noun in place of a base verb.
-- doc-b, line 33, R6: uses a different term for a concept named consistently elsewhere in the document.
-- doc-c, line 17, R4: adds an unnecessary modifier.
-- doc-c, line 28, R6: uses a different term for a concept named consistently elsewhere in the document.
-- doc-c, line 31, R2: uses passive voice or a noun in place of a base verb.
-- doc-c, line 40, R5: repeats one concept with two words.
+- doc-a, line 12, R2: noun phrase "carries out the installation" in place of the base verb "installs".
+- doc-a, line 32, R3: supplier and quote-comparison history the staff do not need.
+- doc-a, line 34, R6: "seat numbers" for what the document calls "desk numbers" elsewhere.
+- doc-a, line 36, R4: "very" adds an unnecessary modifier to "same day".
+- doc-b, line 10, R6: "pass" for what lines 9 and elsewhere call the "permit".
+- doc-b, line 19, R3: tendering history of the contractor that residents do not need.
+- doc-b, line 32, R2: "gives a response" in place of the base verb "responds".
+- doc-b, line 34, R4: "actually" is an unnecessary modifier.
+- doc-b, line 36, R5: "ticket and fine" repeats one concept with two words.
+- doc-c, line 14, R4: "very" is an unnecessary modifier.
+- doc-c, line 27, R5: "stop and cancel" repeats one concept with two words.
+- doc-c, line 33, R2: passive "An incident is opened" instead of the active voice.
+- doc-c, line 39, R6: "cloud bucket" for what the document calls "cloud storage" elsewhere.

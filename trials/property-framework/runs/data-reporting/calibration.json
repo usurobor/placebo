@@ -1,0 +1,23 @@
+{
+ "threshold": 0.85,
+ "before": {
+  "seeded": 15,
+  "found": 15,
+  "recall": 1.0,
+  "false_alarms": 0
+ },
+ "revised": true,
+ "after": {
+  "seeded": 15,
+  "found": 15,
+  "recall": 1.0,
+  "false_alarms": 0
+ },
+ "first_seeding_commit": "60145e9",
+ "tokens": {
+  "checker_before": 49969,
+  "seeder_revision": 56903,
+  "checker_after": 50209
+ },
+ "note": "before: rules checker on the first seeding (key in before-key.json, documents at the commit named). after: rules checker on the revised documents and key. One revision only, as Amendment A says."
+}

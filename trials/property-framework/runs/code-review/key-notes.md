@@ -1,15 +1,15 @@
 # Seeded lines
 
-- doc-a, line 3, R3: the CL defers its tests to a follow-up CL although it is routine work, not an emergency.
-- doc-a, line 34, R8: the comment restates what the next loop does instead of explaining why.
-- doc-a, line 44, R9: a pre-existing TODO about notifying purchasing is left in place although this CL implements exactly that.
-- doc-a, line 46, R7: the entry-point function is named `go`, which does not communicate what it does.
-- doc-a, line 48, R1: one line packs several nested conditions, a generator and a lookup into a single list comprehension that cannot be understood quickly.
-- doc-b, line 7, R2: the export function takes an encoder registry, plugin loader and output format that nothing uses; only CSV is needed now.
-- doc-b, line 15, R10: the docstring describes the implementation (looping and a running dictionary) rather than the function's purpose, use or behaviour.
-- doc-b, line 39, R5: the assertion `assertIsNotNone` on a string-returning function will pass even when the function is broken.
-- doc-b, line 43, R6: the test builds its rows with a lambda holding nested conditionals, adding needless complexity to a test.
-- doc-c, line 12, R9: a pre-existing comment advises against charging fines in this code, yet this CL adds exactly that, so it should have been removed or reconsidered.
-- doc-c, line 21, R1: a single return line nests two conditional expressions, a generator count and an all() check, which is too complex to read quickly.
-- doc-c, line 27, R7: the test class is named `Test1`, which says nothing about what it tests.
-- doc-c, line 33, R4: the test expects a 1.50 fine for four overdue days at 25 cents, but the correct value is 1.00, so the test is wrong.
+- doc-a, line 3, R3: the CL defers tests for the email sending and nightly entry point to a later CL although this is routine work, not an emergency.
+- doc-a, line 11, R7: the constant `LIMIT` is used as the SMTP timeout but its name does not say what is limited or in what unit.
+- doc-a, line 43, R9: a pre-existing TODO about emailing purchasing is left in place although this CL implements exactly that.
+- doc-a, line 48, R1: one comprehension condition mixes `or` and `and` without parentheses plus a lookup and a startswith call, so its meaning is easy to misread and to break.
+- doc-b, line 16, R10: the docstring describes how the function works (single pass, dict accumulator) rather than its purpose, use or behaviour.
+- doc-b, line 21, R2: the filename function takes prefix and extension parameters that nothing needs; only sales-...csv names are required now.
+- doc-b, line 38, R5: the test named for comma quoting only asserts that "east" appears, so it still passes if quoting is broken.
+- doc-b, line 47, R6: the expected value is built with a dict comprehension holding a conditional, adding logic to a test.
+- doc-b, line 53, R4: the three amounts sum to 4.0, not 4.25, so the test is wrong.
+- doc-c, line 17, R1: one return line nests a conditional expression, a generator and a second conditional expression, too complex to read quickly.
+- doc-c, line 18, R9: a pre-existing comment advises against showing amounts on the slip, yet this CL adds exactly that and the comment was not removed.
+- doc-c, line 35, R4: 27 February to 2 March 2026 is 3 days overdue (February has 28 days), but the test expects 4.
+- doc-c, line 46, R7: the test method is named `test_fine_is_correct`, which does not say what scenario it checks.
