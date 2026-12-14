@@ -1,4 +1,5 @@
 # loop	kind	runs	what it does
+# Model loops run on Sonnet (claude-sonnet-5-5). To use a stronger model, add a fifth column with the reason.
 check	script	every push and daily	python3 ops/check.py
 pull	script	daily	python3 ops/pull.py, committed to sources/inbox.jsonl
 report	script	daily	python3 ops/report.py, committed to reviews/

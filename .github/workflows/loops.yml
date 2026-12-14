@@ -118,6 +118,7 @@ jobs:
             End every commit message with the line: Co-Authored-By: Claude <noreply@anthropic.com>
           claude_args: |
             --max-turns 150
+            --model claude-sonnet-5-5
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
       - name: Check after the model loop
         if: steps.pick.outputs.runbook != '' && env.HAS_MODEL == 'true'
