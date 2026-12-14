@@ -11,3 +11,4 @@
 {"ts": "2026-12-14T00:31:48+00:00", "item": "R003-two-agent-ablation", "step": "check", "status": "ok", "run": "session", "detail": "recorded after the fact, 14 Dec 2026"}
 {"ts": "2026-12-14T00:31:48+00:00", "item": "R003-two-agent-ablation", "step": "publish", "status": "ok", "run": "session", "detail": "recorded after the fact, 14 Dec 2026"}
 {"ts": "2026-12-14T02:25:57+00:00", "item": "R004-deep-research-prompt", "step": "fetch", "status": "start", "run": "session", "detail": ""}
+{"ts": "2026-12-14T02:27:28+00:00", "item": "R004-deep-research-prompt", "step": "fetch", "status": "ok", "run": "session", "detail": "sha256 6071ac074f40f3d87e6d6ac36250ac9eb0697d715d01492068d01c8bae962ad6, 27 pages, via fetch-sources"}
