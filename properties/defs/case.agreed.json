@@ -5,7 +5,10 @@
   "verify": [
     {
       "by": "reader",
-      "how": "Give a reader the property's statement and check text and the case's quotes, with the subject's name and the recorded verdict removed. The reader returns one finding as JSON. Pass when its verdict equals the recorded one. On disagreement the case is marked unknown and leaves the casebook. This check has no casebook of its own."
+      "given": "the property's statement and check, and the case's quotes, with the subject's name and the recorded verdict removed",
+      "look_for": "The verdict the quotes alone support.",
+      "pass_when": "The quotes alone support the recorded verdict.",
+      "fail_when": "The quotes support the opposite verdict or none; the case is then marked unknown and leaves the casebook."
     }
   ]
 }

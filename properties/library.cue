@@ -123,9 +123,22 @@
 	parts: [#Name, #Name, ...#Name] // holds when every part holds; no other way of combining exists yet
 }
 
-#Check: {
-	by:  "script" | "reader"
+// A check by script names the script's rule. A check by reader carries everything the reader is told:
+// nobody writes a question for a property. The prompt is rendered from these fields by one template
+// (properties/compile.py), the same for every property, and the answer is always one #Finding.
+#Check: #ScriptCheck | #ReaderCheck
+
+#ScriptCheck: {
+	by:  "script"
 	how: string & !=""
+}
+
+#ReaderCheck: {
+	by:        "reader"
+	given:     string & !="" // what the reader is handed, e.g. "the subject's documentation page"
+	look_for:  string & !="" // what to find in it
+	pass_when: string & !=""
+	fail_when: string & !="" // anything else is unknown
 }
 
 // ---- Assessment: findings about one subject --------------------------------

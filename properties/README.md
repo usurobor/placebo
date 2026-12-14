@@ -35,7 +35,7 @@ The record is the receipt. It must stay readable after its source is gone.
 
 A property is one type with two forms ([defs/](defs/)):
 
-- a **leaf** is settled by checks, each by script or by reader;
+- a **leaf** is settled by checks, each by script or by reader. A reader check states what the reader is given, what to look for, when it passes and when it fails. Nobody writes a question for a property: `compile.py` renders the prompt from those fields with one template, and the answer is always one finding (verdict, mechanism, quote);
 - a **composite** is settled by its `parts`: it holds when every part holds. There is no other way to combine yet, so it has no name; one gets added when a real property needs it.
 
 Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composable` is the first: its parts are closed, uniform and independent.

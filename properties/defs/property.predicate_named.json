@@ -9,7 +9,10 @@
     },
     {
       "by": "reader",
-      "how": "Say the name after the subject: 'this framework is composable', 'this repository is alive'. Pass when it reads as a claim that can be true or false."
+      "given": "the property's name and one example subject",
+      "look_for": "The sentence made by saying the name after the subject: 'this framework is composable'.",
+      "pass_when": "The sentence is a claim that can be true or false.",
+      "fail_when": "The sentence names a thing or an action and claims nothing."
     }
   ]
 }

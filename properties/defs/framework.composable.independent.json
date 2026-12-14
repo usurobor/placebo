@@ -5,7 +5,10 @@
   "verify": [
     {
       "by": "reader",
-      "how": "Look for a part that refers to another part by name, or reads shared state another part writes. Pass when none does. Cite what you inspected."
+      "given": "the subject's documentation page",
+      "look_for": "A part that refers to another part by name, or reads state another part writes.",
+      "pass_when": "The page states that parts do not depend on each other or on where they are placed.",
+      "fail_when": "A part refers to another by name, reads shared state, or behaves differently by position."
     }
   ]
 }

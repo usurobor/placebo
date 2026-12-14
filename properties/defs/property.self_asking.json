@@ -1,0 +1,11 @@
+{
+  "name": "property.self_asking",
+  "statement": "The property carries everything a reader is told when asked to judge a subject",
+  "why": "If someone has to compose the question, two runs of the same property test two different things, and the question becomes an untracked part of the result.",
+  "verify": [
+    {
+      "by": "script",
+      "how": "Every reader check has given, look_for, pass_when and fail_when; properties/compile.py renders the prompt from those fields and the statement with one template, and contains no text specific to any property."
+    }
+  ]
+}

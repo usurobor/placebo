@@ -5,7 +5,10 @@
   "verify": [
     {
       "by": "reader",
-      "how": "Look for a type whose purpose is to hold a good example beside a bad one. Pass when none exists and both are findings for the same property."
+      "given": "the schema file",
+      "look_for": "A type whose purpose is to hold a good example beside a bad one.",
+      "pass_when": "No such type exists; a pass and a fail are both findings for the same property.",
+      "fail_when": "Such a type exists."
     }
   ]
 }
