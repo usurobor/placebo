@@ -143,7 +143,7 @@ def main(files):
         data = yaml.safe_load(pathlib.Path(f).read_text())      # YAML reads JSON too
         if isinstance(data, dict) and "findings" in data:    # an assessment: leaf findings; composites are derived
             defs = {}
-            for d in (pathlib.Path(__file__).resolve().parent / "defs").glob("*/property.yaml"):
+            for d in (pathlib.Path(__file__).resolve().parent / "defs").glob("**/property.yaml"):
                 x = yaml.safe_load(d.read_text()); defs[x["name"]] = x
             found = {x["property"]: x for x in data["findings"]}
             for name, x in found.items():

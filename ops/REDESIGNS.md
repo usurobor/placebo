@@ -35,7 +35,7 @@ When adding, choose a subject that is widely known and publicly documented. Pref
 1. Read the leaf's statement and apply it to the subject.
 2. Find the place where the subject's own authors or documentation state the deciding fact. A third party's opinion does not count.
 3. Record it as evidence: the claim in your own words; the source's exact words, under 15 words, chosen to carry the fact; the document's title and publisher; the URL and today's date. One quote per source page.
-4. Add the finding to `properties/defs/<leaf>/cases/<subject>.yaml` (type `#Assessment`, one finding). Give the subject its `relation` and the address of an encyclopedia `article` about it; give the finding its `mechanism` in a few words, reusing an existing mechanism's wording when it is the same one. Mark every third new subject `held_out: true`.
+4. Add the finding to `cases/<subject>.yaml` in the leaf's directory (the name is the path: `framework.composable.closed` is `properties/defs/framework/composable/closed/`) (type `#Assessment`, one finding). Give the subject its `relation` and the address of an encyclopedia `article` about it; give the finding its `mechanism` in a few words, reusing an existing mechanism's wording when it is the same one. Mark every third new subject `held_out: true`.
 6. Commit and push, then read the latest `loops` workflow run with `gh api`: the `run` job validates the file and the `evidence` job confirms each quote is on its page; its annotations name any locator that failed. Correct a failed locator once. If it still fails, remove the finding.
 
 ## 4. Record the lesson

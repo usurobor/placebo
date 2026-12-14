@@ -33,7 +33,7 @@ The record is the receipt. It must stay readable after its source is gone.
 
 ## Leaves and composites
 
-A property is a directory, [defs/](defs/)`<name>/`, with a fixed layout:
+A property is a directory under [defs/](defs/), and its name is its path: `framework.composable.closed` lives in `defs/framework/composable/closed/`. The layout is fixed:
 
     property.yaml          the definition
     cases/<subject>.yaml   subjects that pass or fail it, each with its quoted receipt; some are held out

@@ -10,11 +10,11 @@ and changes in this repository's own history, which are our decisions.
 import json, pathlib, yaml
 
 root = pathlib.Path(__file__).resolve().parent.parent
-defs = {d["name"]: d for d in (yaml.safe_load(p.read_text()) for p in (root / "properties" / "defs").glob("*/property.yaml"))}
+defs = {d["name"]: d for d in (yaml.safe_load(p.read_text()) for p in (root / "properties" / "defs").glob("**/property.yaml"))}
 # Properties about cases and casebooks are settled by script or by a second reader, and get no casebook themselves.
 cases = {n: [] for n, d in defs.items() if d.get("by") == "reader" and n.split(".")[0] not in ("case", "casebook")}
 loose = []
-for p in sorted((root / "properties" / "defs").glob("*/cases/*.yaml")):
+for p in sorted((root / "properties" / "defs").glob("**/cases/*.yaml")):
     a = yaml.safe_load(p.read_text())
     for f in a["findings"]:
         cell = (a["subject"].get("relation", "?"), f.get("mechanism", "?"))

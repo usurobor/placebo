@@ -9,7 +9,7 @@ The prompt is the property's statement inside one fixed template.
 import json, pathlib, yaml, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-home = root / "properties" / "defs" / sys.argv[1]
+home = root / "properties" / "defs" / sys.argv[1].replace(".", "/")   # the name is the path
 leaf = yaml.safe_load((home / "property.yaml").read_text())
 assert leaf.get("by") == "reader", "only a reader leaf compiles into a trial"
 # The one template. Every word a reader sees comes from here or from the property's statement.
