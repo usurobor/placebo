@@ -21,6 +21,17 @@ Names read `Family.member`. `Evidence` is one type, and `code`, `pdf`, `web` and
 
 The types are in [library.cue](library.cue). The four evidence properties are one type, `#Evidence`, with a locator per kind of source. A new kind of source adds one locator and one resolver function.
 
+## Leaves and composites
+
+A property is one type with two forms ([defs/](defs/)):
+
+- a **leaf** is settled by checks, each by script or by reader;
+- a **composite** is settled by other properties. `all_of` is the first combinator: the composite holds when every named property holds.
+
+Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composability` is the first: it is `all_of` closure, shared type and independence.
+
+Combining verdicts follows precedence: any fail gives fail, otherwise any unknown gives unknown, otherwise pass. Verdicts are never averaged, and the parts' evidence is kept.
+
 ## Using it
 
 Tell a model: "When you state a decision about someone's code, give each claim as `Evidence.code`." It returns instances like those in [examples/](examples/). Then:

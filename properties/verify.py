@@ -124,15 +124,33 @@ def resolve(x):
 bad = 0
 for f in sys.argv[1:]:
     data = json.loads(pathlib.Path(f).read_text())
-    if isinstance(data, dict) and "parts" in data:       # a Framework.* check with findings per part
-        verdicts = {k: v["verdict"] for k, v in data["parts"].items()}
-        for k, v in data["parts"].items():
-            if v["verdict"] != "unknown" and not v["shows"]:
-                print(f"[UNRESOLVED] {k}: verdict '{v['verdict']}' has no evidence"); bad += 1
-        whole = "fail" if "fail" in verdicts.values() else "unknown" if "unknown" in verdicts.values() else "pass"
-        print(f"== {data['property']} for {data['subject']['name']}: {whole}  " +
-              ", ".join(f"{k} {v}" for k, v in verdicts.items()))
-        data = [e for v in data["parts"].values() for e in v["shows"]]
+    if isinstance(data, dict) and "findings" in data:    # an assessment: leaf findings; composites are derived
+        defs = {}
+        for d in (pathlib.Path(__file__).resolve().parent / "defs").glob("*.json"):
+            x = json.loads(d.read_text()); defs[x["name"]] = x
+        found = {x["property"]: x for x in data["findings"]}
+        for name, x in found.items():
+            if name not in defs or "all_of" in defs[name]:
+                print(f"[UNRESOLVED] {name}: not a leaf property in properties/defs"); bad += 1
+            if x["verdict"] != "unknown" and not x["shows"]:
+                print(f"[UNRESOLVED] {name}: verdict '{x['verdict']}' has no evidence"); bad += 1
+        def verdict(name):
+            d = defs.get(name, {})
+            if "all_of" not in d:
+                return found.get(name, {}).get("verdict", "unknown")
+            parts = [verdict(n) for n in d["all_of"]]          # precedence: fail, then unknown, then pass
+            return "fail" if "fail" in parts else "unknown" if "unknown" in parts else "pass"
+        def show(name, depth):
+            print("  " * depth + f"{name}: {verdict(name)}")
+            for n in defs.get(name, {}).get("all_of", []):
+                show(n, depth + 1)
+        tops = [n for n, d in defs.items() if "all_of" in d
+                and not any(n in o.get("all_of", []) for o in defs.values())
+                and any(leaf in found for leaf in d["all_of"])]
+        print(f"== {data['subject']['name']}")
+        for n in tops:
+            show(n, 1)
+        data = [e for x in data["findings"] for e in x["shows"]]
     if isinstance(data, dict) and "before" in data:      # a redesign case
         data = ([{"claim": f"before: {data['before']['label']}", "at": data["before"]["at"]},
                  {"claim": f"after: {data['after']['label']}", "at": data["after"]["at"]}] + data["reasons"])

@@ -1,0 +1,11 @@
+{
+  "name": "framework.composability.shared_type",
+  "statement": "Every part has the same interface, so any part fits any other",
+  "why": "Parts with different interfaces combine only in the pairs someone planned for.",
+  "verify": [
+    {
+      "by": "reader",
+      "how": "List the kinds of part the framework has. Pass when all are one type or implement one interface. Cite each kind's definition."
+    }
+  ]
+}

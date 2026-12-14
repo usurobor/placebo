@@ -95,26 +95,49 @@
 	at:    #CodeAt | #WebAt              // where the version can be read; the code itself is not copied here
 }
 
-// ---- Framework: design properties of a framework, judged with located evidence ----
-// A case in the casebook is an instance of one of these with its verdicts. A framework that passes
-// and one that fails are two instances of the same type.
+// ---- Property: one type for every property, leaf or composite --------------
+// A leaf is settled by checks. A composite is settled by other properties.
+// Both answer the same question about a subject: pass, fail or unknown, with evidence.
+// So a composite can be a part of another composite.
 
-// Framework.composability: combining parts gives a part. It holds when all three of its parts hold.
-#FrameworkComposability: {
-	property: "framework.composability"
+#Name: =~"^[a-z][a-z-]*(\\.[a-z][a-z_-]*)+$" // family.member, or family.member.part
+
+#Property: #Leaf | #Composite
+
+#Leaf: {
+	name:      #Name
+	statement: string & !="" // one positive sentence
+	why:       string & !=""
+	verify: [#Check, ...#Check]
+}
+
+#Composite: {
+	name:      #Name
+	statement: string & !=""
+	why:       string & !=""
+	all_of: [#Name, #Name, ...#Name] // holds when every named property holds
+}
+
+#Check: {
+	by:  "script" | "reader"
+	how: string & !=""
+}
+
+// ---- Assessment: findings about one subject --------------------------------
+// Only leaves are recorded. A composite's verdict is derived from its parts by
+// precedence: fail, then unknown, then pass. The parts' evidence is kept.
+
+#Assessment: {
 	subject: {
 		name:      string & !=""
 		relation?: "same purpose" | "framework" | "language or spec"
 	}
-	parts: {
-		closure:      #Finding // combining two parts gives a thing of the same kind, which can be combined again
-		shared_type:  #Finding // every part has the same interface, so any part fits any other
-		independence: #Finding // a part behaves the same wherever it is placed; it knows nothing of its neighbours
-	}
+	findings: [#Finding, ...#Finding]
 	held_out: bool
 }
 
 #Finding: {
-	verdict: "pass" | "fail" | "unknown"
+	property: #Name
+	verdict:  "pass" | "fail" | "unknown"
 	shows: [...#Evidence] // located facts behind the verdict; required unless the verdict is unknown
 }

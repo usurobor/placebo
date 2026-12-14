@@ -1,0 +1,11 @@
+{
+  "name": "framework.composability.closure",
+  "statement": "Combining two parts gives a thing of the same kind as the parts",
+  "why": "If the result is a different kind of thing, composition stops after one step.",
+  "verify": [
+    {
+      "by": "reader",
+      "how": "Find the framework's operation for combining parts. Name the type it takes and the type it returns. Pass when they are the same type. Cite the definition or the documentation that states it."
+    }
+  ]
+}

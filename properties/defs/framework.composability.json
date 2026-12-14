@@ -1,0 +1,10 @@
+{
+  "name": "framework.composability",
+  "statement": "Combining parts gives a part, which can be combined again",
+  "why": "Larger things get built from smaller ones without writing each larger thing by hand.",
+  "all_of": [
+    "framework.composability.closure",
+    "framework.composability.shared_type",
+    "framework.composability.independence"
+  ]
+}

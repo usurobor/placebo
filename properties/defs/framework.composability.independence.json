@@ -1,0 +1,11 @@
+{
+  "name": "framework.composability.independence",
+  "statement": "A part behaves the same wherever it is placed and knows nothing of its neighbours",
+  "why": "A part that depends on what surrounds it cannot be reused or reasoned about alone.",
+  "verify": [
+    {
+      "by": "reader",
+      "how": "Look for a part that refers to another part by name, or reads shared state another part writes. Pass when none does. Cite what you inspected."
+    }
+  ]
+}

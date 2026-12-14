@@ -1,11 +1,11 @@
 {
-  "property": "framework.composability",
   "subject": {
     "name": "placebo property framework, as of 14 Dec 2026",
     "relation": "same purpose"
   },
-  "parts": {
-    "closure": {
+  "findings": [
+    {
+      "property": "framework.composability.closure",
       "verdict": "fail",
       "shows": [
         {
@@ -36,7 +36,8 @@
         }
       ]
     },
-    "shared_type": {
+    {
+      "property": "framework.composability.shared_type",
       "verdict": "fail",
       "shows": [
         {
@@ -67,7 +68,8 @@
         }
       ]
     },
-    "independence": {
+    {
+      "property": "framework.composability.independence",
       "verdict": "pass",
       "shows": [
         {
@@ -85,6 +87,6 @@
         }
       ]
     }
-  },
+  ],
   "held_out": false
 }

@@ -88,9 +88,12 @@ jobs:
             [ -e "$f" ] || continue
             cue vet -c -d '#Redesign' properties/library.cue "$f"
           done
-          for f in exemplars/composability/*.json; do
+          for f in properties/defs/*.json; do
+            cue vet -c -d '#Property' properties/library.cue "$f"
+          done
+          for f in exemplars/*/*.json; do
             [ -e "$f" ] || continue
-            cue vet -c -d '#FrameworkComposability' properties/library.cue "$f"
+            cue vet -c -d '#Assessment' properties/library.cue "$f"
           done
       - name: Redesign evidence resolves
         continue-on-error: true
