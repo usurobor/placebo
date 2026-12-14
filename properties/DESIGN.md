@@ -12,9 +12,9 @@ It exists so that a check written once is found and reused, by a person or by a 
 
 ## How "good" is defined here
 
-Each property below is anchored by frameworks known for it. Each property is a type in the library, such as `framework.composable`, with parts. The casebook in [exemplars/](../exemplars/README.md) holds instances of it: real frameworks that pass and real frameworks that fail, each verdict with located evidence. A framework that fails one property may be a sound design that made a different trade. Redesigns explained by their own authors, in [redesigns/](../redesigns/README.md), are a second source of such instances. The rubric used to score a framework, ours included, comes from what separates the two sides.
+Each property below is anchored by frameworks known for it. Each property is a directory under [defs/](defs/), such as `framework/composable/`, with its parts beneath it. Each leaf's `cases/` and `tests/` hold subjects judged against it: real frameworks that pass and real frameworks that fail, each verdict with located evidence. A framework that fails one property may be a sound design that made a different trade. Redesigns explained by their own authors, in [redesigns/](../redesigns/README.md), are a second source of such instances. The rubric used to score a framework, ours included, comes from what separates the two sides.
 
-The exemplars named here come from general knowledge. Each becomes a claim only when the casebook locates it in a source.
+The subjects named here come from general knowledge. Each becomes a claim only when the casebook locates it in a source.
 
 ## Properties we care about
 
@@ -32,7 +32,7 @@ It has three parts, and all three must hold:
 
 **Known for it.** Rx and LINQ: one central type, and operators that take it and return it, so calls chain. Unix pipes. Parser combinators.
 
-**Where we stand.** We lack it: closure fails, shared type fails, independence passes ([the check on ourselves](../assessments/placebo-property-framework.json)). A skill is a list of properties and is not itself a property. There are no combinators: no "all of", "any of", "for each", "this, then that". The script-then-reader split is a two-stage pipeline that the schema does not express.
+**Where we stand.** We lack it: closed fails, uniform fails, independent passes ([the check on ourselves](../assessments/placebo-property-framework.yaml), made on 14 December before the format was reduced, and due again). A skill is a list of properties and is not itself a property. There are no combinators: no "all of", "any of", "for each", "this, then that". The script-then-reader split is a two-stage pipeline that the schema does not express.
 
 **First step taken.** The library now has one `Property` type that is either a leaf, settled by checks, or a composite, settled by its parts: it holds when every part holds. Composability itself is the first composite. Skills are still a separate type and move onto this one next.
 
@@ -135,6 +135,6 @@ A property on this list comes back when real use shows it matters, with the case
 ## How this document is used
 
 1. **A change to the schema or the library names the consideration it serves.** A change that serves none is not made.
-2. **The casebook is filled one property at a time**, starting with composability: exemplars, and an alternative for each.
+2. **The casebook is filled one property at a time**, starting with composability: subjects that pass, and one that fails for each.
 3. **The rubric has one group of questions per property above** and none for the properties left aside.
 4. **"Where we stand" is rewritten when it changes**, with the commit that changed it.
