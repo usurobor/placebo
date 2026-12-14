@@ -80,6 +80,7 @@
 	name:      =~"^[a-z][a-z0-9-]*$"
 	title:     string & !=""
 	kind:      string & !=""             // what sort of thing: schema, validator, API, configuration language, ...
+	relation:  "same purpose" | "framework" | "language or spec"   // how close its subject is to a library of composable checks
 	before: #Version
 	after:  #Version
 	flaw:      string & !=""             // what was wrong before, in one line

@@ -2,6 +2,7 @@
   "name": "python-version-scheme-440",
   "title": "Python version identifiers: PEP 386 replaced by PEP 440",
   "kind": "specification: version scheme and version specifiers",
+  "relation": "language or spec",
   "before": {
     "label": "PEP 386, the verlib version algorithm and its ordering examples",
     "at": {
@@ -9,7 +10,10 @@
       "repo": "https://github.com/python/peps",
       "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
       "path": "peps/pep-0386.rst",
-      "lines": {"begin": 286, "end": 338}
+      "lines": {
+        "begin": 286,
+        "end": 338
+      }
     }
   },
   "after": {
@@ -19,7 +23,10 @@
       "repo": "https://github.com/python/peps",
       "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
       "path": "peps/pep-0440.rst",
-      "lines": {"begin": 1050, "end": 1082}
+      "lines": {
+        "begin": 1050,
+        "end": 1082
+      }
     }
   },
   "flaw": "A specifier could accept a pre-release by accident, and dev releases sorted between release candidates and finals.",
@@ -42,7 +49,10 @@
         "repo": "https://github.com/python/peps",
         "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
         "path": "peps/pep-0440.rst",
-        "lines": {"begin": 1266, "end": 1275}
+        "lines": {
+          "begin": 1266,
+          "end": 1275
+        }
       }
     },
     {
@@ -52,7 +62,10 @@
         "repo": "https://github.com/python/peps",
         "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
         "path": "peps/pep-0440.rst",
-        "lines": {"begin": 1378, "end": 1386}
+        "lines": {
+          "begin": 1378,
+          "end": 1386
+        }
       }
     }
   ],

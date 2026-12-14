@@ -2,6 +2,7 @@
   "name": "manylinux-tags-600",
   "title": "manylinux platform tags: one PEP per edition replaced by a rule in PEP 600",
   "kind": "specification: platform tag naming",
+  "relation": "language or spec",
   "before": {
     "label": "PEP 599, the manylinux2014 tag, third of the per-edition PEPs (after PEP 513 and PEP 571)",
     "at": {
@@ -9,7 +10,10 @@
       "repo": "https://github.com/python/peps",
       "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
       "path": "peps/pep-0599.rst",
-      "lines": {"begin": 25, "end": 71}
+      "lines": {
+        "begin": 25,
+        "end": 71
+      }
     }
   },
   "after": {
@@ -19,7 +23,10 @@
       "repo": "https://github.com/python/peps",
       "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
       "path": "peps/pep-0600.rst",
-      "lines": {"begin": 146, "end": 175}
+      "lines": {
+        "begin": 146,
+        "end": 175
+      }
     }
   },
   "flaw": "Each new manylinux edition needed its own PEP, a PyPI and pip change, and a fresh description of Linux distributions that keep moving.",
@@ -33,7 +40,10 @@
         "repo": "https://github.com/python/peps",
         "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
         "path": "peps/pep-0600.rst",
-        "lines": {"begin": 76, "end": 84}
+        "lines": {
+          "begin": 76,
+          "end": 84
+        }
       }
     },
     {
@@ -43,7 +53,10 @@
         "repo": "https://github.com/python/peps",
         "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
         "path": "peps/pep-0600.rst",
-        "lines": {"begin": 86, "end": 96}
+        "lines": {
+          "begin": 86,
+          "end": 96
+        }
       }
     },
     {
@@ -62,7 +75,10 @@
         "repo": "https://github.com/python/peps",
         "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
         "path": "peps/pep-0599.rst",
-        "lines": {"begin": 54, "end": 59}
+        "lines": {
+          "begin": 54,
+          "end": 59
+        }
       }
     }
   ],

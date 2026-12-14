@@ -2,6 +2,7 @@
   "name": "python-annotations-649",
   "title": "Python annotations: PEP 563 string form replaced by PEP 649 deferred evaluation",
   "kind": "language semantics: how annotations are stored and evaluated",
+  "relation": "language or spec",
   "before": {
     "label": "PEP 563, annotations preserved in string form",
     "at": {
@@ -9,7 +10,10 @@
       "repo": "https://github.com/python/peps",
       "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
       "path": "peps/pep-0563.rst",
-      "lines": {"begin": 23, "end": 120}
+      "lines": {
+        "begin": 23,
+        "end": 120
+      }
     }
   },
   "after": {
@@ -19,7 +23,10 @@
       "repo": "https://github.com/python/peps",
       "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
       "path": "peps/pep-0649.rst",
-      "lines": {"begin": 58, "end": 127}
+      "lines": {
+        "begin": 58,
+        "end": 127
+      }
     }
   },
   "flaw": "Stringized annotations lose the scope they were written in, so reading them back needs eval with the right globals and locals.",
@@ -33,7 +40,10 @@
         "repo": "https://github.com/python/peps",
         "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
         "path": "peps/pep-0649.rst",
-        "lines": {"begin": 470, "end": 474}
+        "lines": {
+          "begin": 470,
+          "end": 474
+        }
       }
     },
     {
@@ -43,7 +53,10 @@
         "repo": "https://github.com/python/peps",
         "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
         "path": "peps/pep-0649.rst",
-        "lines": {"begin": 476, "end": 482}
+        "lines": {
+          "begin": 476,
+          "end": 482
+        }
       }
     },
     {
@@ -53,7 +66,10 @@
         "repo": "https://github.com/python/peps",
         "commit": "627d51359373eac23c1d9af4fa1b486a4242b95d",
         "path": "peps/pep-0649.rst",
-        "lines": {"begin": 507, "end": 514}
+        "lines": {
+          "begin": 507,
+          "end": 514
+        }
       }
     },
     {
