@@ -7,7 +7,7 @@ Keep the casebook of each leaf of `framework.composable` fit and diverse. Each r
 | Step | Kind | Why a model |
 |---|---|---|
 | Count each leaf's cases, validate them, resolve their evidence, report cases that are not fit and sides that are not diverse | script | |
-| Re-read one existing case from its quote alone and give a verdict (`case.agreed`) | model | Judging whether a quote carries a verdict |
+| Re-read one existing case from its quote alone and give a verdict (`case.fit.agreed`) | model | Judging whether a quote carries a verdict |
 | Choose the change: delete, edit or add | model | Weighing a case against the property's purpose |
 | Find where the subject's own authors or documentation state the fact, and write the finding | model | Reading documentation |
 | Write the lesson line | model | Saying what the change taught, in one sentence |

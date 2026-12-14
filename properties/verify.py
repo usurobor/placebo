@@ -143,21 +143,19 @@ def main(files):
         data = yaml.safe_load(pathlib.Path(f).read_text())      # YAML reads JSON too
         if isinstance(data, dict) and "receipt" in data:     # a case: its article and its receipt
             print(f"== {data['subject']}: {data['verdict']}")
-            try:                                              # case.established
+            try:                                              # case.fit.established
                 urllib.request.urlopen(urllib.request.Request(data["article"], headers={
                     "User-Agent": "placebo-evidence/1 (https://github.com/usurobor/placebo)"}), timeout=60).read(1)
-                print(f"[RESOLVED] case.established: {data['article']}")
+                print(f"[RESOLVED] case.fit.established: {data['article']}")
             except Exception as e:
-                print(f"[UNRESOLVED] case.established: {data['article']} ({type(e).__name__})"); bad += 1
+                print(f"[UNRESOLVED] case.fit.established: {data['article']} ({type(e).__name__})"); bad += 1
                 if os.environ.get("GITHUB_ACTIONS"):
                     print(f"::error title={pathlib.Path(f).name}::article could not be fetched | {data['article']}")
-            r = data["receipt"]                               # case.receipted
+            r = data["receipt"]                               # case.fit.receipted
             data = [{"claim": r["claim"], "at": {"kind": "web", "quote": r["quote"], "title": r["from"],
                                                  "url": r["verify"]["url"], "retrieved": r["verify"]["retrieved"]}}]
         if isinstance(data, dict) and "findings" in data:    # an assessment: leaf findings; composites are derived
-            defs = {}
-            for d in (pathlib.Path(__file__).resolve().parent / "defs").glob("**/property.yaml"):
-                x = yaml.safe_load(d.read_text()); defs[x["name"]] = x
+            import load; defs = load.properties()
             found = {x["property"]: x for x in data["findings"]}
             for name, x in found.items():
                 if name not in defs or "parts" in defs[name]:

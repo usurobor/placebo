@@ -1,7 +1,2 @@
-name: framework.composable
 statement: Combining parts gives a part, which can be combined again
 why: Larger things get built from smaller ones without writing each larger thing by hand.
-parts:
-- framework.composable.closed
-- framework.composable.uniform
-- framework.composable.independent

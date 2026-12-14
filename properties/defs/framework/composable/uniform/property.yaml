@@ -1,4 +1,3 @@
-name: framework.composable.uniform
 statement: Every part has the same interface, so any part fits any other
 why: Parts with different interfaces combine only in the pairs someone planned for.
 by: reader

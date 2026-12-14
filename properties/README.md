@@ -33,7 +33,7 @@ The record is the receipt. It must stay readable after its source is gone.
 
 ## Leaves and composites
 
-A property is a directory under [defs/](defs/), and its name is its path: `framework.composable.closed` lives in `defs/framework/composable/closed/`. The layout is fixed:
+A property is a directory under [defs/](defs/), and its name is its path, and the file does not repeat it: `framework.composable.closed` lives in `defs/framework/composable/closed/`. The layout is fixed:
 
     property.yaml          the definition
     cases/<subject>.yaml   subjects that pass or fail it, each with its quoted receipt; shown to a model to teach the property
@@ -46,7 +46,7 @@ The directory serves two readers. A **generator** takes the statement, the reaso
 The definition is one type with two forms:
 
 - a **leaf** has a name, a statement, a reason, and who settles it: a reader or a named script. The statement is the whole property and the only thing a reader is asked; `compile.py` puts it in one fixed template and the answer is one finding (verdict, mechanism, quote). A statement too loose to judge by is fixed in the statement. Passing and failing examples live in the casebook;
-- a **composite** is settled by its `parts`: it holds when every part holds. There is no other way to combine yet, so it has no name; one gets added when a real property needs it.
+- a **composite** is settled by its parts, which are the properties in the directories beneath it: it holds when every part holds. The file lists nothing; the tree is the list.
 
 Both forms answer the same question about a subject (pass, fail or unknown, with evidence), so a composite can be a part of another composite. `framework.composable` is the first: its parts are closed, uniform and independent.
 

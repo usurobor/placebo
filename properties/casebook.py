@@ -11,7 +11,10 @@ and changes in this repository's own history, which are our decisions.
 import json, pathlib, yaml
 
 root = pathlib.Path(__file__).resolve().parent.parent
-defs = {d["name"]: d for d in (yaml.safe_load(p.read_text()) for p in (root / "properties" / "defs").glob("**/property.yaml"))}
+import load, sys
+defs = load.properties()
+for line in load.problems(defs):
+    print("::error title=property tree::" + line)
 # Properties about cases and casebooks are settled by script or by a second reader, and get no casebook themselves.
 cases = {n: [] for n, d in defs.items() if d.get("by") == "reader" and n.split(".")[0] not in ("case", "casebook")}
 for p in sorted(list((root / "properties" / "defs").glob("**/cases/*.yaml")) + list((root / "properties" / "defs").glob("**/tests/*.yaml"))):
@@ -66,3 +69,4 @@ for name in sorted(cases):
     for line in lessons.get(name, []):
         print(f"    lesson: {line}")
 print(f"{short} of {len(cases)} leaves are short of a full casebook")
+sys.exit(1 if load.problems(defs) else 0)

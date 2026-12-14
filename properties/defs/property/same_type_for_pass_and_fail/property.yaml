@@ -1,4 +1,3 @@
-name: property.same_type_for_pass_and_fail
 statement: A subject that passes a property and one that fails it are two instances of one type
 why: A separate type for comparisons duplicates the property and hides that both sides answer the same question.
 by: reader

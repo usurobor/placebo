@@ -11,6 +11,7 @@ import json, pathlib, yaml, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 home = root / "properties" / "defs" / sys.argv[1].replace(".", "/")   # the name is the path
 leaf = yaml.safe_load((home / "property.yaml").read_text())
+leaf["name"] = sys.argv[1]
 assert leaf.get("by") == "reader", "only a reader leaf compiles into a trial"
 # The one template. Every word a reader sees comes from here or from the property's statement.
 ask = ("You are given the subject's name and one page of its documentation.\n"

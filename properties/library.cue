@@ -119,25 +119,23 @@
 #Leaf: #ReaderLeaf | #ScriptLeaf
 
 #ReaderLeaf: {
-	name:      #Name
 	statement: string & !="" // one positive sentence
 	why:       string & !=""
 	by:        "reader"
 }
 
 #ScriptLeaf: {
-	name:      #Name
 	statement: string & !=""
 	why:       string & !=""
 	by:        "script"
 	script:    string & !="" // path of the script that settles it
 }
 
+// A composite holds when every part holds. Its parts are the properties in the directories beneath it;
+// the file lists none. A property's name is its path. Both are read from the directory tree (properties/load.py).
 #Composite: {
-	name:      #Name
 	statement: string & !=""
 	why:       string & !=""
-	parts: [#Name, #Name, ...#Name] // holds when every part holds; no other way of combining exists yet
 }
 
 // ---- Case: one subject that passes or fails one property -------------------
