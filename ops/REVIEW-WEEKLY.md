@@ -11,6 +11,12 @@ Judge direction. The daily review judges commits.
    - **Quality.** How many errors of substance did the checkers find in drafts, and did the daily spot checks find any after commit?
    - **Queue.** Which items have waited more than three days? Rewrite each one smaller, or act on its default and say so.
    - **Next step.** Is the casebook ready for the next stage in the README's status section (protocol, then a first trial)? Name what is missing.
-3. Name one thing to stop doing if the evidence supports it.
-4. Write `reviews/week-YYYY-MM-DD.md`, one screen long, ending with **For you**.
-5. Commit and push. End the session with the same text as the final message.
+3. Review the loops themselves. A loop is any job in `ops/README.md`, or any step a job repeats.
+   - **Add.** Which recurring manual step or recurring failure this week has no loop?
+   - **Remove.** Which loop produced nothing the maintainer or another loop used?
+   - **Keep.** Which loops earned their cost, and on what evidence?
+   - **Mechanize.** For each step where a language model ran, ask whether a script could do it: fetching, hashing, format checks, recomputing rates from counts, comparing a case's numbers with released data. Move one such step into `ops/check.py` or a workflow each week, and record the tokens it saves.
+   - **Cost.** Report the week's model usage per loop where it is known, and the cost per accepted case.
+4. Name one thing to stop doing if the evidence supports it.
+5. Write `reviews/week-YYYY-MM-DD.md`, one screen long, ending with **For you**.
+6. Commit and push. End the session with the same text as the final message.
