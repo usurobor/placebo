@@ -27,5 +27,7 @@ Combining parts gives a part. It is `all_of` three leaves:
 | [LINQ standard query operators](composable/linq-query-operators.json) | pass | | |
 | [JUnit Jupiter extension model](composable/junit-jupiter-extensions.json) | | pass | |
 | [JUnit 4 extension points](composable/junit4-extension-points.json) | | fail | |
+| [JavaScript promises](composable/javascript-promises.json) | pass | | |
+| [JavaScript callback-passing style](composable/javascript-callback-style.json) | fail | | |
 
 An empty cell is a leaf not yet assessed for that subject, which counts as unknown.

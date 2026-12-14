@@ -1,0 +1,26 @@
+{
+  "subject": {
+    "name": "JavaScript callback-passing style",
+    "relation": "language or spec"
+  },
+  "findings": [
+    {
+      "property": "framework.composable.closed",
+      "verdict": "fail",
+      "shows": [
+        {
+          "claim": "In the callback style the continuation is handed into the function, and the call gives back nothing that a next step can be attached to; the documentation contrasts this with attaching to a returned object.",
+          "at": {
+            "kind": "web",
+            "quote": "attached to the returned promise object, instead of being passed into a function",
+            "title": "Using promises",
+            "publisher": "MDN Web Docs",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises",
+            "retrieved": "2026-12-14"
+          }
+        }
+      ]
+    }
+  ],
+  "held_out": false
+}
