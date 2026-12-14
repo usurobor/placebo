@@ -1,0 +1,80 @@
+{
+  "name": "case-writing",
+  "title": "Writing a case",
+  "purpose": "A case reports what a published study did and found, so that a reader can check each line against the source in under a minute.",
+  "used_by": [
+    "harvest, when it writes a case"
+  ],
+  "claim": "A case written with it has fewer errors of substance and is faster to check.",
+  "scorer": "Errors found per case by the independent check; minutes to verify ten random lines.",
+  "tested": false,
+  "properties": [
+    {
+      "statement": "Every fact carries its location",
+      "verify": [
+        {
+          "by": "script",
+          "how": "Every bullet and table row in sections 3 and 4 contains a reference such as (§4.1), (Table 5) or (Appendix A)."
+        }
+      ],
+      "miss": "Each task ran 3 repeats per strategy.",
+      "fix": "Each task ran 3 repeats per strategy (§3.1)."
+    },
+    {
+      "statement": "What the paper leaves out is recorded as \"not stated\"",
+      "why": "An absent seed, exclusion rule or sample-size reason is a finding about the study. A case that stays silent reads as if the item were covered.",
+      "verify": [
+        {
+          "by": "vibes",
+          "how": "All 18 checklist rows are present with a verdict."
+        },
+        {
+          "by": "reader",
+          "how": "For each \"not stated\", search the source text for the item's usual words and find nothing."
+        }
+      ],
+      "miss": "C10 Repeats: 3 repeats per cell.",
+      "fix": "C10 Repeats: 3 repeats per cell. Seeds and sampling settings are not stated."
+    },
+    {
+      "statement": "Our arithmetic is recomputed and labelled as ours",
+      "why": "A number the paper does not print is our claim, and a wrong one damages every line near it. The first draft of the two-agent ablation case said the run counts did not reconcile. They did.",
+      "verify": [
+        {
+          "by": "script",
+          "how": "Where counts exist, rates in rows.csv recompute to the printed percentages."
+        },
+        {
+          "by": "reader",
+          "how": "Redo each line marked \"our arithmetic\"."
+        }
+      ],
+      "miss": "Three excluded runs would leave 132 for Claude.",
+      "fix": "291 − 3 = 288 = 15 × 9 + 17 × 9, so three runs were replaced. The arithmetic is ours."
+    },
+    {
+      "statement": "A claim is reported at the strength its evidence has",
+      "why": "Summaries drift stronger than their tables. A reader who trusts the summary inherits the drift.",
+      "verify": [
+        {
+          "by": "reader",
+          "how": "Each sentence in section 3 maps to a number in a named table, and words such as \"never\", \"all\" and \"significant\" match that table."
+        }
+      ],
+      "miss": "Keyword injection did not beat baseline for any solver.",
+      "fix": "Keyword injection produced no significant gain over baseline for any solver; one row shows +1 with p = 1.0 (Table 16)."
+    },
+    {
+      "statement": "Reading and judgment sit in different sections",
+      "why": "Sections 1 to 5 are checked against the paper. Section 6 is our opinion and is checked against nothing. Mixing them lets an opinion pass as a finding.",
+      "verify": [
+        {
+          "by": "reader",
+          "how": "No sentence in sections 1 to 5 says what the study should have done or what a result means for this project."
+        }
+      ],
+      "miss": "Design: tasks were screened on Codex, which biases the comparison.",
+      "fix": "Design: tasks were screened on Codex (§3.2). Section 6: choosing tasks on outcomes that include the treatment can bias the comparison."
+    }
+  ]
+}

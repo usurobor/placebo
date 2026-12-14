@@ -63,6 +63,13 @@ jobs:
         run: "true"
       - name: Check
         run: python3 ops/check.py
+      - uses: cue-lang/setup-cue@v1.0.1
+        with:
+          version: "v0.17.1"
+      - name: Skills match the schema
+        run: cue vet -c -d '#Skill' skills/skill.cue skills/*.json
+      - name: Schema rejects a broken skill
+        run: "! cue vet -c -d '#Skill' skills/skill.cue skills/tests/broken.json"
       - name: Pull
         if: steps.pick.outputs.loop == 'pull' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[pull]'))
         run: |
