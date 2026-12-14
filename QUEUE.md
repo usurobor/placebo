@@ -6,3 +6,6 @@ Items that need the maintainer. Each takes under two minutes. Each has a default
 |---|---|---|---|
 | 1 | 14 Dec 2026 | Accept or reject the source ledger format in `sources/SOURCES.md` | Keep it |
 | 2 | 14 Dec 2026 | Accept or reject the case format as the three cases show it | Keep it |
+| 3 | 14 Dec 2026 | Accept or reject BeautifulSoup as a dependency of the pilot script `trials/property-framework/runs/tools/extract_source.py` (rule 9) | Reject; rewrite the script on the standard library before the next trial |
+| 4 | 14 Dec 2026 | Accept or reject `pdftotext` (poppler-utils) as a second accepted dependency, used by `properties/verify.py` and the harvest (rule 9) | Accept; name it in rule 9 |
+| 5 | 14 Dec 2026 | Accept or reject restarting the pilot session to run its review (step 8 of `trials/property-framework/RUN.md`); the session stopped after the report | Reject; the pilot report stays unreviewed |
