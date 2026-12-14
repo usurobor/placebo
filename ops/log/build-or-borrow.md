@@ -71,6 +71,23 @@ Written on 14 Dec 2026 without first reading the maintainer's own earlier work. 
 | A compiler from a small language to JSON, with CUE validating the JSON | [research/cm-language/LANGUAGE.md, lines 3-6](https://github.com/usurobor/tsc/blob/5a946a3/research/cm-language/LANGUAGE.md#L3-L6) | declined for now. Our properties are written as JSON directly, so there is nothing to compile. Reopen when plain data cannot express something three real skills need |
 | The property library is listed as a later stage, after the language and toolchain | [docs/product/ADOPTION.md, line 196](https://github.com/usurobor/tsc/blob/5a946a3/docs/product/ADOPTION.md#L196) | adopted as its opposite: properties first, taken from real work; a language only if the properties demand one |
 
+### Redesign casebook: a collection of design pairs with the authors' verdict (`redesigns/`)
+
+Requirements, written 14 Dec 2026 before the search:
+
+- R1 each item is one design and the same project's later replacement, both readable
+- R2 each item carries the authors' own reasons, located
+- R3 the items are specifications, schemas, validators or small API surfaces
+
+Searched 14 Dec 2026: "dataset of API design flaws with before and after redesign pairs" and "refactoring catalogue before and after examples design smells collection". Two results opened, and neither is a collection of pairs:
+
+| Candidate | Opened | G1 Fit | Evidence |
+|---|---|---|---|
+| [Why and How Java Developers Break APIs](https://arxiv.org/pdf/1801.05198) (study of 282 breaking changes, 56 developer replies) | the paper | fails R1 | The paper quotes developers' reasons in its text and releases no pairs: no dataset URL or licence is stated |
+| [Luzkan/smells](https://github.com/Luzkan/smells) (code smell catalogue) | the repository page | unknown | It describes smells, refactoring methods and examples; the page does not say whether an example is a before-and-after pair, nor give a licence or a last commit. Gates G2 to G6 not checked |
+
+Other results (Landfill, DACOS, a composite refactoring catalogue) are code-smell datasets, which label smells and do not pair a project's own design with its replacement; they were not opened. **Verdict: `build`.** The casebook is built from the listed sources in `redesigns/sources.tsv`, where the authors' reasons sit in a fixed section. The refactoring catalogue stays on that list as a source of `catalogue` cases. Reopen when a collection of replaced designs with the authors' reasons turns up.
+
 ### Borrowed
 
 | Component | Uses | Since |
