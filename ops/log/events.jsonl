@@ -14,3 +14,5 @@
 {"ts": "2026-12-14T02:27:28+00:00", "item": "R004-deep-research-prompt", "step": "fetch", "status": "ok", "run": "session", "detail": "sha256 6071ac074f40f3d87e6d6ac36250ac9eb0697d715d01492068d01c8bae962ad6, 27 pages, via fetch-sources"}
 {"ts": "2026-12-14T02:27:30+00:00", "item": "R004-deep-research-prompt", "step": "draft", "status": "start", "run": "session", "detail": ""}
 {"ts": "2026-12-14T02:31:50+00:00", "item": "R004-deep-research-prompt", "step": "draft", "status": "ok", "run": "session", "detail": "draft committed under cases/_drafts; 18 checklist rows, 9 details; no rows.csv (continuous score)"}
+{"ts": "2026-12-14T02:31:53+00:00", "item": "R004-deep-research-prompt", "step": "check", "status": "start", "run": "session", "detail": ""}
+{"ts": "2026-12-14T02:39:48+00:00", "item": "R004-deep-research-prompt", "step": "check", "status": "ok", "run": "session", "detail": "independent reader: about 290 statements, 2 errors of substance in C15, about 10 of wording, 11 additions; all applied"}
