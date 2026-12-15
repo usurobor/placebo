@@ -1,0 +1,28 @@
+subject:
+  name: SkillsBench task 3d-scan-calc with skill mesh-analysis, solver Haiku subagent
+findings:
+- property: trial.sensitive.open
+  verdict: fail
+  mechanism: at the ceiling
+  shows:
+  - claim: Without the skill the solver passed 5 runs of 5, above the 70% bound.
+    at: {kind: run, commit: 87429a8c9633abbb69de6a193dbecde00b044463, path: trials/skillsbench-3d-scan-calc/runs/table.csv}
+- property: trial.sensitive.scored
+  verdict: pass
+  mechanism: test file checks the output
+  shows:
+  - claim: The task's test file scored all five runs, and passed the reference answer and failed an empty folder.
+    at: {kind: run, commit: 87429a8c9633abbb69de6a193dbecde00b044463, path: trials/skillsbench-3d-scan-calc/REPORT.md}
+- property: trial.sensitive.uncontaminated
+  verdict: unknown
+  shows: []
+- property: trial.sensitive.representative
+  verdict: unknown
+  shows: []
+- property: trial.sensitive.matched
+  verdict: unknown
+  shows: []
+- property: trial.sensitive.powered
+  verdict: unknown
+  shows: []
+held_out: false
