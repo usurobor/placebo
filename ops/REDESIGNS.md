@@ -26,7 +26,7 @@ Work through this list and take the first that applies.
 4. **An atom is short.** The target is 3 passes and 3 fails in `cases/`, then 5 passes and 5 fails in `tests/`. Fill `cases/` first. Add to the shortest side of the shortest atom.
 5. **Nothing applies.** Write one line in `QUEUE.md` ("The casebook for framework.composable is fit, diverse and full; decide the next property"), turn this scheduled task off, and stop.
 
-A case enters or atoms on whether its label is sound and what it adds to the set. How any model scored on it is never a reason.
+A case enters or leaves on whether its label is sound and what it adds to the set. How any model scored on it is never a reason.
 
 When adding, choose a subject that is widely known and publicly documented. Prefer subjects close in purpose to a library of composable checks (linters, test and assertion libraries, validation libraries, policy engines), then application frameworks, then language features. A subject that fails an atom may be a sound design that made a different trade; the finding records the fact and passes no judgment on the project.
 
