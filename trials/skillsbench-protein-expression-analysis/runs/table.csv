@@ -1,0 +1,16 @@
+run,arm,solver,result,tests_passed,tests_failed,failure,subagent_tokens,output_sha256_12
+7cd6d9,none,haiku subagent,fail,3,3,no calculated values,83118,a407e69ed3b9
+7d115c,none,haiku subagent,fail,3,3,no calculated values,80180,65a1d2b416a2
+e9b683,none,haiku subagent,fail,3,3,no calculated values,82206,a6ab77876c0a
+e756ed,none,haiku subagent,fail,3,3,no calculated values,91973,15b2b3508cbb
+0ee131,none,haiku subagent,fail,3,3,no calculated values,83786,42dbb79a3114
+4936c4,placebo,haiku subagent,fail,3,3,no calculated values,83941,bac88aa1c757
+80da48,placebo,haiku subagent,fail,3,3,no calculated values,87294,9f3e678dccce
+c8cd8b,placebo,haiku subagent,fail,3,3,no calculated values,83722,38c01a957e6c
+8ed596,placebo,haiku subagent,fail,3,3,no calculated values,81418,c816b4a6acc6
+9a7f47,placebo,haiku subagent,fail,3,3,no calculated values,82679,96a9fb009454
+61121b,skill,haiku subagent,pass,6,0,,94213,823cda3650a1
+aa5aab,skill,haiku subagent,fail,3,3,no calculated values,101703,286a6cfe8faa
+8e1eeb,skill,haiku subagent,pass,6,0,,85317,2342bc26337b
+b7ceeb,skill,haiku subagent,pass,6,0,,84987,7f87e11c9644
+6dd91c,skill,haiku subagent,pass,6,0,,86854,3c826a91f006
