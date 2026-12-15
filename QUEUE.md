@@ -9,3 +9,4 @@ Items that need the maintainer. Each takes under two minutes. Each has a default
 | 3 | 14 Dec 2026 | Accept or reject BeautifulSoup as a dependency of the pilot script `trials/property-framework/runs/tools/extract_source.py` (rule 9) | Reject; rewrite the script on the standard library before the next trial |
 | 4 | 14 Dec 2026 | Accept or reject `pdftotext` (poppler-utils) as a second accepted dependency, used by `properties/verify.py` and the harvest (rule 9) | Accept; name it in rule 9 |
 | 5 | 14 Dec 2026 | Accept or reject restarting the pilot session to run its review (step 8 of `trials/property-framework/RUN.md`); the session stopped after the report | Reject; the pilot report stays unreviewed |
+| 6 | 15 Dec 2026 | Accept or reject Promptfoo, run with `npx promptfoo@latest` in `.github/workflows/loops.yml`, as a dependency (rule 9; `ops/log/build-or-borrow.md` calls it provisional) | Keep it for the echo run only; pin the version before any model run |
