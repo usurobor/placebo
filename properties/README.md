@@ -1,6 +1,6 @@
 # Property library
 
-The design goals of this framework, and what it deliberately atoms aside, are in [DESIGN.md](DESIGN.md).
+The design goals of this framework, and what it deliberately leaves aside, are in [DESIGN.md](DESIGN.md).
 
 Properties used across skills, written once, each with typed parameters, a script that resolves it, and a question for a reader where judgment is needed.
 

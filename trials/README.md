@@ -12,7 +12,7 @@ Trials this project runs on its own skills, in order. A trial has a plan and pre
 A trial starts only after its task passes two gates. The first pilot skipped both and learned little: with no guidance the checker already found 92.3% of the seeded lines, and 30 of the 41 lines were found by every run.
 
 1. **The scorer is proven.** Feed it a perfect answer and an empty one. It must return the top score and the bottom score. Then score one real answer by hand and compare.
-2. **The baseline atoms room.** Run the None arm alone, on every source, with repeats. Continue only when its score sits at or below 70% on each source, and at least half of the scored items are neither always passed nor always failed. A source outside the window is made harder or easier and tried again, or dropped.
+2. **The baseline leaves room.** Run the None arm alone, on every source, with repeats. Continue only when its score sits at or below 70% on each source, and at least half of the scored items are neither always passed nor always failed. A source outside the window is made harder or easier and tried again, or dropped.
 
 The runs used for these gates are thrown away. The trial then runs None afresh, so the baseline in the report was not the one used to choose the task.
 
