@@ -1,0 +1,52 @@
+# When a skill changes the result
+
+This file records each way a skill has been seen to change a task's result, why it worked, and the runs that show it.
+
+## The clearest case so far
+
+A model was asked to fill a spreadsheet with lookups and statistics. It wrote correct formulas ten times out of ten and failed ten times out of ten: the saved file held formulas without their calculated values, and the scorer read every cell as empty. Most runs said so in their own report and delivered the file anyway.
+
+With a general spreadsheet skill in the folder, four runs of five passed. The skill says a file written this way needs recalculating, calls the step mandatory, and ships a script that does it. Two unrelated skills of the same length changed nothing.
+
+The solver already knew the fact. The skill changed what it did.
+
+## Ways a skill has changed a result
+
+| # | What the skill does | Why it works | Seen in | Strength |
+|---|---|---|---|---|
+| 1 | Makes the solver do a step it knows about and skips | The solver treats the step as optional. The skill calls it mandatory and hands over the tool | [protein-expression-analysis](trials/skillsbench-protein-expression-analysis/REPORT.md): 4 of 5 with the skill, 0 of 10 without | One task. Skill against none, p = 0.048 |
+| 2 | Settles a doubt about what a tool can do | Without it, six runs of ten said the library cannot build pivot tables and wrote formula tables. With it, every run built them | [sales-pivot-analysis](trials/skillsbench-sales-pivot-analysis/REPORT.md): real pivot tables in 5 of 5 against 4 of 10 | One task. The behaviour separates (p = 0.04); the score does not (p = 0.33) |
+| 3 | States a rule that only the task's author knows, and the scorer checks that rule | The task text leaves the rule out, so no solver can find it | The stale-instruction study, by its own numbers: 4.2% to 91.4% from one sentence ([assessment](assessments/trials/stale-docs-data.yaml)). `llm-prefix-cache-replay`, on reading: the skill gives the queue-sizing rule the scorer's reference code uses | Large and circular. It measures whether an instruction is obeyed |
+
+Rows 1 and 2 are about the work. Row 3 is about the test.
+
+## When a skill has nothing to show
+
+| What happens | Seen in |
+|---|---|
+| The solver already succeeds without it | [3d-scan-calc](trials/skillsbench-3d-scan-calc/REPORT.md), 5 of 5. One no-skill run each also passed `r2r-mpc-control`, `tictoc-unnecessary-abort-detection` and `offer-letter-generator`. The Popperian-skill study reports 95.1% with no skill ([audit](cases/MATERIAL.md), read from the paper) |
+| Something the skill does not touch decides the run | `sales-pivot-analysis`: 14 runs of 15 fail one test about a state value, in every arm |
+
+## What the placebo arm has shown
+
+Unrelated skills of the same total length have not helped. In the protein trial the placebo arm scored 0 of 5, the same as no skill. In the sales trial it scored 4.2 tests lower than no skill, within noise.
+
+## What a skill costs
+
+The skill arm used 8% more tokens per run than no skill in the protein trial and 10% more in the sales trial.
+
+## Open questions
+
+1. **Text or tool?** The spreadsheet skill both says "recalculate" and ships the script. No trial has split the two.
+2. **Does row 1 hold across tasks?** The same skill serves 13 tasks in SkillsBench. One has been tried.
+3. **How often is a published gain of the row 3 kind?** Two of the six sources read closely are.
+4. **Does a skill the model writes for itself do as well?** That arm has not been run.
+5. **Does a stronger or weaker solver move a task between "nothing to show" and row 1?**
+
+## Limits
+
+Every run here used one solver, a Claude Haiku subagent, on tasks from one benchmark, five runs an arm, in a plain folder in place of the benchmark's own image. Each row rests on one task. The figures for the stale-instruction and Popperian studies are theirs and have not been recomputed here.
+
+## Adding to this file
+
+A trial's report adds its result to the row it supports or contradicts, or adds a row. A row keeps every result, including the ones against it.

@@ -24,6 +24,7 @@ The runs used for these gates are thrown away. The trial then runs None afresh, 
 4. **The main outcome does not depend on the skill's own format.** An outcome that only the skill's arm can score well on by construction is secondary.
 5. **Every run counts.** Failed and crashed runs stay in the result.
 6. **The report leads with skill minus none**, with an interval, next to cost.
+7. **A finished trial updates [FINDINGS.md](../FINDINGS.md).** Its result goes on the row it supports or contradicts, or on a new row.
 
 ## Review of every trial
 

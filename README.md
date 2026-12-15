@@ -48,6 +48,10 @@ Every trial publishes the skill text and the placebo text and names what was rem
 5. **Count every run.** Crashed and failed runs stay in the result.
 6. **Hold whole sources out.** A skill tuned on one document, table or repository is judged on others. Questions about one table are one piece of evidence, so arms are compared across sources.
 
+## What it has found
+
+[FINDINGS.md](FINDINGS.md) records each way a skill has been seen to change a result, why it worked, and the runs behind it.
+
 ## How it stays current
 
 The protocol is a living document. A monitor reads new work in the field. For each finding that bears on a specific rule above, it writes one entry in a decision log: the source, the rule it touches, a verdict of change or no change, and the reason. A change arrives as one pull request touching one rule, for a human to merge or close.
