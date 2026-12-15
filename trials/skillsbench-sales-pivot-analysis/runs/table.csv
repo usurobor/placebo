@@ -1,0 +1,16 @@
+run,arm,solver,result,tests_passed,tests_failed,native_pivot_tables,subagent_tokens,output_sha256_12
+ea0227,none,haiku subagent,fail,12,11,0,80131,02bbc39d674e
+94bd13,none,haiku subagent,fail,22,1,4,90418,1fba5c0245f9
+0bba9a,none,haiku subagent,fail,22,1,4,85678,5ca212048619
+68503a,none,haiku subagent,fail,12,11,0,80001,2c6c26b36ad3
+d27d58,none,haiku subagent,fail,22,1,4,83173,48b1071982fe
+8aec8c,placebo,haiku subagent,fail,22,1,4,106880,0ba159155ffe
+8779a8,placebo,haiku subagent,fail,12,11,0,75716,a7673d614605
+afc5d7,placebo,haiku subagent,fail,12,11,0,80047,e121dc714fb7
+6249ef,placebo,haiku subagent,fail,11,12,0,81537,66b29dfe0837
+126b94,placebo,haiku subagent,fail,12,11,0,100660,1ffb29583a50
+809592,skill,haiku subagent,fail,21,2,4,94473,a6283ee27be5
+bdf168,skill,haiku subagent,fail,22,1,4,88761,7043e123fb31
+24cb9b,skill,haiku subagent,fail,22,1,4,93166,8a008e187db7
+12c778,skill,haiku subagent,fail,22,1,4,103393,13a7e90bf9be
+dd290e,skill,haiku subagent,pass,23,0,4,82836,df6846833a06
