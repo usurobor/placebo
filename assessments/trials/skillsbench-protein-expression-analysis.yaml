@@ -1,0 +1,40 @@
+subject:
+  name: SkillsBench task protein-expression-analysis with skill xlsx, solver Haiku subagent
+findings:
+- property: trial.sensitive.scored
+  verdict: pass
+  mechanism: test file checks the output
+  shows:
+  - claim: The task's test file scored all 15 runs and failed an empty folder.
+    at: {kind: run, commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b, path: trials/skillsbench-protein-expression-analysis/REPORT.md}
+- property: trial.sensitive.matched
+  verdict: pass
+  mechanism: spreadsheet work, spreadsheet skill
+  shows:
+  - claim: The task is filling a workbook with lookups and statistics, and the skill covers creating and editing spreadsheets.
+    at: {kind: run, commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b, path: trials/skillsbench-protein-expression-analysis/REPORT.md}
+- property: trial.sensitive.representative
+  verdict: pass
+  mechanism: one skill folder serving many tasks
+  shows:
+  - claim: A count over the benchmark's 87 tasks finds the xlsx skill in 13 of them, and its folder carries its own licence file.
+    at: {kind: run, commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b, path: trials/skillsbench-protein-expression-analysis/REPORT.md}
+- property: trial.sensitive.uncontaminated
+  verdict: pass
+  mechanism: names a pitfall of the tool
+  shows:
+  - claim: All 11 failing runs lacked calculated values; the skill tells the solver to recalculate and says nothing about this workbook's contents.
+    at: {kind: run, commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b, path: trials/skillsbench-protein-expression-analysis/runs/table.csv}
+- property: trial.sensitive.open
+  verdict: fail
+  mechanism: at the floor, and the skill lifts it
+  shows:
+  - claim: Without the skill 0 runs of 5 passed, below the 30% bound; with it 4 of 5 passed.
+    at: {kind: run, commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b, path: trials/skillsbench-protein-expression-analysis/runs/table.csv}
+- property: trial.sensitive.powered
+  verdict: fail
+  mechanism: one task
+  shows:
+  - claim: The trial has one task with five runs an arm.
+    at: {kind: run, commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b, path: trials/skillsbench-protein-expression-analysis/REPORT.md}
+held_out: false
