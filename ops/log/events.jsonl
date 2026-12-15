@@ -16,3 +16,4 @@
 {"ts": "2026-12-14T02:31:50+00:00", "item": "R004-deep-research-prompt", "step": "draft", "status": "ok", "run": "session", "detail": "draft committed under cases/_drafts; 18 checklist rows, 9 details; no rows.csv (continuous score)"}
 {"ts": "2026-12-14T02:31:53+00:00", "item": "R004-deep-research-prompt", "step": "check", "status": "start", "run": "session", "detail": ""}
 {"ts": "2026-12-14T02:39:48+00:00", "item": "R004-deep-research-prompt", "step": "check", "status": "ok", "run": "session", "detail": "independent reader: about 290 statements, 2 errors of substance in C15, about 10 of wording, 11 additions; all applied"}
+{"ts": "2026-12-15T02:24:36+00:00", "item": "R004-deep-research-prompt", "step": "publish", "status": "start", "run": "session", "detail": ""}
