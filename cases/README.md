@@ -33,3 +33,4 @@ Each case is a folder with a `CASE.md` that holds, in this order:
 | [R001](R001-skillcenter/CASE.md) | SkillCenter, downstream evaluation (2026) | A placebo arm, a paired test, and a positive control |
 | [R002](R002-agents-md/CASE.md) | Evaluating AGENTS.md, ETH Zurich (2026) | Harms as results, a fidelity check from traces, and dismantling |
 | [R003](R003-two-agent-ablation/CASE.md) | Two-agent ablation of context delivery, Khatri (2026) | The task as unit of analysis, a power statement, and an equivalence bound for a null |
+| [R004](R004-deep-research-prompt/CASE.md) | Reflective prompt optimization of a deep-research agent, Lumer et al. (2026) | A judge as scorer with an audit of it, the gain on the selection set beside the gain on unseen topics, and a deletion arm |
