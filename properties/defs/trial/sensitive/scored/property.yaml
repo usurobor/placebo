@@ -1,0 +1,3 @@
+statement: A script decides the result of each task
+why: A result that needs a judge carries the judge's error and cannot be re-scored for free.
+by: reader
