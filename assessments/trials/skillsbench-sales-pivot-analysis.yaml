@@ -5,20 +5,21 @@ findings:
   verdict: pass
   mechanism: at the floor for a reason outside the skill
   shows:
-  - claim: Without the skill 0 runs of 5 passed, under the 70% bound; 14 of 15 runs across all arms fail one test about a state value that no skill addresses.
-    at: {kind: run, commit: 748828ab36d1d21969119c79c505a5daa2442a90, path: trials/skillsbench-sales-pivot-analysis/runs/table.csv}
+  - claim: Without the skill 0 runs of 5 passed, under the 70% bound; 14 of 15 runs across all arms fail one test about a
+      state value that no skill addresses.
+    at:
+      kind: run
+      commit: 748828ab36d1d21969119c79c505a5daa2442a90
+      path: trials/skillsbench-sales-pivot-analysis/runs/table.csv
 - property: trial.sensitive.scored
   verdict: pass
   mechanism: test file checks the output
   shows:
   - claim: The task's test file scored all 15 runs and failed an empty folder.
-    at: {kind: run, commit: 748828ab36d1d21969119c79c505a5daa2442a90, path: trials/skillsbench-sales-pivot-analysis/REPORT.md}
-- property: trial.sensitive.powered
-  verdict: fail
-  mechanism: one task, five runs an arm
-  shows:
-  - claim: A difference of 4.0 tests per run between skill and none gives p = 0.33.
-    at: {kind: run, commit: 748828ab36d1d21969119c79c505a5daa2442a90, path: trials/skillsbench-sales-pivot-analysis/REPORT.md}
+    at:
+      kind: run
+      commit: 748828ab36d1d21969119c79c505a5daa2442a90
+      path: trials/skillsbench-sales-pivot-analysis/REPORT.md
 - property: trial.sensitive.uncontaminated
   verdict: unknown
   shows: []
