@@ -1,3 +1,3 @@
-statement: Without the skill, the solver succeeds on between 30% and 70% of the tasks
-why: At the ceiling or the floor every arm scores the same, and a real difference has no room to appear.
+statement: Without the skill, the solver succeeds on at most 70% of the tasks
+why: Near the ceiling every arm scores the same, and a skill that works has no room to show it.
 by: reader

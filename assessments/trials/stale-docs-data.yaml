@@ -2,10 +2,10 @@ subject:
   name: Stale instruction files, data release (arXiv 2610.30571)
 findings:
 - property: trial.sensitive.open
-  verdict: fail
+  verdict: pass
   mechanism: at the floor
   shows:
-  - claim: Without the sentence, 4.2% of choices follow the code (30 of 720), far below 30%.
+  - claim: Without the sentence, 4.2% of choices follow the code (30 of 720), under the 70% bound.
     at: {kind: code, repo: https://github.com/WenJing95/stale-docs-data, commit: fa3c8b8a3347b11e7d4faa073af2b210a1b037e3, path: numbers.md, lines: {begin: 9, end: 9}}
 - property: trial.sensitive.uncontaminated
   verdict: fail

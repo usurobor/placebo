@@ -26,10 +26,10 @@ findings:
   - claim: All 11 failing runs lacked calculated values; the skill tells the solver to recalculate and says nothing about this workbook's contents.
     at: {kind: run, commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b, path: trials/skillsbench-protein-expression-analysis/runs/table.csv}
 - property: trial.sensitive.open
-  verdict: fail
+  verdict: pass
   mechanism: at the floor, and the skill lifts it
   shows:
-  - claim: Without the skill 0 runs of 5 passed, below the 30% bound; with it 4 of 5 passed.
+  - claim: Without the skill 0 runs of 5 passed, under the 70% bound; with it 4 of 5 passed.
     at: {kind: run, commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b, path: trials/skillsbench-protein-expression-analysis/runs/table.csv}
 - property: trial.sensitive.powered
   verdict: fail

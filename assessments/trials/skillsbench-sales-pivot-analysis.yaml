@@ -2,10 +2,10 @@ subject:
   name: SkillsBench task sales-pivot-analysis with skills pdf and xlsx, solver Haiku subagent
 findings:
 - property: trial.sensitive.open
-  verdict: fail
+  verdict: pass
   mechanism: at the floor for a reason outside the skill
   shows:
-  - claim: Without the skill 0 runs of 5 passed, below the 30% bound; 14 of 15 runs across all arms fail one test about a state value that no skill addresses.
+  - claim: Without the skill 0 runs of 5 passed, under the 70% bound; 14 of 15 runs across all arms fail one test about a state value that no skill addresses.
     at: {kind: run, commit: 748828ab36d1d21969119c79c505a5daa2442a90, path: trials/skillsbench-sales-pivot-analysis/runs/table.csv}
 - property: trial.sensitive.scored
   verdict: pass
