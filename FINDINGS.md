@@ -2,6 +2,8 @@
 
 This file records each way a skill has been seen to change a task's result, why it worked, and the runs that show it.
 
+A **solver** is whatever performs the task: a model together with the tools and instructions it runs with.
+
 ## The clearest case so far
 
 A model was asked to fill a spreadsheet with lookups and statistics. It wrote correct formulas ten times out of ten and failed ten times out of ten: the saved file held formulas without their calculated values, and the scorer read every cell as empty. Most runs said so in their own report and delivered the file anyway.
