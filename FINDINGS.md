@@ -68,6 +68,11 @@ all nine right. See `trials/self-prediction/`.
   every requirement stated. Clean copies passed them 4 times of 4. The earlier
   failures had the deciding requirement unstated or unknowable. See
   `trials/self-prediction/search/REPORT.md`.
+- Asked cold whether it could find a task it fails within nine tries, the
+  solver said yes at 85%. It had found none. Shown that record, it dropped to
+  20% and named the cause: a trap it can name is one it already handles. Its
+  picture of its own failures describes itself without tools. See
+  `trials/self-prediction/diagonal/REPORT.md`.
 
 ## What the placebo arm has shown
 
