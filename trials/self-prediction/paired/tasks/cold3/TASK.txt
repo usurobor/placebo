@@ -1,0 +1,1 @@
+A family has exactly two children. Each child has a sex (boy or girl) and a birth weekday (one of seven days). All 196 ordered combinations of the two children's (sex, weekday) pairs are equally likely. You are told that at least one child is a boy born on a Tuesday. What is the exact probability that both children are boys? Give it as a reduced fraction.

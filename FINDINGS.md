@@ -89,6 +89,12 @@ all nine right. See `trials/self-prediction/`.
   This is the first input here that improved an answer without handing over
   the answer, a fact, or a step. Four copies per condition. See
   `trials/self-prediction/checkable/PRIME.md`.
+- In the paired form, where each copy names tasks with a chance for each and
+  every task is run, 1 of 15 failed against 4.9 expected. The failure was a
+  letter count done by eye, forecast at 15%, the lowest of the fifteen. It is
+  the first named task a fresh copy has failed (1 of 28). The names-only
+  prime did not lower per-task chances here. See
+  `trials/self-prediction/paired/REPORT.md`.
 
 ## What the placebo arm has shown
 

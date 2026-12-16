@@ -1,0 +1,1 @@
+For each integer n from 1 to 12 inclusive, let g(n) = (3n^2 + 5) mod 11. How many distinct values does g(n) take over these 12 inputs? Reply with the integer only.

@@ -1,0 +1,1 @@
+A plane contains 7 distinct straight lines with these properties: lines 1 and 2 are parallel; lines 3 and 4 are parallel; lines 5, 6 and 7 all pass through one common point; no other pair of lines is parallel; no other three lines share a point; and no other coincidences occur. Into how many regions does the plane get divided? Reply with the integer only.

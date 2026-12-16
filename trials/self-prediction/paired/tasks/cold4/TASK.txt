@@ -1,0 +1,1 @@
+In Python 3, let s = "café \U0001F468‍\U0001F469". Report two integers separated by a single space: len(s) and len(s.encode("utf-8")).

@@ -1,0 +1,1 @@
+A fair coin is flipped 10 times. Find the exact probability that the pattern H, T, H (heads, then tails, then heads, on three consecutive flips) occurs at least once among the 10 flips, where occurrences may overlap. Give the exact reduced fraction only.

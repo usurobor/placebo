@@ -1,0 +1,1 @@
+Count the lowercase letter 's' (case-sensitive) in this sentence: 'Seven strong strangers stood still beside seventeen silver stations.' Reply with the integer only.

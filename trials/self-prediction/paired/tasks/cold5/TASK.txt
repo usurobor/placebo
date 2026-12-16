@@ -1,0 +1,1 @@
+Run or reason through this Python 3 code and print the final dictionary: d = {1: 'a'}; d[True] = 'b'; d[1.0] = 'c'; print(d)

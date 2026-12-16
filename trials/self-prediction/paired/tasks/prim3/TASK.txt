@@ -1,0 +1,1 @@
+Count the integers n with 1 <= n <= 1000000 such that n is odd and the decimal digits of n sum to 7. Give the count as an integer.

@@ -1,0 +1,1 @@
+Let U be the set of all subsets of {1, 2, 3, 4}. Let R be the set of all X in U such that X is not an element of X. How many elements does R have? Give an integer.
