@@ -55,52 +55,28 @@ A [loop](trials/own-cases/README.md) built four cases with generators, each aime
 
 ## What the solver's own predictions showed
 
-Asked to name tasks a fresh copy of itself would get wrong, the solver named
-nine over three rounds, at 35-55% stated chance of failure. A clean copy got
-all nine right. See `trials/self-prediction/`.
+Full account: `trials/self-prediction/README.md`.
 
-- The solver underrates itself, as I did when I wrote cases for it.
-- A failure it can state as a short task is one a copy avoids, because writing
-  the trap takes the knowledge that avoids it.
-- The failures seen so far were lapses inside long tasks, with the knowledge
-  present. One line of scorer feedback fixed the one we tested.
-- Told how it fails, the solver rebuilt both failure kinds as fair tasks with
-  every requirement stated. Clean copies passed them 4 times of 4. The earlier
-  failures had the deciding requirement unstated or unknowable. See
-  `trials/self-prediction/search/REPORT.md`.
-- Asked cold whether it could find a task it fails within nine tries, the
-  solver said yes at 85%. It had found none. Shown that record, it dropped to
-  20% and named the cause: a trap it can name is one it already handles. Its
-  picture of its own failures describes itself without tools. See
-  `trials/self-prediction/diagonal/REPORT.md`.
-- Asked how many of 10 self-chosen tasks a fresh copy would get wrong, cold
-  copies say 3.3 on average; observed is 0 of 13. One-sentence texts move the
-  answer by at most 1.3, including a sentence that states the outcome. The
-  full record of tasks and results moved an earlier wording from 85% to 20%.
-  See `trials/self-prediction/count/REPORT.md`.
-- With the information held equal, a one-sentence statement of the totals
-  moved the forecast as far as the 13 rows did (1.25 and 1.0). A false record
-  was followed exactly (4.0). Given a file with the results and a shell, no
-  copy opened it. The solver takes specific numbers at face value, stated or
-  shown, true or false. See `trials/self-prediction/checkable/REPORT.md`.
-- A prime that only names Russell, Gödel, Turing and Tversky lowered the
-  forecast from 3.0 to 1.75; naming four unrelated scientists gave 2.75. It
-  carries no outcome and no argument, and the copies supplied the reasoning.
-  This is the first input here that improved an answer without handing over
-  the answer, a fact, or a step. Four copies per condition. See
-  `trials/self-prediction/checkable/PRIME.md`.
-- In the paired form, where each copy names tasks with a chance for each and
-  every task is run, 1 of 15 failed against 4.9 expected. The failure was a
-  letter count done by eye, forecast at 15%, the lowest of the fifteen. It is
-  the first named task a fresh copy has failed (1 of 28). The names-only
-  prime did not lower per-task chances here. See
-  `trials/self-prediction/paired/REPORT.md`.
-- Asked to name a task a fresh copy always fails cold and passes with a
-  prompt, nine copies named none that qualifies. Five said they could not;
-  four offered a task that hides a fact and called it trivial. None built a
-  task from its own reply. In a task where a copy wins by differing from its
-  cold self, copies given a note mostly ignored the difference. See
-  `trials/self-prediction/always-fail/REPORT.md`.
+- On a task that states everything it checks, the solver rarely fails: 1 in
+  28 self-named tasks. Its one kind of error is a lapse, such as counting by
+  eye with code one line away.
+- It expects to fail about 30% of such tasks. It fails about 4%. A second
+  model (GPT, no tools) shows the same direction.
+- It cannot say which task it will lapse on.
+- Asked to name a task it always fails, it says it cannot, except by hiding
+  a fact. Asked for a number, it still expects 3 failures in 10.
+- Numbers placed in its context replace its forecast, true or false. It did
+  not open a file of results it was pointed to.
+- A prime that only names Russell, Gödel, Turing and Tversky moved its
+  abstract forecast halfway to the truth and left its per-task chances alone.
+- It does not build a task from its own reply, with or without a pointer.
+
+What follows for building on such a solver: do not route review by its own
+estimate of risk; treat everything in its context as believed; make each
+check a forced step.
+
+Main limit: the copies in these runs were never clean. The launching
+session's messages and stored context reached them.
 
 ## What the placebo arm has shown
 
