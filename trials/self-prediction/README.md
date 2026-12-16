@@ -83,6 +83,10 @@ For building systems on such a solver, three rules follow from findings 3,
   one built a task from Peter's time-zone preference, and the six replies in
   `bare/` answer questions from his message. Every "cold" number here was
   produced under that leak. The direction of the effect is unknown.
+  A direct probe on 16 Dec confirmed it for all four kinds of copy this
+  session can launch: each reported holding the user's memory snapshot, saved
+  preferences, the list of memory files, relayed user messages, and background
+  from the launching session. No clean copy can be started from here.
 - **Small counts.** Three to five copies per condition; one run per task;
   one failure behind findings 2 and 4.
 - **One solver, plus one outside audit of a second.**
