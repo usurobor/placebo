@@ -1,26 +1,28 @@
 subject:
-  name: the breakdown of trial.sensitive into seven parts, as of 16 Dec 2026
+  name: the breakdown of trial.sensitive into seven parts, second reading, 16 Dec 2026
 findings:
 - property: compound.sound.relevant
-  verdict: fail
-  mechanism: two parts serve a purpose the parent does not state
+  verdict: pass
+  mechanism: each part removes one reason a trial could not show a gain in judgment
   shows:
-  - claim: The parent is about showing how much a skill changes the result.
-    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/property.yaml, lines: {begin: 1, end: 1}}
-  - claim: representative is about whether the skill is one people use, which is a claim about reach beyond the trial.
-    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/representative/property.yaml, lines: {begin: 1, end: 2}}
-  - claim: intelligent is about what kind of effect is measured, memory or thinking, which the parent does not mention.
-    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/intelligent/property.yaml, lines: {begin: 1, end: 2}}
+  - claim: The parent asks whether the skill improves the solver's judgment on these tasks.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: 4421eb7f62156a3373642bb1084e20644145c13c, path: properties/defs/trial/sensitive/property.yaml, lines: {begin: 1, end: 1}}
 - property: compound.sound.distinct
   verdict: pass
   mechanism: every pair separates in both directions
   shows:
-  - claim: A skill that states the answer under a fair scorer passes valid and fails uncontaminated; a scorer rule the task never stated does the reverse.
-    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/valid/property.yaml, lines: {begin: 1, end: 1}}
+  - claim: A task at 0% in every arm fails solvable and passes open; a task at 100% without the skill does the reverse.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: 4421eb7f62156a3373642bb1084e20644145c13c, path: properties/defs/trial/sensitive/solvable/property.yaml, lines: {begin: 1, end: 1}}
+- property: compound.sound.general
+  verdict: pass
+  mechanism: every part is worded for any skill trial
+  shows:
+  - claim: The parts speak of solver, scorer, tasks and arms and name no particular case.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: 4421eb7f62156a3373642bb1084e20644145c13c, path: properties/defs/trial/sensitive/valid/property.yaml, lines: {begin: 1, end: 1}}
 - property: compound.sound.complete
   verdict: fail
-  mechanism: nothing covers a task no arm can pass
+  mechanism: nothing requires repeated runs
   shows:
-  - claim: open bounds the no-skill score from above only, so a task that scores near zero in every arm passes all seven parts.
-    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/open/property.yaml, lines: {begin: 1, end: 1}}
+  - claim: A task run once in each arm passes every part, and one run an arm cannot show a difference. The reader also named the number of tasks, which this project settles at the casebook level under casebook.powered.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: 4421eb7f62156a3373642bb1084e20644145c13c, path: properties/defs/trial/sensitive/open/property.yaml, lines: {begin: 1, end: 1}}
 held_out: false

@@ -1,0 +1,28 @@
+subject:
+  name: the breakdown of compound.sound into four parts, 16 Dec 2026
+findings:
+- property: compound.sound.relevant
+  verdict: pass
+  mechanism: each part names one way a breakdown can be wrong
+  shows:
+  - claim: The parent asks whether the parts are the right breakdown of the whole.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: 4421eb7f62156a3373642bb1084e20644145c13c, path: properties/defs/compound/sound/property.yaml, lines: {begin: 1, end: 1}}
+- property: compound.sound.distinct
+  verdict: pass
+  mechanism: every pair separates in both directions
+  shows:
+  - claim: A part shaped around one case can still serve the parent, which separates general from relevant.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: 4421eb7f62156a3373642bb1084e20644145c13c, path: properties/defs/compound/sound/general/property.yaml, lines: {begin: 1, end: 1}}
+- property: compound.sound.general
+  verdict: pass
+  mechanism: every part is worded for any breakdown
+  shows:
+  - claim: The parts speak of coverage, overlap, purpose and independence from a prompting case.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: 4421eb7f62156a3373642bb1084e20644145c13c, path: properties/defs/compound/sound/complete/property.yaml, lines: {begin: 1, end: 1}}
+- property: compound.sound.complete
+  verdict: fail
+  mechanism: nothing requires a real decomposition
+  shows:
+  - claim: A breakdown with one part that restates the parent passes all four parts, and the parent is then judged through nothing simpler than itself.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: 4421eb7f62156a3373642bb1084e20644145c13c, path: properties/defs/compound/sound/property.yaml, lines: {begin: 1, end: 3}}
+held_out: false
