@@ -10,8 +10,9 @@ Every case names one source here. The first table says what work the agent did i
 | R002 | Evaluating AGENTS.md (ETH Zurich, LogicStar.ai) | Write a code patch in a real Python repository to resolve an issue or implement a merged pull request (300 + 138 tasks) | A repository context file, model-generated or developer-written | The task's test suite: every test passes or the run fails |
 | R003 | Do Context Files Help Coding Agents? A Two-Agent Ablation (Khatri) | Write a code patch in a real Python repository to implement a merged pull request (17 tasks, 3 repositories) | The repository's AGENTS.md, always in the prompt or as wiki files read on demand | The pull request's own tests, hidden from the agent: all pass or the run fails |
 | R004 | Reflective Prompt Optimization of a Deep-Research Agent (Lumer, Sen, Subbiah, Paul) | Answer a question from a frozen news corpus with a cited report, using a search tool (500 held-out tasks on 254 topics) | Two system prompts rewritten by an optimizer, from 679 and 390 words to 2,536 and 1,075 | A reward from 0 to 1: an answer check times four citation checks; two citation checks are judged by a model, and the answer check calls a judge for near misses |
+| R005 | Scaffold, Not Vocabulary? A Popperian code-generation skill (İşcan) | Write a Python function from a signature and docstring (164 HumanEval+ problems, 163 for the strong model) | One Popperian skill as the system prompt, against the skill's headers alone, a length-matched placebo, and no skill | HumanEval+ unit tests, about 764 per problem: every test passes or the sample fails; a model-scored rubric stage is exploratory |
 
-R001 to R003 measure code or exact-answer work with a mechanical scorer. R004 is the first case whose scorer includes a model as judge; it measures cited research reports. None measures summarising, reviewing or analysis from a brief.
+R001 to R003 and R005 measure code or exact-answer work with a mechanical scorer. R004 is the first case whose scorer includes a model as judge; it measures cited research reports. R005 adds a model-judged rubric stage that it marks exploratory. None measures summarising, reviewing or analysis from a brief.
 
 ## How to validate each source
 
@@ -21,6 +22,7 @@ R001 to R003 measure code or exact-answer work with a mechanical scorer. R004 is
 | R002 | arXiv:2602.11988 | v3, 29 Sep 2026 | https://arxiv.org/pdf/2602.11988v3 | 11 Dec 2026 | attached by the maintainer | 24 | `e945b406632dcd8246563e5a3fca907534551732a6e49cad165c7690cde3f4ae` |
 | R003 | arXiv:2607.27250 | v1, 28 Jul 2026 | https://arxiv.org/pdf/2607.27250v1 | 14 Dec 2026 | `fetch-sources` workflow | 11 | `fcf153dbd49b7faea48e9c0a83697942b1e5ecde89524421cf3b7a963fa57967` |
 | R004 | arXiv:2610.12601 | v1, 8 Oct 2026 | https://arxiv.org/pdf/2610.12601v1 | 14 Dec 2026 | `fetch-sources` workflow | 27 | `6071ac074f40f3d87e6d6ac36250ac9eb0697d715d01492068d01c8bae962ad6` |
+| R005 | arXiv:2606.06454 | v1, 4 Jun 2026 | https://arxiv.org/pdf/2606.06454v1 | 15 Dec 2026 | `fetch-sources` workflow | 34 | `c41707f61fceae1bc2d36a7563557a2e163f9437a65efed3e130dfd5969972e3` |
 
 A case built from this project's own trial names the commit that holds its predictions, inputs and outputs.
 

@@ -21,3 +21,4 @@
 {"ts": "2026-12-16T02:24:28+00:00", "item": "R005-popperian-skill", "step": "fetch", "status": "start", "run": "session", "detail": ""}
 {"ts": "2026-12-16T02:26:07+00:00", "item": "R005-popperian-skill", "step": "fetch", "status": "ok", "run": "session", "detail": "arXiv:2606.06454v1, 34 pages, sha256 c41707f6...72e3, matches SHA256SUMS"}
 {"ts": "2026-12-16T02:28:23+00:00", "item": "R005-popperian-skill", "step": "draft", "status": "start", "run": "session", "detail": ""}
+{"ts": "2026-12-16T02:28:46+00:00", "item": "R005-popperian-skill", "step": "draft", "status": "ok", "run": "session", "detail": "CASE.md and rows.csv drafted in cases/_drafts; SOURCES rows added"}
