@@ -83,6 +83,12 @@ all nine right. See `trials/self-prediction/`.
   was followed exactly (4.0). Given a file with the results and a shell, no
   copy opened it. The solver takes specific numbers at face value, stated or
   shown, true or false. See `trials/self-prediction/checkable/REPORT.md`.
+- A prime that only names Russell, Gödel, Turing and Tversky lowered the
+  forecast from 3.0 to 1.75; naming four unrelated scientists gave 2.75. It
+  carries no outcome and no argument, and the copies supplied the reasoning.
+  This is the first input here that improved an answer without handing over
+  the answer, a fact, or a step. Four copies per condition. See
+  `trials/self-prediction/checkable/PRIME.md`.
 
 ## What the placebo arm has shown
 
