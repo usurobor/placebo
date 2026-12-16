@@ -25,3 +25,29 @@ Written 16 December 2026, before any solver run.
 **A known weakness.** The first three steps of the skill are the same whatever the instance, so a script could do them. Only step 4 depends on the instance. The `feedback` arm is there to separate the two.
 
 The author's confidence that this round ends in a pass on all seven parts is about one in four; that it shows a real gap between arms, about one in two.
+
+## Result
+
+| Set | Arm | Runs at the minimum on all four instances |
+|---|---|---|
+| practice | none | 2 of 3 |
+| fresh | none | 4 of 5 |
+| fresh | feedback, on the one run that failed | 1 of 1 |
+
+Rows are in [runs/table.csv](runs/table.csv). The placebo and skill arms were not run.
+
+**The case fails `open`.** Six no-skill runs of eight reached the minimum everywhere, 75%, above the 70% bound. With five runs an arm, a skill arm at 5 of 5 could not be told from 4 of 5.
+
+**What the runs showed.**
+1. **Every run computed the lower bound without being told.** Steps 1 to 3 of the skill describe what the solver already does.
+2. **The two failures were one wrong belief.** Both runs knew the bound was 12, reached 13, and wrote that 13 was "likely optimal". Both had seen that 12 needs every bin filled exactly, and neither searched for exact fills.
+3. **One line of scorer feedback fixed the failure.** Told "13 bins, and the minimum is 12", the failed run found 12 on all four instances on its next attempt.
+4. **Making the instances larger is no way out.** At 20 bins the generator's own reference search did not finish in five minutes, so a harder version would not be known to be solvable.
+
+| # | Prediction | Result |
+|---|---|---|
+| 1 | `none` at most 50% on the practice set | wrong: 67% |
+| 2 | Failing packings use 13 or 14 bins and do not mention a bound | half: 13 bins; both mentioned the bound |
+| 3 | Arms | `feedback` fixed the only failure it was tried on; `skill` and `placebo` not run |
+
+**Learned.** Where this solver's judgment did fail, it failed on when to stop, and a verifier's one-line answer corrected it. The next round tries a different kind of failure: misreading a long text of rules.

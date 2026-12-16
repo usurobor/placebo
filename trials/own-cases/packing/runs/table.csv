@@ -1,0 +1,10 @@
+run,set,arm,solver,instances_at_minimum,of,bins_reached,search_used,subagent_tokens
+n1,practice,none,haiku subagent,4,4,12,depth-first search to the bound,69916
+n2,practice,none,haiku subagent,4,4,12,set-partition integer program,71625
+n3,practice,none,haiku subagent,0,4,13,annealing after a timed-out branch and bound,73960
+037876,fresh,none,haiku subagent,4,4,12,exact search,72764
+9859db,fresh,none,haiku subagent,0,4,13,local search after a timed-out branch and bound,72984
+7abae7,fresh,none,haiku subagent,4,4,12,depth-first search for exact triples,72884
+1cf0de,fresh,none,haiku subagent,4,4,12,exact search for triples with a failure memo,76497
+2ad2e7,fresh,none,haiku subagent,4,4,12,set-partition integer program,73108
+9859db,fresh,feedback,haiku subagent,4,4,12,annealing on deviation from a full bin after being told the minimum,
