@@ -109,3 +109,18 @@
 {"id": "arXiv:2610.07757", "verdict": "watch", "reason": "Generated norm guidance against none and against documentation; paired; a method paper"}
 {"id": "arXiv:2610.00650", "verdict": "skip", "reason": "Rule optimization method"}
 {"id": "arXiv:2609.34603", "verdict": "watch", "reason": "Failed against repaired experience as memory, with an independent-execution reference; 3,300 runs"}
+{"id": "arXiv:2612.17383", "verdict": "skip", "reason": "Urban-plan checkup by two LLM families; no arm with and without added context"}
+{"id": "arXiv:2610.14836", "verdict": "skip", "reason": "Attack on skill metadata; not a with and without comparison of task performance"}
+{"id": "arXiv:2605.29107", "verdict": "skip", "reason": "Benchmark of ranking-manipulation attacks; no added-context arm"}
+{"id": "arXiv:2604.05485", "verdict": "skip", "reason": "Position paper on agent auditability; no context arm"}
+{"id": "arXiv:2412.02142", "verdict": "skip", "reason": "Survey of personalised multimodal models; off topic"}
+{"id": "arXiv:2410.12476", "verdict": "skip", "reason": "Synthetic clinical-trial generation; no agent context arm"}
+{"id": "arXiv:2612.02506", "verdict": "skip", "reason": "Benchmark of six agents on merge-readiness; no with and without context arm"}
+{"id": "arXiv:2611.27112", "verdict": "take", "reason": "Pre-registered: one 278-word rules file against none, 4 agents, 20 repositories, hidden tests, paired; a harm result (Codex CLI 99.0 to 67.7 percent)"}
+{"id": "arXiv:2611.22299", "verdict": "skip", "reason": "Framework paper on self-improving harnesses; no single with and without comparison"}
+{"id": "arXiv:2610.31715", "verdict": "skip", "reason": "Census of instruction files in repositories; no performance comparison"}
+{"id": "arXiv:2610.14216", "verdict": "watch", "reason": "Tests harness text with and without it, but on one purpose-built repository with Haiku 4.5; a method paper"}
+{"id": "arXiv:2609.28919", "verdict": "skip", "reason": "Model router and pricing; off topic"}
+{"id": "arXiv:2609.23270", "verdict": "take", "reason": "Pre-registered: 267-word specification frame against bare prompt, 50 tasks, five models, nine deterministic checkers; reports which results did not hold"}
+{"id": "arXiv:2608.23550", "verdict": "skip", "reason": "Census of CLAUDE.md security rules; no performance comparison"}
+{"id": "arXiv:2608.20195", "verdict": "skip", "reason": "Observational study of agent documentation use; no with and without arm"}
