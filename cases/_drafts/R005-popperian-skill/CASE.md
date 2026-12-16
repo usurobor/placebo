@@ -97,7 +97,7 @@ The paper's names are kept. V is the bare task with no skill. F is the full skil
 | C12 | Statistics | Reported | Paired McNemar and paired bootstrap with the problem as the unit; an equivalence margin of 5 points; no multiplicity correction, stated | §2.1, §3, Table 6 |
 | C13 | Analysis population | Reported | 163 and 164 problems, one exclusion with its reason. LD, LDS and ANTI are outside the oracle analysis, stated. The rubric stage reuses cells from an earlier tier with aggregate means | §2.1, §3, Table 3 |
 | C14 | Missing data | Partly | Algorithm 1 marks a sample whose function cannot be extracted as "non-extract". How such samples enter the pass counts is not stated. Some early per-cell rubric scores were lost; aggregates survive | Algorithm 1, §4 |
-| C15 | Fidelity | Partly | Truncation of the long prompt was found and avoided by changing the serving path. Whether the model followed the skill's steps is not measured on the oracle tiers. The skill's reporting tool is part of the package, and its use is not reported | §3, Appendix A |
+| C15 | Fidelity | Partly | Truncation of the long prompt was found and avoided by changing the serving path. Whether the model followed the skill's steps is not measured on the oracle tiers. The skill's reporting tool is not invoked in the oracle harness | §3, Appendix A |
 | C16 | Results | Reported | Counts or rates, paired differences, intervals, discordant counts and p-values for every contrast | Tables 4 to 7 |
 | C17 | Post hoc | Reported | Eight hypotheses are tabulated with verdicts, including those that failed. The N = 7 pilot is named as an artifact. Two kinds of non-confirmation are defined. The F against L reading is labelled a content-beyond-labels contrast, not a vocabulary one | §3, Table 7, Proposition 1 |
 | C18 | Limitations | Reported | A ceiling, one benchmark family, a single 0.5B substrate, a rubric stage of small samples, the harness's hidden scaffolding, the lack of an order-randomised self-judge run, and the missing pass@1 for L and P | §4 |
@@ -110,8 +110,8 @@ Details a reader should know. Where a line rests on our arithmetic, it says so.
 - **The counts reconcile.** F@8 is 93 of 164 and the discordant counts against V@8 are 43 and 7, so V@8 passes 93 − 43 + 7 = 57 problems, 34.8% (our arithmetic). F@8 against P@8 is 18 against 14, which puts P@8 at 89, 54.3% (our arithmetic). Neither count is printed.
 - **The overlap of F and L.** With 93 passed each and 12 problems passed by one only, the sets share 81 and their union is 105, Jaccard 0.77, as the paper states (our arithmetic).
 - **Table 6 holds 11 contrasts without a correction.** The paper says so and asks that each p be read per contrast (§3).
-- **Self-judge arms are scored on one seeded draw.** The random draw in Table 5 is one seeded sample, 26.8%; the paper also gives its expectation, 24.9% (§3).
-- **The abstract and §3 give the self-judge's baseline as a range.** "24.9–26.8% random baseline" in the Abstract is the analytic and the seeded values.
+- **The random baseline is one seeded draw.** Table 5's F_rand is a single seeded draw, 26.8%; §3 also gives the expected rate of a uniform draw, 24.9%, and the Abstract states the baseline as that range.
+- **The skill tells the model to call a reporting tool, and the oracle harness does not use it.** The entry file says a text-only response is a parse failure; Appendix A says the tool is not invoked in the HumanEval+ harness, where the tests decide correctness (Appendix A, Listing 1).
 - **The skill under test was written by a language model.** The ethics statement says so, and says the design, preregistration and analysis are the author's (Ethics and Generative-AI Use Disclosure).
 
 ## 6. What this project takes, and what it leaves open
@@ -120,7 +120,7 @@ This section is our reading. For this casebook the arm without added text is V a
 
 **Takes**
 
-1. **Two controls that say what the added text is made of.** L keeps the skill's headers and removes the procedure; P matches its length and tone and removes the topic (Table 1). Together they split "any scaffold" from "this content". Our placebo arm in R001 handles length alone; L handles structure.
+1. **Two controls that say what the added text is made of.** L keeps the skill's headers and removes the procedure; P matches its length and tone and removes the topic (Table 1). Together they split "any scaffold" from "this content". R001's placebo handles length alone; L handles structure.
 2. **A probe for a judge that rewards labels.** The sentinel holds the labels and no work, and the judge gave it 10 of 20 while its repeat reliability was 0.959 (Definition 2, §3). A judge can be consistent and still wrong. This is the second judge audit in the casebook, after the human-labelled sample in R004, and the first that needs no human labels.
 3. **Registration with commit names, and a table that shows the misses.** Table 7 lists four confirmed hypotheses and four that were not, each with its interval. R003 says its registration exists without saying where to read it; this paper names the commits (Table 2).
 4. **A bound for a null at the ceiling.** The paper does not read "no difference" from a p-value. It states a 5-point margin before the run, reports which intervals fall inside it, and calls the pairs that do not "non-separating" (§2.1, §3).
