@@ -95,6 +95,12 @@ all nine right. See `trials/self-prediction/`.
   the first named task a fresh copy has failed (1 of 28). The names-only
   prime did not lower per-task chances here. See
   `trials/self-prediction/paired/REPORT.md`.
+- Asked to name a task a fresh copy always fails cold and passes with a
+  prompt, nine copies named none that qualifies. Five said they could not;
+  four offered a task that hides a fact and called it trivial. None built a
+  task from its own reply. In a task where a copy wins by differing from its
+  cold self, copies given a note mostly ignored the difference. See
+  `trials/self-prediction/always-fail/REPORT.md`.
 
 ## What the placebo arm has shown
 
