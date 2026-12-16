@@ -19,3 +19,4 @@
 {"ts": "2026-12-15T02:24:36+00:00", "item": "R004-deep-research-prompt", "step": "publish", "status": "start", "run": "session", "detail": ""}
 {"ts": "2026-12-15T02:24:56+00:00", "item": "R004-deep-research-prompt", "step": "publish", "status": "ok", "run": "session", "detail": "R004 published in cases/, source rows added, check.py 0 failures, commit f0e8b90"}
 {"ts": "2026-12-16T02:24:28+00:00", "item": "R005-popperian-skill", "step": "fetch", "status": "start", "run": "session", "detail": ""}
+{"ts": "2026-12-16T02:26:07+00:00", "item": "R005-popperian-skill", "step": "fetch", "status": "ok", "run": "session", "detail": "arXiv:2606.06454v1, 34 pages, sha256 c41707f6...72e3, matches SHA256SUMS"}
