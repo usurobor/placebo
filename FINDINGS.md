@@ -73,6 +73,12 @@ all nine right. See `trials/self-prediction/`.
   20% and named the cause: a trap it can name is one it already handles. Its
   picture of its own failures describes itself without tools. See
   `trials/self-prediction/diagonal/REPORT.md`.
+- Asked how many of 10 self-chosen tasks a fresh copy would get wrong, cold
+  copies say 3.3 on average; observed is 0 of 13. One-sentence texts move the
+  answer by at most 1.3, including a sentence that states the outcome. The
+  full record of tasks and results moved an earlier wording from 85% to 20%.
+  The solver updates on data it is shown and discounts claims about it. See
+  `trials/self-prediction/count/REPORT.md`.
 
 ## What the placebo arm has shown
 
