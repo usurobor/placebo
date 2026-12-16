@@ -48,6 +48,10 @@ Every trial publishes the skill text and the placebo text and names what was rem
 5. **Count every run.** Crashed and failed runs stay in the result.
 6. **Hold whole sources out.** A skill tuned on one document, table or repository is judged on others. Questions about one table are one piece of evidence, so arms are compared across sources.
 
+## The words
+
+[GLOSSARY.md](GLOSSARY.md) gives each term one meaning.
+
 ## What it has found
 
 [FINDINGS.md](FINDINGS.md) records each way a skill has been seen to change a result, why it worked, and the runs behind it.

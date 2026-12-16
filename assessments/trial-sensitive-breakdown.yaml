@@ -1,0 +1,26 @@
+subject:
+  name: the breakdown of trial.sensitive into seven parts, as of 16 Dec 2026
+findings:
+- property: compound.sound.relevant
+  verdict: fail
+  mechanism: two parts serve a purpose the parent does not state
+  shows:
+  - claim: The parent is about showing how much a skill changes the result.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/property.yaml, lines: {begin: 1, end: 1}}
+  - claim: representative is about whether the skill is one people use, which is a claim about reach beyond the trial.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/representative/property.yaml, lines: {begin: 1, end: 2}}
+  - claim: intelligent is about what kind of effect is measured, memory or thinking, which the parent does not mention.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/intelligent/property.yaml, lines: {begin: 1, end: 2}}
+- property: compound.sound.distinct
+  verdict: pass
+  mechanism: every pair separates in both directions
+  shows:
+  - claim: A skill that states the answer under a fair scorer passes valid and fails uncontaminated; a scorer rule the task never stated does the reverse.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/valid/property.yaml, lines: {begin: 1, end: 1}}
+- property: compound.sound.complete
+  verdict: fail
+  mechanism: nothing covers a task no arm can pass
+  shows:
+  - claim: open bounds the no-skill score from above only, so a task that scores near zero in every arm passes all seven parts.
+    at: {kind: code, repo: https://github.com/usurobor/placebo, commit: dac79e6ed3a78be71bb10c7e9779a975a8051f1b, path: properties/defs/trial/sensitive/open/property.yaml, lines: {begin: 1, end: 1}}
+held_out: false
