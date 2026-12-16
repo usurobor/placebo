@@ -55,6 +55,8 @@ A scorer is a verifier whose property is "this output does the task". The two wo
 
 ## Words with two meanings today
 
+The maintainer accepted the choices below on 16 December 2026. Folders and older files still use the earlier words; they are renamed when next touched.
+
 | Word | The two uses | Which this glossary keeps |
 |---|---|---|
 | **case** | A study read against the checklist, in `cases/`. A subject with a verdict under a property, in `properties/defs/` | The second. The first is a **study record** |

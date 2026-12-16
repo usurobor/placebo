@@ -36,19 +36,6 @@ findings:
       lines:
         begin: 19
         end: 20
-- property: trial.sensitive.representative
-  verdict: fail
-  mechanism: written as a condition of the trial
-  shows:
-  - claim: The sentence is released as one of the study's two conditions, beside an empty file.
-    at:
-      kind: code
-      repo: https://github.com/WenJing95/stale-docs-data
-      commit: fa3c8b8a3347b11e7d4faa073af2b210a1b037e3
-      path: README.md
-      lines:
-        begin: 6
-        end: 6
 - property: trial.sensitive.scored
   verdict: pass
   mechanism: script reads the diff
@@ -73,6 +60,9 @@ findings:
       the task.
     at: *id001
 - property: trial.sensitive.valid
+  verdict: unknown
+  shows: []
+- property: trial.sensitive.solvable
   verdict: unknown
   shows: []
 held_out: false

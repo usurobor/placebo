@@ -23,9 +23,6 @@ findings:
 - property: trial.sensitive.uncontaminated
   verdict: unknown
   shows: []
-- property: trial.sensitive.representative
-  verdict: unknown
-  shows: []
 - property: trial.sensitive.matched
   verdict: unknown
   shows: []
@@ -42,4 +39,13 @@ findings:
 - property: trial.sensitive.intelligent
   verdict: unknown
   shows: []
+- property: trial.sensitive.solvable
+  verdict: pass
+  mechanism: passed once in fifteen runs
+  shows:
+  - claim: One run of fifteen passed, in the skill arm.
+    at:
+      kind: run
+      commit: ec09375736a4f3f2346d4296e2a37d2c9539159d
+      path: trials/skillsbench-sales-pivot-analysis/runs/table.csv
 held_out: false

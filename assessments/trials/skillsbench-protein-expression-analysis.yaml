@@ -19,16 +19,6 @@ findings:
       kind: run
       commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b
       path: trials/skillsbench-protein-expression-analysis/REPORT.md
-- property: trial.sensitive.representative
-  verdict: pass
-  mechanism: one skill folder serving many tasks
-  shows:
-  - claim: A count over the benchmark's 87 tasks finds the xlsx skill in 13 of them, and its folder carries its own licence
-      file.
-    at:
-      kind: run
-      commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b
-      path: trials/skillsbench-protein-expression-analysis/REPORT.md
 - property: trial.sensitive.uncontaminated
   verdict: pass
   mechanism: names a pitfall of the tool
@@ -61,4 +51,13 @@ findings:
 - property: trial.sensitive.valid
   verdict: unknown
   shows: []
+- property: trial.sensitive.solvable
+  verdict: pass
+  mechanism: passed with the skill
+  shows:
+  - claim: Four of five runs in the skill arm passed.
+    at:
+      kind: run
+      commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b
+      path: trials/skillsbench-protein-expression-analysis/runs/table.csv
 held_out: false

@@ -22,9 +22,6 @@ findings:
 - property: trial.sensitive.uncontaminated
   verdict: unknown
   shows: []
-- property: trial.sensitive.representative
-  verdict: unknown
-  shows: []
 - property: trial.sensitive.matched
   verdict: unknown
   shows: []
@@ -40,4 +37,13 @@ findings:
 - property: trial.sensitive.valid
   verdict: unknown
   shows: []
+- property: trial.sensitive.solvable
+  verdict: pass
+  mechanism: passed without the skill
+  shows:
+  - claim: Five of five runs in the none arm passed.
+    at:
+      kind: run
+      commit: 87429a8c9633abbb69de6a193dbecde00b044463
+      path: trials/skillsbench-3d-scan-calc/runs/table.csv
 held_out: false

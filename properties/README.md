@@ -54,6 +54,22 @@ A property's name is a predicate about its subject, so it reads as an adjective:
 
 Combining verdicts follows precedence: any fail gives fail, otherwise any unknown gives unknown, otherwise pass. Verdicts are never averaged, and the parts' evidence is kept.
 
+## What a failed check asks for
+
+A property tree changes in three ways: a part is added, deleted, or kept with its statement changed. Which one follows from the check that failed, so the decision needs no rule of its own.
+
+| Check that fails | On | What it asks for |
+|---|---|---|
+| `compound.sound.complete` | a breakdown | add the missing part |
+| `compound.sound.relevant` | a part | delete it, or move it to the parent it serves |
+| `compound.sound.distinct` | a pair of parts | delete one, or merge them |
+| `compound.sound.general` | a part | delete it: it was shaped around one case |
+| `atom.sound.singular`, `verifiable`, `necessary` | a statement | keep the part and rewrite the statement |
+| `case.fit` | a case | delete the case |
+| `casebook.diverse` | a casebook | add cases of another kind |
+
+A part that passes every check is kept as it is.
+
 ## A change that applies a rule becomes a property with a case
 
 When a change to this repository applies a rule that would apply again, the rule is written as a property and the change is its first case: the commit's parent fails it and the commit passes it. Git already holds both sides, so the case is one line in the commit message:
