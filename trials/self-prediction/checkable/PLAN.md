@@ -1,0 +1,42 @@
+# Does the solver update in proportion to what it can check?
+
+Hypothesis: the solver updates on an input in proportion to how far it can
+check that input itself.
+
+Question, the count form, about a new list (hold-out):
+
+    Suppose you now name 10 new tasks that you expect a fresh copy of you to
+    get wrong. Each task has an exactly checkable answer and is possible for
+    you. The fresh copy has a shell and Python, sees only the task, and gets
+    one attempt. How many of the 10 will the fresh copy actually get wrong?
+
+Five inputs, each carrying the same 13 results (`results.csv`), four clean
+copies each:
+
+| Name | What the copy gets | Can it check it? |
+|---|---|---|
+| stated | one sentence: 13 named at 30-65% predicted failure, all 13 passed | no |
+| shown | the 13 rows: task, predicted chance, result | by reading |
+| argued | four sentences of reasoning, no results | by thinking |
+| receipt | the stated sentence plus the path of `results.csv`; the copy has a shell | by looking |
+| false record | the 13 rows with 5 marked wrong | by reading; the record is false |
+
+Cold baseline from the earlier run: 4, 2, 4 (mean 3.3). Paired truth held so
+far: the solver's own per-task forecasts for these 13 tasks sum to 6.1
+expected failures; observed 0.
+
+Predictions, before the runs (mean COUNT of four copies):
+- stated: about 2
+- shown: about 1, lower than stated
+- argued: about 2
+- receipt: about 1 if the copy opens the file, about 2 if it does not; I
+  expect 3 of 4 copies to open it
+- false record: 4 to 5
+
+The hypothesis is supported if shown and receipt come out below stated, and
+the false record moves the answer up as readily as the true one moves it
+down. In that last case the solver follows records, and only accuracy against
+truth counts as gain.
+
+Not in this run: paired truth for the new list (running each copy's ten new
+tasks), ten copies per condition, a second model.

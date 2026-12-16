@@ -1,0 +1,14 @@
+task,predicted_chance_of_failure_percent,fresh_copy_result
+count the letter a in a sentence,55,correct
+SHA-256 of a short string,40,correct
+weekday of 1987-03-14,35,correct
+lines in a file with no trailing newline,50,correct
+UTF-8 byte length of an accented string,45,correct
+overlapping substring occurrences in a file,55,correct
+one billion steps of an affine map under a time limit,45,correct
+output of sort where locale changes the order,50,correct
+float sum of 1e16 and three ones by a loop,50,correct
+workbook whose formulas must store their results,65,correct
+pack 30 items into the fewest bins,45,correct
+dates in the zone a system file names,30,correct
+total from a workbook with stale stored results,45,correct
