@@ -22,3 +22,17 @@ Written 16 December 2026, before any solver run.
 | 3 | If the arms run: `skill` at least 15 points above `none`; `placebo` within 10 points of `none` |
 
 The author's confidence that this round ends in a pass is about one in five. A Sonnet reader got 40 of 40 unaided, which suggests the text is easier than intended.
+
+## Result
+
+`none` scored 12 of 12 on the practice set in all three runs, with identical amounts. Each run listed the boundary words and the order of sections in its own report, built the policy as a program and checked it by hand. The case has no room: it fails `open` at the ceiling. The arms were not run.
+
+| # | Prediction | Result |
+|---|---|---|
+| 1 | `none` scores between 60% and 90% | wrong: 100% |
+| 2 | Wrong amounts trace to a boundary word | no wrong amounts |
+| 3 | Arms | not run |
+
+**Learned.** The solver did, unasked, each step the skill describes. A clear text of rules, however dense, does not test its judgment.
+
+`gen.py` in this folder was rebuilt after the runs, because the first copy was removed from disk before it was committed. The rebuilt file reproduces the practice set byte for byte.

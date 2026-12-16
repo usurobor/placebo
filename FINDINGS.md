@@ -46,6 +46,13 @@ Two parts of `trial.sensitive` carry the cut: `intelligent` (applying what the s
 
 A task the solver fails without a skill is a candidate and nothing more. Of the five tasks where no-skill failed, the cause was an unstated rule in one, a mechanical step in one, a wrong scorer in one, and is unread in two. When every run fails the same test with the same value, read the scorer before writing a skill.
 
+## What four built cases showed
+
+A [loop](trials/own-cases/README.md) built four cases with generators, each aimed at a different kind of judgment: resisting a familiar answer, finding an unstated rule, choosing a search, and reading a dense policy. No-skill scored 100% in three of them and 75% in the fourth.
+
+- **The solver's default method is the one a skill would teach.** It enumerates, bounds and checks without being told.
+- **Its one failure was stopping too early, and one line of scorer feedback fixed it.** This is the first direct support here for the idea that a verifier's feedback can do the work of a skill.
+
 ## What the placebo arm has shown
 
 Unrelated skills of the same total length have not helped. In the protein trial the placebo arm scored 0 of 5, the same as no skill. In the sales trial it scored 4.2 tests lower than no skill, within noise.
@@ -61,6 +68,8 @@ The skill arm used 8% more tokens per run than no skill in the protein trial and
 3. **How often is a published gain of the row 3 kind?** Two of the six sources read closely are.
 4. **Does a skill the model writes for itself do as well?** That arm has not been run.
 5. **Does a stronger or weaker solver move a task between "nothing to show" and row 1?**
+6. **Is there any task a script can score where this solver's judgment fails and a skill repairs it?** Four built cases and eleven benchmark tasks have not produced one.
+7. **Does scorer feedback replace a skill in general?** It did in the one run where it was tried.
 
 ## Limits
 
