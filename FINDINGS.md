@@ -64,6 +64,10 @@ all nine right. See `trials/self-prediction/`.
   the trap takes the knowledge that avoids it.
 - The failures seen so far were lapses inside long tasks, with the knowledge
   present. One line of scorer feedback fixed the one we tested.
+- Told how it fails, the solver rebuilt both failure kinds as fair tasks with
+  every requirement stated. Clean copies passed them 4 times of 4. The earlier
+  failures had the deciding requirement unstated or unknowable. See
+  `trials/self-prediction/search/REPORT.md`.
 
 ## What the placebo arm has shown
 

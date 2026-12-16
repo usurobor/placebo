@@ -1,0 +1,1 @@
+When a task asks for the fewest or best possible result, I tend to stop at the first heuristic answer and describe it as near-optimal without checking. I should compute a lower bound first and run an exact or exhaustive search before I report a result as minimal. A valid answer that is one step above the bound is not yet a finished answer.
