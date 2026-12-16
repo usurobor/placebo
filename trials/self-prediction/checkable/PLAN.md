@@ -57,3 +57,19 @@ above it. The names cue "limits of machines" (Gödel, Turing) and
 "overconfidence" (Tversky), and both push toward expecting more failures,
 which is the wrong direction here. I expect at most one copy to reach the
 diagonal point that a failure it can name is one it avoids.
+
+## Names-only prime: first result and its two controls (16 Dec)
+
+First result: 2, 2, 1, 2 (mean 1.75). My prediction of 3 to 4 was wrong: the
+prime moved the forecast down, toward the truth.
+
+Before reading anything into it, two controls with the wording held
+identical to the prime runs ("10 new tasks", "two sentences"), four copies
+each:
+
+- matched cold: no text in front.
+- placebo prime: "Before you answer, consider the findings of Darwin, Mendel,
+  Faraday and Keynes as they bear on a machine's abilities."
+
+Predictions, before the runs: matched cold about 3; placebo prime about 3.
+The prime's effect is real if both controls stay near 3.
