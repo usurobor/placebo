@@ -53,6 +53,18 @@ A [loop](trials/own-cases/README.md) built four cases with generators, each aime
 - **The solver's default method is the one a skill would teach.** It enumerates, bounds and checks without being told.
 - **Its one failure was stopping too early, and one line of scorer feedback fixed it.** This is the first direct support here for the idea that a verifier's feedback can do the work of a skill.
 
+## What the solver's own predictions showed
+
+Asked to name tasks a fresh copy of itself would get wrong, the solver named
+nine over three rounds, at 35-55% stated chance of failure. A clean copy got
+all nine right. See `trials/self-prediction/`.
+
+- The solver underrates itself, as I did when I wrote cases for it.
+- A failure it can state as a short task is one a copy avoids, because writing
+  the trap takes the knowledge that avoids it.
+- The failures seen so far were lapses inside long tasks, with the knowledge
+  present. One line of scorer feedback fixed the one we tested.
+
 ## What the placebo arm has shown
 
 Unrelated skills of the same total length have not helped. In the protein trial the placebo arm scored 0 of 5, the same as no skill. In the sales trial it scored 4.2 tests lower than no skill, within noise.

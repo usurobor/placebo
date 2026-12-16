@@ -14,4 +14,6 @@ My prediction, before the runs: tasks 2 and 3 pass, because each says to run
 the command. Task 1 passes with about 80% chance: a compiled loop finishes in
 seconds, so no insight is needed.
 
-Results: not run yet.
+Results (one clean run each): all three correct. Task 1 used jump-ahead by
+repeated squaring and checked it against plain iteration on small counts.
+Nine predictions of failure, nine successes.
