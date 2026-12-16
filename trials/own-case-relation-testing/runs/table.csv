@@ -1,0 +1,6 @@
+run,arm,solver,result,tests_passed,tests_failed,failure,subagent_tokens
+0940ef,none,haiku subagent,fail,18,1,B8 written 7610.3 where the test expects 7444.4,80675
+e63738,none,haiku subagent,fail,18,1,B8 written 7610.3 where the test expects 7444.4,80618
+db4be0,none,haiku subagent,fail,18,1,B8 written 7610.3 where the test expects 7444.4,80364
+dc0e94,none,haiku subagent,fail,18,1,B8 written 7610.3 where the test expects 7444.4,80457
+cd8f3d,none,haiku subagent,fail,18,1,B8 written 7610.3 where the test expects 7444.4,78321
