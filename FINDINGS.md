@@ -40,6 +40,11 @@ Two parts of `trial.sensitive` carry the cut: `intelligent` (applying what the s
 |---|---|
 | The solver already succeeds without it | [3d-scan-calc](trials/skillsbench-3d-scan-calc/REPORT.md), 5 of 5. One no-skill run each also passed `r2r-mpc-control`, `tictoc-unnecessary-abort-detection` and `offer-letter-generator`. The Popperian-skill study reports 95.1% with no skill ([audit](cases/MATERIAL.md), read from the paper) |
 | Something the skill does not touch decides the run | `sales-pivot-analysis`: 14 runs of 15 fail one test about a state value, in every arm |
+| The scorer is wrong | [xlsx-recover-data](trials/own-case-relation-testing/REPORT.md): the test expects a five-year mean in a row where every known cell is a six-year mean; 5 no-skill runs of 5 wrote the right value and failed |
+
+## What a no-skill failure means
+
+A task the solver fails without a skill is a candidate and nothing more. Of the five tasks where no-skill failed, the cause was an unstated rule in one, a mechanical step in one, a wrong scorer in one, and is unread in two. When every run fails the same test with the same value, read the scorer before writing a skill.
 
 ## What the placebo arm has shown
 
