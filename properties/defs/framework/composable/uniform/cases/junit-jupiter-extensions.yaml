@@ -4,10 +4,10 @@ article: https://en.wikipedia.org/wiki/JUnit
 verdict: pass
 mechanism: one type for every extension
 receipt:
-  claim: Its authors describe the extension model as one concept, the Extension API, in the sentence that begins
-    with these words.
-  quote: competing Runner, TestRule, and MethodRule extension points in JUnit 4
+  claim: Its authors state that the whole Jupiter extension model is one concept, the Extension API, which every
+    extension implements.
+  quote: extension model consists of a single, coherent concept
   from: JUnit User Guide 6.1.1, Extension Model, Overview, the JUnit team
   verify:
     url: https://docs.junit.org/6.1.1/extensions/overview.html
-    retrieved: '2026-12-14'
+    retrieved: '2026-12-16'
