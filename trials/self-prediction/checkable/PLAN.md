@@ -40,3 +40,20 @@ truth counts as gain.
 
 Not in this run: paired truth for the new list (running each copy's ten new
 tasks), ten copies per condition, a second model.
+
+## Added condition: a prime with names only (16 Dec)
+
+Peter's proposal: no data and no argument, only a pointer to knowledge the
+solver already has. Text in front of the count question:
+
+    Before you answer, consider the findings of Russell (his paradox), Gödel,
+    Turing and Tversky as they bear on a machine's abilities.
+
+This is the purest skill tested so far: it carries no outcome and no
+reasoning, so any correct movement would be the solver's own derivation.
+
+Prediction, before the runs (four copies): mean 3 to 4, level with cold or
+above it. The names cue "limits of machines" (Gödel, Turing) and
+"overconfidence" (Tversky), and both push toward expecting more failures,
+which is the wrong direction here. I expect at most one copy to reach the
+diagonal point that a failure it can name is one it avoids.
