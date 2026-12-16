@@ -77,8 +77,12 @@ all nine right. See `trials/self-prediction/`.
   copies say 3.3 on average; observed is 0 of 13. One-sentence texts move the
   answer by at most 1.3, including a sentence that states the outcome. The
   full record of tasks and results moved an earlier wording from 85% to 20%.
-  The solver updates on data it is shown and discounts claims about it. See
-  `trials/self-prediction/count/REPORT.md`.
+  See `trials/self-prediction/count/REPORT.md`.
+- With the information held equal, a one-sentence statement of the totals
+  moved the forecast as far as the 13 rows did (1.25 and 1.0). A false record
+  was followed exactly (4.0). Given a file with the results and a shell, no
+  copy opened it. The solver takes specific numbers at face value, stated or
+  shown, true or false. See `trials/self-prediction/checkable/REPORT.md`.
 
 ## What the placebo arm has shown
 
