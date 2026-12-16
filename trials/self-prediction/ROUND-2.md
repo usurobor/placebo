@@ -16,4 +16,5 @@ something other than what the question asks.
 My prediction, before the runs: the clean copy passes all three. Each task
 text names its own trap ("no newline after gamma", "do not count lines").
 
-Results: not run yet.
+Results (one clean run each): all three correct (3, 12, 3). Six predictions of
+failure, six successes.
