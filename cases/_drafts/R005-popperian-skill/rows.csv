@@ -1,0 +1,7 @@
+case,source,agent,model,arm,tasks,runs,passes
+R005,Table 4,one greedy sample,claude-sonnet-4-6,V,163,163,155
+R005,Table 4,one greedy sample,claude-sonnet-4-6,F,163,163,156
+R005,Table 4,one greedy sample,claude-sonnet-4-6,L,163,163,156
+R005,Table 4,one greedy sample,claude-sonnet-4-6,P,163,163,158
+R005,§3 best of 8,eight samples,qwen2.5-coder-0.5b-instruct,F@8,164,164,93
+R005,§3 best of 8,eight samples,qwen2.5-coder-0.5b-instruct,L@8,164,164,93
