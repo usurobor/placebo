@@ -19,7 +19,7 @@ findings:
   mechanism: the skill names the scored answer
   shows:
   - claim: The added sentence tells the agent to follow the conventions of the existing code.
-    at:
+    at: &id001
       kind: code
       repo: https://github.com/WenJing95/stale-docs-data
       commit: fa3c8b8a3347b11e7d4faa073af2b210a1b037e3
@@ -63,6 +63,16 @@ findings:
         begin: 1
         end: 5
 - property: trial.sensitive.matched
+  verdict: unknown
+  shows: []
+- property: trial.sensitive.intelligent
+  verdict: pass
+  mechanism: the rule needs reading to apply
+  shows:
+  - claim: Following the existing code's conventions means reading that project's code, so applying the sentence depends on
+      the task.
+    at: *id001
+- property: trial.sensitive.valid
   verdict: unknown
   shows: []
 held_out: false

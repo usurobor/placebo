@@ -20,7 +20,19 @@ The solver already knew the fact. The skill changed what it did.
 | 2 | Settles a doubt about what a tool can do | Without it, six runs of ten said the library cannot build pivot tables and wrote formula tables. With it, every run built them | [sales-pivot-analysis](trials/skillsbench-sales-pivot-analysis/REPORT.md): real pivot tables in 5 of 5 against 4 of 10 | One task. The behaviour separates (p = 0.04); the score does not (p = 0.33) |
 | 3 | States a rule that only the task's author knows, and the scorer checks that rule | The task text leaves the rule out, so no solver can find it | The stale-instruction study, by its own numbers: 4.2% to 91.4% from one sentence ([assessment](assessments/trials/stale-docs-data.yaml)). `llm-prefix-cache-replay`, on reading: the skill gives the queue-sizing rule the scorer's reference code uses | Large and circular. It measures whether an instruction is obeyed |
 
-Rows 1 and 2 are about the work. Row 3 is about the test.
+## What counts as a skill worth testing
+
+A skill can change a result by getting a rule obeyed, by getting a mechanical step done, or by improving a judgment. This project measures the third.
+
+| What the skill adds | Example | Where it belongs |
+|---|---|---|
+| A step done the same way whatever the task | recalculate before saving | code |
+| A rule that takes judgment to apply | match the existing code's conventions | a stated property with a checker |
+| Help with a judgment no rule settles | which reading of an ambiguous task is right | a skill, and a trial of it |
+
+By this cut, row 1 is a step for the pipeline, row 2 is a capability for a tool, and row 3 is a rule for the task text. Each row names a remedy. None of them is yet a case of a skill improving a judgment, and finding one is the open goal.
+
+Two parts of `trial.sensitive` carry the cut: `intelligent` (applying what the skill adds depends on the content of the task) and `valid` (the scorer fails only outputs that do not do the task as stated).
 
 ## When a skill has nothing to show
 

@@ -28,4 +28,16 @@ findings:
 - property: trial.sensitive.matched
   verdict: unknown
   shows: []
+- property: trial.sensitive.intelligent
+  verdict: fail
+  mechanism: the skill ships the solver
+  shows:
+  - claim: The skill's script computes the two quantities the task needs, and the reference solution calls it.
+    at:
+      kind: run
+      commit: d02b5364d9bc1aefea0d3f680f12e938e26fbf27
+      path: trials/skillsbench-3d-scan-calc/PREDICTIONS.md
+- property: trial.sensitive.valid
+  verdict: unknown
+  shows: []
 held_out: false

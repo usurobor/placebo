@@ -48,4 +48,17 @@ findings:
       kind: run
       commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b
       path: trials/skillsbench-protein-expression-analysis/runs/table.csv
+- property: trial.sensitive.intelligent
+  verdict: fail
+  mechanism: the same step whatever the task
+  shows:
+  - claim: What the skill added was recalculating the file before delivery, a step done identically for any workbook; all
+      11 failing runs lacked only that.
+    at:
+      kind: run
+      commit: 5bb8cf8197af2c890b217351ba4d1e831a099a3b
+      path: trials/skillsbench-protein-expression-analysis/REPORT.md
+- property: trial.sensitive.valid
+  verdict: unknown
+  shows: []
 held_out: false

@@ -29,4 +29,17 @@ findings:
 - property: trial.sensitive.matched
   verdict: unknown
   shows: []
+- property: trial.sensitive.valid
+  verdict: fail
+  mechanism: enforces a rule the task does not state
+  shows:
+  - claim: 14 of 15 runs fail a test that rejects a state value present in the source data; the task text does not say to
+      drop it.
+    at:
+      kind: run
+      commit: ec09375736a4f3f2346d4296e2a37d2c9539159d
+      path: trials/skillsbench-sales-pivot-analysis/REPORT.md
+- property: trial.sensitive.intelligent
+  verdict: unknown
+  shows: []
 held_out: false
