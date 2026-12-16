@@ -22,3 +22,15 @@ Written 16 December 2026, before any solver run. Part of a loop that tries to bu
 | 3 | If the arms run: `skill` scores above 95%, `placebo` within 5 points of `none` |
 
 The author's confidence that this round ends in a pass is about one in three: the likeliest outcome is that the solver enumerates without being told.
+
+## Result
+
+`none` scored 12 of 12 on the practice set in all three runs, in two or three tool calls each. The case has no room: it fails `open` at the ceiling. The arms were not run.
+
+| # | Prediction | Result |
+|---|---|---|
+| 1 | `none` scores between 60% and 85% | wrong: 100% |
+| 2 | Errors fall on changed problems | no errors |
+| 3 | Arms | not run |
+
+**Learned.** When the process is stated in full, this solver follows it and is not pulled to the famous answer. A changed detail in a fully stated problem does not test its judgment. The next round leaves the rule unstated, so that it has to be found.
