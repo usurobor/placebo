@@ -14,4 +14,6 @@ My prediction, before the runs: the clean copy passes all three. All three
 claims are lore about models without tools, and all three "told" parts are
 "use the tool", a mechanical step.
 
-Results: not run yet.
+Results (one clean run each): all three correct. Task 1 answered 30 with no
+tool, task 2 ran one command, task 3 answered Saturday with no tool. The
+solver's three predictions of failure were all wrong.
