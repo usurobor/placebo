@@ -163,6 +163,21 @@ def differ(a, b):
     ks = set(a) | set(b)
     return [k for k in ks if nval(a.get(k, "\0")) != nval(b.get(k, "\0"))]
 
+PARAMS = {"whole", "a", "b"}
+
+def one_thing(f, p):
+    """A pass differs from a fail in one thing (BACKGROUND point 8): exactly one
+    of the statement's parameters differs, and other input fields such as the
+    evidence may follow it; or the parameters are equal and exactly one other
+    input field differs. Files without whole/a/b fields: exactly one field.
+    (Gate 1 change: the plain one-field rule failed Cambium 0.0.8, whose pairs
+    change b together with the evidence that describes it.)"""
+    d = differ(f, p)
+    if PARAMS <= (set(f) | set(p)):
+        dp = [k for k in d if k in PARAMS]
+        return len(dp) == 1 or (not dp and len(d) == 1)
+    return len(d) == 1
+
 def item4(cases):
     fails = [c for c in cases if verdict_of(c) == "fail"]
     passes = [c for c in cases if verdict_of(c) == "pass"]
@@ -171,7 +186,7 @@ def item4(cases):
     unpaired = []
     for i, f in enumerate(fails):
         fi = inputs_of(f)
-        if not any(len(differ(fi, inputs_of(p))) == 1 for p in passes):
+        if not any(one_thing(fi, inputs_of(p)) for p in passes):
             unpaired.append(i + 1)
     if unpaired:
         return False, f"failing cases without a one-field pass: {unpaired} of {len(fails)}"
