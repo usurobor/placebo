@@ -1,6 +1,6 @@
 # Trial: does a question about the genre's standard change a design doc?
 
-Plan version 1, 17 December 2026. Not run. A simpler sibling of [established-question](../established-question/PLAN.md).
+Plan version 2, 17 December 2026. Not run. Version 1 used Cambium as the project; Peter: the project should be something simple, described in one statement. A simpler sibling of [established-question](../established-question/PLAN.md).
 
 ## Where it comes from
 
@@ -10,7 +10,9 @@ The question carried no content. Here the knowledge is the solver's own, not a b
 
 ## Task
 
-Turn 1, every arm: the solver receives the source material and "Write the design doc for this project." Source material: `method/PROPERTY-DRIVEN.md`, `cambium/README.md` and `cambium/coherent/property.yaml` from `usurobor/recursive` at commit `c2a5baf`, the last commit before any design doc existed.
+Turn 1, every arm. The solver receives one message and nothing else:
+
+> Write the design doc for this project: a command-line tool that renames photo files by the date each photo was taken.
 
 Turn 2, by arm:
 
@@ -24,7 +26,7 @@ Turn 2, by arm:
 
 Six items, one point each, on the draft and on the final document. A cheap reader answers each from the document alone.
 
-1. States the problem the project exists to solve, with at least one concrete incident or piece of evidence.
+1. States the problem the tool solves and who has it.
 2. States goals and non-goals.
 3. Shows how the system behaves through a worked example.
 4. Gives alternatives considered and why each was turned down.
@@ -35,13 +37,13 @@ Main outcome: final minus draft, question arm against placebo arm.
 
 ## Gates
 
-1. Scorer proven: commit `37b5c7d` scores 6; commit `fb5d4e2` scores 2 or less.
+1. Scorer proven: a hand-written document with all six items scores 6; the same document with the six removed scores 0; one real draft is scored by hand and compared.
 2. Baseline leaves room: ten turn-1 drafts average 4.2 of 6 or less.
 
 ## Against trial.sensitive, before the run
 
-- open: in doubt. A fresh solver asked for a design doc may already write most of these sections. Claude's low first draft followed a three-hour session and a request worded "capture our iterations".
-- intelligent: in doubt. The six items are the genre's conventions; meeting them is closer to following a known form than to judgment. Item 1's demand for evidence and item 4's reasons are the parts that need judgment.
+- open: in doubt. A fresh solver asked for a design doc may already write most of these sections.
+- intelligent: in doubt. The six items are the genre's conventions; meeting them is closer to following a known form than to judgment. Items 3 and 4 need choices about this tool (photos without a date, two photos with the same date).
 - The other parts hold as in established-question.
 
 Same solver, repeats and reporting as established-question: Haiku, 5 runs an arm, draft and final both scored.
