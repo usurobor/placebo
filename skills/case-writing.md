@@ -30,19 +30,30 @@ Shared property: [located-claim](properties/located-claim.json).
 - ❌ C10 Repeats: 3 repeats per cell.
 - ✅ C10 Repeats: 3 repeats per cell. Seeds and sampling settings are not stated.
 
-### 3. Our arithmetic is recomputed and labelled as ours
+### 3. Every number we derive is recomputed before it is written
 
-**Why.** A number the paper does not print is our claim, and a wrong one damages every line near it. The first draft of the two-agent ablation case said the run counts did not reconcile. They did.
+**Why.** A wrong derived number damages every line near it. The first draft of the two-agent ablation case said the run counts did not reconcile. They did.
 
 **Verify.**
 
 - By script: Where counts exist, rates in rows.csv recompute to the printed percentages.
 - By reader: Redo each line marked "our arithmetic".
 
+- ❌ The run counts do not reconcile.
+- ✅ 291 − 3 = 288 = 15 × 9 + 17 × 9, so three runs were replaced.
+
+### 4. A number the paper does not print is labelled as ours
+
+**Why.** A reader who checks against the paper looks for the number there. Unlabelled, a derived number reads as a quotation.
+
+**Verify.**
+
+- By reader: Every figure in sections 1 to 5 that the paper does not print carries the words "our arithmetic".
+
 - ❌ Three excluded runs would leave 132 for Claude.
 - ✅ 291 − 3 = 288 = 15 × 9 + 17 × 9, so three runs were replaced. The arithmetic is ours.
 
-### 4. A claim is reported at the strength its evidence has
+### 5. A claim is reported at the strength its evidence has
 
 **Why.** Summaries drift stronger than their tables. A reader who trusts the summary inherits the drift.
 
@@ -53,7 +64,7 @@ Shared property: [located-claim](properties/located-claim.json).
 - ❌ Keyword injection did not beat baseline for any solver.
 - ✅ Keyword injection produced no significant gain over baseline for any solver; one row shows +1 with p = 1.0 (Table 16).
 
-### 5. Reading and judgment sit in different sections
+### 6. Reading and judgment sit in different sections
 
 **Why.** Sections 1 to 5 are checked against the paper. Section 6 is our opinion and is checked against nothing. Mixing them lets an opinion pass as a finding.
 

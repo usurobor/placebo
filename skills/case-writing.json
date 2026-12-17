@@ -31,8 +31,8 @@
       "fix": "C10 Repeats: 3 repeats per cell. Seeds and sampling settings are not stated."
     },
     {
-      "statement": "Our arithmetic is recomputed and labelled as ours",
-      "why": "A number the paper does not print is our claim, and a wrong one damages every line near it. The first draft of the two-agent ablation case said the run counts did not reconcile. They did.",
+      "statement": "Every number we derive is recomputed before it is written",
+      "why": "A wrong derived number damages every line near it. The first draft of the two-agent ablation case said the run counts did not reconcile. They did.",
       "verify": [
         {
           "by": "script",
@@ -41,6 +41,18 @@
         {
           "by": "reader",
           "how": "Redo each line marked \"our arithmetic\"."
+        }
+      ],
+      "miss": "The run counts do not reconcile.",
+      "fix": "291 − 3 = 288 = 15 × 9 + 17 × 9, so three runs were replaced."
+    },
+    {
+      "statement": "A number the paper does not print is labelled as ours",
+      "why": "A reader who checks against the paper looks for the number there. Unlabelled, a derived number reads as a quotation.",
+      "verify": [
+        {
+          "by": "reader",
+          "how": "Every figure in sections 1 to 5 that the paper does not print carries the words \"our arithmetic\"."
         }
       ],
       "miss": "Three excluded runs would leave 132 for Claude.",
