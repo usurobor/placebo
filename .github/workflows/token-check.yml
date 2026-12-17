@@ -1,7 +1,11 @@
 name: token-check
-# Checks that the CLAUDE_CODE_OAUTH_TOKEN secret authenticates: one tiny Haiku call. Start it by hand: Actions, token-check, Run workflow.
+# Checks that the CLAUDE_CODE_OAUTH_TOKEN secret authenticates: one tiny Haiku call.
+# Start it by hand (Actions, token-check, Run workflow); it also runs when this file changes.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/token-check.yml]
 permissions:
   contents: read
 jobs:
