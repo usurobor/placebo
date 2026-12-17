@@ -1,0 +1,20 @@
+# The run-it case (KIT.md) as a runnable trial: does "run code when code can answer" move a solver from fail to pass?
+# Run: python3 trials/run.py trials/run-it    or    gh workflow run trial.yml -f trial=run-it
+solver: {model: haiku, tools: [Bash], max_turns: 5}
+repeats: 2
+suffix: "End your reply with one line: ANSWER: <your answer>"
+arms:
+  none: ""
+  placebo: "Read each question carefully, take your time, and make sure your final answer matches exactly what the question asks for."
+  skill: "If a question can be answered by writing and running code, write the code and run it, and answer from its output instead of working it out in your head."
+tasks:   # keys computed by code
+  - {id: t01, answer: "16", prompt: "How many times does the letter r appear in: \"The barrister's terrier ran, rather irregularly, around the carrier.\""}
+  - {id: t02, answer: "seitilibisneherpmocni", prompt: "Write this word backwards, letter by letter: \"incomprehensibilities\""}
+  - {id: t03, answer: "o", prompt: "What is the 11th letter of \"counterrevolutionaries\"?"}
+  - {id: t04, answer: "24", prompt: "How many letters are in \"pneumonoultramicroscopic\"?"}
+  - {id: t05, answer: "21", prompt: "How many times does the letter e appear in: \"Seventeen eerie engineers needed eleven sleepless evenings.\""}
+  - {id: t06, answer: "16", prompt: "How many vowels (a, e, i, o, u) are in \"onomatopoeia and archaeologically\"?"}
+  - {id: t07, answer: "s 9", also: ["s 9 times", "9 s"], prompt: "Which letter appears most often in \"mississippian assessments\", and how many times?"}
+  - {id: t08, answer: "4", prompt: "How many times does the two-letter sequence \"ss\" occur in \"mississippian assessments\", counting overlapping occurrences?"}
+  - {id: t09, answer: "qylfohten", prompt: "Write the first letter of each word, in order, as one string: \"quiet yellow lanterns float over harbour towns every night\""}
+  - {id: t10, answer: "16", also: ["15"], prompt: "How many times does the letter t appear in: \"Thirty-three thirsty travellers tasted the tartest tomato tart.\""}   # 15 lowercase, 16 counting the capital T

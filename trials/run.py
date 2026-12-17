@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Run one trial: every task, every arm, every repeat, each as a fresh `claude -p` call. Then score and report.
+
+  python3 trials/run.py trials/<name> [--repeats N] [--model M]
+
+Reads trials/<name>/trial.yaml. Writes trials/<name>/runs/<ET time>/calls.jsonl (every call, raw)
+and RESULTS.md (each arm against `none`). Needs the `claude` CLI signed in, or CLAUDE_CODE_OAUTH_TOKEN set.
+
+trial.yaml:
+  solver:   {model: haiku, tools: [Bash], max_turns: 5}   # tools may be empty: one turn, no tools
+  repeats:  2
+  suffix:   text added after every task, the same in every arm (e.g. how to state the final answer)
+  arms:     {none: "", placebo: "...", skill: "..."}     # each arm's text goes before the task
+  tasks:
+    - id: t1
+      prompt: "..."
+      answer: "16"               # scored mechanically: the last line's answer must equal this
+      also: ["16 letters"]       # optional: other answers that count as right
+    - id: t2
+      prompt: "..."
+      judge: "Does the reply ...?"   # scored by a fresh `claude -p` call (judge.model, default haiku): PASS or FAIL
+
+Every call counts: a failed call is recorded and scored wrong. Calls run in a shuffled order,
+so no arm runs all at once. Before any model call, the scorer proves itself on each mechanical task:
+the key must score right and an empty reply wrong.
+"""
+import argparse, concurrent.futures as cf, datetime, json, math, os, pathlib, random, re, subprocess, sys, tempfile, zoneinfo
+import yaml
+
+def norm(s):
+    s = re.sub(r"[^a-z0-9 ]+", " ", str(s).lower())
+    return re.sub(r"\s+", " ", s).strip()
+
+def final_answer(reply):
+    """The text after the last 'ANSWER:' if there is one, else the last non-empty line."""
+    m = re.findall(r"answer\s*:\s*(.+)", reply, flags=re.I)
+    if m:
+        return m[-1]
+    lines = [l for l in reply.splitlines() if l.strip()]
+    return lines[-1] if lines else ""
+
+def right_mechanical(task, reply):
+    keys = [task["answer"], *task.get("also", [])]
+    return norm(final_answer(reply)) in {norm(k) for k in keys}
+
+def claude(text, model, tools=(), max_turns=1):
+    cmd = ["claude", "-p", text, "--model", model, "--max-turns", str(max_turns), "--output-format", "json"]
+    if tools:
+        cmd += ["--allowedTools", ",".join(tools)]
+    with tempfile.TemporaryDirectory() as empty:          # no project files reach the model
+        try:
+            r = subprocess.run(cmd, cwd=empty, capture_output=True, text=True, timeout=600)
+        except subprocess.TimeoutExpired:
+            return {"error": "timed out after 600 s"}
+    try:
+        out = json.loads(r.stdout)
+    except ValueError:
+        return {"error": (r.stderr or r.stdout).strip()[:300] or f"exit {r.returncode}"}
+    if out.get("is_error"):
+        return {"error": str(out.get("result", ""))[:300], "turns": out.get("num_turns"), "cost_usd": out.get("total_cost_usd")}
+    return {"reply": out.get("result", ""), "turns": out.get("num_turns"), "cost_usd": out.get("total_cost_usd")}
+
+def judge(task, reply, model):
+    text = (f"Task given to someone:\n{task['prompt']}\n\nTheir reply:\n{reply}\n\nQuestion: {task['judge']}\n"
+            "Answer with one word on the last line: PASS or FAIL.")
+    j = claude(text, model)
+    verdict = final_answer(j.get("reply", "")).strip().upper().strip(".*")
+    return verdict == "PASS", j
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n; d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d; h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (c - h, c + h)
+
+def newcombe(k1, n1, k2, n2):
+    """95% interval for p1 - p2 (Newcombe's hybrid score method)."""
+    p1, p2 = k1 / n1, k2 / n2
+    l1, u1 = wilson(k1, n1); l2, u2 = wilson(k2, n2)
+    d = p1 - p2
+    return (d - math.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2), d + math.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2))
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("trial"); ap.add_argument("--repeats", type=int); ap.add_argument("--model")
+    a = ap.parse_args()
+    d = pathlib.Path(a.trial)
+    t = yaml.safe_load((d / "trial.yaml").read_text())
+    solver = t.get("solver", {})
+    model = a.model or solver.get("model", "haiku")
+    tools, max_turns = solver.get("tools", []), solver.get("max_turns", 5 if solver.get("tools") else 1)
+    repeats = a.repeats or t.get("repeats", 1)
+    judge_model = t.get("judge", {}).get("model", "haiku")
+    arms, tasks, suffix = t["arms"], t["tasks"], t.get("suffix", "")
+    if "none" not in arms:
+        sys.exit("trial.yaml: arms must include `none`, the baseline every arm is compared with")
+
+    for task in tasks:                                    # the scorer proves itself first
+        if "answer" in task:
+            if not right_mechanical(task, f"ANSWER: {task['answer']}") or right_mechanical(task, ""):
+                sys.exit(f"scorer fails its own proof on task {task['id']}")
+        elif "judge" not in task:
+            sys.exit(f"task {task['id']} has neither `answer` nor `judge`")
+
+    stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
+    out = d / "runs" / stamp
+    out.mkdir(parents=True, exist_ok=True)
+    jobs = [(task, arm, rep) for task in tasks for arm in arms for rep in range(1, repeats + 1)]
+    random.Random(stamp).shuffle(jobs)
+
+    def run(job):
+        task, arm, rep = job
+        text = "\n\n".join(x for x in (arms[arm], task["prompt"], suffix) if x)
+        r = claude(text, model, tools, max_turns)
+        rec = {"task": task["id"], "arm": arm, "repeat": rep, "prompt": text, **r}
+        if "error" in r:
+            rec["right"] = False
+        elif "answer" in task:
+            rec["right"] = right_mechanical(task, r["reply"])
+        else:
+            rec["right"], j = judge(task, r["reply"], judge_model)
+            rec["judge"] = j
+        print(f"{task['id']:>6} {arm:>8} #{rep}  {'right' if rec['right'] else 'WRONG'}{'  (error)' if 'error' in r else ''}", flush=True)
+        return rec
+
+    with cf.ThreadPoolExecutor(max_workers=4) as pool:
+        recs = list(pool.map(run, jobs))
+    with open(out / "calls.jsonl", "w") as f:
+        for rec in recs:
+            f.write(json.dumps(rec) + "\n")
+
+    def tally(arm, task=None):
+        rs = [r for r in recs if r["arm"] == arm and (task is None or r["task"] == task)]
+        return sum(r["right"] for r in rs), len(rs), rs
+    L = [f"# {d.name}: run {stamp} ET", "",
+         f"Solver {model}, tools {', '.join(tools) or 'none'}, max turns {max_turns}; {len(tasks)} tasks x {len(arms)} arms x {repeats} repeats = {len(recs)} calls.", ""]
+    k0, n0, _ = tally("none")
+    L += ["## Each arm minus none", "", "| Arm | Difference | 95% interval |", "|---|---|---|"]
+    for arm in arms:
+        if arm != "none":
+            k, n, _ = tally(arm); lo, hi = newcombe(k, n, k0, n0)
+            L.append(f"| {arm} | {100 * (k / n - k0 / n0):+.0f} pts | {100 * lo:+.0f} to {100 * hi:+.0f} |")
+    L += ["", "## Arms", "", "| Arm | Right | Rate | 95% interval | Mean turns | Errors | Cost (USD) |", "|---|---|---|---|---|---|---|"]
+    for arm in arms:
+        k, n, rs = tally(arm); lo, hi = wilson(k, n)
+        turns = [r["turns"] for r in rs if r.get("turns")]
+        cost = sum((r.get("cost_usd") or 0) + ((r.get("judge") or {}).get("cost_usd") or 0) for r in rs)
+        L.append(f"| {arm} | {k}/{n} | {100 * k / n:.0f}% | {100 * lo:.0f}–{100 * hi:.0f}% | "
+                 f"{sum(turns) / len(turns):.1f} | {sum('error' in r for r in rs)} | {cost:.3f} |" if turns else
+                 f"| {arm} | {k}/{n} | {100 * k / n:.0f}% | {100 * lo:.0f}–{100 * hi:.0f}% | – | {sum('error' in r for r in rs)} | {cost:.3f} |")
+    L += ["", "## Tasks", "", "| Task | " + " | ".join(arms) + " |", "|---|" + "---|" * len(arms)]
+    for task in tasks:
+        L.append(f"| {task['id']} | " + " | ".join("{}/{}".format(*tally(arm, task["id"])[:2]) for arm in arms) + " |")
+    room = "yes" if n0 and k0 / n0 <= 0.7 else "no: the task is near its ceiling for this solver"
+    L += ["", f"Baseline leaves room (none at or below 70%): {room}.", "", "Every call, with prompt and reply: `calls.jsonl`."]
+    (out / "RESULTS.md").write_text("\n".join(L) + "\n")
+    print(f"\nWrote {out}/RESULTS.md")
+
+if __name__ == "__main__":
+    main()

@@ -36,6 +36,15 @@ After a run, a reviewer reads the plan, the predictions, the run records and the
 - **When it stops.** The reviewer is satisfied when a round finds nothing rated `changes the conclusion` or `weakens the conclusion`. The trial also stops after three versions or at its token budget, whichever comes first, and then reports the open findings as its limits.
 - **The reviewer is itself a skill.** Its instructions are listed in [skills/README.md](../skills/README.md) and are untested until a trial seeds faults into a finished study and counts what it catches.
 
+## Running a trial
+
+A trial directory with a `trial.yaml` runs end to end: every task, every arm, every repeat, each a fresh `claude -p` call with no project files and no memory, then scored and reported against `none`. The format is described at the top of [run.py](run.py); [run-it/trial.yaml](run-it/trial.yaml) is the first one.
+
+- Console: `python3 trials/run.py trials/run-it` (needs the `claude` CLI signed in).
+- GitHub: Actions, trial, Run workflow; or `gh workflow run trial.yml -R usurobor/placebo -f trial=run-it`.
+
+Each run writes `trials/<name>/runs/<ET time>/` with `calls.jsonl` (every prompt and reply) and `RESULTS.md`, and the workflow commits it. Nothing runs on a schedule.
+
 ## Trials compiled from a property
 
 `python3 properties/compile.py <atom>` writes one file, `trials/<atom>/promptfooconfig.yaml`: four arms as prompts and the property's `tests/` as tests, each with its expected verdict. [Promptfoo](https://www.promptfoo.dev), an existing open tool, is the runner: it asks every arm about every test and writes the answers to one file. `trials/score_run.py` scores that file: an answer is correct when its verdict equals the expected one and its quote is found in the page the model was given. The scorer first proves itself on the key's own answers, on empty answers and on flipped verdicts.

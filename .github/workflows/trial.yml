@@ -1,0 +1,47 @@
+name: trial
+# Runs one trial (trials/<name>/trial.yaml) and commits its run records and RESULTS.md. Runs only when started:
+# Actions, trial, Run workflow; or from a console: gh workflow run trial.yml -R usurobor/placebo -f trial=run-it
+on:
+  workflow_dispatch:
+    inputs:
+      trial:
+        description: "Trial directory under trials/"
+        default: run-it
+      repeats:
+        description: "Repeats per task and arm (blank: the trial's own)"
+        default: ""
+      model:
+        description: "Solver model (blank: the trial's own)"
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: trial-${{ inputs.trial }}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret present
+        run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
+      - name: Run
+        run: |
+          python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
+          npm install --global --silent @anthropic-ai/claude-code
+          args=()
+          [ -n "${{ inputs.repeats }}" ] && args+=(--repeats "${{ inputs.repeats }}")
+          [ -n "${{ inputs.model }}" ] && args+=(--model "${{ inputs.model }}")
+          python3 trials/run.py "trials/${{ inputs.trial }}" "${args[@]}"
+      - name: Commit the run
+        if: always()
+        run: |
+          latest=$(ls -d "trials/${{ inputs.trial }}"/runs/*/ 2>/dev/null | sort | tail -1)
+          [ -n "$latest" ] || exit 0
+          [ -e "$latest/RESULTS.md" ] && cat "$latest/RESULTS.md" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$latest"
+          git commit -qm "trial ${{ inputs.trial }}: run $(basename "$latest")" && git pull -q --rebase && git push -q
