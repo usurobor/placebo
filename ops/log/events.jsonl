@@ -29,3 +29,4 @@
 {"ts": "2026-12-17T02:24:16+00:00", "item": "R006-profession-prompts", "step": "fetch", "status": "start", "run": "session", "detail": ""}
 {"ts": "2026-12-17T02:25:42+00:00", "item": "R006-profession-prompts", "step": "fetch", "status": "ok", "run": "session", "detail": "sha256 e48e7fba5be1bc9c74f0eb88c897bc0256dd6f76762bd5899f1de273eab868a5, arXiv 2610.00084v1, via sources-tmp"}
 {"ts": "2026-12-17T02:25:44+00:00", "item": "R006-profession-prompts", "step": "draft", "status": "start", "run": "session", "detail": ""}
+{"ts": "2026-12-17T02:28:36+00:00", "item": "R006-profession-prompts", "step": "draft", "status": "ok", "run": "session", "detail": "draft CASE.md and rows.csv in cases/_drafts, ledger and index rows added"}

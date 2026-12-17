@@ -2,7 +2,7 @@
 
 ## 1. Source
 
-Kassis (K-Dense), "Scientific Agents: Evaluating Profession-Specific System Prompts on Scientific Tasks", [arXiv:2610.00084v1](https://arxiv.org/abs/2610.00084v1), dated 7 September 2026 on its first page. 46 pages: the study runs to page 13, the references to page 13, and Appendices A to H fill the rest. One author, who is affiliated with K-Dense, the organization that wrote the profiles under test (§5).
+Kassis (K-Dense), "Scientific Agents: Evaluating Profession-Specific System Prompts on Scientific Tasks", [arXiv:2610.00084v1](https://arxiv.org/abs/2610.00084v1), dated 7 September 2026 on its first page. 46 pages: the study runs to page 11, the references to page 13, and Appendices A to H fill pages 14 to 46. One author, who is affiliated with K-Dense, the organization that wrote the profiles under test (§5).
 
 Read on 16 December 2026 from the PDF, fetched by this repository's `fetch-sources` workflow, with its text extracted by `pdftotext`. Section, table and figure numbers below are the paper's; "App." means appendix.
 
@@ -10,7 +10,7 @@ Source record: [sources/SOURCES.md](../../sources/SOURCES.md), SHA-256 `e48e7fba
 
 ## 2. Question
 
-Scientific Agents is a public corpus of 503 AGENTS.md profiles, one per scientific or engineering profession, each about 2,500 words (§1, §2). The paper asks whether loading the profile that matches a question's field into the system prompt adds anything beyond a one-sentence role, a generic scientific-rigor guide, or a profile from an unrelated field (§1). It also reports tokens, cost and delivery reliability beside accuracy (§1.1).
+Scientific Agents is a public corpus of 503 AGENTS.md profiles, one per scientific or engineering profession, median length 2,549 words (§2). The paper asks whether loading the profile that matches a question's field into the system prompt adds anything beyond a one-sentence role, a generic scientific-rigor guide, or a profile from an unrelated field (§1). It also reports tokens, cost and delivery reliability beside accuracy (§1.1).
 
 ## 3. Result
 
@@ -48,7 +48,7 @@ The paper's names are kept. **Baseline** is the system prompt "You are a helpful
 
 - The paired three-run difference is −10.0 points, interval −16.7 to −3.3. The three runs differ by −11.7, −18.3 and 0.0 (§4.2).
 - A sign-flip test across problems favors the baseline on 16 problems and the profile on 5, p = 0.007 (App. F).
-- Each run stopped at a resource limit (600,000 cumulative tokens or 35 minutes) and scored zero. Baseline stopped in 61 of 180 runs (44 token, 17 time); the profile in 88 of 180 (63 token, 25 time) (Table 21). In run 1, among runs that finished inside the limits, 36 of 41 baseline, 33 of 38 generic and 29 of 33 profile runs were solved: 87.8%, 86.8%, 87.9% (§4.2, Table 20). The paper says this filtered comparison does not show the reasoning quality was equal.
+- A run that reached a limit, 600,000 cumulative tokens or 35 minutes, was stopped and scored zero (§3). Baseline stopped in 61 of 180 runs (44 token, 17 time); the profile in 88 of 180 (63 token, 25 time) (Table 21). In run 1, among runs that finished inside the limits, 36 of 41 baseline, 33 of 38 generic and 29 of 33 profile runs were solved: 87.8%, 86.8%, 87.9% (§4.2, Table 20). The paper says this filtered comparison does not show the reasoning quality was equal.
 
 **Delivery on SuperGPQA, first pass without retries (§4.4, Table 23).** The scheduled set is 1,200 items.
 
@@ -67,7 +67,7 @@ The paper's names are kept. **Baseline** is the system prompt "You are a helpful
 
 ## 4. Design
 
-- **Task source.** Text: 4,531 questions sampled with seed 20260904 from seven benchmark families in nine tasks, each with a rule-checkable answer (§3, Table 1). The sampling rules are in App. C, for example 30 hard items in each of 40 SuperGPQA subfields and 150 SciKnowEval items per domain. Tools: 60 of the 87 problems in the paper's inventory from BioMysteryBench, the ones with archives under 500 MiB and rule-gradeable answers, with three more excluded because their answers are large tables (§3, App. D, Table 13).
+- **Task source.** Text: 4,531 questions sampled with seed 20260904 from seven benchmark families in nine tasks, each with a rule-checkable answer (§3, Table 1). The sampling rules are in App. C, for example 30 hard items in each of 40 SuperGPQA subfields and 150 SciKnowEval items per domain. Tools: 60 BioMysteryBench problems chosen for archives under 500 MiB and rule-gradeable answers, preferring the 49 marked human-solvable. Three further problems were excluded because their answers are large tables (§3, App. D). Table 13 gives an inventory of 87 problems.
 - **What was added.** A system prompt. The user message is identical across arms and carries the answer-format instruction (§1, App. B). The profile is injected as text; the repository's plugin packaging and tool discovery are not used (§2).
 - **Matching.** Each benchmark's topic metadata was mapped to a profession and the mapping was fixed before the runs. A match is "specialist" when an exact profile exists and "general" when a broader one was used. BioProBench uses keyword rules on the protocol text, and 242 of 296, 260 of 399 and 137 of 294 of its items in the three subtasks go to a fallback profile (§3, App. C, Table 5). The analysis uses 100 distinct profiles, and BioMysteryBench uses the bioinformatician profile (§3).
 - **Mismatch rule.** The profile from another domain whose byte length is closest to the matched one; the median length difference is 0.05% and the maximum 10.2% (§3). The paper notes that an unrelated field can share concepts with the task; hematology was paired with a regenerative-medicine profile (App. C).
@@ -97,7 +97,7 @@ The paper's names are kept. **Baseline** is the system prompt "You are a helpful
 | C11 | Blinding | Reported | All scoring is by rules written in advance; no human or model judged outputs | §3, App. D |
 | C12 | Statistics | Reported | Paired item bootstrap and cluster bootstrap, McNemar with Holm within each benchmark, a sign-flip test, an unweighted mean over nine tasks. The paper states it makes no equivalence claim | §3, App. F |
 | C13 | Analysis population | Reported | 4,488 of 4,531 text items; 60 problems; the per-benchmark flow is tabulated | Table 18 |
-| C14 | Missing data | Reported | Retries for provider errors, complete-case exclusion, residual-missingness bounds and failures-as-zero. Agent runs that hit a limit score zero. Raw results of 19 relaunched agent jobs were not kept | §3, App. D, Table 28 |
+| C14 | Missing data | Reported | Retries for provider errors, complete-case exclusion, residual-missingness bounds and failures-as-zero. Agent runs that hit a limit score zero. Raw results of the interrupted attempts of 19 relaunched agent jobs were not kept | §3, App. D, Table 28 |
 | C15 | Fidelity | Partly | The prompt is injected as text and the token counts show it arrived. Whether the model applied the advice is not measured | §2, §4.4, §5 |
 | C16 | Results | Reported | Per-arm scores, differences with intervals, win and loss counts for every contrast, and stop and failure counts | App. E, Tables 19 to 24 |
 | C17 | Post hoc | Reported | Seven deviations are listed; post-plan analyses are labelled as such in tables and text | App. G |
@@ -105,8 +105,8 @@ The paper's names are kept. **Baseline** is the system prompt "You are a helpful
 
 Details a reader should know. Where a line rests on our arithmetic, it says so.
 
-- **Where one profile could not be an exact match.** Of the text items, 3 of 9 tasks use only specialist profiles: SuperGPQA (1,193), ClimaQA (448) and the BioProBench keyword rules do not use the specialist label at all (Table 5). The specialist and general rows of Figure 9 are confounded with topic, and the paper says so.
-- **The cluster interval and the item interval disagree on three tasks.** ClimaQA's cluster interval is +0.3 to +1.9, with two groups; BioProBench PQA's is −2.0 to −1.0, with three. The paper uses the item interval for tasks with fewer than eight groups (§3, Table 26).
+- **Match quality differs by task.** SuperGPQA and ClimaQA items all have specialist profiles. The three BioProBench tasks use keyword rules, and 242 of 296, 260 of 399 and 137 of 294 of their items fall to a fallback profile (Table 5). The specialist and general strata of Figure 9 are confounded with topic, and the paper says so.
+- **Three tasks have a cluster interval that excludes zero and an item interval that does not.** MedXpertQA (12 groups) is −4.5 to −0.3 by cluster and −5.0 to +0.5 by item. ClimaQA (2 groups) is +0.3 to +1.9 by cluster; BioProBench PQA (3 groups) is −2.0 to −1.0. The paper uses the item interval for tasks with fewer than eight groups, so MedXpertQA's is the only primary interval of the three that excludes zero (§3, Table 26).
 - **Table 18 counts 43 excluded items, Table 28 counts 42 missing.** Table 28's column is baseline and profile. HLE-MC is 5 in Table 18 and 4 in Table 28. The paper does not explain the one-item difference (our arithmetic).
 - **The arm means.** From Table 19's rounded cells, the unweighted nine-task mean is 72.7% for baseline, 72.5 persona, 73.0 generic, 72.4 mismatch and 72.1 profile; the differences from baseline are −0.2, +0.3, −0.3 and −0.6 (our arithmetic).
 - **The counts reconcile.** The nine analyzed counts sum to 4,488 and the exclusions to 43 (Table 18). BioMysteryBench's three baseline runs solve 36 + 36 + 30 = 102 of 180 and the profile 29 + 25 + 30 = 84 of 180, matching Table 21 (our arithmetic).
@@ -121,7 +121,7 @@ This section is our reading. For this casebook the arm without added text is the
 
 **Takes**
 
-1. **A control that matches length and drops meaning.** The mismatch arm is a real profile from another field, chosen to match the matched one in byte length, median difference 0.05% (§3). The generic guide is a second long control with no field in it. R001's placebo matches length alone; R005's also matches length. Here the long controls differ from the profile in content only, and all three long arms score alike (Table 19).
+1. **A control that matches length and drops meaning.** The mismatch arm is a real profile from another field, chosen to match the matched one in byte length, median difference 0.05% (§3). The generic guide is a second long control with no field in it. R005's placebo is generic best-practice text matched in length. Here the long controls differ from the profile in content, and the three long arms land within 1 point of each other on the nine-task mean (our arithmetic from Table 19: 73.0, 72.4 and 72.1).
 2. **Cost, tokens and failures reported for every arm.** The paper prints output tokens and cost per task and arm, and the stop reasons for agent runs (App. E, Tables 20, 21). A harm to the added text can be read from the tables without asking the author.
 3. **A finding that the arm without text can be the one that fails.** First-pass delivery was 54.0% for baseline and 71.6% for the profile (Table 23). The paper reports it as a separate measure and keeps accuracy on completed items apart (§4.4). Our reading: an arm comparison should say which of these is being compared.
 4. **A rule for missing results with bounds.** The analysis keeps only items valid in every arm, then prints the worst and best cases for the missing ones (Table 28).
@@ -136,7 +136,7 @@ This section is our reading. For this casebook the arm without added text is the
 4. **One model, one harness, one response per item.** Sampling settings were not retained, and the repeats cover a 300-item subset (§5, App. H).
 5. **The agent result cannot be read as a statement about content.** Caps, container reuse with no container IDs, and 19 relaunched jobs with lost attempts all bear on it, and the paper says the lower solve rate cannot be attributed to prompt content alone (§5, App. D). The mismatch and persona arms were not run in the agent task.
 6. **Accuracy is near a ceiling on some tasks.** ChemBench scores above 90% in every arm (§4.1).
-7. **No claim of no difference.** The paper makes none (App. G). The interval for the mean, −1.5 to +0.2, bounds the unweighted nine-task mean with tasks fixed; it is not a bound on any one task, where intervals reach ±4 points (Table 19).
+7. **No claim of no difference.** The paper makes none (App. G). The interval for the mean, −1.5 to +0.2, bounds the unweighted nine-task mean with tasks fixed; it is not a bound on any one task, where the intervals are up to about 7.5 points wide (Table 19).
 8. **Tasks with one checkable answer.** The paper says its scores say nothing about study design, a methods review or the clarity of an explanation, and the profiles are written for that kind of work (§5). The casebook still has no case of a judge scoring review or analysis with a placebo arm that has this kind of text.
 9. **The profiles are 2,500-word manuals; the paper says a focused skill is a different object** (§1). What a retrieved section would do is untested (§5, §6).
 

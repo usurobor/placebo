@@ -1,0 +1,11 @@
+case,source,agent,model,arm,tasks,runs,passes
+R006,Table 23 (SuperGPQA first pass; passes are correct answers delivered),Pi 0.85.0 text,google/gemini-3.8-flash,baseline,1200,1200,648
+R006,Table 23 (SuperGPQA first pass; passes are correct answers delivered),Pi 0.85.0 text,google/gemini-3.8-flash,persona,1200,1200,764
+R006,Table 23 (SuperGPQA first pass; passes are correct answers delivered),Pi 0.85.0 text,google/gemini-3.8-flash,generic,1200,1200,866
+R006,Table 23 (SuperGPQA first pass; passes are correct answers delivered),Pi 0.85.0 text,google/gemini-3.8-flash,mismatch,1200,1200,863
+R006,Table 23 (SuperGPQA first pass; passes are correct answers delivered),Pi 0.85.0 text,google/gemini-3.8-flash,profile,1200,1200,859
+R006,Table 15 and Table 21 (BioMysteryBench; three runs of 60 problems),Pi 0.85.0 agent,google/gemini-3.8-flash,baseline,60,180,102
+R006,Table 15 and Table 21 (BioMysteryBench; three runs of 60 problems),Pi 0.85.0 agent,google/gemini-3.8-flash,profile,60,180,84
+R006,Table 15 and Table 20 (BioMysteryBench; run 1 only),Pi 0.85.0 agent,google/gemini-3.8-flash,generic,60,60,33
+R006,Appendix E (items that succeeded in all five arms on the first pass),Pi 0.85.0 text,google/gemini-3.8-flash,baseline,820,820,621
+R006,Appendix E (items that succeeded in all five arms on the first pass),Pi 0.85.0 text,google/gemini-3.8-flash,profile,820,820,623
