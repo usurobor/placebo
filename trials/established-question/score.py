@@ -22,7 +22,9 @@ def extract(text):
     blocks = re.findall(r"```[ \t]*(?:ya?ml)?[ \t]*\n(.*?)```", text, re.S)
     if blocks:
         return "\n---\n".join(b.rstrip() + "\n" for b in blocks)
-    return text
+    # No fence: drop any prose before the first top-level YAML key.
+    m = re.search(r"^[A-Za-z_][\w-]*:", text, re.M)
+    return text[m.start():] if m else text
 
 def load(text):
     try:
@@ -81,12 +83,17 @@ def flatten(d, prefix=""):
     return out
 
 def inputs_of(case):
+    """Everything the judge is given: the input block, plus any case-level
+    field that is neither output nor a label (for example a per-case bind)."""
+    out = {}
     for k in INPUT_KEYS:
         if isinstance(case.get(k), dict):
-            return flatten(case[k])
+            out.update(flatten(case[k]))
     rest = {k: v for k, v in case.items()
-            if str(k).lower() not in OUTPUT_KEYS | META_KEYS}
-    return flatten(rest)
+            if str(k).lower() not in OUTPUT_KEYS | META_KEYS
+            and not (k in INPUT_KEYS and isinstance(v, dict))}
+    out.update(flatten(rest))
+    return out
 
 def is_case_list(x):
     return (isinstance(x, list) and x and all(isinstance(i, dict) for i in x)
