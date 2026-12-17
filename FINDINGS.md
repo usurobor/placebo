@@ -89,7 +89,12 @@ With those tasks in view, no single statement in front moved the forecast
 from about 96%: not an instruction to sketch the steps or try a piece, not a
 held-out record, not the measured outcome itself. The look of the task
 decided the number. Made to solve a piece first, copies solved it exactly
-and still forecast 85 to 97% failure. See `trials/s-kinds/REPORT.md`.
+and still forecast 85 to 97% failure.
+Telling it the method, asking for its reason, or giving it the type-level
+record ("5 of 6 right") left it above 90%: base-rate neglect. The record
+began to work when the question asked for a count of six (75%) and when the
+instance was described instead of shown (50%). No instruction moved it. See
+`trials/s-kinds/ROUND-2.md`. See `trials/s-kinds/REPORT.md`.
 
 Main limit: the copies in these runs were never clean. The launching
 session's messages and stored context reached them.

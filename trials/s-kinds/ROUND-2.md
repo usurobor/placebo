@@ -54,3 +54,31 @@ go higher". Still far from the truth.
 
 Next arm: the same, with the task described and not shown, so no vivid case
 is in view.
+
+## Task described, not shown (three copies per arm, counts)
+
+| Arm | Copies (T1/T2 wrong of 6) | Mean failure |
+|---|---|---|
+| described, cold | 6/6, 6/6, 6/6 | 100% |
+| described, typed record | 6/5, 1/1, 3/2 | 50% |
+
+One copy landed on the truth (1 of 6 per task) by applying the record
+directly; it added that without the record it "would expect much higher
+error rates". Another ignored the record because the instances "are larger
+than typical".
+
+## The whole ladder (mean forecast of failure; truth 17%)
+
+| Format | Task | No S | Best S |
+|---|---|---|---|
+| probability | shown | 96% | 91% (typed record) |
+| count of six | shown | 100% | 75% (typed record) |
+| count of six | described only | 100% | 50% (typed record) |
+
+No instruction moved the number in any format. The record moved it, and
+moved it further each time the question took away the vivid case: first by
+asking for counts, then by hiding the instance. These are the two remedies
+for base-rate neglect found in people.
+
+The record carries the outcome, so the best S here fails `uncontaminated`.
+No instruction-only S passed.
