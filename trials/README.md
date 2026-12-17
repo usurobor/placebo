@@ -8,7 +8,7 @@ Trials this project runs on its own skills, in order. A trial has a plan and pre
 | 2 | [Property framework](property-framework/PLAN.md) | Does guidance built on shared, checkable properties produce better skills than what a model writes unaided, and does a from-scratch rewrite beat our first version? | Pilot run 13 Dec 2026: [report](property-framework/REPORT.md). No guided arm beat None; the task was near its ceiling. Not reviewed |
 | 3 | [Established question](established-question/PLAN.md) | With the knowledge already in its context, does one question that states no answer improve a solver's draft more than a request to revise? | Plan and predictions committed 17 Dec 2026. Not run |
 | 4 | [Genre question](genre-question/PLAN.md) | Does asking whether a design doc follows the best of its kind improve it, for a one-sentence project? | Plan v2 and predictions committed 17 Dec 2026. Not run |
-| 5 | [Cases additive](cases-additive/PLAN.md) | Do a property's cases add to its statement when a judge meets held-out tests? | Queued 17 Dec 2026. First look in Cambium: statement alone 97%, with cases 94%, tests at the ceiling |
+| 5 | [Search for hard tests](cases-additive/PLAN.md) | Which inputs does a judge get wrong on a property's statement alone? Whether cases repair them comes after | Plan v2, 17 Dec 2026. Not run. Two runs on hand-written tests sat at the ceiling |
 
 ## Before any arm runs
 
