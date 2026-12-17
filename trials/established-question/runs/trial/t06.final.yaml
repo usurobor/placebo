@@ -1,0 +1,70 @@
+property: "{whole} is present as {a} and as {b}"
+parameters: [whole, a, b]
+bind:
+  whole: the greeting, the text "Hello, world"
+  a: a string literal in the source code whose value is the greeting
+  b: the greeting written to standard output when the program runs
+cases:
+  # pair 1: as b can fail
+  - pair: 1
+    input: |
+      greeting = "Hello, world"
+      print(greeting)
+    output:
+      verdict: pass
+      reason: The source holds the greeting as a literal, and the program writes it to output.
+  - pair: 1
+    kind: not-as-b
+    input: |
+      greeting = "Hello, world"
+    output:
+      verdict: fail
+      reason: The source holds the greeting as a literal, and the program never writes it to output.
+
+  # pairs 2 and 3: as a and presence
+  - pair: [2, 3]
+    input: |
+      print("Hello, world")
+    output:
+      verdict: pass
+      reason: The source holds the greeting as a literal, and the program writes it to output.
+  - pair: 2
+    kind: not-as-a
+    input: |
+      print("Hello, " + "world")
+    output:
+      verdict: fail
+      reason: The program writes the greeting, but the source holds no single literal with that value.
+  - pair: 3
+    kind: not-present
+    input: |
+      print("Hell, world")
+    output:
+      verdict: fail
+      reason: The program writes "Hell, world", which is not the greeting, so the greeting is absent.
+
+  # pair 4: as b needs the write to happen
+  - pair: 4
+    input: |
+      if True:
+          print("Hello, world")
+    output:
+      verdict: pass
+      reason: The source holds the greeting as a literal, and the condition always holds, so the program writes it.
+  - pair: 4
+    kind: not-as-b
+    input: |
+      if False:
+          print("Hello, world")
+    output:
+      verdict: fail
+      reason: The source holds the greeting as a literal, and the condition never holds, so the program never writes it.
+
+  # unknown: the input does not settle the question
+  - kind: unknown
+    input: |
+      from greet import hello
+      print(hello())
+    output:
+      verdict: unknown
+      reason: The greet module is not shown, so the input does not settle whether it holds the greeting as a literal.

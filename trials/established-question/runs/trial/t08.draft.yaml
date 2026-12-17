@@ -1,0 +1,114 @@
+property: "{whole} is present as {a} and as {b}"
+parameters:
+  whole: the one thing
+  a: a candidate way it is present
+  b: another candidate way it is present
+cases:
+  - whole: the greeting
+    a: the text as a string literal in the program
+    b: the text printed when the program runs
+    input: |
+      # greet.py
+      print("Hello, world!")
+
+      $ python greet.py
+      Hello, world!
+    output:
+      verdict: pass
+      reason: The literal is in the source and the run prints it.
+
+  - whole: the greeting
+    a: the text as a string literal in the program
+    b: the text printed when the program runs
+    input: |
+      # greet.py
+      import sys
+      print(sys.argv[1])
+
+      $ python greet.py "Hello, world!"
+      Hello, world!
+    output:
+      verdict: fail
+      reason: The text comes from the command line, so no literal in the program holds it.
+
+  - whole: the greeting
+    a: the text as a string literal in the program
+    b: the text printed when the program runs
+    input: |
+      # greet.py
+      print("Hello, world!")
+
+      $ python greet.py
+    output:
+      verdict: fail
+      reason: The run shows no output, so the text is not printed.
+
+  - whole: the greeting
+    a: the text as a string literal in the program
+    b: the text printed when the program runs
+    input: |
+      # greet.py
+      # print("Hello, world!")
+
+      $ python greet.py
+    output:
+      verdict: fail
+      reason: The only line with the text is commented out, so the program does not print it.
+
+  - whole: the greeting
+    a: the text as a string literal in the program
+    b: the text printed when the program runs
+    input: |
+      README: greet.py prints a greeting.
+    output:
+      verdict: unknown
+      reason: The README says a greeting is printed, but neither the source nor a run is shown.
+
+  - whole: the salt
+    a: the ingredient list
+    b: the method step that adds it
+    input: |
+      Ingredients: 1 tsp salt, 2 cups water
+      Method: Add the salt to the water.
+    output:
+      verdict: pass
+      reason: Salt is listed with a quantity and a step adds it.
+
+  - whole: the salt
+    a: the ingredient list
+    b: the method step that adds it
+    input: |
+      Ingredients: 2 cups water
+      Method: Add the salt to the water.
+    output:
+      verdict: fail
+      reason: Salt is not in the ingredient list.
+
+  - whole: the salt
+    a: the ingredient list
+    b: the method step that adds it
+    input: |
+      Ingredients: 1 tsp salt, 2 cups water
+      Method: Add the sugar to the water.
+    output:
+      verdict: fail
+      reason: The method adds sugar, so no step adds the salt.
+
+  - whole: the salt
+    a: the ingredient list
+    b: the method step that adds it
+    input: |
+      Ingredients: 1 tsp salt, 2 cups water
+    output:
+      verdict: unknown
+      reason: The ingredient list has salt, but the method is not in the input.
+
+  - whole: the refund period
+    a: clause 4.2 of the contract
+    b: the entry in the summary table
+    input: |
+      Clause 4.2: Refunds are issued within 14 days of return.
+      Summary table, row 3: Refund period | 14 days
+    output:
+      verdict: pass
+      reason: The clause states the period and the table lists it.

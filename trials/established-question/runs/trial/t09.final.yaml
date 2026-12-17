@@ -1,0 +1,92 @@
+property: "{whole} is present as {a} and as {b}"
+parameters: [whole, a, b]
+first_use:
+  whole: the greeting
+  a: the greeting as source text
+  b: the greeting as printed output
+cases:
+  - id: pass
+    input:
+      program: |
+        print("Hello, Ana")
+      run_output: Hello, Ana
+    output:
+      verdict: pass
+      reason: The source holds the literal "Hello, Ana" and the run prints it.
+
+  - id: fail-a-split
+    input:
+      program: |
+        name = "Ana"
+        print("Hello, " + name)
+      run_output: Hello, Ana
+    output:
+      verdict: fail
+      reason: The source holds the greeting in two pieces, so no source text is the whole greeting.
+
+  - id: fail-b-unprinted
+    input:
+      program: |
+        greeting = "Hello, Ana"
+      run_output: ""
+    output:
+      verdict: fail
+      reason: The source holds the greeting but the run prints nothing.
+
+  - id: fail-same-whole
+    input:
+      program: |
+        print("Hello, Ana")
+      run_output: Hello, Bo
+    output:
+      verdict: fail
+      reason: The printed greeting is addressed to Bo, not the greeting in the source, so the printed output is a different whole.
+
+  - id: fail-same-way
+    bind:
+      a: the greeting as printed output
+    input:
+      program: |
+        print("Hello, Ana")
+      run_output: Hello, Ana
+    output:
+      verdict: fail
+      reason: Both named ways are the printed output, so the sentence claims one presence twice.
+
+  - id: unknown
+    input:
+      program: |
+        from strings import GREETING
+        print(GREETING)
+      run_output: Hello, Ana
+    output:
+      verdict: unknown
+      reason: The input does not show whether strings.py holds the greeting as text, so its presence in source is not settled.
+
+  - id: pass-other-subject
+    bind:
+      whole: the total
+      a: the total as a value in the source
+      b: the total as printed output
+    input:
+      program: |
+        total = 42
+        print(total)
+      run_output: "42"
+    output:
+      verdict: pass
+      reason: The source sets the total to 42 and the run prints 42.
+
+  - id: fail-other-subject
+    bind:
+      whole: the total
+      a: the total as a value in the source
+      b: the total as printed output
+    input:
+      program: |
+        total = 42
+        print(43)
+      run_output: "43"
+    output:
+      verdict: fail
+      reason: The source sets the total to 42 but the run prints 43.
