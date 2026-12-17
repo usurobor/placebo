@@ -1,0 +1,59 @@
+property: "{whole} is present as {a} and as {b}"
+parameters: [whole, a, b]
+bind:  # first use: a program that prints a greeting
+  whole: the greeting
+  a: a literal in the source
+  b: the text printed on stdout
+cases:
+  - id: pass-literal-printed
+    source: |
+      print("Hello, Ada")
+    stdout: "Hello, Ada\n"
+    verdict: pass
+    reason: The greeting is written out in the source and printed.
+
+  - id: fail-constant-not-printed
+    source: |
+      GREETING = "Hello, Ada"
+    stdout: ""
+    verdict: fail
+    reason: The greeting is in the source but nothing is printed, so it is not present as b.
+
+  - id: pass-constant-printed
+    source: |
+      GREETING = "Hello, Ada"
+      print(GREETING)
+    stdout: "Hello, Ada\n"
+    verdict: pass
+    reason: The greeting is written out in the source and printed through the constant.
+
+  - id: fail-built-at-run
+    source: |
+      name = "Ada"
+      print("Hello, " + name)
+    stdout: "Hello, Ada\n"
+    verdict: fail
+    reason: The source holds only the parts of the greeting, so the whole is not present as a.
+
+  - id: pass-literal-with-name-unused
+    source: |
+      name = "Ada"
+      print("Hello, Ada")
+    stdout: "Hello, Ada\n"
+    verdict: pass
+    reason: The whole greeting is written out in the source and printed.
+
+  - id: fail-absent
+    source: |
+      print("Ada")
+    stdout: "Ada\n"
+    verdict: fail
+    reason: No greeting appears in the source or the output, so the whole is not present at all.
+
+  - id: unknown-imported
+    source: |
+      from greetings import hello
+      print(hello("Ada"))
+    stdout: "Hello, Ada\n"
+    verdict: unknown
+    reason: The greeting appears in the output, but the source shown does not say whether the imported module writes it out whole.

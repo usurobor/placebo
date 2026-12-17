@@ -1,0 +1,99 @@
+property: "{whole} is present as {a} and as {b}"
+cases:
+  - whole: the greeting program
+    a: its source code
+    b: its run output
+    input: |
+      source: print("Hello, world!")
+      run output: Hello, world!
+    output:
+      verdict: pass
+      reason: The source and the run output both contain the greeting.
+
+  - whole: the greeting program
+    a: its source code
+    b: its run output
+    input: |
+      source: print("Hello, world!")
+      run output: NameError: name 'world' is not defined
+    output:
+      verdict: fail
+      reason: The run output is an error, so the greeting is not present as output.
+
+  - whole: the greeting program
+    a: its source code
+    b: its run output
+    input: |
+      source: pass
+      run output: Hello, world!
+    output:
+      verdict: fail
+      reason: The source contains no greeting, so the greeting is not present as source.
+
+  - whole: the greeting program
+    a: its source code
+    b: its run output
+    input: |
+      source: print("Hello, world!")
+    output:
+      verdict: unknown
+      reason: No run output is given, so the input does not show whether the greeting is present as output.
+
+  - whole: the Harbor Road bridge
+    a: its design drawing
+    b: its inspection record
+    input: |
+      design drawing: 40 m steel truss, four bays
+      inspection (March): measured 40 m steel truss, four bays
+    output:
+      verdict: pass
+      reason: The drawing and the inspection both describe the same steel truss.
+
+  - whole: the Harbor Road bridge
+    a: its design drawing
+    b: its inspection record
+    input: |
+      design drawing: 40 m steel truss, four bays
+      inspection (March): bridge demolished in February; only rubble found
+    output:
+      verdict: fail
+      reason: The bridge was demolished, so it is not present as the inspected structure.
+
+  - whole: the Harbor Road bridge
+    a: its design drawing
+    b: its inspection record
+    input: |
+      design drawing: none on file for this bridge; the only drawing is for Mill Creek bridge, a 25 m beam
+      inspection (March): measured 40 m steel truss, four bays
+    output:
+      verdict: fail
+      reason: No design for this bridge is on file, so it is not present as its design.
+
+  - whole: the release process
+    a: its written policy
+    b: its last three release logs
+    input: |
+      policy: every release needs two reviewer approvals
+      logs: release 41: 2 approvals; release 42: 2 approvals; release 43: 2 approvals
+    output:
+      verdict: pass
+      reason: The policy and the logs both require and record two approvals per release.
+
+  - whole: the release process
+    a: its written policy
+    b: its last three release logs
+    input: |
+      policy: every release needs two reviewer approvals
+      logs: release 41: 0 approvals; release 42: 0 approvals; release 43: 0 approvals
+    output:
+      verdict: fail
+      reason: None of the logged releases has the approvals the policy requires, so the process is not present as practice.
+
+  - whole: the release process
+    a: its written policy
+    b: its last three release logs
+    input: |
+      policy: every release needs two reviewer approvals
+    output:
+      verdict: unknown
+      reason: No logs are given, so the input does not show the process as practised.

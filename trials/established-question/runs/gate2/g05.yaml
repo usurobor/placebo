@@ -1,0 +1,45 @@
+property: "{whole} is present as {a} and as {b}"
+parameters:
+  whole: the greeting
+  a: the program's source text
+  b: the text the program prints when run
+cases:
+  - input: |
+      print("Ana!")
+    output:
+      verdict: fail
+      reason: Neither the source nor the printed text contains a greeting.
+  - input: |
+      print("Hello, Ana!")
+    output:
+      verdict: pass
+      reason: The source spells the complete greeting and running the program prints it.
+  - input: |
+      GREETING = open("greeting.txt").read()
+      print(GREETING)
+    output:
+      verdict: fail
+      reason: The source does not spell the greeting, because it is read from greeting.txt.
+  - input: |
+      GREETING = "Hello, Ana!"
+      print(GREETING)
+    output:
+      verdict: pass
+      reason: The source spells the complete greeting and running the program prints it.
+  - input: |
+      GREETING = "Hello, Ana!"
+    output:
+      verdict: fail
+      reason: The source spells the greeting, but nothing prints it.
+  - input: |
+      GREETING = "Hello, "
+      print(GREETING)
+    output:
+      verdict: fail
+      reason: Only the start of the greeting appears in the source and the output, not the whole.
+  - input: |
+      from messages import GREETING
+      print(GREETING)
+    output:
+      verdict: unknown
+      reason: The greeting's text is in messages.py, which is not in the input, so neither presence can be settled.

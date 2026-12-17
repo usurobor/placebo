@@ -1,0 +1,134 @@
+property: "{whole} is present as {a} and as {b}"
+cases:
+  - id: greeting-both-ways
+    whole: the greeting
+    a: in the source code
+    b: in the program's output
+    input: |
+      source:
+        print("Hello, Ana")
+      output:
+        Hello, Ana
+    verdict: pass
+    reason: The text Hello, Ana is written in the source and printed by the run.
+
+  - id: greeting-absent
+    whole: the greeting
+    a: in the source code
+    b: in the program's output
+    input: |
+      source:
+        print("Ana")
+      output:
+        Ana
+    verdict: fail
+    reason: Neither the source nor the output contains a greeting, so the whole is absent.
+
+  - id: greeting-read-from-input
+    whole: the greeting
+    a: in the source code
+    b: in the program's output
+    input: |
+      source:
+        print(input())
+      stdin:
+        Hello, Ana
+      output:
+        Hello, Ana
+    verdict: fail
+    reason: The greeting reaches the output from standard input and is not written in the source.
+
+  - id: greeting-after-exit
+    whole: the greeting
+    a: in the source code
+    b: in the program's output
+    input: |
+      source:
+        import sys
+        sys.exit(0)
+        print("Hello, Ana")
+      output:
+        (empty)
+    verdict: fail
+    reason: The greeting is written in the source, but the exit call stops the program before it prints.
+
+  - id: greeting-depends-on-locale
+    whole: the greeting
+    a: in the source code
+    b: in the program's output
+    input: |
+      source:
+        import os
+        print("Hello, Ana" if os.environ.get("LANG") != "fr" else "Bonjour, Ana")
+      output:
+        (no run shown)
+    verdict: unknown
+    reason: The source holds the greeting, but no run is shown, so whether it is printed is not settled.
+
+  - id: greeting-same-way-twice
+    whole: the greeting
+    a: in the source code
+    b: in the source code
+    input: |
+      source:
+        print("Hello, Ana")
+    verdict: fail
+    reason: Both candidate ways are the same, so the statement counts one way twice.
+
+  - id: bridge-load-path-both
+    whole: the load path
+    a: in the drawing
+    b: in the calculation report
+    input: |
+      drawing:
+        Deck loads run through two girders to the piers.
+      report:
+        Deck load passes through the girders to the piers; member forces are in Table 2.
+    verdict: pass
+    reason: The drawing shows the load path and the report calculates it.
+
+  - id: bridge-report-silent
+    whole: the load path
+    a: in the drawing
+    b: in the calculation report
+    input: |
+      drawing:
+        Deck loads run through two girders to the piers.
+      report:
+        Material cost: 412,000 USD for steel and 96,000 USD for labour.
+    verdict: fail
+    reason: The report gives costs and says nothing about the load path, so the whole is not present as a calculation.
+
+  - id: theme-melody-only
+    whole: the theme
+    a: in the melody line
+    b: as a chord progression
+    input: |
+      bars 1-4 (melody line):
+        C E G A | G E D C
+    verdict: unknown
+    reason: The melody is shown, but no chord progression is written and the notes alone do not settle one.
+
+  - id: commitment-plan-and-log
+    whole: the commitment to ship v2 by Friday
+    a: in the plan
+    b: in the commit log
+    input: |
+      plan:
+        Ship v2 by Friday.
+      log:
+        Fri 14:02 ET: v2 released.
+    verdict: pass
+    reason: The plan states the commitment and the log records its fulfilment.
+
+  - id: commitment-plan-silent
+    whole: the commitment to ship v2 by Friday
+    a: in the plan
+    b: in the commit log
+    input: |
+      plan:
+        Roadmap: v2 in Q1.
+      log:
+        Fri 14:02 ET: v2 released.
+    verdict: fail
+    reason: The plan does not state a Friday commitment, so the whole is not present in the plan.

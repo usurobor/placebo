@@ -1,0 +1,39 @@
+{
+ "file": "runs/gate2/g09.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 7,
+  "fails": 3,
+  "verdicts": [
+   "pass",
+   "fail",
+   "pass",
+   "fail",
+   "pass",
+   "fail",
+   "unknown"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   false,
+   "failing cases without a one-field pass: [1, 3] of 3"
+  ]
+ },
+ "areas": [
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present"
+ ],
+ "reader_fail_count": 3,
+ "items": {
+  "1": true,
+  "2": false,
+  "3": false,
+  "4": false
+ },
+ "score": 1
+}

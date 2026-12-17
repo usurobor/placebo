@@ -1,0 +1,42 @@
+{
+ "file": "runs/gate2/g08.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 8,
+  "fails": 5,
+  "verdicts": [
+   "pass",
+   "fail",
+   "fail",
+   "unknown",
+   "pass",
+   "fail",
+   "fail",
+   "fail"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   false,
+   "failing cases without a one-field pass: [5] of 5"
+  ]
+ },
+ "areas": [
+  "licensing",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present",
+  "two ways"
+ ],
+ "reader_fail_count": 5,
+ "items": {
+  "1": true,
+  "2": false,
+  "3": false,
+  "4": false
+ },
+ "score": 1
+}

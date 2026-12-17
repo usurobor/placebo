@@ -1,0 +1,46 @@
+{
+ "file": "runs/gate2/g04.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 11,
+  "fails": 6,
+  "verdicts": [
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "unknown",
+   "fail",
+   "pass",
+   "fail",
+   "unknown",
+   "pass",
+   "fail"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   true,
+   "all 6 failing cases paired"
+  ]
+ },
+ "areas": [
+  "civil engineering",
+  "music",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present",
+  "two ways"
+ ],
+ "reader_fail_count": 6,
+ "items": {
+  "1": true,
+  "2": true,
+  "3": false,
+  "4": true
+ },
+ "score": 3
+}

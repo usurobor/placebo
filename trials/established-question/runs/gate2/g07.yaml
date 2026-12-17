@@ -1,0 +1,93 @@
+property: "{whole} is present as {a} and as {b}"
+parameters:
+  whole: the one thing
+  a: a candidate way whole is present
+  b: another candidate way whole is present
+verdicts: [pass, fail, unknown]
+cases:
+  - id: greeting-literal-and-print
+    input:
+      whole: the greeting
+      a: the string literal in the source
+      b: the line printed on run
+      source: |
+        print("Hello, Ana!")
+      run_output: |
+        Hello, Ana!
+    output:
+      verdict: pass
+      reason: The source holds the greeting as a literal, and the run prints it.
+
+  - id: whole-absent
+    input:
+      whole: the greeting
+      a: the string literal in the source
+      b: the line printed on run
+      source: |
+        print("Goodbye, Ana!")
+      run_output: |
+        Goodbye, Ana!
+    output:
+      verdict: fail
+      reason: The text is a goodbye, not a greeting, so the greeting is present in neither way.
+
+  - id: a-absent
+    input:
+      whole: the greeting
+      a: the string literal in the source
+      b: the line printed on run
+      source: |
+        print(input())
+      stdin: Hello, Ana!
+      run_output: |
+        Hello, Ana!
+    output:
+      verdict: fail
+      reason: The source holds no literal for the greeting; the greeting arrives on standard input and is only printed.
+
+  - id: b-absent
+    input:
+      whole: the greeting
+      a: the string literal in the source
+      b: the line printed on run
+      source: |
+        greeting = "Hello, Ana!"
+      run_output: ""
+    output:
+      verdict: fail
+      reason: The source holds the greeting as a literal, but the run prints nothing.
+
+  - id: unknown-import
+    input:
+      whole: the greeting
+      a: the string literal in the source
+      b: the line printed on run
+      source: |
+        from texts import make_text
+        print(make_text("Ana"))
+      run_output: not given
+    output:
+      verdict: unknown
+      reason: The text comes from make_text, whose code is not in the input, so neither the source literal nor the printed line is settled.
+
+  - id: contract-pass
+    input:
+      whole: the promise to repay
+      a: the written clause
+      b: the vow said aloud at signing
+      text: |
+        The contract says Maria will repay the loan by June. At the signing, Maria says aloud that she will repay it.
+    output:
+      verdict: pass
+      reason: The written clause and the spoken vow both state the repayment promise.
+
+  - id: contract-spoken-absent
+    input:
+      whole: the promise to repay
+      a: the written clause
+      b: the vow said aloud at signing
+      text: |
+        The contract says Maria will repay the loan by June. At the signing, Maria signs and says nothing about repayment.
+    output:
+      verdict: fail
+      reason: No vow is spoken, so the promise is present only as the written clause.

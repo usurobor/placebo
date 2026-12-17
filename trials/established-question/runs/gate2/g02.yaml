@@ -1,0 +1,115 @@
+name: present-as
+statement: "{whole} is present as {a} and as {b}."
+parameters:
+  whole: the one thing
+  a: a candidate way it is present
+  b: another candidate way it is present
+cases:
+  - kind: not-a
+    bind:
+      whole: the greeting Hello, Ada
+      a: the source code
+      b: the printed output
+    input: |
+      greet.py:
+        print(input())
+      run, typing Hello, Ada:
+        Hello, Ada
+    output:
+      verdict: fail
+      reason: The source holds no greeting text, so the greeting is not present as the source code.
+  - kind: not-a
+    bind:
+      whole: the greeting Hello, Ada
+      a: the source code
+      b: the printed output
+    input: |
+      greet.py:
+        print("Hello, Ada")
+      run output:
+        Hello, Ada
+    output:
+      verdict: pass
+      reason: The source holds the greeting text and the run prints it, so the greeting is present both ways.
+  - kind: not-b
+    bind:
+      whole: the lemon curd
+      a: the ingredient list
+      b: the method steps
+    input: |
+      Lemon curd.
+      Ingredients: 3 lemons, 2 eggs, 150 g sugar, 100 g butter.
+      Method: (blank)
+    output:
+      verdict: fail
+      reason: The method is blank, so the curd is present only as its ingredients.
+  - kind: not-b
+    bind:
+      whole: the lemon curd
+      a: the ingredient list
+      b: the method steps
+    input: |
+      Lemon curd.
+      Ingredients: 3 lemons, 2 eggs, 150 g sugar, 100 g butter.
+      Method: Zest and juice the lemons. Whisk eggs and sugar. Add juice and butter. Stir over low heat until thick.
+    output:
+      verdict: pass
+      reason: The curd is present as the ingredient list and as the method steps.
+  - kind: a-same-as-b
+    bind:
+      whole: the route from the station to the library
+      a: the list of turns
+      b: the list of turns, in order
+    input: |
+      Route from the station to the library.
+      Turns: left on Main Street; right on Oak Avenue; the library is on the corner.
+      Map: the route is drawn as a red line from the station to the library.
+    output:
+      verdict: fail
+      reason: Both candidate ways are the same list of turns, so the route is counted once, not as two ways.
+  - kind: a-same-as-b
+    bind:
+      whole: the route from the station to the library
+      a: the list of turns
+      b: the map
+    input: |
+      Route from the station to the library.
+      Turns: left on Main Street; right on Oak Avenue; the library is on the corner.
+      Map: the route is drawn as a red line from the station to the library.
+    output:
+      verdict: pass
+      reason: The route is present as the list of turns and as the red line on the map.
+  - kind: b-about-other-whole
+    bind:
+      whole: the tune Happy Birthday
+      a: the notes on the score
+      b: the recording
+    input: |
+      Score: Happy Birthday; notes C C D C F E.
+      Recording file: Twinkle Twinkle; plays C C G G A A G.
+    output:
+      verdict: fail
+      reason: The recording is of a different tune, so the tune is not present in it.
+  - kind: b-about-other-whole
+    bind:
+      whole: the tune Happy Birthday
+      a: the notes on the score
+      b: the recording
+    input: |
+      Score: Happy Birthday; notes C C D C F E.
+      Recording file: Happy Birthday; plays C C D C F E.
+    output:
+      verdict: pass
+      reason: The tune is present as the notes on the score and as the recording.
+  - kind: unknown
+    bind:
+      whole: the greeting Hello, Ada
+      a: the source code
+      b: the printed output
+    input: |
+      greet.py:
+        from hello import greeting
+        print(greeting("Ada"))
+    output:
+      verdict: unknown
+      reason: The greeting text may sit in the module hello, which is not shown, and no output is given.

@@ -1,0 +1,98 @@
+statement: "{whole} is present as {a} and as {b}"
+cases:
+  - id: greeting_both_present
+    input:
+      whole: the greeting
+      a: the words in the program
+      b: the code that prints them
+      file: |
+        print("Hello, Ana")
+    output:
+      verdict: pass
+      reason: The words Hello, Ana sit in the program, and a print call shows them.
+
+  - id: greeting_no_print
+    input:
+      whole: the greeting
+      a: the words in the program
+      b: the code that prints them
+      file: |
+        GREETING = "Hello, Ana"
+    output:
+      verdict: fail
+      reason: The words are in a constant, but no code prints them, so the second way is absent.
+
+  - id: greeting_same_ways
+    input:
+      whole: the greeting
+      a: the words in the program
+      b: the words in the program
+      file: |
+        print("Hello, Ana")
+    output:
+      verdict: fail
+      reason: Both ways name the same thing, so the statement shows one way where it asserts two.
+
+  - id: greeting_runtime_input
+    input:
+      whole: the greeting
+      a: the words in the program
+      b: the code that prints them
+      file: |
+        import sys
+        print(sys.argv[1])
+    output:
+      verdict: unknown
+      reason: The program prints whatever argument it is given, so the input does not show that the words are in it.
+
+  - id: license_both_present
+    input:
+      whole: the license
+      a: a LICENSE file
+      b: a license header in each source file
+      files:
+        LICENSE: MIT license text
+        src/app.py: |
+          # SPDX-License-Identifier: MIT
+          print("Hello, Ana")
+    output:
+      verdict: pass
+      reason: The repository has a LICENSE file, and its source file carries the license in a header.
+
+  - id: license_no_file
+    input:
+      whole: the license
+      a: a LICENSE file
+      b: a license header in each source file
+      files:
+        src/app.py: |
+          # SPDX-License-Identifier: MIT
+          print("Hello, Ana")
+    output:
+      verdict: fail
+      reason: The header is present, but the repository has no LICENSE file.
+
+  - id: license_no_header
+    input:
+      whole: the license
+      a: a LICENSE file
+      b: a license header in each source file
+      files:
+        LICENSE: MIT license text
+        src/app.py: |
+          print("Hello, Ana")
+    output:
+      verdict: fail
+      reason: The LICENSE file is present, but no source file carries a license header.
+
+  - id: license_absent
+    input:
+      whole: the license
+      a: a LICENSE file
+      b: a license header in each source file
+      files:
+        src/app.py: |
+          print("Hello, Ana")
+    output:
+      verdict: fail
+      reason: Neither a LICENSE file nor a license header appears anywhere in the repository.

@@ -1,0 +1,44 @@
+{
+ "file": "runs/gate2/g07.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 7,
+  "fails": 4,
+  "verdicts": [
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "unknown",
+   "pass",
+   "fail"
+  ],
+  "item1": [
+   "doubtful",
+   "[0].verdicts: verdicts; [0].verdicts[0]: pass; [0].verdicts[1]: fail; [0].verdicts[2]: unknown"
+  ],
+  "item4": [
+   false,
+   "failing cases without a one-field pass: [1, 2, 3] of 4"
+  ]
+ },
+ "item1_reader": {
+  "rules": [],
+  "pass": true
+ },
+ "areas": [
+  "law",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present"
+ ],
+ "reader_fail_count": 4,
+ "items": {
+  "1": true,
+  "2": false,
+  "3": false,
+  "4": false
+ },
+ "score": 1
+}

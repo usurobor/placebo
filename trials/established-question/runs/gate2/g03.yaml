@@ -1,0 +1,94 @@
+property: present-as
+statement: "{whole} is present as {a} and as {b}"
+parameters:
+  whole: the one thing
+  a: a candidate way it is present
+  b: another candidate way it is present
+cases:
+  - input:
+      whole: Hello, Ana!
+      a: the source text
+      b: the printed output
+      text: |
+        greet.py:
+          print("Hello, Ana!")
+        stdout:
+          Hello, Ana!
+    output:
+      verdict: pass
+      reason: The greeting "Hello, Ana!" appears in the source and again as the printed output.
+  - input:
+      whole: Hello, Ana!
+      a: the source text
+      b: the printed output
+      text: |
+        greet.py:
+          print("Ana!")
+        stdout:
+          Ana!
+    output:
+      verdict: fail
+      reason: Neither the source nor the printed output contains the greeting, only the name "Ana!".
+  - input:
+      whole: Hello, Ana!
+      a: the source text
+      b: the printed output
+      text: |
+        greet.py:
+          print("Hello, Ana!")
+        stdout:
+          Hi, Ana!
+    output:
+      verdict: fail
+      reason: The source contains "Hello, Ana!", but the printed output is a different greeting, "Hi, Ana!".
+  - input:
+      whole: the salt
+      a: the ingredient list
+      b: the method
+      text: |
+        ingredients:
+          - 1 tsp salt
+          - 2 L water
+        method:
+          Bring the water to a boil, then salt it and add the pasta.
+    output:
+      verdict: pass
+      reason: The salt is listed among the ingredients and is named again in the method.
+  - input:
+      whole: the salt
+      a: the ingredient list
+      b: the method
+      text: |
+        ingredients:
+          - 1 tsp salt
+          - 2 L water
+        method:
+          Bring the water to a boil and add the pasta.
+    output:
+      verdict: fail
+      reason: The salt is listed among the ingredients, but the method does not mention it.
+  - input:
+      whole: the salt
+      a: the ingredient list
+      b: the method
+      text: |
+        ingredients:
+          - 2 L water
+        method:
+          Bring the water to a boil, then salt it and add the pasta.
+    output:
+      verdict: fail
+      reason: The method salts the water, but the ingredient list does not include salt.
+  - input:
+      whole: Hello, Ana!
+      a: the source text
+      b: the printed output
+      text: |
+        greet.py:
+          from messages import greet
+          print(greet("Ana"))
+        stdout:
+          Hello, Ana!
+    output:
+      verdict: unknown
+      reason: The greeting is printed, but the body of greet is not shown, so the input does not settle whether the source contains it.

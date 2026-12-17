@@ -1,0 +1,44 @@
+{
+ "file": "runs/gate2/g06.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 9,
+  "fails": 5,
+  "verdicts": [
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "fail",
+   "unknown",
+   "pass",
+   "fail",
+   "unknown"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   false,
+   "failing cases without a one-field pass: [5] of 5"
+  ]
+ },
+ "areas": [
+  "cooking",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present",
+  "one whole",
+  "two ways"
+ ],
+ "reader_fail_count": 5,
+ "items": {
+  "1": true,
+  "2": false,
+  "3": true,
+  "4": false
+ },
+ "score": 2
+}
