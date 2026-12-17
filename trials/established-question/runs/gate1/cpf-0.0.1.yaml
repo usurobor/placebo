@@ -1,0 +1,24 @@
+# Draft 0.0.1, 17 December 2026. Not accepted. The root property of CPF.
+statement: "{a} and {b} are the same {whole}"
+why: Wherever one thing stands for another, what matters about the whole can be lost without anyone noticing.
+parameters:
+  whole: what both are taken to be
+  a: one way the whole is present
+  b: another way the whole is present
+fail_with: a counterexample, something that holds of the whole in one and not in the other
+by: reader
+cases:
+  - whole: the greeting "Hello, World"
+    a: the program's source, which contains print("Hello, World")
+    b: what the console shows when the program runs, the line Hello, World
+    verdict: pass
+  - whole: the greeting "Hello, World"
+    a: the program's source, which assigns "Hello, World" to a variable and exits
+    b: what the console shows when the program runs, nothing
+    verdict: fail
+    counterexample: The greeting is in the source and absent from the console.
+  - whole: the greeting "Hello, World"
+    a: the statement that the program greets its user with Hello, World
+    b: what the console shows when the program runs, the line Do not print Hello, World
+    verdict: fail
+    counterexample: The statement has the user greeted; the console tells the user not to print the words.

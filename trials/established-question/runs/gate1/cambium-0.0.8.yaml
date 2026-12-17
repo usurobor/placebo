@@ -1,0 +1,74 @@
+# Draft 0.0.8, 17 December 2026. Statement converged. The root property of Cambium.
+# 0.0.8: each kind of failure has a matching pass that differs in one thing.
+# 0.0.7: adds a case for one way counted twice, found by unfolding the statement (see method/PROPERTY-DRIVEN.md).
+# 0.0.6: the glider case is replaced by a parcel (Peter: too esoteric; GPT: its evidence did not settle continuity).
+# 0.0.5: cases live in this file and teach coherence across domains. A case is an input (whole, a, b, evidence)
+# and an expected output (verdict, reason). Evidence is given to the oracle; verdict and reason are not.
+# Held-out tests go in tests.yaml beside this file.
+statement: "{whole} is present as {a} and as {b}"
+why: Wherever one thing stands for another, what matters about the whole can be lost without anyone noticing.
+parameters:
+  whole: the one thing
+  a: a candidate way it is present
+  b: another candidate way it is present
+by: reader
+cases:
+  # Same whole, a and b; the evidence varies.
+  - whole: a transfer of $100 from Alice to Bob
+    a: a debit of $100 in Alice's account
+    b: a credit of $100 in Bob's account
+    evidence: Both entries belong to transaction 123.
+    verdict: pass
+    reason: One transfer is present as a decrease and as an increase.
+  - whole: a transfer of $100 from Alice to Bob
+    a: a debit of $100 in Alice's account
+    b: a credit of $100 in Bob's account
+    evidence: Alice's debit paid Charlie. Bob's credit came from David.
+    verdict: fail
+    reason: Two different transfers happen to have the same amount.
+  - whole: a transfer of $100 from Alice to Bob
+    a: a debit of $100 in Alice's account
+    b: a credit of $100 in Bob's account
+    evidence: Only the amounts and the account balances are available.
+    verdict: unknown
+    reason: Nothing establishes that the two entries belong to one transfer.
+  # Same a, b and evidence; the whole varies.
+  - whole: a refund of $100 from Bob to Alice
+    a: a debit of $100 in Alice's account
+    b: a credit of $100 in Bob's account
+    evidence: Both entries belong to transaction 123.
+    verdict: fail
+    reason: The entries move money from Alice to Bob; a refund from Bob to Alice requires the opposite.
+  # Another domain: one thing followed through change.
+  - whole: one parcel sent from a warehouse to a customer
+    a: a box that left the warehouse on Monday
+    b: a box that arrived at the customer's door on Wednesday
+    evidence: The same tracking number was scanned at the warehouse, at each hand-off, and at the door.
+    verdict: pass
+    reason: The scans carry the one parcel from the warehouse to the door.
+  # One way counted twice.
+  - whole: a backup of the customer database
+    a: the database file on the server
+    b: the file named backup on the same server
+    evidence: The file named backup is a link that points to the database file.
+    verdict: fail
+    reason: There is one file under two names, so the database is present in one way, and losing that file loses both.
+  - whole: a backup of the customer database
+    a: the database file on the server
+    b: the file named backup on a second disk
+    evidence: The backup is a separate file written last night, and its checksum matches the database's checksum from that time.
+    verdict: pass
+    reason: The database is present in two independent files, and the checksum carries it from one to the other.
+  # Coherence itself.
+  - whole: the property coherent
+    a: its verdicts in the three transfer cases above
+    b: an oracle that receives only whole, a and b
+    evidence: The three transfer cases have identical whole, a and b, and three different verdicts.
+    verdict: fail
+    reason: No oracle given only those three inputs can return all three verdicts; the evidence must be an input.
+  - whole: the property coherent
+    a: its verdicts in the three transfer cases above
+    b: an oracle that receives whole, a, b and the evidence
+    evidence: In a recorded run the oracle returned pass, fail and unknown for the three transfer cases.
+    verdict: pass
+    reason: With the evidence as an input, the oracle's verdicts are the property's verdicts on these cases.
