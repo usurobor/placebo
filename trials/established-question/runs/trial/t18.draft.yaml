@@ -1,0 +1,98 @@
+property: "{whole} is present as {a} and as {b}"
+parameters:
+  whole: the one thing
+  a: a candidate way it is present
+  b: another candidate way it is present
+cases:
+  # pass
+  - input:
+      whole: the greeting
+      a: a value bound to a name
+      b: a line printed to standard output
+      artifact: |
+        GREETING = "Hello, world!"
+        print(GREETING)
+    output:
+      verdict: pass
+      reason: The greeting is bound to GREETING and the program prints GREETING.
+
+  # fail, kind 3: b missing (differs from the pass case by the print line)
+  - input:
+      whole: the greeting
+      a: a value bound to a name
+      b: a line printed to standard output
+      artifact: |
+        GREETING = "Hello, world!"
+    output:
+      verdict: fail
+      reason: The greeting is bound to a name but the program never prints it.
+
+  # fail, kind 2: a missing (differs from the pass case by the name binding)
+  - input:
+      whole: the greeting
+      a: a value bound to a name
+      b: a line printed to standard output
+      artifact: |
+        print("Hello, world!")
+    output:
+      verdict: fail
+      reason: The greeting is printed as a literal and is never bound to a name.
+
+  # fail, kind 1: whole absent (differs from the pass case by its content)
+  - input:
+      whole: the greeting
+      a: a value bound to a name
+      b: a line printed to standard output
+      artifact: |
+        RESULT = 4
+        print(RESULT)
+    output:
+      verdict: fail
+      reason: The program binds and prints a result of 4, so no greeting is present.
+
+  # unknown: the input is only the program's output
+  - input:
+      whole: the greeting
+      a: a value bound to a name
+      b: a line printed to standard output
+      artifact: |
+        (output of running the program)
+        Hello, world!
+    output:
+      verdict: unknown
+      reason: The output shows the greeting printed but does not show whether it is bound to a name.
+
+  # pass (memo subject area)
+  - input:
+      whole: the decision to ship on Monday
+      a: stated in the summary
+      b: recorded in the action list
+      artifact: |
+        Summary: We will ship on Monday.
+        Action list: Ship on Monday (owner: Ana).
+    output:
+      verdict: pass
+      reason: The summary states the decision and the action list records it.
+
+  # fail, kind 3: b missing (differs from the memo pass case by the action list)
+  - input:
+      whole: the decision to ship on Monday
+      a: stated in the summary
+      b: recorded in the action list
+      artifact: |
+        Summary: We will ship on Monday.
+    output:
+      verdict: fail
+      reason: The summary states the decision but the memo has no action list recording it.
+
+  # unknown (memo subject area): the input is an excerpt that omits the action list
+  - input:
+      whole: the decision to ship on Monday
+      a: stated in the summary
+      b: recorded in the action list
+      artifact: |
+        Summary: We will ship on Monday.
+        (The rest of the memo was not included.)
+    output:
+      verdict: unknown
+      reason: The excerpt states the decision but does not include the action list, so whether it is recorded is not settled.

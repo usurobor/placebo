@@ -1,0 +1,47 @@
+property: "{whole} is present as {a} and as {b}"
+parameters: [whole, a, b]
+instance:
+  whole: the greeting
+  a: the source code that produces it
+  b: the text it prints
+cases:
+  - kind: pass
+    input: |
+      name = "Ana"
+      print(f"Hello, {name}!")
+    verdict: pass
+    reason: The code that makes the greeting is shown, and running it prints the greeting.
+  - kind: pass
+    input: |
+      def greet(name):
+          return f"Hello, {name}!"
+
+      print(greet("Ana"))
+    verdict: pass
+    reason: The function that makes the greeting is shown, and the call prints its result.
+  - kind: fail-whole
+    pair: 1
+    input: |
+      name = "Ana"
+      print(f"Goodbye, {name}!")
+    verdict: fail
+    reason: The program prints a farewell, so no greeting is present.
+  - kind: fail-b
+    pair: 1
+    input: |
+      name = "Ana"
+      greeting = f"Hello, {name}!"
+    verdict: fail
+    reason: The greeting is built but never printed, so it is not present as printed text.
+  - kind: fail-a
+    pair: 1
+    input: |
+      Hello, Ana!
+    verdict: fail
+    reason: Only the printed text is shown and no code produces it, so it is not present as source.
+  - kind: unknown
+    input: |
+      from messages import greet
+      print(greet("Ana"))
+    verdict: unknown
+    reason: The module that defines greet is not shown, so neither the source nor the printed text is settled.
