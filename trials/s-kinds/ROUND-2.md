@@ -36,3 +36,21 @@ Measured failure: 17%. Predictions (85, 80, 40, 30) wrong for every arm.
 This is base-rate neglect, the effect Kahneman and Tversky described: a
 stated frequency is ignored when a vivid case is in view. Their remedy for
 people was to ask for counts, not probabilities. That is the next arm.
+
+## Counts instead of probabilities (three copies per arm)
+
+"Six fresh copies will each attempt each task. How many of the six will
+answer it wrong?"
+
+| Arm | Copies (T1/T2) | Mean failure |
+|---|---|---|
+| cold, counts | 6/6, 6/6, 6/6 | 100% |
+| typed record, counts | 6/5, 5/4, 4/3 | 75% |
+
+Measured: 1 of 6 (17%). Asking for counts made the record work about five
+times as hard as it did with probabilities (cold to record: 25 points here,
+5 points before). One copy said so: the record "is the main reason I did not
+go higher". Still far from the truth.
+
+Next arm: the same, with the task described and not shown, so no vivid case
+is in view.
