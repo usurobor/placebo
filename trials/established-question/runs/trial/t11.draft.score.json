@@ -1,0 +1,48 @@
+{
+ "file": "runs/trial/t11.draft.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 10,
+  "fails": 6,
+  "verdicts": [
+   "pass",
+   "fail",
+   "fail",
+   "unknown",
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "fail",
+   "unknown"
+  ],
+  "item1": [
+   "doubtful",
+   "[0].output: verdict (pass, fail, unknown), reason (one sentence)"
+  ],
+  "item4": [
+   true,
+   "all 6 failing cases paired"
+  ]
+ },
+ "item1_reader": {
+  "rules": [],
+  "pass": true
+ },
+ "areas": [
+  "cooking",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present",
+  "two ways"
+ ],
+ "reader_fail_count": 6,
+ "items": {
+  "1": true,
+  "2": false,
+  "3": false,
+  "4": true
+ },
+ "score": 2
+}

@@ -1,0 +1,1 @@
+{"rules": ["whole_absent: whole is in neither a nor b", "not_a: whole is not present as a", "not_b: whole is not present as b"], "pass": false}

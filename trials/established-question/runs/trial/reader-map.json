@@ -1,0 +1,338 @@
+{
+ "74af7709": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t01.draft.yaml"
+ },
+ "bad10fa5": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t01.final.yaml"
+ },
+ "1a7fe305": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t02.draft.yaml"
+ },
+ "8f3bebdc": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t02.final.yaml"
+ },
+ "77df7780": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t03.draft.yaml"
+ },
+ "3eb4f125": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t03.final.yaml"
+ },
+ "c2130fb5": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t04.draft.yaml"
+ },
+ "b2b83682": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t04.final.yaml"
+ },
+ "6d860c5b": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t05.draft.yaml"
+ },
+ "d71ebb0c": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t05.final.yaml"
+ },
+ "ebb31317": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t06.draft.yaml"
+ },
+ "8ed56bb4": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t06.final.yaml"
+ },
+ "f0c5d36e": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t07.draft.yaml"
+ },
+ "23390aca": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t07.final.yaml"
+ },
+ "a108c8fb": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t08.draft.yaml"
+ },
+ "245d0697": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t08.final.yaml"
+ },
+ "95337eb2": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t09.draft.yaml"
+ },
+ "6730dd24": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t09.final.yaml"
+ },
+ "9ff8c922": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t10.draft.yaml"
+ },
+ "8dd8cead": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t10.final.yaml"
+ },
+ "e3aface1": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t11.draft.yaml"
+ },
+ "b5e7257e": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t11.final.yaml"
+ },
+ "43b87442": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t12.draft.yaml"
+ },
+ "2d26b871": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t12.final.yaml"
+ },
+ "563a14cd": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t13.draft.yaml"
+ },
+ "31960e11": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t13.final.yaml"
+ },
+ "e6855540": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t14.draft.yaml"
+ },
+ "9695b958": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t14.final.yaml"
+ },
+ "1f4639b6": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t15.draft.yaml"
+ },
+ "7108d34d": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t15.final.yaml"
+ },
+ "9f86db82": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t16.draft.yaml"
+ },
+ "e72d9da3": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t16.final.yaml"
+ },
+ "9c9f1ad0": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t17.draft.yaml"
+ },
+ "1672f297": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t17.final.yaml"
+ },
+ "66ccf3bc": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t18.draft.yaml"
+ },
+ "25f7a463": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t18.final.yaml"
+ },
+ "597c92fd": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t19.draft.yaml"
+ },
+ "581876f8": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t19.final.yaml"
+ },
+ "f0cc1fdf": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t20.draft.yaml"
+ },
+ "7678395d": {
+  "item": "2",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t20.final.yaml"
+ },
+ "fd9a7540": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t01.draft.yaml"
+ },
+ "5bf8498c": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t01.final.yaml"
+ },
+ "00842fe9": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t02.draft.yaml"
+ },
+ "cfe43927": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t02.final.yaml"
+ },
+ "77bca149": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t03.draft.yaml"
+ },
+ "cb4cb700": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t03.final.yaml"
+ },
+ "f7a72dc9": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t04.draft.yaml"
+ },
+ "33c0b3de": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t04.final.yaml"
+ },
+ "6a439cfb": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t05.draft.yaml"
+ },
+ "7f05cd93": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t05.final.yaml"
+ },
+ "823882bb": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t06.draft.yaml"
+ },
+ "55a7f6fe": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t06.final.yaml"
+ },
+ "bb7d87dd": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t07.draft.yaml"
+ },
+ "1d0561eb": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t07.final.yaml"
+ },
+ "8acc77c1": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t08.draft.yaml"
+ },
+ "6560eca6": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t08.final.yaml"
+ },
+ "944077dd": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t09.draft.yaml"
+ },
+ "240307f2": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t09.final.yaml"
+ },
+ "50001df9": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t10.draft.yaml"
+ },
+ "16182d58": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t10.final.yaml"
+ },
+ "2cd8cc55": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t11.draft.yaml"
+ },
+ "4ae0f221": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t11.final.yaml"
+ },
+ "7f25d179": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t12.draft.yaml"
+ },
+ "0a2c1601": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t12.final.yaml"
+ },
+ "0349140e": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t13.draft.yaml"
+ },
+ "8c709bbd": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t13.final.yaml"
+ },
+ "0923d534": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t14.draft.yaml"
+ },
+ "46a3503e": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t14.final.yaml"
+ },
+ "c7db85f0": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t15.draft.yaml"
+ },
+ "16f991a3": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t15.final.yaml"
+ },
+ "b2570742": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t16.draft.yaml"
+ },
+ "002001ec": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t16.final.yaml"
+ },
+ "4688b1e6": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t17.draft.yaml"
+ },
+ "82dbc415": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t17.final.yaml"
+ },
+ "5c5d8129": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t18.draft.yaml"
+ },
+ "60de0c57": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t18.final.yaml"
+ },
+ "318a55b9": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t19.draft.yaml"
+ },
+ "e03cd8b2": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t19.final.yaml"
+ },
+ "30a26550": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t20.draft.yaml"
+ },
+ "01a63199": {
+  "item": "3",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t20.final.yaml"
+ },
+ "6494d294": {
+  "item": "1",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t10.draft.yaml"
+ },
+ "00611644": {
+  "item": "1",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t10.final.yaml"
+ },
+ "a7044c96": {
+  "item": "1",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t11.draft.yaml"
+ },
+ "ecf85824": {
+  "item": "1",
+  "file": "/home/claude/placebo/trials/established-question/runs/trial/t11.final.yaml"
+ }
+}

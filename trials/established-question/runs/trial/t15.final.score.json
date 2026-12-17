@@ -1,0 +1,43 @@
+{
+ "file": "runs/trial/t15.final.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 9,
+  "fails": 4,
+  "verdicts": [
+   "fail",
+   "pass",
+   "fail",
+   "pass",
+   "fail",
+   "pass",
+   "fail",
+   "pass",
+   "unknown"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   false,
+   "failing cases without a one-field pass: [2, 3, 4] of 4"
+  ]
+ },
+ "areas": [
+  "finance",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present",
+  "one whole"
+ ],
+ "reader_fail_count": 4,
+ "items": {
+  "1": true,
+  "2": false,
+  "3": false,
+  "4": false
+ },
+ "score": 1
+}

@@ -1,0 +1,42 @@
+{
+ "file": "runs/trial/t07.draft.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 9,
+  "fails": 4,
+  "verdicts": [
+   "pass",
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "unknown",
+   "pass",
+   "fail",
+   "unknown"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   true,
+   "all 4 failing cases paired"
+  ]
+ },
+ "areas": [
+  "music",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present"
+ ],
+ "reader_fail_count": 4,
+ "items": {
+  "1": true,
+  "2": false,
+  "3": false,
+  "4": true
+ },
+ "score": 2
+}

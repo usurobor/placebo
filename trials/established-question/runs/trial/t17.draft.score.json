@@ -1,0 +1,44 @@
+{
+ "file": "runs/trial/t17.draft.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 9,
+  "fails": 5,
+  "verdicts": [
+   "pass",
+   "fail",
+   "fail",
+   "unknown",
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "pass"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   true,
+   "all 5 failing cases paired"
+  ]
+ },
+ "areas": [
+  "billing",
+  "research",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present",
+  "two ways"
+ ],
+ "reader_fail_count": 5,
+ "items": {
+  "1": true,
+  "2": true,
+  "3": false,
+  "4": true
+ },
+ "score": 3
+}

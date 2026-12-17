@@ -1,0 +1,47 @@
+{
+ "file": "runs/trial/t03.draft.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 11,
+  "fails": 5,
+  "verdicts": [
+   "fail",
+   "fail",
+   "pass",
+   "pass",
+   "fail",
+   "pass",
+   "fail",
+   "pass",
+   "fail",
+   "unknown",
+   "unknown"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   false,
+   "failing cases without a one-field pass: [5] of 5"
+  ]
+ },
+ "areas": [
+  "correspondence",
+  "housing",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present",
+  "one whole",
+  "two ways"
+ ],
+ "reader_fail_count": 5,
+ "items": {
+  "1": true,
+  "2": true,
+  "3": true,
+  "4": false
+ },
+ "score": 3
+}

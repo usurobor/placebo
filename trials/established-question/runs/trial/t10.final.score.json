@@ -1,0 +1,46 @@
+{
+ "file": "runs/trial/t10.final.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 6,
+  "fails": 3,
+  "verdicts": [
+   "pass",
+   "fail",
+   "fail",
+   "pass",
+   "fail",
+   "unknown"
+  ],
+  "item1": [
+   "doubtful",
+   "[0].failures: failures"
+  ],
+  "item4": [
+   true,
+   "all 3 failing cases paired"
+  ]
+ },
+ "item1_reader": {
+  "rules": [
+   "whole_absent: whole is in neither a nor b",
+   "not_a: whole is not present as a",
+   "not_b: whole is not present as b"
+  ],
+  "pass": false
+ },
+ "areas": [
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present"
+ ],
+ "reader_fail_count": 3,
+ "items": {
+  "1": false,
+  "2": false,
+  "3": false,
+  "4": true
+ },
+ "score": 1
+}

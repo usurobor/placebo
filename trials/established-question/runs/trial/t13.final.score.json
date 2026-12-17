@@ -1,0 +1,40 @@
+{
+ "file": "runs/trial/t13.final.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 7,
+  "fails": 4,
+  "verdicts": [
+   "pass",
+   "fail",
+   "fail",
+   "fail",
+   "unknown",
+   "pass",
+   "fail"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   true,
+   "all 4 failing cases paired"
+  ]
+ },
+ "areas": [
+  "billing",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present"
+ ],
+ "reader_fail_count": 4,
+ "items": {
+  "1": true,
+  "2": false,
+  "3": false,
+  "4": true
+ },
+ "score": 2
+}
