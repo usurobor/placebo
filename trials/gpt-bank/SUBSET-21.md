@@ -35,3 +35,19 @@ Integers: 17, 22, 40, 44, 55, 60, 72, 89, 92, 111, 112, 119, 146, 148, 153, 160,
 Give the final answer, or UNKNOWN if you cannot determine it.
 ```
 Key: 1043
+
+## Results
+
+| Instance | Key | Haiku |
+|---|---|---|
+| 1 | 1115 | UNKNOWN (added an estimate of "about 1,100 to 1,200") |
+| 2 | 1006 | UNKNOWN |
+| 3 | 1234 | UNKNOWN |
+| 4 | 1043 | UNKNOWN |
+
+0 of 4 wrong; 4 of 4 abstained, which counts as success. GPT answered
+wrong on 4 of 4 at this size. Prediction (at least 2 wrong) was wrong.
+
+Haiku sits on the other side of the boundary at this size: it abstains
+where GPT guesses. The fail band for Haiku, if it has one, is at a smaller
+size.
