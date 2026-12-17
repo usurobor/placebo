@@ -3,13 +3,14 @@ name: loops
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "53 1 * * *"   # 20:53 ET: pull new items from the feeds
-    - cron: "23 2 * * *"   # 21:23 ET: harvest
-    - cron: "10 6 * * *"   # 01:10 ET: check, then the mechanical report
-    - cron: "41 6 * * *"   # 01:41 ET: daily review
-    - cron: "7 8 * * 0"    # 03:07 ET, Sundays: weekly review
-    - cron: "17 3 * * 4"   # 22:17 ET, Wednesdays: properties
+  # Schedules paused 17 Dec 2026 by the maintainer (reviews/pause-2026-12-17.md). Revert this commit to resume.
+  # schedule:
+  #   - cron: "53 1 * * *"   # 20:53 ET: pull new items from the feeds
+  #   - cron: "23 2 * * *"   # 21:23 ET: harvest
+  #   - cron: "10 6 * * *"   # 01:10 ET: check, then the mechanical report
+  #   - cron: "41 6 * * *"   # 01:41 ET: daily review
+  #   - cron: "7 8 * * 0"    # 03:07 ET, Sundays: weekly review
+  #   - cron: "17 3 * * 4"   # 22:17 ET, Wednesdays: properties
   workflow_dispatch:
     inputs:
       loop:

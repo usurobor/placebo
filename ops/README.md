@@ -1,5 +1,7 @@
 # Operations
 
+**Paused 17 December 2026 by the maintainer.** No loop runs on a schedule; the check on push still runs. See [the review at the pause](../reviews/pause-2026-12-17.md).
+
 The casebook maintains itself on a schedule. Each job follows one runbook in this folder. The runbook is the authority; whatever triggers the job only says "follow this file".
 
 | Loop | Kind | When (US Eastern) | What runs | Output |
