@@ -124,3 +124,8 @@
 {"id": "arXiv:2609.23270", "verdict": "take", "reason": "Pre-registered: 267-word specification frame against bare prompt, 50 tasks, five models, nine deterministic checkers; reports which results did not hold"}
 {"id": "arXiv:2608.23550", "verdict": "skip", "reason": "Census of CLAUDE.md security rules; no performance comparison"}
 {"id": "arXiv:2608.20195", "verdict": "skip", "reason": "Observational study of agent documentation use; no with and without arm"}
+{"id": "arXiv:2612.22756", "verdict": "skip", "reason": "Tool discovery and retrieval method; no arm with and without added context on a task scorer"}
+{"id": "arXiv:2612.21094", "verdict": "skip", "reason": "Framework for scientific knowledge graphs; no with and without comparison"}
+{"id": "arXiv:2612.20113", "verdict": "watch", "reason": "Five feedback conditions for agent-written clinical skills against no skill learning, scored by diagnosis accuracy; the skills are learned by the agent, so the added context varies with the run"}
+{"id": "arXiv:2612.23864", "verdict": "skip", "reason": "Language-model adaptation by training; not added context"}
+{"id": "arXiv:2612.11940", "verdict": "skip", "reason": "Blind baselines for video benchmarks; no added-context arm"}
