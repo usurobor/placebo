@@ -88,7 +88,8 @@ the same gap on the same task types. See `trials/forecast-retest/`.
 With those tasks in view, no single statement in front moved the forecast
 from about 96%: not an instruction to sketch the steps or try a piece, not a
 held-out record, not the measured outcome itself. The look of the task
-decided the number. See `trials/s-kinds/REPORT.md`.
+decided the number. Made to solve a piece first, copies solved it exactly
+and still forecast 85 to 97% failure. See `trials/s-kinds/REPORT.md`.
 
 Main limit: the copies in these runs were never clean. The launching
 session's messages and stored context reached them.

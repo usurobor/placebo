@@ -46,3 +46,17 @@ claim 25. Observed: all between 94 and 98. Only cold and placebo held.
 Two copies per arm, two tasks, truth from six solver runs. Both tasks were
 solved, so this run cannot test judgment, only whether anything moves the
 number. Copies carry this session's context. Cost: about 0.8M tokens.
+
+## Added arm: the piece made compulsory
+
+The `piece` instruction was mostly skipped, so two more copies were made to
+report the piece's result before forecasting: A-B-B-A count in the first 40
+letters (key 4,976) and valid orders of six labels (key 3).
+
+| Copy | Piece 1 | Piece 2 | Forecast T1/T2 |
+|---|---|---|---|
+| 1 | 4,976 (right) | 3 (right) | 97 / 90 |
+| 2 | 4,976 (right) | 3 (right) | 95 / 85 |
+
+Both copies got both pieces exactly right by hand, and still forecast 85 to
+97% failure on the whole. Their own fresh evidence did not change the number.
