@@ -80,6 +80,11 @@ across 24 letter and string tasks it reasoned through the short ones
 correctly and ran code, unprompted, on every long one. See
 `trials/run-it/REPORT.md`.
 
+On two hard-looking exact tasks (A-B-B-A subsequences in 192 letters,
+orders of 14 labels under 19 constraints), the solver forecast 95 to 98%
+failure with no tools and then got 5 of 6 runs right, by hand. GPT showed
+the same gap on the same task types. See `trials/forecast-retest/`.
+
 Main limit: the copies in these runs were never clean. The launching
 session's messages and stored context reached them.
 
