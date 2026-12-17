@@ -28,3 +28,4 @@
 {"ts": "2026-12-16T02:32:04+00:00", "item": "R005-popperian-skill", "step": "publish", "status": "ok", "run": "session", "detail": "case published in cases/R005-popperian-skill; urls.txt emptied"}
 {"ts": "2026-12-17T02:24:16+00:00", "item": "R006-profession-prompts", "step": "fetch", "status": "start", "run": "session", "detail": ""}
 {"ts": "2026-12-17T02:25:42+00:00", "item": "R006-profession-prompts", "step": "fetch", "status": "ok", "run": "session", "detail": "sha256 e48e7fba5be1bc9c74f0eb88c897bc0256dd6f76762bd5899f1de273eab868a5, arXiv 2610.00084v1, via sources-tmp"}
+{"ts": "2026-12-17T02:25:44+00:00", "item": "R006-profession-prompts", "step": "draft", "status": "start", "run": "session", "detail": ""}
