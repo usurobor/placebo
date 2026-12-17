@@ -46,7 +46,13 @@ A trial directory with a `trial.yaml` runs end to end: every task, every arm, ev
 - Console: `python3 trials/run.py trials/run-it` (needs the `claude` CLI signed in).
 - GitHub: Actions, trial, Run workflow; or `gh workflow run trial.yml -R usurobor/placebo -f trial=prime`; or push a change to [RUN](RUN), whose last line names the trial.
 
-Each run writes `trials/<name>/runs/<ET time>/` with `calls.jsonl` (every prompt and reply) and `RESULTS.md`, and the workflow commits it. Nothing runs on a schedule.
+Each run writes `trials/<name>/runs/<ET time>/` with `calls.jsonl` (every prompt and reply), a copy of `trial.yaml`, `RESULTS.md` and one chart per question, and the workflow commits it. Nothing runs on a schedule.
+
+### The report
+
+[report.py](report.py) writes `RESULTS.md` and the charts from the run's records. No model is involved, and `python3 trials/report.py <run folder>` rewrites them at any time. The report reads top down: the question, the answer, what was done, the results, the limits, then details. The order borrows from the CONSORT abstract for trials, Cochrane's plain-language summaries and GRADE's summary-of-findings table. The answer is worked out by rule from the comparisons that `trial.yaml` names under `main` before the run. Example: [prime](prime/runs/2026-12-17-1718/RESULTS.md).
+
+Interpretation that needs judgment goes in a hand-written `REPORT.md` beside the plan, and the generated report links to it.
 
 ## Trials compiled from a property
 

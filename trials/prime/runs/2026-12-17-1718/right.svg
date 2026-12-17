@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">
+<rect width="760" height="282" fill="#ffffff"/>
+<text x="270" y="16" fill="#666666">Mean answer with 95% interval</text>
+<line x1="270.0" y1="36" x2="270.0" y2="252" stroke="#e6e6e6"/>
+<text x="270.0" y="270" fill="#666666" text-anchor="middle">0</text>
+<line x1="356.0" y1="36" x2="356.0" y2="252" stroke="#e6e6e6"/>
+<text x="356.0" y="270" fill="#666666" text-anchor="middle">2</text>
+<line x1="442.0" y1="36" x2="442.0" y2="252" stroke="#e6e6e6"/>
+<text x="442.0" y="270" fill="#666666" text-anchor="middle">4</text>
+<line x1="528.0" y1="36" x2="528.0" y2="252" stroke="#e6e6e6"/>
+<text x="528.0" y="270" fill="#666666" text-anchor="middle">6</text>
+<line x1="614.0" y1="36" x2="614.0" y2="252" stroke="#e6e6e6"/>
+<text x="614.0" y="270" fill="#666666" text-anchor="middle">8</text>
+<line x1="700.0" y1="36" x2="700.0" y2="252" stroke="#e6e6e6"/>
+<text x="700.0" y="270" fill="#666666" text-anchor="middle">10</text>
+<line x1="682.8" y1="30" x2="682.8" y2="252" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="676.8" y="32" fill="#191919" text-anchor="end">truth, about 9.6</text>
+<text x="256" y="65.0" fill="#191919" text-anchor="end">Nothing added</text>
+<line x1="323.8" y1="61.0" x2="407.6" y2="61.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="362.4" cy="61.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="417.6" y="65.0" fill="#191919">2.1</text>
+<text x="256" y="99.0" fill="#191919" text-anchor="end">Four unrelated scientists</text>
+<line x1="343.1" y1="95.0" x2="399.0" y2="95.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="368.9" cy="95.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="409.0" y="99.0" fill="#191919">2.3</text>
+<text x="256" y="133.0" fill="#191919" text-anchor="end">Four other unrelated scientists</text>
+<line x1="330.2" y1="129.0" x2="386.1" y2="129.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="358.1" cy="129.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="396.1" y="133.0" fill="#191919">2.0</text>
+<text x="256" y="167.0" fill="#191919" text-anchor="end">Three logicians and Tversky</text>
+<line x1="401.1" y1="163.0" x2="515.1" y2="163.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="457.0" cy="163.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="525.1" y="167.0" fill="#191919">4.3</text>
+<text x="256" y="201.0" fill="#191919" text-anchor="end">Four logicians</text>
+<line x1="281.3" y1="197.0" x2="374.1" y2="197.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="319.8" cy="197.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="384.1" y="201.0" fill="#191919">1.2</text>
+<text x="256" y="235.0" fill="#191919" text-anchor="end">Four overconfidence researchers</text>
+<line x1="521.5" y1="231.0" x2="588.2" y2="231.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="556.0" cy="231.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="598.2" y="235.0" fill="#191919">6.7</text>
+</svg>
