@@ -1,0 +1,128 @@
+property: "{whole} is present as {a} and as {b}"
+parameters:
+  whole: the one thing
+  a: a candidate way it is present
+  b: another candidate way it is present
+cases:
+  # Kind: b absent. Pair: 2 vs 1 (the print line is removed).
+  - input:
+      whole: the greeting
+      a: a named constant in the source that holds it
+      b: the text printed to the screen
+      text: |
+        GREETING = "Hello, world!"
+        print(GREETING)
+    output:
+      verdict: pass
+      reason: Both a and b show the whole, so it is present as each.
+
+  - input:
+      whole: the greeting
+      a: a named constant in the source that holds it
+      b: the text printed to the screen
+      text: |
+        GREETING = "Hello, world!"
+    output:
+      verdict: fail
+      reason: Nothing in the whole text shows b, so the whole is not present as b.
+
+  # Kind: a absent. Pair: 3 vs 1 (the named constant is replaced by a literal).
+  - input:
+      whole: the greeting
+      a: a named constant in the source that holds it
+      b: the text printed to the screen
+      text: |
+        print("Hello, world!")
+    output:
+      verdict: fail
+      reason: Nothing in the whole text shows a, so the whole is not present as a.
+
+  # Kind: a and b are presences of different wholes. Pair: 4 vs 1 (the printed line changes).
+  - input:
+      whole: the greeting
+      a: a named constant in the source that holds it
+      b: the text printed to the screen
+      text: |
+        GREETING = "Hello, world!"
+        print("Goodbye, world!")
+    output:
+      verdict: fail
+      reason: b shows a different whole, so the whole is not present as b.
+
+  - input:
+      whole: the soup recipe
+      a: the ingredient list
+      b: the method steps
+      text: |
+        Ingredients: 2 leeks, 1 L stock.
+        Method: fry leeks, add stock, simmer 20 min.
+    output:
+      verdict: pass
+      reason: Both a and b show the whole, so it is present as each.
+
+  - input:
+      whole: the soup recipe
+      a: the ingredient list
+      b: the method steps
+      text: |
+        Method: fry leeks, add stock, simmer 20 min.
+    output:
+      verdict: fail
+      reason: Nothing in the whole text shows a, so the whole is not present as a.
+
+  - input:
+      whole: the soup recipe
+      a: the ingredient list
+      b: the method steps
+      text: |
+        Ingredients: 2 leeks, 1 L stock.
+    output:
+      verdict: fail
+      reason: Nothing in the whole text shows b, so the whole is not present as b.
+
+  - input:
+      whole: the soup recipe
+      a: the ingredient list
+      b: the method steps
+      text: |
+        Ingredients for pancakes: 2 eggs, 1 cup flour.
+        Method: fry leeks, add stock, simmer 20 min.
+    output:
+      verdict: fail
+      reason: a shows a different whole, so the whole is not present as a.
+
+  - input:
+      whole: the bridge
+      a: its load rating
+      b: its inspection record
+      text: |
+        The bridge carries the rail line.
+        Load rating: 18 t.
+        Inspection: passed, last in March.
+    output:
+      verdict: pass
+      reason: Both a and b show the whole, so it is present as each.
+
+  - input:
+      whole: the bridge
+      a: its load rating
+      b: its inspection record
+      text: |
+        The bridge carries the rail line.
+        Load rating: 18 t.
+    output:
+      verdict: fail
+      reason: Nothing in the whole text shows b, so the whole is not present as b.
+
+  # Unknown: the input is an excerpt, so absence does not settle the question.
+  - input:
+      whole: the bridge
+      a: its load rating
+      b: its inspection record
+      text: |
+        Excerpt 2 of 9.
+        The bridge carries the rail line.
+        Load rating: 18 t.
+    output:
+      verdict: unknown
+      reason: The input is an excerpt, so it does not settle whether b is present.

@@ -1,0 +1,142 @@
+property: "{whole} is present as {a} and as {b}"
+cases:
+  - id: greet-pass
+    input:
+      whole: the greeting
+      a: a function that returns it
+      b: a line written to stdout
+      artifact: |
+        def greeting(name):
+            return f"Hello, {name}!"
+
+        if __name__ == "__main__":
+            print(greeting("world"))
+    output:
+      verdict: pass
+      reason: The greeting is returned by greeting() and written to stdout by print.
+
+  - id: greet-function-prints-only
+    pair: greet-pass
+    input:
+      whole: the greeting
+      a: a function that returns it
+      b: a line written to stdout
+      artifact: |
+        def greeting(name):
+            print(f"Hello, {name}!")
+
+        if __name__ == "__main__":
+            greeting("world")
+    output:
+      verdict: fail
+      reason: greeting() prints the greeting but returns nothing, so no function returns it.
+
+  - id: greet-result-discarded
+    pair: greet-pass
+    input:
+      whole: the greeting
+      a: a function that returns it
+      b: a line written to stdout
+      artifact: |
+        def greeting(name):
+            return f"Hello, {name}!"
+
+        if __name__ == "__main__":
+            greeting("world")
+    output:
+      verdict: fail
+      reason: The greeting is returned, but its result is discarded, so no line reaches stdout.
+
+  - id: greet-same-way-twice
+    input:
+      whole: the greeting
+      a: a value built in code
+      b: the value returned by greeting()
+      artifact: |
+        def greeting(name):
+            return f"Hello, {name}!"
+    output:
+      verdict: fail
+      reason: Both ways name the same returned value, so the code shows one way, not another.
+
+  - id: greet-readme-claims-function
+    input:
+      whole: the greeting
+      a: a function that returns it
+      b: a line written to stdout
+      artifact: |
+        README: The program has a greeting() function that prints each greeting.
+
+        Code:
+        print("Hello")
+    output:
+      verdict: fail
+      reason: The README claims a greeting() function, but the code has no such function.
+
+  - id: greet-readme-only
+    input:
+      whole: the greeting
+      a: a function that returns it
+      b: a line written to stdout
+      artifact: |
+        README: This program greets the user when it starts. Source not included.
+    output:
+      verdict: unknown
+      reason: The text says the program greets the user but shows neither a function nor an output line.
+
+  - id: greet-absent
+    input:
+      whole: the greeting
+      a: a function that returns it
+      b: a line written to stdout
+      artifact: |
+        def add(x, y):
+            return x + y
+    output:
+      verdict: fail
+      reason: The artifact contains no greeting, so the whole is absent.
+
+  - id: acme-pass
+    input:
+      whole: Acme Ltd
+      a: a legal entity registered in Delaware
+      b: a brand sold to shoppers
+      artifact: |
+        Acme Ltd was incorporated in Delaware in 2019. Its kettles sell under the Acme name in 40 shops.
+    output:
+      verdict: pass
+      reason: The text gives the Delaware incorporation and the Acme name on kettles sold in shops.
+
+  - id: acme-never-sold
+    pair: acme-pass
+    input:
+      whole: Acme Ltd
+      a: a legal entity registered in Delaware
+      b: a brand sold to shoppers
+      artifact: |
+        Acme Ltd was incorporated in Delaware in 2019. Its kettles are never sold.
+    output:
+      verdict: fail
+      reason: The kettles are never sold, so the name is not present as a brand sold to shoppers.
+
+  - id: song-no-score
+    input:
+      whole: the song
+      a: a melody
+      b: a printed score
+      artifact: |
+        The song exists only as a recording; no score was ever written.
+    output:
+      verdict: fail
+      reason: The text states that no score exists, so the song is not present as a printed score.
+
+  - id: bridge-unknown
+    input:
+      whole: the bridge
+      a: its steel span
+      b: its toll booth
+      artifact: |
+        The bridge opened in 1931 and carries four lanes of traffic.
+    output:
+      verdict: unknown
+      reason: The text says nothing about a steel span or a toll booth, so neither way is settled.

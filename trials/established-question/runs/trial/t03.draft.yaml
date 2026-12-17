@@ -1,0 +1,135 @@
+property: "{whole} is present as {a} and as {b}"
+
+parameters:
+  whole: the one thing
+  a: a candidate way it is present
+  b: another candidate way it is present
+
+cases:
+  - input:
+      whole: the no-smoking rule
+      a: the rule written in the lease
+      b: the rule posted as a notice
+      artifact: |
+        Lease, section 4 (Use of premises)
+        4.1 Tenants keep common areas clean.
+        4.2 Rent is due on the first of each month.
+    output:
+      verdict: fail
+      reason: Neither the lease nor any notice states the rule, so the whole is absent.
+
+  - input:
+      whole: the no-smoking rule
+      a: the rule written in the lease
+      b: the rule posted as a notice
+      artifact: |
+        Lease, section 4 (Use of premises)
+        4.1 Tenants keep common areas clean.
+        4.2 Rent is due on the first of each month.
+
+        Notice posted in the lobby: "No smoking in the building."
+    output:
+      verdict: fail
+      reason: The notice states the rule but the lease does not, so the rule is present only as a notice.
+
+  - input:
+      whole: the no-smoking rule
+      a: the rule written in the lease
+      b: the rule posted as a notice
+      artifact: |
+        Lease, section 4 (Use of premises)
+        4.1 Tenants keep common areas clean.
+        4.2 Rent is due on the first of each month.
+        4.3 Smoking is not permitted in the building.
+
+        Notice posted in the lobby: "No smoking in the building."
+    output:
+      verdict: pass
+      reason: The lease and the notice both state the rule, so it is present as both.
+
+  - input:
+      whole: the greeting
+      a: the greeting text in the source
+      b: the greeting text printed on stdout
+      artifact: |
+        print("Hello, world!")
+    output:
+      verdict: pass
+      reason: The text Hello, world! is in the source and is printed when the program runs.
+
+  - input:
+      whole: the greeting
+      a: the greeting text in the source
+      b: the greeting text printed on stdout
+      artifact: |
+        def greet():
+            print("Hello, world!")
+    output:
+      verdict: fail
+      reason: The text is in the source, but greet() is never called, so nothing is printed.
+
+  - input:
+      whole: the greeting
+      a: the greeting text in the source
+      b: the greeting text printed on stdout
+      artifact: |
+        def greet():
+            print("Hello, world!")
+
+        greet()
+    output:
+      verdict: pass
+      reason: The text is in the source and greet() is called, so it is also printed.
+
+  - input:
+      whole: the greeting
+      a: the greeting text in the source
+      b: the greeting text printed on stdout
+      artifact: |
+        MSG = "Hello, world!"
+        print("Goodbye, world!")
+    output:
+      verdict: fail
+      reason: The source holds one greeting and stdout shows a different one, so they are not the same whole.
+
+  - input:
+      whole: the greeting
+      a: the greeting text in the source
+      b: the greeting text printed on stdout
+      artifact: |
+        MSG = "Hello, world!"
+        print(MSG)
+    output:
+      verdict: pass
+      reason: The same greeting is held in MSG and printed, so it is present as both.
+
+  - input:
+      whole: the greeting
+      a: the string literal in the source
+      b: the string literal passed to print
+      artifact: |
+        print("Hello, world!")
+    output:
+      verdict: fail
+      reason: b names the same literal as a, so the greeting is shown in one way only.
+
+  - input:
+      whole: the greeting
+      a: the greeting text in the source
+      b: the greeting text printed on stdout
+      artifact: |
+        This program greets its user.
+    output:
+      verdict: unknown
+      reason: The input describes a greeting program but shows no source or output, so it does not settle either way.
+
+  - input:
+      whole: the apology
+      a: the word sorry
+      b: an offer to repair the damage
+      artifact: |
+        Dear Sam, I am writing about Tuesday's meeting.
+        The full text is in the attached memo.
+    output:
+      verdict: unknown
+      reason: The letter points to an attachment that is not given, so it does not settle whether an apology is present.

@@ -1,0 +1,90 @@
+property: "{whole} is present as {a} and as {b}"
+parameters:
+  whole: the one thing
+  a: a candidate way it is present
+  b: another candidate way it is present
+cases:
+  - input:
+      whole: "the greeting 'Hello, Ada'"
+      a: string literal in the source
+      b: text printed when run
+      file: greet.py
+      source: |
+        print("Hello, Ada")
+    output:
+      verdict: pass
+      reason: The full greeting is a string literal in the source, and running the program prints it.
+
+  - input:
+      whole: "the greeting 'Hello, Ada'"
+      a: string literal in the source
+      b: text printed when run
+      file: greet.py
+      source: |
+        print("Goodbye, Ada")
+    output:
+      verdict: fail
+      reason: The program prints a farewell and contains no greeting, so the whole is absent from both the source and the output.
+    tests: whole
+
+  - input:
+      whole: "the greeting 'Hello, Ada'"
+      a: string literal in the source
+      b: text printed when run
+      file: greet.py
+      source: |
+        name = "Ada"
+        print("Hello, " + name)
+    output:
+      verdict: fail
+      reason: The greeting is printed, but no string literal in the source holds the whole greeting; it is assembled from the fragment "Hello, " and a name.
+    tests: a
+
+  - input:
+      whole: "the greeting 'Hello, Ada'"
+      a: string literal in the source
+      b: text printed when run
+      file: greet.py
+      source: |
+        GREETING = "Hello, Ada"
+    output:
+      verdict: fail
+      reason: The greeting is a string literal in the source, but the program never prints or otherwise outputs it.
+    tests: b
+
+  - input:
+      whole: "the greeting 'Hello, Ada'"
+      a: string literal in the source
+      b: text printed when run
+      file: greet.py
+      source: |
+        GREETING = "Hello, Ada"
+        print(GREETING)
+    output:
+      verdict: pass
+      reason: The greeting is a string literal bound to a name, and the program prints that name's value.
+
+  - input:
+      whole: "the greeting 'Hello, Ada'"
+      a: string literal in the source
+      b: string literal in the source
+      file: greet.py
+      source: |
+        print("Hello, Ada")
+    output:
+      verdict: fail
+      reason: a and b name the same way, so the input shows that way twice and does not show two ways.
+    tests: distinct
+
+  - input:
+      whole: "the greeting 'Hello, Ada'"
+      a: string literal in the source
+      b: text printed when run
+      file: greet.py
+      source: |
+        import random
+        print(random.choice(["Hello, Ada", "Hi, Ada"]))
+    output:
+      verdict: unknown
+      reason: The greeting literal is in the source, but which text prints depends on a random choice that the input does not settle.
+    tests: b
