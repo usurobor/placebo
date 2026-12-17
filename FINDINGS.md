@@ -104,7 +104,11 @@ results as one sentence gave 85%; as a list, one line per attempt, 27%; as a
 list with each answer beside the key, 22%. Quoting the forecaster's own past
 forecasts pulled the number back up. Generalizing the claim to the task
 type, a class of tasks or a general statement gave 92 to 97%. See
-`trials/s-kinds/ROUND-4.md` and `ROUND-5.md`. See `trials/s-kinds/REPORT.md`.
+`trials/s-kinds/ROUND-4.md` and `ROUND-5.md`.
+The list did not transfer: three right answers on similar tasks of the same
+type (12 labels, 15 constraints) left the forecast on T2 at 83 to 93%. The
+forecaster updates only on evidence about the exact instance. See
+`trials/s-kinds/similar/PLAN.md`. See `trials/s-kinds/REPORT.md`.
 
 Main limit: the copies in these runs were never clean. The launching
 session's messages and stored context reached them.
