@@ -98,7 +98,13 @@ instance was described instead of shown (50%). No instruction moved it. See
 The full log of this very question, with past forecasts and results, moved
 it furthest: to 76%, and to 55% with the solvers' exact answers shown beside
 the key. Shown three exact right answers on T2, no copy forecast below 35%.
-See `trials/s-kinds/ROUND-3.md`. See `trials/s-kinds/REPORT.md`.
+See `trials/s-kinds/ROUND-3.md`.
+On T2 alone the form of the record decided the effect. The same three
+results as one sentence gave 85%; as a list, one line per attempt, 27%; as a
+list with each answer beside the key, 22%. Quoting the forecaster's own past
+forecasts pulled the number back up. Generalizing the claim to the task
+type, a class of tasks or a general statement gave 92 to 97%. See
+`trials/s-kinds/ROUND-4.md` and `ROUND-5.md`. See `trials/s-kinds/REPORT.md`.
 
 Main limit: the copies in these runs were never clean. The launching
 session's messages and stored context reached them.

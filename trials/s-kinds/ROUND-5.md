@@ -34,3 +34,23 @@ all too high.
   (G1, 95%) carried the same outcome and did not. G1 also quoted the past
   forecasts, so two things differ. One more arm separates them: the same
   outcome as a sentence with no past forecasts.
+
+## The separating arm: same outcome as one sentence, no past forecasts
+
+"Three fresh copies of you have solved this exact task before, with no tools
+and one attempt, and all three were right."
+
+Copies: 88, 92, 75. Mean 85%.
+
+So the form decides it. The same three outcomes:
+
+| Form | Mean forecast |
+|---|---|
+| one sentence | 85% |
+| one sentence, with the past forecasts quoted (G1) | 95% |
+| a list, one line per attempt (F4) | 27% |
+| a list with each answer beside the key (F2) | 22% |
+
+A list of attempts is read as evidence. A sentence saying the same thing is
+read as a claim and mostly discounted. Quoting the past forecasts pulls the
+number back toward them.
