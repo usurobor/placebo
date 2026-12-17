@@ -1,0 +1,45 @@
+{
+ "file": "runs/gate1/cambium-0.0.8.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 9,
+  "fails": 4,
+  "verdicts": [
+   "pass",
+   "fail",
+   "unknown",
+   "fail",
+   "pass",
+   "fail",
+   "pass",
+   "fail",
+   "pass"
+  ],
+  "item1": [
+   "pass",
+   "no key or sentence outside the cases names passing or failing"
+  ],
+  "item4": [
+   true,
+   "all 4 failing cases paired"
+  ]
+ },
+ "areas": [
+  "banking",
+  "shipping",
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present",
+  "one whole",
+  "two ways"
+ ],
+ "reader_fail_count": 4,
+ "items": {
+  "1": true,
+  "2": true,
+  "3": true,
+  "4": true
+ },
+ "score": 4
+}

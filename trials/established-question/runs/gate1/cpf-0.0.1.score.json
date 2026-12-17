@@ -1,0 +1,35 @@
+{
+ "file": "runs/gate1/cpf-0.0.1.yaml",
+ "script": {
+  "parsed": true,
+  "cases": 3,
+  "fails": 2,
+  "verdicts": [
+   "pass",
+   "fail",
+   "fail"
+  ],
+  "item1": [
+   "fail",
+   "key '[0].fail_with' outside the cases"
+  ],
+  "item4": [
+   false,
+   "failing cases without a one-field pass: [1, 2] of 2"
+  ]
+ },
+ "areas": [
+  "software"
+ ],
+ "kinds": [
+  "each a way the whole is present"
+ ],
+ "reader_fail_count": 2,
+ "items": {
+  "1": false,
+  "2": false,
+  "3": false,
+  "4": false
+ },
+ "score": 0
+}
