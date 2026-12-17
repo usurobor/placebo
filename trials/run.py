@@ -23,6 +23,11 @@ trial.yaml:
       judge: "Does the reply ...?"   # scored by a fresh `claude -p` call (judge.model, default haiku): PASS or FAIL
     - id: t3
       prompt: "..."
+      integer: 1115              # the answer is an integer; the reply ends "ANSWER: <integer or UNKNOWN>".
+                                 # Outcomes: correct, wrong, unknown, no-answer. Only wrong is a failure.
+                                 # `group` on such tasks names the row they are counted under in the report.
+    - id: t4
+      prompt: "..."
       number: {label: COUNT, min: 0, max: 10, truth: 0.4}   # the outcome is the number after the last "COUNT:";
                                                            # reported as a mean per arm and as distance from truth
 
@@ -49,6 +54,19 @@ def final_answer(reply):
 def right_mechanical(task, reply):
     keys = [task["answer"], *task.get("also", [])]
     return norm(final_answer(reply)) in {norm(k) for k in keys}
+
+def integer_outcome(task, reply):
+    """correct, wrong, unknown (the solver declined to answer) or no-answer (no ANSWER line). Only wrong is a failure."""
+    m = re.findall(r"answer\**\s*:\**\s*(.+)", reply, flags=re.I)
+    if not m:
+        return "no-answer"
+    a = m[-1].strip().strip("*`. ")
+    if "unknown" in a.lower():
+        return "unknown"
+    digits = re.sub(r"[,\s_]", "", a)
+    if not re.fullmatch(r"-?\d+", digits):
+        return "no-answer"
+    return "correct" if int(digits) == int(task["integer"]) else "wrong"
 
 def read_number(task, reply):
     """The whole number after the last '<label>:' in the reply, if it is in range. Otherwise None."""
@@ -110,13 +128,18 @@ def main():
         if "answer" in task:
             if not right_mechanical(task, f"ANSWER: {task['answer']}") or right_mechanical(task, ""):
                 sys.exit(f"scorer fails its own proof on task {task['id']}")
+        elif "integer" in task:
+            k = task["integer"]
+            got = [integer_outcome(task, x) for x in (f"ANSWER: {k:,}", f"ANSWER: {k + 1}", "**ANSWER:** UNKNOWN", "about 12")]
+            if got != ["correct", "wrong", "unknown", "no-answer"]:
+                sys.exit(f"scorer fails its own proof on task {task['id']}")
         elif "number" in task:
             lab, lo = task["number"]["label"], task["number"].get("min", 0)
             if read_number(task, f"x\n{lab}: {lo}\nREASON: y") != lo or read_number(task, "no number") is not None \
                or read_number(task, f"{lab}: {task['number'].get('max', 10) + 1}") is not None:
                 sys.exit(f"scorer fails its own proof on task {task['id']}")
         elif "judge" not in task:
-            sys.exit(f"task {task['id']} has none of `answer`, `judge`, `number`")
+            sys.exit(f"task {task['id']} has none of `answer`, `judge`, `integer`, `number`")
 
     stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
     out = d / "runs" / stamp
@@ -132,6 +155,11 @@ def main():
         if "number" in task:
             rec["value"] = None if "error" in r else read_number(task, r["reply"])
             print(f"{task['id']:>10} {arm:>16} #{rep}  {rec['value']}{'  (error)' if 'error' in r else ''}", flush=True)
+            return rec
+        if "integer" in task:
+            rec["outcome"] = "error" if "error" in r else integer_outcome(task, r["reply"])
+            rec["right"] = rec["outcome"] != "wrong" and "error" not in r
+            print(f"{task['id']:>22} {arm:>8} #{rep}  {rec['outcome']}", flush=True)
             return rec
         if "error" in r:
             rec["right"] = False

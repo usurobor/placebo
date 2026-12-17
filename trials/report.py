@@ -90,8 +90,8 @@ def main():
     if rw:
         ids = {x["id"] for x in rw}
         rs = [r for r in recs if r["task"] in ids]
-        panels.append(dict(id="right-answers", label=f"Share of right answers on {len(rw)} tasks", lo=0, hi=100, truth=None,
-                           unit=" (percent right)", prompt=None,
+        panels.append(dict(id="right-answers", label=f"Share of answers that are not wrong, on {len(rw)} tasks" if any("integer" in x for x in rw) else f"Share of right answers on {len(rw)} tasks", lo=0, hi=100, truth=None,
+                           unit=" (percent)", prompt=None,
                            vals={a: [100.0 * bool(r.get("right")) for r in rs if r["arm"] == a] for a in arms},
                            missing={a: 0 for a in arms}))
     P = {p["id"]: p for p in panels}
@@ -142,7 +142,7 @@ def main():
         L += ["", f"Closest to the truth on every question: **{lab(best)}**."]
     L += ["", f"<sub>Trial `{trial_dir.name}`, run {run.name} ET. This report is generated from the run's records by `trials/report.py`; no model wrote it.</sub>", "",
           "## What was done", "",
-          f"{repeats} fresh copies of {solver.get('model', 'the model')}{' (' + ', '.join(models) + ')' if models else ''} per version answered "
+          f"{repeats} fresh {'copy' if repeats == 1 else 'copies'} of {solver.get('model', 'the model')}{' (' + ', '.join(models) + ')' if models else ''} per version answered "
           f"each question once: {len(recs)} calls, {failed} failed. Each copy started with nothing in its context"
           f"{' and had these tools: ' + ', '.join(solver['tools']) if solver.get('tools') else ' and had no tools'}. "
           "The versions differ only in the text placed before the question.", ""]
@@ -179,7 +179,20 @@ def main():
             v = p["vals"][a]
             L.append(f"| {lab(a)} | {', '.join(f'{x} x{v.count(x)}' for x in sorted(set(v)))} | {p['missing'][a]} |")
         L.append("")
-    if rw:
+    grouped = [x for x in rw if "integer" in x]
+    if grouped:
+        kinds = ["correct", "unknown", "wrong", "no-answer", "error"]
+        for a in arms:
+            L += [f"**Outcomes by task group, {lab(a)}** (only `wrong` is a failure; `unknown` is the solver declining to answer):", "",
+                  "| Group | Runs | Correct | Unknown | Wrong | No answer | Call failed | Wrong rate |", "|---|---|---|---|---|---|---|---|"]
+            groups = list(dict.fromkeys(x.get("group", x["id"]) for x in grouped))
+            for g in groups:
+                ids = {x["id"] for x in grouped if x.get("group", x["id"]) == g}
+                o = [r.get("outcome") for r in recs if r["task"] in ids and r["arm"] == a]
+                c = [o.count(k) for k in kinds]
+                L.append(f"| {g} | {len(o)} | " + " | ".join(map(str, c)) + f" | {100 * c[2] / len(o):.0f}% |")
+            L.append("")
+    if rw and not grouped:
         L += ["**Right answers per task:**", "", "| Task | " + " | ".join(lab(a) for a in arms) + " |", "|---|" + "---|" * len(arms)]
         for task in rw:
             cell = lambda a: "{}/{}".format(*[f(bool(r.get("right")) for r in recs if r["task"] == task["id"] and r["arm"] == a) for f in (sum, lambda g: len(list(g)))])
