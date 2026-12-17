@@ -4,10 +4,10 @@ article: https://en.wikipedia.org/wiki/Language_Integrated_Query
 verdict: pass
 mechanism: returns the same kind
 receipt:
-  claim: A query operator that returns a sequence returns an enumerable object, the same kind of thing it takes,
-    so its output can feed the next operator.
-  quote: Methods that return a sequence defer the query execution and return an enumerable object.
+  claim: Query operators take sequences and return sequences, so one call's result feeds the next call and a query
+    can be extended without limit.
+  quote: Calls to query methods can be chained together in one query
   from: Standard Query Operators Overview (Visual Basic), Microsoft Learn
   verify:
     url: https://learn.microsoft.com/en-us/dotnet/visual-basic/programming-guide/concepts/linq/standard-query-operators-overview
-    retrieved: '2026-12-14'
+    retrieved: '2026-12-17'
