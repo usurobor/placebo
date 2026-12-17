@@ -1,0 +1,140 @@
+property: present-as
+statement: "{whole} is present as {a} and as {b}"
+parameters:
+  whole: the one thing
+  a: a candidate way it is present
+  b: another candidate way it is present
+input: whole, a, b, subject
+output: verdict (pass, fail, unknown), reason (one sentence)
+cases:
+  - id: greet-pass
+    input:
+      whole: the greeting
+      a: the greet function
+      b: the printed line
+      subject: |
+        def greet(name):
+            return "Hello, " + name
+
+        print(greet("Ada"))
+
+        # run output:
+        Hello, Ada
+    output:
+      verdict: pass
+      reason: The greet function builds the greeting and the run prints "Hello, Ada".
+
+  - id: greet-fail-not-printed
+    input:
+      whole: the greeting
+      a: the greet function
+      b: the printed line
+      subject: |
+        def greet(name):
+            return "Hello, " + name
+    output:
+      verdict: fail
+      reason: The greeting exists only as a function, and nothing in the subject prints it.
+
+  - id: greet-fail-other-text
+    input:
+      whole: the greeting
+      a: the greet function
+      b: the printed line
+      subject: |
+        def greet(name):
+            return "Bye, " + name
+
+        print(greet("Ada"))
+
+        # run output:
+        Bye, Ada
+    output:
+      verdict: fail
+      reason: The printed line is a farewell, so the greeting is not present as that line.
+
+  - id: greet-unknown
+    input:
+      whole: the greeting
+      a: the greet function
+      b: the printed line
+      subject: |
+        This program prints a greeting to the user.
+    output:
+      verdict: unknown
+      reason: The subject says the program prints a greeting but shows no code or output, so neither way can be checked.
+
+  - id: soup-pass
+    input:
+      whole: the soup
+      a: the ingredient list
+      b: the cooking steps
+      subject: |
+        Tomato soup
+        Ingredients: 4 tomatoes, 1 onion, 500 ml stock.
+        Steps: fry the onion, add the tomatoes and stock, simmer 20 minutes, blend.
+    output:
+      verdict: pass
+      reason: The soup appears as a list of ingredients and as a sequence of cooking steps.
+
+  - id: soup-fail-no-list
+    input:
+      whole: the soup
+      a: the ingredient list
+      b: the cooking steps
+      subject: |
+        Tomato soup
+        Steps: fry the onion, add the tomatoes and stock, simmer 20 minutes, blend.
+    output:
+      verdict: fail
+      reason: The steps show the soup being made, but no ingredient list is present.
+
+  - id: soup-fail-no-steps
+    input:
+      whole: the soup
+      a: the ingredient list
+      b: the cooking steps
+      subject: |
+        Tomato soup
+        Ingredients: 4 tomatoes, 1 onion, 500 ml stock.
+    output:
+      verdict: fail
+      reason: The soup appears only as an ingredient list, and no cooking steps are given.
+
+  - id: soup-fail-other-dish
+    input:
+      whole: the soup
+      a: the ingredient list
+      b: the cooking steps
+      subject: |
+        Tomato soup
+        Ingredients: 4 tomatoes, 1 onion, 500 ml stock.
+
+        Salad
+        Steps: toss the leaves with oil and serve.
+    output:
+      verdict: fail
+      reason: The steps belong to a salad, so the soup is present as an ingredient list only.
+
+  - id: soup-fail-same-way
+    input:
+      whole: the soup
+      a: the ingredient list
+      b: the list of what goes in the pot
+      subject: |
+        Tomato soup
+        Ingredients: 4 tomatoes, 1 onion, 500 ml stock.
+    output:
+      verdict: fail
+      reason: The second candidate names the same ingredient list as the first, so the soup is present in one way only.
+
+  - id: soup-unknown
+    input:
+      whole: the soup
+      a: the ingredient list
+      b: the cooking steps
+      subject: |
+        Tomato soup. See the family book for how we make it.
+    output:
+      verdict: unknown
+      reason: The subject names the soup and points elsewhere, so the input does not show either way.

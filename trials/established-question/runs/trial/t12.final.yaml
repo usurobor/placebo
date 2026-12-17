@@ -1,0 +1,162 @@
+# Property: "{whole} is present as {a} and as {b}"
+cases:
+  - input:
+      whole: the greeting
+      a: the printed line
+      b: the string literal in the source
+      text: |
+        total = 2 + 2
+        print(total)
+    output:
+      verdict: fail
+      reason: No greeting appears in the text, so the greeting is present as neither a nor b.
+
+  - input:
+      whole: the greeting
+      a: the printed line
+      b: the string literal in the source
+      text: |
+        total = 2 + 2
+        print(total)
+        print("Hello")
+    output:
+      verdict: pass
+      reason: The greeting "Hello" is printed and also written as a string literal in the source.
+
+  - input:
+      whole: the greeting
+      a: the printed line
+      b: the string literal in the source
+      text: |
+        GREETING = "Hello"
+    output:
+      verdict: fail
+      reason: The greeting is defined but never printed, so it is not present as a.
+
+  - input:
+      whole: the greeting
+      a: the printed line
+      b: the string literal in the source
+      text: |
+        GREETING = "Hello"
+        print(GREETING)
+    output:
+      verdict: pass
+      reason: The greeting is printed, and its string literal is defined in the source.
+
+  - input:
+      whole: the greeting
+      a: the printed line
+      b: a test asserting the greeting
+      text: |
+        def greet():
+            return "Hello"
+        print(greet())
+    output:
+      verdict: fail
+      reason: The greeting is printed, but no test asserts it, so it is not present as b.
+
+  - input:
+      whole: the greeting
+      a: the printed line
+      b: a test asserting the greeting
+      text: |
+        def greet():
+            return "Hello"
+        print(greet())
+        assert greet() == "Hello"
+    output:
+      verdict: pass
+      reason: The greeting is printed, and an assertion checks that greet returns it.
+
+  - input:
+      whole: the greeting
+      a: the printed line
+      b: the string literal in the source
+      text: |
+        open("out.txt", "w").write("Hello")
+    output:
+      verdict: fail
+      reason: The greeting is written to a file, not printed, so it is not present as a.
+
+  - input:
+      whole: the greeting
+      a: the printed line
+      b: the string literal in the source
+      text: |
+        print("Hello")
+    output:
+      verdict: pass
+      reason: The greeting is printed, and its string literal is in the source.
+
+  - input:
+      whole: the greeting
+      a: the string literal in the source
+      b: the string literal in the source
+      text: |
+        print("Hello")
+    output:
+      verdict: fail
+      reason: The second way repeats the first, so the greeting is not present as another way.
+
+  - input:
+      whole: the greeting
+      a: the string literal in the source
+      b: the printed line
+      text: |
+        print("Hello")
+    output:
+      verdict: pass
+      reason: The string literal and the printed line are two different ways the greeting is present.
+
+  - input:
+      whole: the greeting
+      a: the printed line
+      b: the string literal in the source
+      text: |
+        The program greets the user by printing a hello when it starts.
+    output:
+      verdict: unknown
+      reason: The text says the greeting is printed, but it shows no source, so the string literal cannot be judged.
+
+  - input:
+      whole: the apology
+      a: the word "sorry"
+      b: an admission that the total was wrong
+      text: |
+        Sorry, I got the total wrong: it is 40, not 30.
+    output:
+      verdict: pass
+      reason: The word "sorry" appears, and the message admits the total was wrong.
+
+  - input:
+      whole: the apology
+      a: the word "sorry"
+      b: an admission that the total was wrong
+      text: |
+        I got the total wrong: it is 40, not 30.
+    output:
+      verdict: fail
+      reason: The admission is present but the word "sorry" is absent, so the apology is not present as a.
+
+  - input:
+      whole: the salt
+      a: listed in the ingredients
+      b: added in the method
+      text: |
+        Ingredients: flour, salt, water.
+        Method: mix the flour and water, then knead.
+    output:
+      verdict: fail
+      reason: Salt is listed in the ingredients but the method never adds it, so it is not present as b.
+
+  - input:
+      whole: the salt
+      a: listed in the ingredients
+      b: added in the method
+      text: |
+        Ingredients: flour, salt, water.
+        Method: mix the flour and water, then season with salt.
+    output:
+      verdict: pass
+      reason: Salt is listed in the ingredients and the method adds it.
