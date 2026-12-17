@@ -30,5 +30,7 @@ Both predictions held (80% and 60%).
 - It moved most on T2, where the log showed 3 of 3 right: forecasts of 35 to
   85%, against a truth of 0. Shown three exact answers matching the key, no
   copy went below 35%.
-- The forecaster still holds about two thirds of its prior against evidence
-  on the exact question, in the most favourable form we have tried.
+- Correction (Peter, 17 Dec): with 3 solver runs per task, a 0 of 3 result
+  fits a real failure rate up to about 60%. The log forecasts on T2 (35 to
+  85%) are not shown to be wrong. The cold forecast (about 96%) is: three
+  passes at that rate would happen about 6 times in 100,000.
