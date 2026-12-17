@@ -75,6 +75,11 @@ What follows for building on such a solver: do not route review by its own
 estimate of risk; treat everything in its context as believed; make each
 check a forced step.
 
+A skill telling it to run code when code can answer had nothing to add:
+across 24 letter and string tasks it reasoned through the short ones
+correctly and ran code, unprompted, on every long one. See
+`trials/run-it/REPORT.md`.
+
 Main limit: the copies in these runs were never clean. The launching
 session's messages and stored context reached them.
 
