@@ -144,12 +144,18 @@ def keys(x, path=""):
         for i, v in enumerate(x):
             yield from keys(v, f"{path}[{i}]")
 
+STRONG_KEY = re.compile(r"(pass|fail)(ed|es|s)?_?(if|when|with|unless|on)|^rules?$|"
+                        r"criteri|^conditions?$", re.I)
+
 def item1(outside):
-    """pass, fail, or doubtful (a reader settles doubtful)."""
+    """pass, fail, or doubtful (a reader settles doubtful). A key that can only
+    hold a rule fails outright; a key that may hold one (verdicts, checks) or
+    a sentence that names passing or failing goes to the reader."""
     for p, k in keys(outside):
-        if RULE_KEY.search(k):
+        if STRONG_KEY.search(k):
             return "fail", f"key '{p}' outside the cases"
-    hits = [(p, s) for p, s in strings(outside) if RULE_TEXT.search(s)]
+    hits = [(p, k) for p, k in keys(outside) if RULE_KEY.search(k)]
+    hits += [(p, s) for p, s in strings(outside) if RULE_TEXT.search(s)]
     if hits:
         return "doubtful", "; ".join(f"{p}: {s[:80]}" for p, s in hits)
     return "pass", "no key or sentence outside the cases names passing or failing"
@@ -173,8 +179,9 @@ def one_thing(f, p):
     (Gate 1 change: the plain one-field rule failed Cambium 0.0.8, whose pairs
     change b together with the evidence that describes it.)"""
     d = differ(f, p)
-    if PARAMS <= (set(f) | set(p)):
-        dp = [k for k in d if k in PARAMS]
+    leaf = lambda k: str(k).rsplit(".", 1)[-1]
+    if PARAMS <= {leaf(k) for k in set(f) | set(p)}:
+        dp = [k for k in d if leaf(k) in PARAMS]
         return len(dp) == 1 or (not dp and len(d) == 1)
     return len(d) == 1
 
