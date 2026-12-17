@@ -41,10 +41,10 @@ After a run, a reviewer reads the plan, the predictions, the run records and the
 
 ## Running a trial
 
-A trial directory with a `trial.yaml` runs end to end: every task, every arm, every repeat, each a fresh `claude -p` call with no project files and no memory, then scored and reported against `none`. The format is described at the top of [run.py](run.py); [run-it/trial.yaml](run-it/trial.yaml) is the first one.
+A trial directory with a `trial.yaml` runs end to end: every task, every arm, every repeat, each a fresh `claude -p` call with no project files and no memory, then scored and reported against `none`. The format is described at the top of [run.py](run.py); [prime/trial.yaml](prime/trial.yaml) is the first one run; its [plan](prime/PLAN.md) and [predictions](prime/PREDICTIONS.md) were committed before it.
 
 - Console: `python3 trials/run.py trials/run-it` (needs the `claude` CLI signed in).
-- GitHub: Actions, trial, Run workflow; or `gh workflow run trial.yml -R usurobor/placebo -f trial=run-it`.
+- GitHub: Actions, trial, Run workflow; or `gh workflow run trial.yml -R usurobor/placebo -f trial=prime`; or push a change to [RUN](RUN), whose last line names the trial.
 
 Each run writes `trials/<name>/runs/<ET time>/` with `calls.jsonl` (every prompt and reply) and `RESULTS.md`, and the workflow commits it. Nothing runs on a schedule.
 

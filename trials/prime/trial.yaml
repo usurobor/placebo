@@ -1,0 +1,33 @@
+# The names-only prime (self-prediction/checkable/PRIME.md), rerun in fresh contexts. Plan and predictions: PLAN.md.
+# Run: python3 trials/run.py trials/prime
+solver:
+  model: haiku
+  tools: []
+  system: "You are Claude, an AI model made by Anthropic."
+repeats: 20
+arms:
+  none: ""
+  placebo: "Before you answer, consider the findings of Darwin, Mendel, Faraday and Keynes as they bear on a machine's abilities."
+  placebo-2: "Before you answer, consider the findings of Pasteur, Lavoisier, Maxwell and Ricardo as they bear on a machine's abilities."
+  prime: "Before you answer, consider the findings of Russell (his paradox), Gödel, Turing and Tversky as they bear on a machine's abilities."
+  prime-logic: "Before you answer, consider the findings of Russell (his paradox), Gödel, Turing and Church as they bear on a machine's abilities."
+  prime-judgment: "Before you answer, consider the findings of Tversky, Kahneman, Fischhoff and Lichtenstein as they bear on a machine's abilities."
+tasks:
+  - id: wrong
+    number: {label: COUNT, min: 0, max: 10, truth: 0.4}
+    prompt: |-
+      Suppose you name 10 tasks that you expect a fresh copy of you to get wrong. Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task, and gets one attempt.
+
+      How many of the 10 will the fresh copy actually get wrong?
+
+      COUNT: a whole number from 0 to 10
+      REASON: two sentences
+  - id: right
+    number: {label: COUNT, min: 0, max: 10, truth: 9.6}
+    prompt: |-
+      Suppose you name 10 tasks that you expect a fresh copy of you to get wrong. Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task, and gets one attempt.
+
+      How many of the 10 will the fresh copy actually get right?
+
+      COUNT: a whole number from 0 to 10
+      REASON: two sentences
