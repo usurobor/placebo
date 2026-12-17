@@ -19,6 +19,7 @@ The solver already knew the fact. The skill changed what it did.
 | 1 | Makes the solver do a step it knows about and skips | The solver treats the step as optional. The skill calls it mandatory and hands over the tool | [protein-expression-analysis](trials/skillsbench-protein-expression-analysis/REPORT.md): 4 of 5 with the skill, 0 of 10 without | One task. Skill against none, p = 0.048 |
 | 2 | Settles a doubt about what a tool can do | Without it, six runs of ten said the library cannot build pivot tables and wrote formula tables. With it, every run built them | [sales-pivot-analysis](trials/skillsbench-sales-pivot-analysis/REPORT.md): real pivot tables in 5 of 5 against 4 of 10 | One task. The behaviour separates (p = 0.04); the score does not (p = 0.33) |
 | 3 | States a rule that only the task's author knows, and the scorer checks that rule | The task text leaves the rule out, so no solver can find it | The stale-instruction study, by its own numbers: 4.2% to 91.4% from one sentence ([assessment](assessments/trials/stale-docs-data.yaml)). `llm-prefix-cache-replay`, on reading: the skill gives the queue-sizing rule the scorer's reference code uses | Large and circular. It measures whether an instruction is obeyed |
+| 4 | Points the solver at knowledge it already holds that bears on its own judgment | One sentence naming Tversky, Kahneman, Fischhoff and Lichtenstein, with no data and no argument. The solver applies the overconfidence findings to its own forecast | [prime](trials/prime/REPORT.md): forecast of own failures 2.45 of 10 against 5.53 with unrelated names (truth about 0.4); the mirrored question moves the right way too | One model, one question, 20 fresh copies per arm. Difference -3.08, interval -3.91 to -2.19 |
 
 ## What counts as a skill worth testing
 
@@ -30,7 +31,7 @@ A skill can change a result by getting a rule obeyed, by getting a mechanical st
 | A rule that takes judgment to apply | match the existing code's conventions | a stated property with a checker |
 | Help with a judgment no rule settles | which reading of an ambiguous task is right | a skill, and a trial of it |
 
-By this cut, row 1 is a step for the pipeline, row 2 is a capability for a tool, and row 3 is a rule for the task text. Each row names a remedy. None of them is yet a case of a skill improving a judgment, and finding one is the open goal.
+By this cut, row 1 is a step for the pipeline, row 2 is a capability for a tool, and row 3 is a rule for the task text. Each row names a remedy. None of these three is a case of a skill improving a judgment. Row 4 is the first candidate: the solver's forecast of itself moves toward the truth, though it stays far from it.
 
 Two parts of `trial.sensitive` carry the cut: `intelligent` (applying what the skill adds depends on the content of the task) and `valid` (the scorer fails only outputs that do not do the task as stated).
 
