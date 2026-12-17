@@ -59,7 +59,8 @@ Shared property: [located-claim](properties/located-claim.json).
 
 **Verify.**
 
-- By reader: No sentence in sections 1 to 5 says what the study should have done or what a result means for this project.
+- By script: Sections 1 to 5 contain none of: should have, ought to, biases the, biased the, would have been better, we recommend, we suggest, we take (ops/check.py).
+- By reader: Read sections 1 to 5 for the judgment the phrases miss: no sentence says what the study should have done or what a result means for this project.
 
 - ❌ Design: tasks were screened on Codex, which biases the comparison.
 - ✅ Design: tasks were screened on Codex (§3.2). Section 6: choosing tasks on outcomes that include the treatment can bias the comparison.

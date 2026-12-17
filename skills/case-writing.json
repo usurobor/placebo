@@ -63,8 +63,12 @@
       "why": "Sections 1 to 5 are checked against the paper. Section 6 is our opinion and is checked against nothing. Mixing them lets an opinion pass as a finding.",
       "verify": [
         {
+          "by": "script",
+          "how": "Sections 1 to 5 contain none of: should have, ought to, biases the, biased the, would have been better, we recommend, we suggest, we take (ops/check.py)."
+        },
+        {
           "by": "reader",
-          "how": "No sentence in sections 1 to 5 says what the study should have done or what a result means for this project."
+          "how": "Read sections 1 to 5 for the judgment the phrases miss: no sentence says what the study should have done or what a result means for this project."
         }
       ],
       "miss": "Design: tasks were screened on Codex, which biases the comparison.",

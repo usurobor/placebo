@@ -30,6 +30,10 @@ for d in sorted((root / "cases").glob("R[0-9][0-9][0-9]-*")):
     for n in range(1, 19):
         if not re.search(rf"^\| C{n} \|", text, re.M):
             fails.append(f"{d.name}: checklist row C{n} missing")
+    # Sections 1 to 5 report the paper. Phrases of judgment belong in section 6.
+    for m in re.finditer(r"should have|ought to|biases the|biased the|would have been better|we recommend|we suggest|we take",
+                         text.split("## 6.")[0], re.I):
+        fails.append(f"{d.name}: judgment phrase '{m.group(0)}' before section 6; move it there or quote the paper")
     for m in re.finditer(r"^\| (C\d+) \| [^|]* \| ([^|]*?) \|", text, re.M):
         if m.group(2) not in ("Reported", "Partly", "Not stated"):
             fails.append(f"{d.name}: {m.group(1)} verdict '{m.group(2)}' is not Reported, Partly or Not stated")
