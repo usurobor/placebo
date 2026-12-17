@@ -9,8 +9,9 @@ toward running code.
 | 1 | ten letter tasks on real words (`SCREEN-1.md`) | 10 of 10 | 0 of 10 |
 | 2 | random strings of 30 to 90 characters (`SCREEN-2.md`) | 10 of 10 | 2 of 10 |
 | 3 | count k in random strings of 300, 600, 1000, 1500 characters (`SCREEN-3-TASKS.md`) | 4 of 4 | 4 of 4 |
+| 4 | exact word and character counts in its own writing (`SCREEN-4.md`) | 4 of 4 | 0 of 4 |
 
-24 of 24 right. The solver worked short strings out in its own reasoning
+28 of 28 right. The solver worked short strings out in its own reasoning
 and was right every time. At 300 characters and above it ran code on every
 task, unprompted. On the two short tasks with overlapping triples it also
 ran code. Its choice of when to use a tool matched the need on all 24.
@@ -37,3 +38,10 @@ One run per task. The leak may have raised tool use in every screen,
 including the short ones. A clean `none` arm (the GPT kit in `KIT.md`, or
 the repo's runner) would show whether the solver runs code this readily
 without the session around it. Cost: about 1.6M tokens.
+
+## Where a pass for S should exist
+
+This solver reasons before it answers, and the reasoning carries counts of
+this size reliably. S should help a solver that answers at once, with no
+reasoning step. The GPT kit in `KIT.md` can test that with a fast,
+non-reasoning model.
