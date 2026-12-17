@@ -1,3 +1,4 @@
 # Each change to this file starts the trial named on its last line: <name> [repeats] [model]
 prime
 forecast-sweep
+forecast-cells

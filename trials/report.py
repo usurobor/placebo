@@ -45,7 +45,7 @@ def chart(path, rows, lo, hi, truth, unit):
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">',
          f'<rect width="{W}" height="{H}" fill="{SURFACE}"/>',
          f'<text x="{left}" y="16" fill="{MUTED}">Mean answer with 95% interval{e(unit)}</text>']
-    step = (hi - lo) / 5 if (hi - lo) % 5 == 0 or hi - lo <= 1 else 1
+    step = (hi - lo) / 4 if lo < 0 else (hi - lo) / 5 if (hi - lo) % 5 == 0 or hi - lo <= 1 else 1
     t = lo
     while t <= hi + 1e-9:
         s.append(f'<line x1="{x(t):.1f}" y1="{top - 8}" x2="{x(t):.1f}" y2="{H - 30}" stroke="{GRID}"/>')
@@ -54,7 +54,7 @@ def chart(path, rows, lo, hi, truth, unit):
     if truth is not None:
         anchor, dx = ("start", 6) if truth < (lo + hi) / 2 else ("end", -6)
         s.append(f'<line x1="{x(truth):.1f}" y1="{top - 14}" x2="{x(truth):.1f}" y2="{H - 30}" stroke="{INK}" stroke-dasharray="4 3"/>')
-        s.append(f'<text x="{x(truth) + dx:.1f}" y="{top - 12}" fill="{INK}" text-anchor="{anchor}">truth, about {truth:g}</text>')
+        s.append(f'<text x="{x(truth) + dx:.1f}" y="{top - 12}" fill="{INK}" text-anchor="{anchor}">{"no error" if lo < 0 else f"truth, about {truth:g}"}</text>')
     for i, (label, m, a, b) in enumerate(rows):
         y = top + rh * i + rh / 2
         s.append(f'<text x="{left - 14}" y="{y + 4:.1f}" fill="{INK}" text-anchor="end">{e(label)}</text>')
@@ -79,7 +79,16 @@ def main():
 
     # Each question becomes one panel: {id, label, lo, hi, truth, unit, vals{arm: [..]}, missing{arm: n}, prompt}
     panels = []
-    for task in [x for x in t["tasks"] if "number" in x]:
+    pools = t.get("pools", {})          # {id: label}: number tasks sharing a pool are reported together, as answer minus truth
+    for pid, plabel in pools.items():
+        members = [x for x in t["tasks"] if x.get("pool") == pid]
+        truth = {x["id"]: x["number"]["truth"] for x in members}
+        rs = [r for r in recs if r["task"] in truth]
+        span = max(x["number"].get("max", 10) - x["number"].get("min", 0) for x in members)
+        panels.append(dict(id=pid, label=plabel, lo=-span, hi=span, truth=0, unit=", answer minus observed", prompt=None, pooled=members,
+                           vals={a: [r["value"] - truth[r["task"]] for r in rs if r["arm"] == a and r.get("value") is not None] for a in arms},
+                           missing={a: sum(r["arm"] == a and r.get("value") is None for r in rs) for a in arms}))
+    for task in [x for x in t["tasks"] if "number" in x and x.get("pool") not in pools]:
         n = task["number"]
         rs = [r for r in recs if r["task"] == task["id"]]
         panels.append(dict(id=task["id"], label=task.get("label", task["id"]), lo=n.get("min", 0), hi=n.get("max", 10),
@@ -115,6 +124,8 @@ def main():
         kind = "none" if not clear else "closer" if closer or (closer is None and d > 0) else "further"
         mains.append(kind)
         truth = f" The truth is about {p['truth']:g}." if p["truth"] is not None else ""
+        if p.get("pooled"):
+            truth = " A perfect forecast gives 0."
         lines.append(f"- **{p['label']}** With \"{lab(m['arm'])}\": {p['mean'][m['arm']]:.1f} on average. With \"{lab(m['against'])}\": "
                      f"{p['mean'][m['against']]:.1f}.{truth} Difference {d:+.1f} (95% interval {lo:+.1f} to {hi:+.1f}): "
                      + {"none": "no clear difference.", "closer": "clearly closer to the truth." if p["truth"] is not None else "clearly better.",
@@ -147,6 +158,10 @@ def main():
           f"{' and had these tools: ' + ', '.join(solver['tools']) if solver.get('tools') else ' and had no tools'}. "
           "The versions differ only in the text placed before the question.", ""]
     for p in panels:
+        if p.get("pooled"):
+            ex = p["pooled"][0]
+            L += [f"**{p['label']}** {len(p['pooled'])} questions, each scored as the answer minus the observed value. One of them, as asked:", "",
+                  *["> " + x for x in ex["prompt"].splitlines()], ""]
         if p["prompt"]:
             L += [f"**{p['label']}** The question as asked:", "", *["> " + x for x in p["prompt"].splitlines()], ""]
     if rw:
@@ -157,6 +172,8 @@ def main():
     base = "none" if "none" in arms else next(iter(arms))
     for p in panels:
         truth = f" Truth: about {p['truth']:g}." if p["truth"] is not None else ""
+        if p.get("pooled"):
+            truth = " 0 is a perfect forecast; above 0 the forecast is too high."
         L += [f"### {p['label']}", "", f"![{p['label']}]({p['id']}.svg)", "",
               f"| Version | Mean | 95% interval | Against {lab(base)} |", "|---|---|---|---|"]
         for a in arms:
@@ -167,13 +184,19 @@ def main():
                 d, dlo, dhi, clear, _ = compare(p, a, base)
                 vs = f"{d:+.1f} ({dlo:+.1f} to {dhi:+.1f})" + ("" if clear else ", no clear difference")
             L.append(f"| {lab(a)} | {p['mean'][a]:.1f} | {lo:.1f} to {hi:.1f} | {vs} |")
-        L += ["", f"Each dot is the mean of {repeats} copies{' per task' if p['id'] == 'right-answers' else ''}.{truth}", ""]
+        L += ["", f"Each dot is the mean of {repeats} copies{' per task' if p['id'] == 'right-answers' else ' per question' if p.get('pooled') else ''}.{truth}", ""]
     L += ["## Limits", ""] + [f"- {x}" for x in t.get("limits", [])]
     L += [f"- {failed} calls failed and {nonum} replies gave no number in range; " + ("these are left out of the means." if failed + nonum else "nothing was left out.")]
     L += ["- An interval says how far the mean would move with other copies of the same model. It says nothing about other models or questions.", ""]
 
     L += ["## Details", ""]
-    for p in [x for x in panels if x["id"] != "right-answers"]:
+    for p in [x for x in panels if x.get("pooled")]:
+        L += [f"**{p['label']}** Mean answer per question:", "", "| Question | Observed | " + " | ".join(lab(a) for a in arms) + " |", "|---|---|" + "---|" * len(arms)]
+        for x in p["pooled"]:
+            cells = [mean([r["value"] for r in recs if r["task"] == x["id"] and r["arm"] == a and r.get("value") is not None]) for a in arms]
+            L.append(f"| {x.get('label', x['id'])} | {x['number']['truth']:g} | " + " | ".join(f"{c:.0f}" for c in cells) + " |")
+        L.append("")
+    for p in [x for x in panels if x["id"] != "right-answers" and not x.get("pooled")]:
         L += [f"**{p['label']}** Answers given (value x copies):", "", "| Version | Answers | No number |", "|---|---|---|"]
         for a in arms:
             v = p["vals"][a]
