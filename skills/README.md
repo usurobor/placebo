@@ -6,7 +6,7 @@ A skill is tested when it has a task, a scorer and four arms (none, placebo, sel
 
 | Skill | Text | Used by | The claim | How it could be scored | Tested |
 |---|---|---|---|---|---|
-| Case checklist | [cases/CHECKLIST.md](../cases/CHECKLIST.md) | harvest, the independent check | A reader with the checklist finds more unsupported claims in a paper, at an acceptable cost in false alarms | Blind grading of findings against an answer key on unseen papers; seeded errors caught | No. First trial planned |
+| Case checklist | [case-checklist.md](case-checklist.md) | harvest, the independent check | A reader with the checklist finds more unsupported claims in a paper, at an acceptable cost in false alarms | Blind grading of findings against an answer key on unseen papers; seeded errors caught | No. First trial planned |
 | Case writing | [case-writing.md](case-writing.md) | harvest, when it writes a case | A case written with it has fewer errors of substance and is faster to check | Errors found per case by the independent check; minutes to verify ten random lines | No |
 | Build or borrow | [build-or-borrow.md](build-or-borrow.md) | design check, weekly simplifier | Decisions adopt a fitting project more often and leave fewer uncheckable claims | Verdicts against a key on the same briefs; claims without a working locator | No |
 | Harvest runbook | [ops/HARVEST.md](../ops/HARVEST.md) | harvest loop | A run following it produces a case that survives the independent check with fewer errors of substance | Errors of substance per case found by the checker and by the daily spot check | No |

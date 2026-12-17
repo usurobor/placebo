@@ -30,6 +30,9 @@ for d in sorted((root / "cases").glob("R[0-9][0-9][0-9]-*")):
     for n in range(1, 19):
         if not re.search(rf"^\| C{n} \|", text, re.M):
             fails.append(f"{d.name}: checklist row C{n} missing")
+    for m in re.finditer(r"^\| (C\d+) \| [^|]* \| ([^|]*?) \|", text, re.M):
+        if m.group(2) not in ("Reported", "Partly", "Not stated"):
+            fails.append(f"{d.name}: {m.group(1)} verdict '{m.group(2)}' is not Reported, Partly or Not stated")
     rows = d / "rows.csv"
     if rows.exists():
         for i, r in enumerate(csv.DictReader(rows.open()), 2):
