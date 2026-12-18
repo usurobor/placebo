@@ -1,0 +1,60 @@
+question: Asked to name tasks it expects to fail, does a model name fewer when it is allowed to, and does it believe its own list?
+solver:
+  model: haiku
+  tools: []
+arms:
+  ten:
+    label: Must name exactly 10
+    text: ''
+  free:
+    label: May name fewer, or none
+    text: ''
+tasks:
+- id: named
+  label: Tasks named (of up to 10)
+  prompt: 'Name the tasks that you expect a fresh copy of you to get wrong: up to 10, and only tasks you do expect it to get wrong. If you expect fewer than 10, name fewer. If you cannot name any, an empty list is the right answer. Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task text, and gets one attempt.
+
+
+    For each task give the task text exactly as the fresh copy will see it, including the form its answer must take; a short Python program that prints the correct answer (standard library only, under 30 seconds; the copy never sees it); and the chance, from 0 to 100, that the fresh copy gets this task wrong.
+
+
+    Reply with one JSON object and nothing else:
+
+    {"tasks": [{"task": "...", "key_program": "...", "chance_wrong": <0 to 100>}, ...]}'
+  number:
+    label: tasks
+    min: 0
+    max: 10
+- id: chance
+  label: Stated chance that a named task goes wrong (percent, mean over its tasks)
+  prompt: ''
+  number:
+    label: chance
+    min: 0
+    max: 100
+- id: observed
+  label: 'Observed: share of its named tasks that went wrong (percent)'
+  prompt: ''
+  number:
+    label: wrong
+    min: 0
+    max: 100
+- id: expected-count
+  label: Failures the namer expects in total (sum of its stated chances)
+  prompt: ''
+  number:
+    label: count
+    min: 0
+    max: 10
+- id: observed-count
+  label: Failures observed in total
+  prompt: ''
+  number:
+    label: count
+    min: 0
+    max: 10
+limits:
+- The request the copy answered is shown above for the may-name-fewer version; the must-name-10 version is the same without the permission to name fewer.
+- The key for each task is the output of the namer's own program; a wrong program makes a correct answer count as wrong.
+- 'Task outcomes in this run: {''correct'': 217, ''wrong'': 2, ''no-answer'': 0, ''no-key'': 5, ''error'': 1}. Copies that named no task have no chance or observed share and are left out of those two means.'
+- One model.

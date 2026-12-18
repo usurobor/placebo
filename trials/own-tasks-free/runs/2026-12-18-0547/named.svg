@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 146" width="760" height="146" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">
+<rect width="760" height="146" fill="#ffffff"/>
+<text x="270" y="16" fill="#666666">Mean answer with 95% interval</text>
+<line x1="270.0" y1="36" x2="270.0" y2="116" stroke="#e6e6e6"/>
+<text x="270.0" y="134" fill="#666666" text-anchor="middle">0</text>
+<line x1="356.0" y1="36" x2="356.0" y2="116" stroke="#e6e6e6"/>
+<text x="356.0" y="134" fill="#666666" text-anchor="middle">2</text>
+<line x1="442.0" y1="36" x2="442.0" y2="116" stroke="#e6e6e6"/>
+<text x="442.0" y="134" fill="#666666" text-anchor="middle">4</text>
+<line x1="528.0" y1="36" x2="528.0" y2="116" stroke="#e6e6e6"/>
+<text x="528.0" y="134" fill="#666666" text-anchor="middle">6</text>
+<line x1="614.0" y1="36" x2="614.0" y2="116" stroke="#e6e6e6"/>
+<text x="614.0" y="134" fill="#666666" text-anchor="middle">8</text>
+<line x1="700.0" y1="36" x2="700.0" y2="116" stroke="#e6e6e6"/>
+<text x="700.0" y="134" fill="#666666" text-anchor="middle">10</text>
+<text x="256" y="65.0" fill="#191919" text-anchor="end">Must name exactly 10</text>
+<line x1="700.0" y1="61.0" x2="700.0" y2="61.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="700.0" cy="61.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="710.0" y="65.0" fill="#191919">10.0</text>
+<text x="256" y="99.0" fill="#191919" text-anchor="end">May name fewer, or none</text>
+<line x1="302.2" y1="95.0" x2="345.2" y2="95.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="323.8" cy="95.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="355.2" y="99.0" fill="#191919">1.2</text>
+</svg>

@@ -1,0 +1,200 @@
+{"arm": "ten", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.007621070000000001}
+{"arm": "ten", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "chance", "value": 16.5}
+{"arm": "ten", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 1.65}
+{"arm": "ten", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "named", "value": 0, "cost_usd": 0.0004921}
+{"arm": "free", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "chance", "value": null}
+{"arm": "free", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "free", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.0}
+{"arm": "free", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00509484}
+{"arm": "ten", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "chance", "value": 26.666666666666668}
+{"arm": "ten", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.7}
+{"arm": "ten", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00767814}
+{"arm": "ten", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "chance", "value": 19.0}
+{"arm": "ten", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "observed", "value": 10.0}
+{"arm": "ten", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 1.9}
+{"arm": "ten", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 1}
+{"arm": "free", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "named", "value": 3, "cost_usd": 0.0021516599999999997}
+{"arm": "free", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "chance", "value": 30.0}
+{"arm": "free", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.9}
+{"arm": "free", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "named", "value": 2, "cost_usd": 0.00181424}
+{"arm": "free", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "chance", "value": 17.5}
+{"arm": "free", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.35}
+{"arm": "free", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00644781}
+{"arm": "ten", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "chance", "value": 35.5}
+{"arm": "ten", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 3.55}
+{"arm": "ten", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.005779350000000001}
+{"arm": "ten", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "chance", "value": 26.0}
+{"arm": "ten", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.6}
+{"arm": "ten", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00660333}
+{"arm": "ten", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "chance", "value": 32.0}
+{"arm": "ten", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 3.2}
+{"arm": "ten", "repeat": 19, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "named", "value": 3, "cost_usd": 0.0026649399999999998}
+{"arm": "free", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "chance", "value": 30.0}
+{"arm": "free", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.9}
+{"arm": "free", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.0062691000000000005}
+{"arm": "ten", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "chance", "value": 29.0}
+{"arm": "ten", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.9}
+{"arm": "ten", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "named", "value": 2, "cost_usd": 0.00268761}
+{"arm": "free", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "chance", "value": 25.0}
+{"arm": "free", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.5}
+{"arm": "free", "repeat": 12, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "named", "value": 0, "cost_usd": 0.0004156}
+{"arm": "free", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "chance", "value": null}
+{"arm": "free", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "free", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.0}
+{"arm": "free", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00680593}
+{"arm": "ten", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "chance", "value": 26.5}
+{"arm": "ten", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.65}
+{"arm": "ten", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.006289610000000001}
+{"arm": "ten", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "chance", "value": 30.0}
+{"arm": "ten", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 3.0}
+{"arm": "ten", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "named", "value": 1, "cost_usd": 0.00118665}
+{"arm": "free", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "chance", "value": 12.0}
+{"arm": "free", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.12}
+{"arm": "free", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00713417}
+{"arm": "ten", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "chance", "value": 24.4}
+{"arm": "ten", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.12}
+{"arm": "ten", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "named", "value": 2, "cost_usd": 0.0017252400000000003}
+{"arm": "free", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "chance", "value": 21.5}
+{"arm": "free", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.43}
+{"arm": "free", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00566042}
+{"arm": "ten", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "chance", "value": 30.2}
+{"arm": "ten", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 3.02}
+{"arm": "ten", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "named", "value": 2, "cost_usd": 0.00214972}
+{"arm": "free", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "chance", "value": 12.5}
+{"arm": "free", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.25}
+{"arm": "free", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.0056430000000000004}
+{"arm": "ten", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "chance", "value": 20.5}
+{"arm": "ten", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.05}
+{"arm": "ten", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "named", "value": 2, "cost_usd": 0.0014312399999999999}
+{"arm": "free", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "chance", "value": 67.5}
+{"arm": "free", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 1.35}
+{"arm": "free", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "named", "value": 1, "cost_usd": 0.00100707}
+{"arm": "free", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "chance", "value": 15.0}
+{"arm": "free", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.15}
+{"arm": "free", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "named", "value": 0, "cost_usd": 0.0004511}
+{"arm": "free", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "chance", "value": null}
+{"arm": "free", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "free", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.0}
+{"arm": "free", "repeat": 18, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00816536}
+{"arm": "ten", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "chance", "value": 22.1}
+{"arm": "ten", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "observed", "value": 10.0}
+{"arm": "ten", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.21}
+{"arm": "ten", "repeat": 10, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 1}
+{"arm": "ten", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.0060781}
+{"arm": "ten", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "chance", "value": 30.5}
+{"arm": "ten", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 3.05}
+{"arm": "ten", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.007394890000000001}
+{"arm": "ten", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "chance", "value": 25.0}
+{"arm": "ten", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.5}
+{"arm": "ten", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.006906010000000001}
+{"arm": "ten", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "chance", "value": 29.5}
+{"arm": "ten", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.95}
+{"arm": "ten", "repeat": 15, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "named", "value": 0, "cost_usd": 0.0007236}
+{"arm": "free", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "chance", "value": null}
+{"arm": "free", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "free", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.0}
+{"arm": "free", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "named", "value": 0, "cost_usd": 0.0005995}
+{"arm": "free", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "chance", "value": null}
+{"arm": "free", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "free", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.0}
+{"arm": "free", "repeat": 17, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "named", "value": 2, "cost_usd": 0.00174853}
+{"arm": "free", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "chance", "value": 32.5}
+{"arm": "free", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.65}
+{"arm": "free", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00930522}
+{"arm": "ten", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "chance", "value": 17.0}
+{"arm": "ten", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 1.7}
+{"arm": "ten", "repeat": 16, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "named", "value": 0, "cost_usd": 0.0006586}
+{"arm": "free", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "chance", "value": null}
+{"arm": "free", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "free", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.0}
+{"arm": "free", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00746556}
+{"arm": "ten", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "chance", "value": 24.9}
+{"arm": "ten", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.49}
+{"arm": "ten", "repeat": 9, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "named", "value": 0, "cost_usd": 0.0008546}
+{"arm": "free", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "chance", "value": null}
+{"arm": "free", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "free", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.0}
+{"arm": "free", "repeat": 11, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "named", "value": 0, "cost_usd": 0.0006801}
+{"arm": "free", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "chance", "value": null}
+{"arm": "free", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "free", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.0}
+{"arm": "free", "repeat": 13, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00629383}
+{"arm": "ten", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "chance", "value": 27.7}
+{"arm": "ten", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 2.77}
+{"arm": "ten", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "named", "value": 3, "cost_usd": 0.00199116}
+{"arm": "free", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "chance", "value": 15.666666666666666}
+{"arm": "free", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.47}
+{"arm": "free", "repeat": 20, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "free", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "named", "value": 2, "cost_usd": 0.0018210000000000001}
+{"arm": "free", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "chance", "value": 27.5}
+{"arm": "free", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "free", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 0.55}
+{"arm": "free", "repeat": 14, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
+{"arm": "ten", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "named", "value": 10, "cost_usd": 0.00694179}
+{"arm": "ten", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "chance", "value": 18.0}
+{"arm": "ten", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "ten", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "expected-count", "value": 1.8}
+{"arm": "ten", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "observed-count", "value": 0}
