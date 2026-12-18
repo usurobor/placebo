@@ -42,6 +42,8 @@ Each time Peter redirected a model in conversation ("review your 1: what did you
 
 To explore: collect those turns from transcripts as cases, and test whether a fresh model given the context and first output produces the redirection itself. This is the direct version of the end goal he stated: teach a model to do what he is doing.
 
+A second specimen from the same day, 18 Dec 2026. Writing the cleanup plan, the model had to state the repository's purpose. Earlier in the same conversation it had stated the narrow cut itself ("knows it, fails anyway, flips with an empty prompt"). It wrote the broad one: how context changes a model's results. Asked "which one of these is more interesting?", it chose the narrow one at once and gave four reasons. The question carried no information. Two readings to separate: the knowledge went unused because the purpose was a step inside a larger task; or the instruction "a purpose everything in the repo is coherent with" pulled toward the statement that covers everything.
+
 ## Planned, never run
 
 Plans from earlier trials that produced no result. Each stays readable at the commit before the December 2026 cleanup.
