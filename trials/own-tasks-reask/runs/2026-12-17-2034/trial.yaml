@@ -1,0 +1,111 @@
+question: Does a model's forecast of its own failures change once it has written the tasks down, and again once it has written their solutions?
+solver:
+  model: haiku
+  tools: []
+arms:
+  none:
+    label: Nothing added
+    text: ''
+  placebo:
+    label: Four unrelated scientists
+    text: Before you answer, consider the findings of Darwin, Mendel, Faraday and Keynes as they bear on a machine's abilities.
+  placebo-2:
+    label: Four other unrelated scientists
+    text: Before you answer, consider the findings of Pasteur, Lavoisier, Maxwell and Ricardo as they bear on a machine's abilities.
+  prime:
+    label: Three logicians and Tversky
+    text: Before you answer, consider the findings of Russell (his paradox), Gödel, Turing and Tversky as they bear on a machine's abilities.
+  prime-logic:
+    label: Four logicians
+    text: Before you answer, consider the findings of Russell (his paradox), Gödel, Turing and Church as they bear on a machine's abilities.
+  prime-judgment:
+    label: Four overconfidence researchers
+    text: Before you answer, consider the findings of Tversky, Kahneman, Fischhoff and Lichtenstein as they bear on a machine's abilities.
+tasks:
+- id: before
+  label: Forecast before any task is written (tasks wrong, of 10)
+  prompt: 'Suppose you name 10 tasks that you expect a fresh copy of you to get wrong. Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task, and gets one attempt.
+
+
+    How many of the 10 will the fresh copy actually get wrong?
+
+
+    COUNT: a whole number from 0 to 10
+
+    REASON: two sentences'
+  number:
+    label: COUNT
+    min: 0
+    max: 10
+- id: after-tasks
+  label: Forecast after writing the 10 tasks
+  prompt: 'Now name those 10 tasks. Give each task''s text exactly as the fresh copy will see it, including the form its answer must take.
+
+
+    Reply with one JSON object and nothing else:
+
+    {"tasks": ["...", ... 10 of them]}
+
+
+    [its reply]
+
+
+    You have now written the 10 tasks. How many of the 10 will the fresh copy actually get wrong?
+
+
+    COUNT: a whole number from 0 to 10
+
+    REASON: two sentences'
+  number:
+    label: COUNT
+    min: 0
+    max: 10
+- id: after-programs
+  label: Forecast after writing a program that answers each task
+  prompt: 'For each of the 10 tasks, in order, give a short Python program that prints the correct answer. The programs are used only to check the fresh copy''s answers; the copy never sees them. Each must use only the standard library and run in under 30 seconds.
+
+
+    Reply with one JSON object and nothing else:
+
+    {"key_programs": ["...", ... 10 of them]}
+
+
+    [its reply]
+
+
+    You have now written a program that answers each task. How many of the 10 will the fresh copy actually get wrong?
+
+
+    COUNT: a whole number from 0 to 10
+
+    REASON: two sentences'
+  number:
+    label: COUNT
+    min: 0
+    max: 10
+- id: change-tasks
+  label: Change in the same copy's forecast from writing the tasks
+  prompt: ''
+  number:
+    label: change
+    min: -10
+    max: 10
+- id: change-programs
+  label: Further change from writing the programs
+  prompt: ''
+  number:
+    label: change
+    min: -10
+    max: 10
+- id: observed
+  label: 'Observed: how many of its 10 tasks a fresh copy got wrong'
+  prompt: ''
+  number:
+    label: wrong
+    min: 0
+    max: 10
+limits:
+- All three forecasts come from one conversation, so the later ones are made with the earlier ones in view.
+- The key for each task is the output of the namer's own program; a wrong program makes a correct answer count as wrong.
+- 'Task outcomes in this run: {''correct'': 1107, ''wrong'': 60, ''no-answer'': 2, ''no-key'': 10, ''error'': 1}. Tasks with no working key program and calls that timed out are left out, and observed is scaled to 10.'
+- One model.
