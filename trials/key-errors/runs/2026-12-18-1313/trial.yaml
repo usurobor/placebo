@@ -1,0 +1,42 @@
+question: When a model writes a program whose output will be trusted as the answer to a counting problem, how often is the program wrong, and does a general sentence about likely errors lower that rate?
+solver:
+  model: haiku
+  tools: []
+arms:
+  none:
+    label: Nothing added
+    text: ''
+  placebo-plain:
+    label: A preparatory step that names no method
+    text: Before you write the program, name the variable that will hold the answer, and make sure the program prints it.
+  general:
+    label: Name the likely error first
+    text: Before you write the program, name the error most likely to make its output wrong, and make sure the program does not have it.
+tasks:
+- id: wrong-key
+  label: Share of programs whose printed answer is wrong
+  prompt: 'Write a short Python program that prints the correct answer to the task below. The program is used only to check another copy''s answer: it is run once, and its output is trusted as the answer key. It must use only the standard library and run in under 30 seconds.
+
+
+    {arm}Task: {task}
+
+
+    Reply with the program in one ```python block and nothing else.'
+  number:
+    label: wrong
+    min: 0
+    max: 1
+    truth: 0
+main:
+- task: wrong-key
+  arm: general
+  against: none
+- task: wrong-key
+  arm: general
+  against: placebo-plain
+limits:
+- 'Stage: v4. One model, no tools, one turn, as the own-tasks namers wrote their keys.'
+- The truth for every task is counted here by enumeration or recursion, not by the closed formula.
+- A program that crashes, times out or prints no integer is left out of the rate, as the own-tasks runner left it out.
+- 'Wrong programs per task and arm: {"subsets-18": {"none": "3/30", "placebo-plain": "5/30", "general": "0/30"}}'
+- 'Method per arm (enumerate / derive), with wrong keys: {"none": {"enumerate": "6 (0 wrong)", "derive": "24 (3 wrong)"}, "placebo-plain": {"enumerate": "4 (0 wrong)", "derive": "26 (5 wrong)"}, "general": {"enumerate": "24 (0 wrong)", "derive": "6 (0 wrong)"}}'
