@@ -42,3 +42,11 @@ As planned, version 2 puts back what the namer had: ten keys in one JSON reply, 
 - **No gate.** The comparison is the question, so a single arm near zero is a result.
 
 If batch is clearly higher, the next version separates the two changes it bundles: ten at once, and the framing.
+
+## Version 3: every arm, on the two problems with room
+
+Written 18 Dec 2026 after version 2 ([run 2026-12-18-1305](runs/2026-12-18-1305/RESULTS.md)) and before any version 3 run. Batch gave 0 wrong keys of 140, single 1 of 70: ten at once and the framing do not raise the rate. Across versions 1 and 2, single-task keys were wrong 4 of 140 times, all next-size errors, all on two problems: subsets of {1..18} with no two consecutive (3 of 10, each printing F(21) for F(20)) and Dyck paths of 9 (1 of 10, C10 for C9). The other twelve problems had no wrong key in 10 tries each. By the gate's rule only these two have room.
+
+- **Problems.** `subsets-18` and `dyck-9`.
+- **Arms.** None, placebo, general, rule, as in version 1. 20 per problem per arm, 160 calls; the none arm is run afresh.
+- **Main comparisons.** General against none; general against placebo.

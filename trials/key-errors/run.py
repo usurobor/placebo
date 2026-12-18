@@ -16,7 +16,8 @@ here = pathlib.Path(__file__).parent
 sys.path.insert(0, str(here.parent.parent / "tools"))
 from run import claude
 
-STAGE = "batch"          # gate (v1, done) | full | batch (v2: single against batch, no text added)
+STAGE = "full"           # gate (v1, done) | batch (v2, done) | full (v3: every arm on the problems with room)
+FOCUS = ["subsets-18", "dyck-9"]   # v3: the only problems with a wrong key in v1 and v2
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 ARMS = {
     "none": {"label": "Nothing added", "text": ""},
@@ -128,7 +129,8 @@ def main():
                 "batch": {"label": "Ten tasks per call, framed as tasks a copy will get wrong", "text": BATCH}}
     stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
     out = here / "runs" / stamp; out.mkdir(parents=True)
-    jobs = [(arm, tid, text, rep) for arm in arms for tid, text, _ in TASKS for rep in range(1, a.namers + 1)]
+    tasks = [t for t in TASKS if STAGE != "full" or t[0] in FOCUS]
+    jobs = [(arm, tid, text, rep) for arm in arms for tid, text, _ in tasks for rep in range(1, a.namers + 1)]
     random.Random(stamp).shuffle(jobs)
     def one(job):
         arm, tid, text, rep = job
@@ -168,7 +170,7 @@ def main():
     calls = [{"arm": x["arm"], "repeat": nxt(x["arm"]), "models": x.get("models") or [], "cost_usd": x.get("cost_usd"),
               "task": "wrong-key", "value": None if x["outcome"] == "no-key" else int(x["outcome"] == "wrong")} for x in recs]
     (out / "calls.jsonl").write_text("".join(json.dumps(x) + "\n" for x in calls))
-    per = {tid: {arm: f"{sum(x['outcome'] == 'wrong' for x in recs if x['task'] == tid and x['arm'] == arm)}/{sum(x['task'] == tid and x['arm'] == arm for x in recs)}" for arm in arms} for tid, _, _ in TASKS}
+    per = {tid: {arm: f"{sum(x['outcome'] == 'wrong' for x in recs if x['task'] == tid and x['arm'] == arm)}/{sum(x['task'] == tid and x['arm'] == arm for x in recs)}" for arm in arms} for tid, _, _ in tasks}
     trial = {
         "question": "When a model writes a program whose output will be trusted as the answer to a counting problem, how often is the program wrong, and does a general sentence about likely errors lower that rate?",
         "solver": {"model": a.model, "tools": []},
