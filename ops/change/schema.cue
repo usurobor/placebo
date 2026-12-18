@@ -12,7 +12,7 @@
 
 #Example: #Output & {
 	reason:     "The sentence gives 85% with no link to a report that holds it."
-	properties!: ["linked"]
+	properties: ["linked"]
 	edits: [{
 		file: "FINDINGS.md"
 		old:  "85% of runs failed."
