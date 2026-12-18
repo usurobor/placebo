@@ -1,0 +1,12 @@
+{
+ "findings": [
+  {
+   "sentence": "s",
+   "quote": "q",
+   "quote_file": "README.md",
+   "file": "README.md"
+  }
+ ],
+ "clean": [],
+ "numbers_checked": 1
+}

@@ -1,5 +1,5 @@
 name: check
-# Runs the repository's own checks on every push to main.
+# Runs the repository's own checks on every push to main. A failure is written as an annotation on the run.
 on:
   push:
     branches: [main]
@@ -11,4 +11,13 @@ jobs:
         with:
           fetch-depth: 30   # the trailer check reads recent commit messages
       - run: python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
-      - run: python3 tools/test_tools.py
+      - uses: cue-lang/setup-cue@v1.0.1
+        with:
+          version: "v0.17.1"
+      - name: Tests
+        run: |
+          echo "::notice title=cue::$(cue version | head -1)"
+          if python3 tools/test_tools.py > /tmp/test.out 2>&1; then cat /tmp/test.out; exit 0; fi
+          cat /tmp/test.out
+          echo "::error title=tests failed::$(grep -v '^ok' /tmp/test.out | head -c 3000 | sed ':a;N;$!ba;s/\n/%0A/g')"
+          exit 1

@@ -1,0 +1,13 @@
+{
+ "findings": [
+  {
+   "sentence": "s",
+   "quote": "placebo holds failures of this kind",
+   "quote_file": "README.md",
+   "file": "README.md",
+   "property": "vague"
+  }
+ ],
+ "clean": [],
+ "numbers_checked": 1
+}

@@ -5,7 +5,7 @@
 2. report: tools/report.py regenerates a committed RESULTS.md (footer line aside).
 3. scorer: the runner's own scoring functions give a perfect answer the top score and an empty answer the bottom.
 """
-import pathlib, re, shutil, subprocess, sys, tempfile
+import contextlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -63,11 +63,8 @@ def test_trailers():
     """A `Trail:` line in a commit message must name a property that TRAIL.md lists."""
     import subprocess
     root = pathlib.Path(__file__).resolve().parent.parent
-    words = set()
-    for line in (root / "TRAIL.md").read_text().splitlines():
-        cells = [c.strip() for c in line.split("|")]
-        if len(cells) > 2 and cells[1] and cells[1] != "Property" and not set(cells[1]) <= set("-"):
-            words.add(cells[1])
+    import trail
+    words = trail.words(root)
     log = subprocess.run(["git", "-C", str(root), "log", "-30", "--format=%h%x09%(trailers:key=Trail,valueonly,separator=%x2C)"],
                          capture_output=True, text=True).stdout
     bad = []
@@ -77,6 +74,127 @@ def test_trailers():
             if v not in words:
                 bad.append(f"{sha}: Trail: {v}")
     assert not bad, "not a property in TRAIL.md: " + "; ".join(bad)
+
+# ---- the step and its operations -------------------------------------------------------------------------------------
+
+import step
+
+FIX = ROOT / "tools" / "fixtures"
+HAVE_CUE = shutil.which("cue") is not None
+
+
+def need_cue(name):
+    """Tests that need `cue` skip on a machine without it and fail in GitHub Actions."""
+    if HAVE_CUE:
+        return True
+    assert not os.environ.get("GITHUB_ACTIONS"), "cue is not installed in GitHub Actions"
+    print(f"skipped: cue not installed ({name})")
+    return False
+
+
+def fixture(name):
+    return (FIX / name).read_text()
+
+
+@contextlib.contextmanager
+def model_says(reply):
+    """Replace the model call with a fixed reply."""
+    saved = step.call_model
+    step.call_model = lambda cfg, text: {"reply": reply, "turns": 1, "cost_usd": 0.0, "models": []}
+    try:
+        yield
+    finally:
+        step.call_model = saved
+
+
+def exit_code(opdir, reply):
+    with model_says(reply), tempfile.TemporaryDirectory() as tmp:
+        argv, sys.argv = sys.argv, ["step.py", str(opdir), "--runs", tmp, "--message", tmp + "/msg"]
+        try:
+            step.main()
+            return 0
+        except SystemExit as e:
+            return e.code
+        finally:
+            sys.argv = argv
+
+
+def verified(opname, output, root=ROOT, **ctx):
+    """verify then render, without the model and without cue."""
+    op = step.load(ROOT / "ops" / opname)
+    checked = op["verify"](output, {"root": root, **ctx})
+    meta = {"commit": "abc1234", "model": "sonnet", "turns": 1, "cost": 0.0, "when": "01 Jan 2027, 00:00 ET"}
+    return checked, op["render"](output, checked, meta)
+
+
+def test_step_names_no_operation():
+    text = (ROOT / "tools" / "step.py").read_text().lower()
+    assert not [w for w in ("audit", "change", "solve", "trial") if w in text]
+
+
+def test_ops_have_four_files():
+    for d in sorted((ROOT / "ops").iterdir()):
+        have = {p.name for p in d.iterdir() if p.is_file()}
+        assert {"instruction.md", "schema.cue", "verify.py", "render.py"} <= have, f"{d.name}: {have}"
+
+
+def test_schemas_vet():
+    if need_cue("schemas"):
+        for d in sorted((ROOT / "ops").iterdir()):
+            r = subprocess.run(["cue", "vet", str(d / "schema.cue")], capture_output=True, text=True)
+            assert r.returncode == 0, f"{d.name}/schema.cue: {r.stderr}"
+
+
+def test_cue_accepts_example_and_rejects_bad():
+    """The example in each schema is accepted by `cue vet`; the same value with a required field removed is rejected."""
+    if need_cue("example"):
+        for d in sorted((ROOT / "ops").iterdir()):
+            r = subprocess.run(["cue", "export", str(d / "schema.cue"), "-e", "#Example"], capture_output=True, text=True)
+            assert r.returncode == 0, f"{d.name}: {r.stderr}"
+            good = json.loads(r.stdout)
+            with tempfile.TemporaryDirectory() as tmp:
+                for label, value, want in (("good", good, 0), ("bad", {k: v for k, v in list(good.items())[1:]}, 1)):
+                    p = pathlib.Path(tmp) / f"{label}.json"
+                    p.write_text(json.dumps(value))
+                    r = subprocess.run(["cue", "vet", "-c", "-d", "#Output", str(d / "schema.cue"), str(p)], capture_output=True, text=True)
+                    assert (r.returncode != 0) == bool(want), f"{d.name} {label}: {r.stderr}"
+
+
+def test_replay_6_audit_property_missing_or_unknown():
+    """Replay of the log bug: a finding with no property, or a property that is not a row of TRAIL.md and not declared, stops the run."""
+    if need_cue("replay 6, missing property"):
+        assert exit_code(ROOT / "ops" / "audit", fixture("audit-missing-property.json")) == 1
+    out = json.loads(fixture("audit-unknown-property.json"))
+    try:
+        verified("audit", out)
+        raise AssertionError("an undeclared property was accepted")
+    except ValueError:
+        pass
+    if HAVE_CUE:
+        assert exit_code(ROOT / "ops" / "audit", fixture("audit-unknown-property.json")) == 1
+    out["findings"][0]["new_property"] = "vague"            # declared as a proposal: accepted, and rendered as New:
+    assert "New: vague" in verified("audit", out)[1]["message"]
+
+
+def test_replay_7_audit_quote_not_in_file():
+    out = json.loads(fixture("audit-bad-quote.json"))
+    checked, rendered = verified("audit", out)
+    assert [f["found"] for f in checked["findings"]] == [True, False]
+    md = rendered["files"]["AUDIT.md"]
+    assert "1 verified, 1 unverified" in md and "words that are in no file" not in md
+    assert rendered["message"].count("Trail: ") == 1
+
+
+def test_replay_10_audit_md_regenerates_from_stored_json():
+    records = sorted((ROOT / "ops" / "audit" / "runs").glob("*/record.jsonl"))
+    records = [r for r in records if "output" in json.loads(r.read_text().splitlines()[0])]
+    if not records:
+        print("skipped: no stored audit record yet")
+        return
+    rec = json.loads(records[-1].read_text().splitlines()[0])
+    again = step.rerender(step.load(ROOT / "ops" / "audit"), rec)["files"]["AUDIT.md"]
+    assert again == (ROOT / "AUDIT.md").read_text(), "AUDIT.md differs from the one regenerated from the latest stored record"
+
 
 if __name__ == "__main__":
     failed = 0
