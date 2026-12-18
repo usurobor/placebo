@@ -31,3 +31,15 @@ To explore: the same second turn aimed at a flawed item and at a sound one, scor
 The plans link back to the results they came from (`forecast-record` follows `forecast-cells`; `own-tasks-reask` cites `prime` and `own-tasks`). That chain was chosen by the maintainer.
 
 To explore: check out the repository at commit N, ask a fresh agent for the next trial, and compare with what was run at N+1 and whether it earned a FINDINGS row. A second agent gets the same request without the repository. The gap measures what the accumulated history is worth. It is also the first step toward giving the repository a goal in place of a trial.
+
+### Does the next trial follow the biggest prediction miss? (18 Dec 2026)
+
+Peter: the scorer that drove this project's path is curiosity, and he cannot yet turn it into an algorithm. Every trial here has a `PREDICTIONS.md` and a result, so each has a recorded miss. One formal reading of curiosity, from the intrinsic-motivation literature (Schmidhuber's compression progress, Oudeyer's learning progress): follow the surprise that further work can reduce.
+
+To explore: for each finished trial, measure how far its predictions missed. Then check against the plans' "Follows" links whether the trials that got a follow-up were the ones with the largest miss. If so, "rank by miss, then ask for the cheapest test that would explain it" is a rule an agent can run. It would cover choosing the next trial. It would not cover noticing an anomaly in an open conversation, where no prediction was written down.
+
+### The maintainer's redirections as cases (18 Dec 2026)
+
+Each time Peter redirected a model in conversation ("review your 1: what did you miss?", "extrapolate it, I know you can") there is a context, the model's first output, his short turn, and a better second output. That is the case form this project already uses, and the short turn usually carries no information.
+
+To explore: collect those turns from transcripts as cases, and test whether a fresh model given the context and first output produces the redirection itself. This is the direct version of the end goal he stated: teach a model to do what he is doing.
