@@ -1,6 +1,6 @@
 # placebo
 
-placebo is a running inquiry into one question: when does what a language model is given change what it produces? It looks for tasks a model fails, context that corrects the failure, and context that causes it. Every claim rests on a trial that anyone can rerun.
+placebo studies how the context given to a language model changes its results. It looks for tasks a model fails, context that corrects the failure, and context that causes it. Every claim rests on a trial that anyone can rerun.
 
 ## What we hold
 
