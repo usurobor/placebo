@@ -1,0 +1,12 @@
+# For any agent working in this repository
+
+Before your first change, read [TRAIL.md](TRAIL.md). It lists failures earlier agents made here, one word and one sentence each. In your first message, name the rows that bear on your task.
+
+Then:
+
+1. [README.md](README.md) says what this repository is. [CRITERIA.md](CRITERIA.md) says what may stay in it.
+2. Never edit a file under a `runs/` folder or any `PREDICTIONS.md`. They are evidence.
+3. Every number you write is copied from a file here and linked to it.
+4. Run `python3 tools/test_tools.py` before you commit. It must pass.
+5. Commit to `main` in small pieces, one change each, with a message that says what and why. No pull requests.
+6. When you make a failure of your own, or the maintainer corrects you, add a row to TRAIL.md in the same commit as the fix.

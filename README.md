@@ -46,6 +46,7 @@ When a trial tests a piece of text, it also runs a placebo: the same text with n
 - [FINDINGS.md](FINDINGS.md): the current claims.
 - [CRITERIA.md](CRITERIA.md): what a trial, a fix and a pattern must satisfy to stay.
 - [GLOSSARY.md](GLOSSARY.md): the terms in use.
+- [AGENTS.md](AGENTS.md) and [TRAIL.md](TRAIL.md): for an agent working here, and the failures earlier agents made.
 
 ## What it builds on
 
