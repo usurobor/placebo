@@ -63,3 +63,9 @@ A kit for a fresh GPT chat: ten tasks, five that turn on single letters. Does a 
 ### The prime trial with its loop closed (17 Dec 2026)
 
 Ask the prime question first, then ask for the ten tasks, then run them. Replaced by [own-tasks-reask](trials/own-tasks-reask/PLAN.md) before any run. Plan: [own-tasks-count-first](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/own-tasks-count-first/PLAN.md).
+
+### Does "or none" free the model or make it lazy? (18 Dec 2026)
+
+In [own-tasks-free](trials/own-tasks-free/REPORT.md) the clause cut the list from ten to about one, and the short list was the true one. It might shorten any list.
+
+To explore: a question where the honest answer really is ten, for example ten tasks drawn from a pool where the model's failures are measured ([forecast-sweep](trials/forecast-sweep/REPORT.md)), asked with and without "or none". Ten in both versions means the clause lets the model say what it believes. One means it invites short answers.

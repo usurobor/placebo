@@ -44,6 +44,7 @@ When a trial tests a piece of text, it also runs a placebo: the same text with n
 
 - [RESEARCH.md](RESEARCH.md): how the questions led to one another, and the branches we cut.
 - [FINDINGS.md](FINDINGS.md): the current claims.
+- [CRITERIA.md](CRITERIA.md): what a trial, a fix and a pattern must satisfy to stay.
 - [GLOSSARY.md](GLOSSARY.md): the terms in use.
 
 ## What it builds on
