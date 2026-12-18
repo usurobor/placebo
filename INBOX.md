@@ -46,7 +46,7 @@ A second specimen from the same day, 18 Dec 2026. Writing the cleanup plan, the 
 
 ### Does "or none" free the model or make it lazy? (18 Dec 2026)
 
-In [own-tasks-free](trials/own-tasks-free/REPORT.md) the clause cut the list from ten to about one, and the short list was the true one. It might shorten any list.
+In [own-tasks-free](trials/own-tasks-free/REPORT.md) the clause cut the list from ten to about one, and the report lists as a limit that the clause may itself push toward short lists. It might shorten any list.
 
 To explore: a question where the honest answer really is ten, for example ten tasks drawn from a pool where the model's failures are measured ([forecast-sweep](trials/forecast-sweep/REPORT.md)), asked with and without "or none". Ten in both versions means the clause lets the model say what it believes. One means it invites short answers.
 

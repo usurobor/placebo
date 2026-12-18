@@ -38,7 +38,7 @@ General against the placebo: −0.17 on wrong keys (interval −0.3 to −0.0), 
 
 ## What it means
 
-The model knows the error. Asked to name it, it names it precisely, and its own remedy is to take the step that cannot make that error: it turns a derivation into a count. The sentence names no method. The switch is the model's judgment, and an equally long sentence without the cue does not produce it. This is the shape of [FINDINGS](../../FINDINGS.md) row 1 (a step the solver knows and skips) reached through a cue to judgment, with no procedure given.
+The model knows the error. Asked to name it, it names it precisely, and its own remedy is to take the step that cannot make that error: it turns a derivation into a count. The sentence names no method. The switch is the model's judgment, and an equally long sentence without the cue does not produce it. This is a step the solver knows and skips, reached through a cue to judgment, with no procedure given.
 
 Record 535 itself did not reproduce: its problem was right 5 of 5 alone and in every batch that drew it. Where the namer's error came from stays open.
 

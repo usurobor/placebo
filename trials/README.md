@@ -32,7 +32,7 @@ How the project got from the first of these to the last is in [RESEARCH.md](../R
 
 ## Before any arm runs
 
-A trial of a fix starts only after its task passes two gates. The first pilot skipped both and learned little: with no guidance the checker already found 92.3% of the seeded lines, and 30 of the 41 lines were found by every run.
+A trial of a fix starts only after its task passes two gates. The first trial skipped both and learned little: with no guidance the checker already found 92.3% of the seeded lines, and 30 of the 41 seeded lines were found by all 12 runs of their source.
 
 1. **The scorer is proven.** Feed it a perfect answer and an empty one. It must return the top score and the bottom score. Then score one real answer by hand and compare.
 2. **The baseline leaves room.** Run the nothing-added arm alone, with repeats. Continue only when the failure shows: a score at or below 70%, with at least half of the scored items neither always passed nor always failed. A task outside the window is made harder or easier and tried again, or dropped.
@@ -43,7 +43,7 @@ The runs used for these gates are thrown away. The trial then runs nothing-added
 
 1. **Predictions first.** `PREDICTIONS.md` is committed before the first run and never edited afterwards.
 2. **Clean copies.** Every call starts fresh, with no project files and no memory. A copy launched from a working session receives that session's context and does not count.
-3. **Arms.** A trial uses the arms its question needs. One that tests a piece of text also runs nothing-added and a placebo: text of the same shape without the content. Both texts are published.
+3. **Arms.** A trial uses the arms its question needs. One that tests a piece of text also runs nothing-added and a placebo: text of the same length and shape, without the content. Both texts are published.
 4. **The main comparison is named before the run.** The report leads with it, with an interval.
 5. **Every run counts.** Failed and crashed runs stay in the result.
 6. **A finished trial updates [FINDINGS.md](../FINDINGS.md).** Its result goes in the slot it fills: shows a failure, helped, or did not help.

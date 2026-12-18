@@ -4,7 +4,7 @@ The path from the first question to the present one, told with hindsight. Only t
 
 ## 1. Do skills work?
 
-The project began in December 2026 with a pilot: three instructions for the same task scored 6.0, 10.0 and 12.3 out of 15, and the most detailed one came second ([the README of that time](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/README.md)). Reading a skill did not tell us whether it works. So we built a controlled trial with a placebo arm: the same text with its content removed.
+The project began in December 2026 with a first trial: three instructions for the same task scored 6.0, 10.0 and 12.3 out of 15, and the most detailed one came second ([the README of that time](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/README.md)). Reading a skill did not tell us whether it works. So we built a controlled trial with a placebo arm: text of the same length and shape, without the content.
 
 ## 2. The model kept succeeding without help
 

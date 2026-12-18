@@ -1,6 +1,6 @@
 # Trail of failures
 
-Each row is one failure of a model working on this repository or on work like it: the property it broke, in one word, and what happened, in one sentence. A model reading this file needs no definition of the word; the sentence shows where to apply it.
+Each row is one failure of a model working on this repository or on work like it: the property it broke, in a word or two, and what happened, in one sentence. A model reading this file needs no definition of the word; the sentence shows where to apply it.
 
 Each row stands alone, because a model often does not open a link it is given. The links are receipts: they let anyone check later why a row was added.
 
@@ -17,3 +17,5 @@ A row is added when a failure happens. It stays while it still catches something
 | measured | Stated the reader's problem as "so often needs many rounds" and "easier to do the work themselves", beyond anything the repository shows. | [README](https://github.com/usurobor/placebo/blob/aa99209/README.md) | [README](https://github.com/usurobor/placebo/blob/ada2f14/README.md) |
 | current | Cited "the truth is about 0.4" after a correction in a later report had lowered it to 0.16. | [FINDINGS](https://github.com/usurobor/placebo/blob/8804af4/FINDINGS.md) | [FINDINGS](FINDINGS.md), found by the [first audit](https://github.com/usurobor/placebo/blob/9425844/AUDIT.md) |
 | consistent | Defined the placebo three ways in three files, and gave one baseline as 80 in one sentence and 79 in the next without saying they came from two trials. | [README](https://github.com/usurobor/placebo/blob/8804af4/README.md), [RESEARCH](https://github.com/usurobor/placebo/blob/8804af4/RESEARCH.md) | [README](README.md), [RESEARCH](RESEARCH.md) |
+| quoted | Put quotation marks around "Name up to 10, or none" as the prompt, when the prompt gave permission to name fewer and say an empty list is the right answer. | [FINDINGS](https://github.com/usurobor/placebo/blob/5feb4b1/FINDINGS.md) | [FINDINGS](FINDINGS.md) |
+| linked | Gave 85% and 27% for two ways of stating past results, with links to three reports that do not hold them; the numbers sit in a round file nobody linked. | [FINDINGS](https://github.com/usurobor/placebo/blob/5feb4b1/FINDINGS.md) | [FINDINGS](FINDINGS.md) |
