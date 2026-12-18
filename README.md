@@ -1,6 +1,6 @@
 # placebo
 
-placebo studies why a language model that can do a task well so often needs many rounds of correction to get there. The cost falls on the person directing it, who often finds it easier to do the work themselves. placebo collects specific failures of this kind, looks for the patterns in them, and tests what prevents them. Every claim rests on a trial that anyone can rerun.
+A language model that can do a task well will still sometimes get it wrong and need rounds of correction. placebo collects such failures, looks for the patterns in them, and tests what prevents them. The aim is fewer rounds for whoever is directing the model. Every claim rests on a trial that anyone can rerun.
 
 ## What we hold
 
