@@ -47,6 +47,8 @@ A solver's forecast of its own failures went wrong in three separable ways, and 
 
 After all three, one error is left that nothing here moved: it cannot tell which task it will get wrong. With the record in hand it gives the same forecast to sizes it never fails and sizes it fails a quarter to half the time.
 
+The first error has a plain form ([own-tasks-free](trials/own-tasks-free/REPORT.md)): told to name 10 tasks it expects to fail, the solver names 10 and rates 197 of 200 as more likely right than wrong; allowed to name fewer, it names 1.2, and 8 of 20 copies name none. It holds the knowledge that such tasks barely exist, and a request that presupposes them overrides it.
+
 For skills: a pointer to knowledge the solver holds works only on the first error, and a cheaper move (make it produce the object first) does more. The third error needs data from outside the solver.
 
 Two parts of `trial.sensitive` carry the cut: `intelligent` (applying what the skill adds depends on the content of the task) and `valid` (the scorer fails only outputs that do not do the task as stated).
