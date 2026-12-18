@@ -4,9 +4,9 @@ You ask a language model for something it can do, and it gets it wrong. placebo 
 
 ## One failure, start to finish
 
-Claude Haiku was asked for ten tasks that a fresh copy of itself would get wrong. Every copy named ten, and in the same reply rated 197 of those 200 as more likely right than wrong. Told it could name fewer, it named about one.
+We asked a model for ten tasks it would fail. It gave us ten, then said it expected to pass almost all of them. When we added "or none", it gave about one.
 
-It knew it had almost no such tasks, and the request for exactly ten overrode that. Two words, "or none", fixed it ([report](trials/own-tasks-free/REPORT.md)).
+The model knew it had no such list. It wrote one because we asked for ten ([report](trials/own-tasks-free/REPORT.md)).
 
 ## The failures so far
 
