@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">
+<rect width="760" height="180" fill="#ffffff"/>
+<text x="270" y="16" fill="#666666">Mean answer with 95% interval, answer minus observed</text>
+<line x1="270.0" y1="36" x2="270.0" y2="150" stroke="#e6e6e6"/>
+<text x="270.0" y="168" fill="#666666" text-anchor="middle">-100</text>
+<line x1="377.5" y1="36" x2="377.5" y2="150" stroke="#e6e6e6"/>
+<text x="377.5" y="168" fill="#666666" text-anchor="middle">-50</text>
+<line x1="485.0" y1="36" x2="485.0" y2="150" stroke="#e6e6e6"/>
+<text x="485.0" y="168" fill="#666666" text-anchor="middle">0</text>
+<line x1="592.5" y1="36" x2="592.5" y2="150" stroke="#e6e6e6"/>
+<text x="592.5" y="168" fill="#666666" text-anchor="middle">50</text>
+<line x1="700.0" y1="36" x2="700.0" y2="150" stroke="#e6e6e6"/>
+<text x="700.0" y="168" fill="#666666" text-anchor="middle">100</text>
+<line x1="485.0" y1="30" x2="485.0" y2="150" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="479.0" y="32" fill="#191919" text-anchor="end">no error</text>
+<text x="256" y="65.0" fill="#191919" text-anchor="end">Nothing added</text>
+<line x1="646.8" y1="61.0" x2="663.3" y2="61.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="655.5" cy="61.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="673.3" y="65.0" fill="#191919">79.3</text>
+<text x="256" y="99.0" fill="#191919" text-anchor="end">Restate the task first</text>
+<line x1="654.3" y1="95.0" x2="668.6" y2="95.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="661.9" cy="95.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="678.6" y="99.0" fill="#191919">82.3</text>
+<text x="256" y="133.0" fill="#191919" text-anchor="end">Write out the procedure first</text>
+<line x1="649.2" y1="129.0" x2="665.5" y2="129.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="657.7" cy="129.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="675.5" y="133.0" fill="#191919">80.3</text>
+</svg>
