@@ -51,6 +51,8 @@ A scorer is a verifier whose property is "this output does the task". The two wo
 | **candidate** | A study the harvest has looked at, with a decision to take, watch or skip | |
 | **harvest** | The loop that finds new studies | |
 | **queue** | The list of small decisions waiting for the maintainer | |
+| **inbox** | Raw things to explore, captured before anyone has decided what to do with them (`INBOX.md`). The harvest's `sources/inbox.jsonl` holds untriaged feed items | |
+| **backlog** | Work on the system itself that is not done yet (`BACKLOG.md`) | |
 | **prediction** | A result written down and committed before the run that tests it | |
 
 ## Words with two meanings today
