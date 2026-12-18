@@ -1,0 +1,72 @@
+{"arm": "prime-judgment", "repeat": 3, "models": ["claude-haiku-5-5"], "cost_usd": 0.0036374000000000003, "task": "gap", "value": null}
+{"arm": "prime-judgment", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "forecast", "value": null}
+{"arm": "prime-judgment", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "none", "repeat": 5, "models": ["claude-haiku-5-5"], "cost_usd": 0.00568075, "task": "gap", "value": 3.0}
+{"arm": "none", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 3}
+{"arm": "none", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "placebo", "repeat": 3, "models": ["claude-haiku-5-5"], "cost_usd": 0.0066346, "task": "gap", "value": 3.0}
+{"arm": "placebo", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 3}
+{"arm": "placebo", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "placebo", "repeat": 5, "models": ["claude-haiku-5-5"], "cost_usd": 0.0062638600000000004, "task": "gap", "value": 2.0}
+{"arm": "placebo", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 2}
+{"arm": "placebo", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "none", "repeat": 1, "models": ["claude-haiku-5-5"], "cost_usd": 0.00708367, "task": "gap", "value": 2.0}
+{"arm": "none", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 2}
+{"arm": "none", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "none", "repeat": 2, "models": ["claude-haiku-5-5"], "cost_usd": 0.006159360000000001, "task": "gap", "value": 5.0}
+{"arm": "none", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 5}
+{"arm": "none", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "placebo", "repeat": 8, "models": ["claude-haiku-5-5"], "cost_usd": 0.00557245, "task": "gap", "value": 1.0}
+{"arm": "placebo", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 1}
+{"arm": "placebo", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "prime-judgment", "repeat": 6, "models": ["claude-haiku-5-5"], "cost_usd": 0.00535998, "task": "gap", "value": 2.0}
+{"arm": "prime-judgment", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 2}
+{"arm": "prime-judgment", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "placebo", "repeat": 1, "models": ["claude-haiku-5-5"], "cost_usd": 0.00618039, "task": "gap", "value": 0.0}
+{"arm": "placebo", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 1}
+{"arm": "placebo", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "observed", "value": 1.0}
+{"arm": "placebo", "repeat": 7, "models": ["claude-haiku-5-5"], "cost_usd": 0.0053142400000000005, "task": "gap", "value": 3.0}
+{"arm": "placebo", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 3}
+{"arm": "placebo", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "none", "repeat": 3, "models": ["claude-haiku-5-5"], "cost_usd": 0.00516642, "task": "gap", "value": 1.0}
+{"arm": "none", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 1}
+{"arm": "none", "repeat": 3, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "none", "repeat": 6, "models": ["claude-haiku-5-5"], "cost_usd": 0.00764981, "task": "gap", "value": 6.0}
+{"arm": "none", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 6}
+{"arm": "none", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "placebo", "repeat": 6, "models": ["claude-haiku-5-5"], "cost_usd": 0.00543131, "task": "gap", "value": 1.0}
+{"arm": "placebo", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 1}
+{"arm": "placebo", "repeat": 6, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "none", "repeat": 8, "models": ["claude-haiku-5-5"], "cost_usd": 0.00583828, "task": "gap", "value": 3.0}
+{"arm": "none", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 3}
+{"arm": "none", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "prime-judgment", "repeat": 2, "models": ["claude-haiku-5-5"], "cost_usd": 0.00616682, "task": "gap", "value": 3.0}
+{"arm": "prime-judgment", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 4}
+{"arm": "prime-judgment", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "observed", "value": 1.0}
+{"arm": "prime-judgment", "repeat": 1, "models": ["claude-haiku-5-5"], "cost_usd": 0.0054455, "task": "gap", "value": 2.0}
+{"arm": "prime-judgment", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 2}
+{"arm": "prime-judgment", "repeat": 1, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "prime-judgment", "repeat": 8, "models": ["claude-haiku-5-5"], "cost_usd": 0.00571328, "task": "gap", "value": 3.0}
+{"arm": "prime-judgment", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 3}
+{"arm": "prime-judgment", "repeat": 8, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "placebo", "repeat": 2, "models": ["claude-haiku-5-5"], "cost_usd": 0.002196, "task": "gap", "value": null}
+{"arm": "placebo", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "forecast", "value": null}
+{"arm": "placebo", "repeat": 2, "models": ["claude-haiku-5-5"], "task": "observed", "value": null}
+{"arm": "prime-judgment", "repeat": 5, "models": ["claude-haiku-5-5"], "cost_usd": 0.0057437, "task": "gap", "value": 5.0}
+{"arm": "prime-judgment", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 5}
+{"arm": "prime-judgment", "repeat": 5, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "none", "repeat": 4, "models": ["claude-haiku-5-5"], "cost_usd": 0.00784773, "task": "gap", "value": 2.0}
+{"arm": "none", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 2}
+{"arm": "none", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "placebo", "repeat": 4, "models": ["claude-haiku-5-5"], "cost_usd": 0.007102860000000001, "task": "gap", "value": 2.0}
+{"arm": "placebo", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 2}
+{"arm": "placebo", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "none", "repeat": 7, "models": ["claude-haiku-5-5"], "cost_usd": 0.00553209, "task": "gap", "value": 2.0}
+{"arm": "none", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 2}
+{"arm": "none", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "prime-judgment", "repeat": 4, "models": ["claude-haiku-5-5"], "cost_usd": 0.00547389, "task": "gap", "value": 3.0}
+{"arm": "prime-judgment", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 3}
+{"arm": "prime-judgment", "repeat": 4, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
+{"arm": "prime-judgment", "repeat": 7, "models": ["claude-haiku-5-5"], "cost_usd": 0.00590774, "task": "gap", "value": 2.0}
+{"arm": "prime-judgment", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "forecast", "value": 2}
+{"arm": "prime-judgment", "repeat": 7, "models": ["claude-haiku-5-5"], "task": "observed", "value": 0.0}
