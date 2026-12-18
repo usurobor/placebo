@@ -1,6 +1,6 @@
 # placebo
 
-placebo holds four failures of Claude Haiku that anyone can reproduce. In each, the model gets wrong a task it is able to do. Each comes with the trial that shows it and a record of what did and did not fix it.
+placebo holds failures of language models that anyone can reproduce. In each, the model gets wrong a task it is able to do. The goal is to find, for each failure, what to add to the request so that the model gets it right. Each failure comes with the trial that shows it and a record of what did and did not work.
 
 ## What we hold
 
