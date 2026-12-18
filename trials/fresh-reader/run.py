@@ -35,7 +35,7 @@ def named_files(reply):
     """Paths the answer names: text in backticks or bare words that look like a file or a folder."""
     found = []
     for tok in re.findall(r"[`*(\s\[]([\w./-]*[\w-]\.(?:md|py|yml|yaml|json|jsonl|csv|tsv|txt|cue)|[\w-][\w./-]*/)(?=[`*)\s\],.:;]|$)", reply + " "):
-        t = tok.lstrip("./")
+        t = tok[2:] if tok.startswith("./") else tok
         if t and t not in found:
             found.append(t)
     return found
