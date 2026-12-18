@@ -6,7 +6,7 @@ You ask a language model for something it can do, and it gets it wrong. placebo 
 
 We asked a model for ten tasks it would fail. It gave us ten, then said it expected to pass almost all of them. When we added "or none", it gave about one.
 
-The model knew it had no such list. It wrote one because we asked for ten ([report](trials/own-tasks-free/REPORT.md)).
+By its own ratings the model did not expect those ten to fail. It wrote the list because we asked for ten ([report](trials/own-tasks-free/REPORT.md)).
 
 ## The failures so far
 
@@ -32,7 +32,7 @@ All three were measured on Claude Haiku. Some rest on a single task.
 4. The run records are committed with the report.
 5. The report is generated from the records by `tools/report.py`, with no model involved.
 
-When a trial tests a piece of text, it also runs a placebo: the same text with named parts removed. That separates the effect of the content from the effect of adding text at all. [trials/README.md](trials/README.md) has the full rules.
+When a trial tests a piece of text, it also runs a placebo: text of the same length and shape, without the content. That separates the effect of the content from the effect of adding text at all. [trials/README.md](trials/README.md) has the full rules.
 
 ## What is open
 
@@ -59,4 +59,4 @@ When a trial tests a piece of text, it also runs a placebo: the same text with n
 - [Preregistering experiments with AI agents](https://arxiv.org/abs/2606.11217): commit predictions first.
 - Clinical trials: the vocabulary of arms, placebo, blinding and counting every run.
 
-The six studies were read closely against one checklist before the cleanup; the readings are at the [commit before it](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/cases).
+The first six, the published studies, were read closely against one checklist before the cleanup; the readings are at the [commit before it](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/cases).

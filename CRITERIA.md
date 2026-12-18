@@ -9,7 +9,7 @@ What a trial, a fix and a pattern must satisfy to stay in this repository. Each 
 2. **The task is fair.** A competent person given the same request would get it right.
    Pass: own-tasks-free; a person asked for exactly ten would say "I don't have ten". Fail: [protein-expression-analysis](trials/skillsbench-protein-expression-analysis/REPORT.md); the formulas were right and the file works when opened.
 3. **The model is able.** It gets the thing right elsewhere, or when asked directly.
-   Pass: own-tasks-free, where the "or none" version shows it knew; [key-errors](trials/key-errors/REPORT.md), where it names its own error exactly.
+   Pass: own-tasks-free, where it rates nearly all of its ten tasks as passes; [key-errors](trials/key-errors/REPORT.md), where it names its own error exactly.
 4. **The copies are clean.** Nothing from the session that launched them reaches them.
    Pass: runs through the workflow, such as [prime](trials/prime/REPORT.md). Fail: the in-session runs under [self-prediction](trials/self-prediction/README.md).
 5. **Predictions are committed before the run.**
@@ -21,7 +21,7 @@ What a trial, a fix and a pattern must satisfy to stay in this repository. Each 
 1. **It reduces the failure against nothing added, and against a placebo of the same shape.**
    Pass: key-errors, 0 of 50 against 10 of 50, and 0 of 30 against 5 of 30 with the placebo.
 2. **It says whether it adds knowledge.** "Or none" adds none. The model's track record adds a fact the model did not hold.
-3. **It works on tasks it was not tuned on.** No case yet.
+3. **It works on tasks it was not tuned on.** One partial case: the track record that moved the forecast came from other kinds of task ([forecast-record](trials/forecast-record/REPORT.md)). No fix has been tried on a second set of tasks.
 4. **It does not cause the opposite failure.** No case yet. Open for "or none": it may invite short answers where a long one is right.
 
 ## A pattern

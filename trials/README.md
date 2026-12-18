@@ -1,6 +1,6 @@
 # Trials
 
-Trials this project has run, in the order they were first committed. A trial has a plan and predictions committed before any run. [CRITERIA.md](../CRITERIA.md) says what a trial must satisfy to stay; [FINDINGS.md](../FINDINGS.md) says which of these carry a finding and which were set aside.
+Trials this project has run, in the order they were first committed. A trial run through the workflow has a plan and predictions committed before any run; some earlier ones hold their predictions inside the plan or report. [CRITERIA.md](../CRITERIA.md) says what a trial must satisfy to stay; [FINDINGS.md](../FINDINGS.md) says which of these carry a finding, which were set aside, and which fill no slot.
 
 | Trial | The question | State |
 |---|---|---|

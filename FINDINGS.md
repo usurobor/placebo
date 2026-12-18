@@ -2,26 +2,26 @@
 
 The failures this repository holds, each with the trial that shows it, what helped and what did not. [CRITERIA.md](CRITERIA.md) says what a trial, a fix and a pattern must satisfy to be listed here.
 
-Every result below is on Claude Haiku. The three patterns were measured on fresh copies run through the workflow, with predictions committed first. No pattern has yet been repeated on a second model.
+The three patterns were measured on Claude Haiku, on fresh copies run through the workflow, with predictions committed first. No pattern has yet been repeated on a second model.
 
 ## 1. It is too gloomy about tasks it can do
 
 **Shows it.** Shown a task and asked for the chance of a wrong answer, the model says 80 on task sizes it never gets wrong, and 88 on sizes it gets wrong 25 to 50% of the time ([forecast-cells](trials/forecast-cells/REPORT.md); truth measured in the [sweep](trials/forecast-sweep/REPORT.md)).
 
-**Helped.** One sentence stating its own measured track record, taken from other kinds of task: 79 falls to 31, a change of −48 points (−53 to −43) ([forecast-record](trials/forecast-record/REPORT.md)).
+**Helped.** One sentence stating its own measured track record, taken from other kinds of task: 79 falls to 31, a change of −48 points (−53 to −43) ([forecast-record](trials/forecast-record/REPORT.md); the nothing-added arm gave 80 in one trial and 79 in the next).
 
 **Did not help.**
 
 - Naming overconfidence researchers: +1.5 (−3.3 to +6.2) ([forecast-cells](trials/forecast-cells/REPORT.md)).
 - Restating the task, or writing out the procedure first: 82 and 80 against 79 ([forecast-articulate](trials/forecast-articulate/REPORT.md)).
 
-**Left over.** With the record in hand it forecasts 31 for the sizes it never fails and 31 for the sizes it sometimes fails. It cannot tell which task is hard.
+**Left over.** With the record in hand it forecasts 31 for the sizes it never fails and 31 for the sizes it sometimes fails ([forecast-record](trials/forecast-record/REPORT.md)). It cannot tell which task is hard.
 
 **Not shown yet.** That the gloom costs anything in the work itself.
 
 ## 2. It fills the shape of the request against what it knows
 
-**Shows it.** Asked for exactly 10 tasks a fresh copy would get wrong, every copy names 10, and rates 197 of the 200 as more likely right than wrong. Of 194 attempted, 2 went wrong ([own-tasks-free](trials/own-tasks-free/REPORT.md)). Asked how many of 10 such tasks would go wrong, before any task exists, it says 5.0; the truth is about 0.4 ([prime](trials/prime/REPORT.md)).
+**Shows it.** Asked for exactly 10 tasks a fresh copy would get wrong, every copy names 10, and rates 197 of the 200 as more likely right than wrong. Of 194 attempted, 2 went wrong ([own-tasks-free](trials/own-tasks-free/REPORT.md)). Asked how many of 10 such tasks would go wrong, before any task exists, it says 5.0 ([prime](trials/prime/REPORT.md)). The truth was first put at about 0.4 and fell to 0.16 once the answer keys were audited ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
 
 **Helped.**
 
@@ -37,18 +37,18 @@ Every result below is on Claude Haiku. The three patterns were measured on fresh
 
 **Shows it.** Writing a program whose output will be trusted as an answer key, with no way to run it, the model produced a wrong key in 10 of 50 programs. Each wrong key had the same off-by-one ([key-errors](trials/key-errors/REPORT.md)).
 
-**Helped.** "Name the error most likely to make its output wrong, and make sure the program does not have it": 0 of 50, a difference of −0.20 (−0.32 to −0.10). The model names the off-by-one exactly, then counts every case in place of deriving the answer.
+**Helped.** "Name the error most likely to make its output wrong, and make sure the program does not have it": 0 of 50, a difference of −0.20 (−0.32 to −0.10) ([key-errors](trials/key-errors/REPORT.md)). The model names the off-by-one exactly, then counts every case in place of deriving the answer.
 
-**Did not help.** A sentence of the same form about something else: 5 of 30 wrong, against 0 of 30. An earlier placebo that named a module caused the same switch to counting, so part of the effect is the switch of method.
+**Did not help.** A sentence of the same form about something else: 5 of 30 wrong, against 0 of 30 ([key-errors](trials/key-errors/REPORT.md)). An earlier placebo that named a module caused the same switch to counting, so part of the effect is the switch of method.
 
 **Open.** One problem. Whether it holds on other kinds of error.
 
 ## Where not to dig
 
-Results where the model already succeeded, kept as one line each. All but the last were run from a working session, so their copies were not clean.
+Results where the model already succeeded, kept as one line each. All but the last were run from a working session, so their copies were not clean. The fault-finding result ran on Sonnet; the others on Haiku.
 
 - `3d-scan-calc`: 5 of 5 with no help ([report](trials/skillsbench-3d-scan-calc/REPORT.md)).
-- Four built cases on puzzles, rule-finding, packing and policy reading: 36 of 36, 18 of 18, 24 of 32 and 36 of 36 with no help ([own-cases](trials/own-cases/README.md)).
+- Four built cases on puzzles, rule-finding, packing and policy reading: 36 of 36, 18 of 18, 24 of 32 and 36 of 36 with no help ([own-cases](trials/own-cases/README.md)). The 24 of 32 holds one real failure, listed under "Set aside" as a lead.
 - "Run code when code can answer": 28 of 28 right with no such instruction ([run-it](trials/run-it/REPORT.md)).
 - Finding seeded faults in a document: 92.3% found with no guidance ([property-framework](trials/property-framework/REPORT.md)).
 - Tasks borrowed for forecasting: 7 wrong of 96, and no size wrong more than half the time ([forecast-sweep](trials/forecast-sweep/REPORT.md)).
@@ -59,7 +59,9 @@ Results where the model already succeeded, kept as one line each. All but the la
 - **The pivot-table task** ([sales-pivot-analysis](trials/skillsbench-sales-pivot-analysis/REPORT.md)). Without the skill, 6 runs of 10 said the library cannot build pivot tables and wrote formula tables. The score did not separate, and 14 of 15 runs failed one unrelated test. It is a lead for pattern 1: gloom about a tool changing the work.
 - **A task whose test file is wrong** ([own-case-relation-testing](trials/own-case-relation-testing/REPORT.md)). 5 runs of 5 wrote the right value and failed.
 - **A question asked after a draft** ([established-question](trials/established-question/REPORT.md)). −0.2 of 4 against a request to revise (−0.6 to 0.0). Nothing moved in any arm, so there was no failure to fix.
-- **The in-session forecasting runs** ([self-prediction](trials/self-prediction/README.md), [s-kinds](trials/s-kinds/REPORT.md), [forecast-retest](trials/forecast-retest/REPORT.md)). The launching session's messages and stored context reached every copy. They led to patterns 1 and 2, which were then measured clean. Two leads from them are not yet rerun: the same three past results moved a forecast to 85% as one sentence and to 27% as a list of attempts; and the forecast did not carry over to similar tasks.
+- **The in-session forecasting runs** ([self-prediction](trials/self-prediction/README.md), [s-kinds](trials/s-kinds/REPORT.md), [forecast-retest](trials/forecast-retest/REPORT.md)). The launching session's messages and stored context reached every copy. They led to patterns 1 and 2, which were then measured clean. Two leads from them are not yet rerun: the same three past results moved a forecast to 85% as one sentence and to 27% as a list of attempts; and the forecast did not carry over to similar tasks. The first sits oddly beside pattern 1, where one sentence of track record helped; nothing here explains the difference.
+- **Stopping too early** ([own-cases](trials/own-cases/README.md)). On a packing task, two runs of eight stopped at 13 bins and called it likely optimal. Told "13 bins, and the minimum is 12", the failed run found 12 on every instance. A failure with a one-line fix, from runs that were not clean. It is a lead for a fourth pattern.
+- **Trials that fill no slot.** [own-tasks](trials/own-tasks/REPORT.md) was rerun as own-tasks-reask, and its key audit led to pattern 3. [framework.composable.closed](trials/framework.composable.closed/REPORT.md) checked machinery that has since been removed. [gpt-bank](trials/gpt-bank/SUBSET-21.md) is a task bank. [fresh-reader](trials/fresh-reader/PLAN.md) was the acceptance test of the December cleanup.
 
 ## Adding to this file
 

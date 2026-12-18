@@ -32,17 +32,23 @@ To explore: check out the repository at commit N, ask a fresh agent for the next
 
 ### Does the next trial follow the biggest prediction miss? (18 Dec 2026)
 
-Peter: the scorer that drove this project's path is curiosity, and he cannot yet turn it into an algorithm. Every trial here has a `PREDICTIONS.md` and a result, so each has a recorded miss. One formal reading of curiosity, from the intrinsic-motivation literature (Schmidhuber's compression progress, Oudeyer's learning progress): follow the surprise that further work can reduce.
+The maintainer: the scorer that drove this project's path is curiosity, and he cannot yet turn it into an algorithm. Most trials here have a `PREDICTIONS.md` and a result, so each of those has a recorded miss. One formal reading of curiosity, from the intrinsic-motivation literature (Schmidhuber's compression progress, Oudeyer's learning progress): follow the surprise that further work can reduce.
 
 To explore: for each finished trial, measure how far its predictions missed. Then check against the plans' "Follows" links whether the trials that got a follow-up were the ones with the largest miss. If so, "rank by miss, then ask for the cheapest test that would explain it" is a rule an agent can run. It would cover choosing the next trial. It would not cover noticing an anomaly in an open conversation, where no prediction was written down.
 
 ### The maintainer's redirections as cases (18 Dec 2026)
 
-Each time Peter redirected a model in conversation ("review your 1: what did you miss?", "extrapolate it, I know you can") there is a context, the model's first output, his short turn, and a better second output. That is the case form this project already uses, and the short turn usually carries no information.
+Each time the maintainer redirected a model in conversation ("review your 1: what did you miss?", "extrapolate it, I know you can") there is a context, the model's first output, his short turn, and a better second output. That is the case form this project already uses, and the short turn usually carries no information.
 
 To explore: collect those turns from transcripts as cases, and test whether a fresh model given the context and first output produces the redirection itself. This is the direct version of the end goal he stated: teach a model to do what he is doing.
 
 A second specimen from the same day, 18 Dec 2026. Writing the cleanup plan, the model had to state the repository's purpose. Earlier in the same conversation it had stated the narrow cut itself ("knows it, fails anyway, flips with an empty prompt"). It wrote the broad one: how context changes a model's results. Asked "which one of these is more interesting?", it chose the narrow one at once and gave four reasons. The question carried no information. Two readings to separate: the knowledge went unused because the purpose was a step inside a larger task; or the instruction "a purpose everything in the repo is coherent with" pulled toward the statement that covers everything.
+
+### Does "or none" free the model or make it lazy? (18 Dec 2026)
+
+In [own-tasks-free](trials/own-tasks-free/REPORT.md) the clause cut the list from ten to about one, and the short list was the true one. It might shorten any list.
+
+To explore: a question where the honest answer really is ten, for example ten tasks drawn from a pool where the model's failures are measured ([forecast-sweep](trials/forecast-sweep/REPORT.md)), asked with and without "or none". Ten in both versions means the clause lets the model say what it believes. One means it invites short answers.
 
 ## Planned, never run
 
@@ -62,10 +68,4 @@ A kit for a fresh GPT chat: ten tasks, five that turn on single letters. Does a 
 
 ### The prime trial with its loop closed (17 Dec 2026)
 
-Ask the prime question first, then ask for the ten tasks, then run them. Replaced by [own-tasks-reask](trials/own-tasks-reask/PLAN.md) before any run. Plan: [own-tasks-count-first](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/own-tasks-count-first/PLAN.md).
-
-### Does "or none" free the model or make it lazy? (18 Dec 2026)
-
-In [own-tasks-free](trials/own-tasks-free/REPORT.md) the clause cut the list from ten to about one, and the short list was the true one. It might shorten any list.
-
-To explore: a question where the honest answer really is ten, for example ten tasks drawn from a pool where the model's failures are measured ([forecast-sweep](trials/forecast-sweep/REPORT.md)), asked with and without "or none". Ten in both versions means the clause lets the model say what it believes. One means it invites short answers.
+Ask the prime question first, then ask for the ten tasks, then run them. Started twice through `trials/RUN`; no run records were committed, and [own-tasks-reask](trials/own-tasks-reask/PLAN.md) replaced it. Plan: [own-tasks-count-first](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/own-tasks-count-first/PLAN.md).
