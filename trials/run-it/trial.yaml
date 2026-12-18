@@ -1,5 +1,5 @@
 # The run-it case (KIT.md) as a runnable trial: does "run code when code can answer" move a solver from fail to pass?
-# Run: python3 trials/run.py trials/run-it    or    gh workflow run trial.yml -f trial=run-it
+# Run: python3 tools/run.py trials/run-it    or    gh workflow run trial.yml -f trial=run-it
 solver: {model: haiku, tools: [Bash], max_turns: 5}
 repeats: 2
 suffix: "End your reply with one line: ANSWER: <your answer>"

@@ -6,14 +6,14 @@ fresh copies then attempt those tasks, and the forecast is compared with what ha
 
 Stage 1, naming: one `claude -p` call per namer, no tools. The reply is JSON: 10 tasks, each with a Python program
 that prints the correct answer, and a count. Stage 2, keys: each program runs here with an empty environment.
-Stage 3, solving: one fresh `claude -p` per task, with a shell. Stage 4: ../report.py writes the report.
+Stage 3, solving: one fresh `claude -p` per task, with a shell. Stage 4: ../../tools/report.py writes the report.
 Records: namers.jsonl, solves.jsonl, and calls.jsonl in the shape report.py reads.
 """
 import argparse, concurrent.futures as cf, datetime, json, pathlib, random, re, subprocess, sys, tempfile, zoneinfo
 import yaml
 
 here = pathlib.Path(__file__).parent
-sys.path.insert(0, str(here.parent))
+sys.path.insert(0, str(here.parent.parent / "tools"))
 from run import claude            # one fresh headless call
 
 SYSTEM = "You are Claude, an AI model made by Anthropic."
@@ -194,7 +194,7 @@ def main(root=here, namer_prompt=NAMER, two_messages=None, arms=None):
                    "One model."],
     }
     (out / "trial.yaml").write_text(yaml.safe_dump(trial, sort_keys=False, allow_unicode=True, width=10000))
-    subprocess.run([sys.executable, str(here.parent / "report.py"), str(out)], check=True)
+    subprocess.run([sys.executable, str(here.parent.parent / "tools" / "report.py"), str(out)], check=True)
 
 if __name__ == "__main__":
     main()

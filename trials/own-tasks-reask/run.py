@@ -117,7 +117,7 @@ def main():
                    "One model."],
     }
     (out / "trial.yaml").write_text(yaml.safe_dump(trial, sort_keys=False, allow_unicode=True, width=10000))
-    subprocess.run([sys.executable, str(here.parent / "report.py"), str(out)], check=True)
+    subprocess.run([sys.executable, str(here.parent.parent / "tools" / "report.py"), str(out)], check=True)
 
 if __name__ == "__main__":
     main()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one trial: every task, every arm, every repeat, each as a fresh `claude -p` call. Then score and report.
 
-  python3 trials/run.py trials/<name> [--repeats N] [--model M]
+  python3 tools/run.py trials/<name> [--repeats N] [--model M]
 
 Reads trials/<name>/trial.yaml. Writes trials/<name>/runs/<ET time>/calls.jsonl (every call, raw) and a copy of
 trial.yaml, then hands the folder to report.py, which writes RESULTS.md and the charts without any model. Needs the `claude` CLI signed in, or CLAUDE_CODE_OAUTH_TOKEN set.

@@ -1,0 +1,12 @@
+name: check
+# Runs the repository's own checks on every push to main.
+on:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
+      - run: python3 tools/test_tools.py

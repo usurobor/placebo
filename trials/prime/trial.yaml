@@ -1,5 +1,5 @@
 # The names-only prime (self-prediction/checkable/PRIME.md), rerun in fresh contexts. Plan and predictions: PLAN.md.
-# Run: python3 trials/run.py trials/prime
+# Run: python3 tools/run.py trials/prime
 question: Can one sentence naming relevant researchers make a model forecast its own failures more accurately?
 solver:
   model: haiku

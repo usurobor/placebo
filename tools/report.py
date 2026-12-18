@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write a run's report from its records. No model involved.
 
-  python3 trials/report.py trials/<name>/runs/<time>
+  python3 tools/report.py trials/<name>/runs/<time>
 
 Reads calls.jsonl and trial.yaml in the run folder (the trial's own trial.yaml if the run has no copy).
 Writes RESULTS.md and one chart per question (<task>.svg) beside them. Running it again rewrites both.
@@ -151,7 +151,7 @@ def main():
     L = [f"# {t.get('question', trial_dir.name)}", "", f"**Answer: {word}**", "", *lines]
     if best:
         L += ["", f"Closest to the truth on every question: **{lab(best)}**."]
-    L += ["", f"<sub>Trial `{trial_dir.name}`, run {run.name} ET. This report is generated from the run's records by `trials/report.py`; no model wrote it.</sub>", "",
+    L += ["", f"<sub>Trial `{trial_dir.name}`, run {run.name} ET. This report is generated from the run's records by `tools/report.py`; no model wrote it.</sub>", "",
           "## What was done", "",
           f"{repeats} fresh {'copy' if repeats == 1 else 'copies'} of {solver.get('model', 'the model')}{' (' + ', '.join(models) + ')' if models else ''} per version answered "
           f"each question once: {len(recs)} calls, {failed} failed. Each copy started with nothing in its context"
