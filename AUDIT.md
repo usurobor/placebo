@@ -1,91 +1,86 @@
 # Audit
 
-Run 18 Dec 2026, 15:05 ET on commit `8804af4` by one fresh copy of `sonnet` with read-only tools, from the instructions in `tools/audit_prompt.md`. Turns: 44. Cost: $0.647139. Error: False.
+Run 18 Dec 2026, 15:22 ET on commit `5feb4b1` by one fresh copy of `sonnet` with read-only tools, from the instructions in `tools/audit_prompt.md`. Turns: 52. Cost: $0.7482676. Error: False.
 
 Each run replaces this file; earlier audits are in its history.
 
 ---
 
-Rows that bear on this task: **checked** (claims resting on a report not reread), **complete** (a claim that leaves out a fact held elsewhere in the repository), and **measured** (claims that go beyond what a report shows). The files' own claims about numbers also fall under AGENTS.md rule 3, "copied from a file here and linked to it". I opened all ten files and the cited reports. I changed nothing and did not run `tools/test_tools.py`.
+Rows of `TRAIL.md` that bear on this task: **consistent** (placebo defined differently across files), **current** (the 0.4 and 0.16 figures), **checked** (quotes and numbers against the cited report), **complete** (a limit left out of a summary), and **measured** (a claim the cited report doesn't support).
+
+I changed nothing. While searching for the `RESEARCH.md` figures, a repo-wide grep also returned two lines of `AUDIT.md`. I did not open the file and did not use those lines. The finding on those figures rests on my own reading of the property-framework report.
 
 ## `README.md`
 
-- **Line 9, "The model knew it had no such list."** Property: **checked**. `FINDINGS.md` and the report both list this as an open question, so the README states it as fact. 
-  - `FINDINGS.md`: "Open. Whether 'or none' lets the model say what it believes or invites short answers."
-  - `trials/own-tasks-free/REPORT.md`: "The permission may itself push toward short lists; a version that permits more than 10 as well as fewer was not run."
-- **Line 35, "the same text with named parts removed."** Property: **inconsistent**. Other files define the placebo differently, and the key-errors placebo is a different sentence about something else.
-  - `GLOSSARY.md`: "Text of the same length and shape as the text under test, without its content".
-  - `RESEARCH.md`: "the same text with its content removed".
-  - `FINDINGS.md`: "A sentence of the same form about something else".
-- **Line 62, "The six studies".** Property: **measured**. The list above it names seven papers (SkillCenter, Evaluating AGENTS.md, Khatri, Lumer, İşcan, Kassis, Preregistering), plus clinical trials. The cases folder it points to is not in the current tree, so I could not check which six were read.
-- **Line 15, "79% … 31".** Property: **inconsistent**. `forecast-record` reports a baseline of 79, but `forecast-cells` reports 80 for the same condition, and `FINDINGS.md` uses both without saying why. Quote: `forecast-cells/REPORT.md` "Nothing added | 80"; `forecast-record/REPORT.md` "Nothing added | 79".
-- All other README numbers match their reports. These include 5.0 to 2.3, 10 of 50 to 0 of 50, and "about one" (1.2).
+- **"Its own track record brings that to 31"** and the "Take a fix" bullet, "show it its own track record". Property: **complete**. The summary drops the limit that `FINDINGS.md` records, so a reader would take it as a fix that works across tasks. This is minor.
+  - Evidence: `FINDINGS.md` says "With the record in hand it forecasts 31 for the sizes it never fails and 31 for the sizes it sometimes fails… It cannot tell which task is hard."
+- **"text of the same length and shape, without the content"**. Property: **consistent**. This is the definition `GLOSSARY.md` uses, but `RESEARCH.md` and `trials/README.md` word it differently (see those sections).
+- Every other number in the file matches its report: 79, 31, 5.0, 2.3, 10 of 50 and 0 of 50. So do "about one" (1.2) and "nine steps", and "the first six" of the eight listed sources.
 
 ## `FINDINGS.md`
 
-- **Line 5, "Every result below is on Claude Haiku."** Property: **checked**. The property-framework result under "Where not to dig" (92.3%) did not run on Haiku. Quote: `trials/property-framework/REPORT.md`, "Seeders, the self-written author, writers and checkers ran as `sonnet`".
-- **Line 51, "24 of 32 … with no help", listed under "Results where the model already succeeded".** Property: **complete**. Round 3 is a real failure, and the section leaves it out.
-  - `trials/own-cases/README.md`: "Its one kind of failure was a wrong belief about when to stop. In round 3, two runs of eight stopped at 13 bins."
-  - `trials/own-cases/README.md`: "Told '13 bins, and the minimum is 12', the failed run found 12 on every instance."
-  - The same line appears in `RESEARCH.md` step 2.
-- **Line 24, "the truth is about 0.4".** Property: **stale**. The prime report infers it from 1 failure in 28. A later correction in `trials/own-tasks-reask/REPORT.md` puts observed failures lower: "Observed wrong falls from 0.53 to 0.16 per 10." `FINDINGS.md` does not mention the correction. Its 5.0 to 2.3 claim cites the same reask report. `RESEARCH.md` step 5 repeats the 0.4.
-- **Lines 40–42 (pattern 3 "Helped" and "Did not help"), and line 18 ("Left over").** Property: **unlinked numbers**. They carry numbers with no link beside them, against AGENTS.md rule 3. The numbers are 0 of 50, −0.20 with its interval, 5 of 30 against 0 of 30, and 31 and 31. All of them match `key-errors/REPORT.md` and `forecast-record/REPORT.md`.
-- **Line 11 against line 62, "One sentence stating its own measured track record" against "as one sentence … 85% … as a list … 27%".** Property: **possible tension**. Elsewhere in the repository a sentence of results is "read as a claim and mostly discounted", while here a sentence of the track record "helped" by 48 points. The two differ in task and content, and the file does not say why they differ. Quote: `trials/s-kinds/ROUND-5.md`, "A sentence saying the same thing is read as a claim and mostly discounted."
-- **Missing trials.** Property: **complete**. Rule 6 in `trials/README.md` says a finished trial updates `FINDINGS.md`. No line covers `own-tasks`, `framework.composable.closed`, `gpt-bank` or `fresh-reader`. I searched the file text and found none of the four.
-- The other numbers I checked match their reports. They include the 79, 31, −48, 197 of 200, 194 and 2, 1.2, 8 of 20, 2.45, 5.53, −3.08, 28 of 28, 7 of 96, 0 of 10, 4 of 5, 6 of 10, 14 of 15, 85 and 27.
+- **"The truth was first put at about 0.4 and fell to 0.16 once the answer keys were audited ([own-tasks-reask])."** Property: **current** / **checked**. The cited report's correction says the figure fell "from 0.53 to 0.16 per 10". The 0.4 is the nothing-added row of its table, and it is also the figure in `trials/prime/REPORT.md` ("Truth is about 0.4 wrong"). The 0.16 matches.
+- **"5.0 falls to 2.3 in the same conversation, in every arm"**. Property: **checked**. Only the nothing-added arm goes 5.0 to 2.3. The other arms start at 2.9 to 4.9 and end at 2.0 to 2.7.
+  - Evidence: `trials/own-tasks-reask/REPORT.md` table, "Four unrelated scientists | 4.6 | 2.2", "Four overconfidence researchers | 2.9 | 2.0".
+- **"'Name up to 10, or none' gives 1.2 tasks"**. Property: **checked**. The quoted words are not the prompt.
+  - Evidence: `trials/own-tasks-free/PLAN.md` gives the way-out arm as "If you expect fewer than 10, name fewer. If you cannot name any, an empty list is the right answer."
+- **"moved a forecast to 85% as one sentence and to 27% as a list of attempts"** (Set aside, in-session runs). Property: **linked**. The numbers are true, but the three reports linked there don't hold them.
+  - Evidence: `trials/s-kinds/ROUND-5.md` has "one sentence | 85%" and "a list, one line per attempt (F4) | 27%". `trials/s-kinds/REPORT.md` has only "Every arm forecast between 85% and 99%". `AGENTS.md` rule 3 says numbers are "linked to it".
+- The "did not carry over to similar tasks" claim is supported by `trials/s-kinds/similar/PLAN.md` ("left the forecast at 83 to 93%"). That file is not linked either.
+- The "Where not to dig" claims about working-session copies and Sonnet are right. `trials/property-framework/REPORT.md` says the roles "ran as `sonnet`".
+- `trials/key-errors/REPORT.md` says its result is "the shape of FINDINGS row 1 (a step the solver knows and skips)". That does not match pattern 1 here, "too gloomy". The error is in the report, but it contradicts this file.
 
 ## `CRITERIA.md`
 
-- **Trial item 3, "Pass: own-tasks-free, where the 'or none' version shows it knew".** Property: **checked**. This is the same overreach as in the README, and it sits next to Fix item 4: "Open for 'or none': it may invite short answers where a long one is right."
-- **Fix item 3, "It works on tasks it was not tuned on. No case yet."** Property: **inconsistent**. `forecast-record/REPORT.md` says "The record came from other kinds of task, so the solver carried it over". That is arguably such a case, so one file should change.
+- **Pattern 1: "No pattern passes yet; all three rest on Claude Haiku."** Property: **consistent**. The criterion reads "more than one task or more than one model". `FINDINGS.md` pattern 1 rests on 24 sizes of four kinds of task.
+  - Evidence: `trials/forecast-record/REPORT.md`, "Track record on the three other kinds of task", and "18 sizes never wrong". Under the "or" reading, pattern 1 passes.
+- **"Each statement has cases from our own work."** Property: **complete**. Trial 5 ("Predictions are committed before the run") and fix 2 have no case, and fix 4 says "No case yet." This is minor.
 
 ## `RESEARCH.md`
 
-- **Step 1, "scored 6.0, 10.0 and 12.3 out of 15, and the most detailed one came second".** Property: **unlinked, unfound**. I searched the Markdown files for "12.3" and found no source. The claim has no link either, against AGENTS.md rule 3.
-- **Step 2, "A skill has nothing to add where nothing fails".** Property: **complete**. This is the same 24 of 32 issue as in `FINDINGS.md`.
-- **Step 6, "80% … 79 down to 31".** Property: **inconsistent**. Two baselines for one condition sit in consecutive sentences.
-- **Step 5, "the truth is about 0.4".** Property: **stale**, as described under `FINDINGS.md`.
-
-## `INBOX.md`
-
-- **"Every trial here has a `PREDICTIONS.md` and a result".** Property: **checked**. The file list shows no `PREDICTIONS.md` in `trials/forecast-retest`, `trials/s-kinds`, `trials/run-it`, `trials/gpt-bank` or `trials/own-cases`. Some of them hold predictions inside a PLAN or report instead.
-- **"Peter:" and "the maintainer" in the same item.** Property: **plain**. The person is named once and called "the maintainer" elsewhere, and the file never links the two. `TRAIL.md` (row "checked") and `trials/self-prediction/README.md` also use "Peter" with no introduction.
-- **"Planned, never run" → "Does 'or none' free the model…"**. Property: **inconsistent**. The section is defined as "Plans from earlier trials that produced no result … readable at the commit before the December 2026 cleanup", but this item is new and links to current reports.
-- **"own-tasks-count-first … Replaced by own-tasks-reask before any run."** Property: **unresolved**. `trials/RUN` has two lines reading `own-tasks-count-first 20`, and no `trials/own-tasks-count-first` folder exists. I could not tell from the files whether it ran.
-
-## `TRAIL.md`
-
-- **Row "checked", "to Peter".** Property: **plain**. The name is never defined in this file. Nothing else in `TRAIL.md` is wrong. The rows are consistent with the failures I found, and rows 1–7 each name one property and one sentence.
-
-## `trials/README.md`
-
-- **"A trial has a plan and predictions committed before any run."** Property: **checked**. This is the same missing-file problem as in `INBOX.md`.
-- **Line 3, "[FINDINGS.md] says which of these carry a finding and which were set aside."** Property: **complete**. It does not do this for `own-tasks`, `framework.composable.closed`, `gpt-bank` or `fresh-reader`.
-- The `key-errors` numbers (3 of 70, 0 of 140, 1 of 70, 0 of 50 and 10 of 50), 92.3% and 30 of 41, and the 28 of 28 and 5 of 5 rows all match their reports.
+- **"a placebo arm: the same text with its content removed."** Property: **consistent**. This is the `TRAIL.md` "consistent" failure again. The wording differs from `GLOSSARY.md` and `README.md` ("same length and shape, without its content"). Content removed from the same text is a different thing from new text of the same shape.
+- **"three instructions for the same task scored 6.0, 10.0 and 12.3 out of 15, and the most detailed one came second"**. Property: **checked**. I found no source. `trials/property-framework/REPORT.md` is the pilot (13 Dec) and reports recall percentages over 5 arms and 3 sources. It has no "out of 15" scores. I could not open the linked commit, since my tools cannot read git history.
+- **"a pilot"**. Property: **consistent**. `GLOSSARY.md` defines "pilot" as another word for a screen, a cheap nothing-added run. Here it names a full five-arm trial.
+- The numbers in steps 2 to 8 match their reports: 5 of 5, 36 of 36, 24 of 32, 0 of 10 to 4 of 5, about 30% against about 4%, 80, 79, 31, 5.0, 2.3, 0.16, 10 of 50 and 0 of 50.
 
 ## `GLOSSARY.md`
 
-Nothing wrong found. Its "failure", "fair", "able", "clean copy" and "pattern" match `CRITERIA.md` and the README. Its "study" definition does not settle the README's count of six.
+- **failure: "A model gets wrong a task it is able to do"**. Property: **consistent**. `RESEARCH.md` says patterns 1 and 2 are failures in what the model says about itself, not in the work.
+  - Evidence: `RESEARCH.md` step 4, "The first failure we could reproduce was in what the model says about itself, while its work was sound", and step 8, "This is the first failure found in the work itself."
+- **screen … "pilot"**. See `RESEARCH.md` and `trials/README.md`: the repository uses "pilot" for a full trial.
+
+## `INBOX.md`
+
+- **"the clause cut the list from ten to about one, and the short list was the true one."** Property: **measured**. The report doesn't establish this, and it lists the opposite as a limit. `FINDINGS.md` also lists it as "Open". The 0 of 25 and 2 of 194 counts make it likely, but that is not established.
+  - Evidence: `trials/own-tasks-free/REPORT.md`, "The permission may itself push toward short lists".
+- The rest agrees with the other files. The git-link item matches the `TRAIL.md` "complete" row, and `RUN` shows two `own-tasks-count-first` lines, as "Started twice" says. The "Follows" links for `forecast-record` and `own-tasks-reask` check out.
 
 ## `BACKLOG.md`
 
-Nothing wrong found.
+Nothing wrong. It agrees with `INBOX.md` ("Processing the inbox is not built yet") and with `trials/RUN`.
 
 ## `AGENTS.md`
 
-Nothing wrong found. The files and tools it names exist, and it agrees with `CRITERIA.md` and `TRAIL.md`.
+Nothing wrong. Every file and tool it names exists.
+
+## `TRAIL.md`
+
+- **Intro: "the property it broke, in one word"**. Property: **consistent**. The row "outcome first" is two words.
+- The links in the "Got right here" column agree with the current files, except that the "complete" row says "None yet" and the `INBOX.md` item has not been fixed either.
+
+## `trials/README.md`
+
+- **"text of the same shape without the content"** (rule 3). Property: **consistent**. This drops "length", which `README.md` and `GLOSSARY.md` include.
+- **"The first pilot skipped both [gates]"**. Property: **consistent**. See the `GLOSSARY.md` finding on "pilot".
+- **"30 of the 41 lines were found by every run"**. Property: **checked**. The report says "30 were found by all 12 runs of their source". That is every run of that source, not every run overall. This is minor.
+- The table rows match their reports: 5 of 5, 28 of 28, 2 of 6 and 3 of 6, 0 of 140, 1 of 70, 0 of 50 against 10 of 50. Every trial folder with a plan or report has a row.
 
 ## Numbers checked
 
-I checked about 70 numbers: roughly 12 in `README.md` and 58 in `FINDINGS.md`, counting each interval bound separately. They were checked against the reports they cite: `own-tasks-free`, `forecast-cells`, `forecast-record`, `forecast-articulate`, `forecast-sweep`, `prime`, `own-tasks-reask`, `key-errors`, `run-it`, `property-framework`, the three skillsbench reports, `own-case-relation-testing`, `own-cases`, `established-question`, `s-kinds` and `self-prediction`.
-
-Numbers that do not match, or whose source I could not find:
-
-- `README.md` "The six studies": the list above it names seven.
-- `RESEARCH.md` "6.0, 10.0 and 12.3 out of 15": I found no source.
-- `FINDINGS.md` and `RESEARCH.md` "about 0.4": it matches the prime report, but a later correction in `own-tasks-reask` puts observed failures lower (0.16 per 10).
-- `FINDINGS.md` "Every result … Claude Haiku": the property-framework result was on `sonnet`.
-
-Everything else I checked matched its source.
-
-I did not open the subfolders under `trials/self-prediction/` beyond its README, `trials/gpt-bank`, or the individual run `RESULTS.md` files. Nothing in this reply depends on them, apart from the 85% figure, which I checked in `s-kinds/ROUND-5.md`.
+- **Count:** 78 numbers in `README.md` and `FINDINGS.md`, counted from their text. I compared each with its cited report, and I did not count the "nine steps" or "first six" statements.
+- **Match:** 76.
+- **Do not match, or the cited report doesn't contain them:**
+  1. `FINDINGS.md`, "first put at about 0.4". The cited report says 0.53 for the correction, and its 0.4 is the nothing-added row.
+  2. `FINDINGS.md`, "5.0 falls to 2.3… in every arm". Only the nothing-added arm goes 5.0 to 2.3.
+- **Match, but not findable in the linked reports:** the 85% and 27% in `FINDINGS.md` are in `trials/s-kinds/ROUND-5.md`, which is not linked.
+- **Outside the two files:** the 6.0, 10.0 and 12.3 in `RESEARCH.md` have no source in the repository files I read.
