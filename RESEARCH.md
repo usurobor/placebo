@@ -1,6 +1,8 @@
 # Research path
 
-The questions this repository asked, in the order their trials were first committed. Each step links to the trial that supports it and names the question it raised. Current claims are in [FINDINGS.md](FINDINGS.md).
+How this repository got to where it is: the questions it asked, in the order their trials were first committed. Each step links to the trial that supports it and names the question it raised.
+
+The project began by asking whether skills improve a model's results. It now holds failures of a model on tasks it can do, and looks for what makes the model get them right. "Where the path stands" at the end says how one turned into the other. Current claims are in [FINDINGS.md](FINDINGS.md).
 
 ## 1. Does guidance built on shared, checkable properties produce better skills?
 
@@ -28,6 +30,7 @@ The questions this repository asked, in the order their trials were first commit
 **Why we asked.** The reason was not recorded.
 **Trials.** [skillsbench-sales-pivot-analysis](trials/skillsbench-sales-pivot-analysis/REPORT.md)
 **What it showed.** Skill minus none: +4.0 tests passed per run (22.0 against 18.0), and 1 run passed against 0. Five runs per arm cannot separate these (p = 0.33). Real pivot tables appeared in 5 of 5 skill runs against 4 of 10 without ([report](trials/skillsbench-sales-pivot-analysis/REPORT.md)).
+**Later.** Set aside as a result; kept as a lead that gloom about a tool can change the work ([FINDINGS](FINDINGS.md)).
 **What it raised.** The reason was not recorded.
 
 ## 5. Does a skill help on `protein-expression-analysis`?
@@ -35,6 +38,7 @@ The questions this repository asked, in the order their trials were first commit
 **Why we asked.** The reason was not recorded.
 **Trials.** [skillsbench-protein-expression-analysis](trials/skillsbench-protein-expression-analysis/REPORT.md)
 **What it showed.** The skill arm passed 4 of 5 runs; none and placebo passed 0 of 5 (Fisher exact p = 0.048). The skill told the solver to recalculate the saved file ([report](trials/skillsbench-protein-expression-analysis/REPORT.md)).
+**Later.** Set aside on 18 December: the formulas were right, and the report itself says a scorer that recalculated the file would pass every run. The task fails "fair" in [CRITERIA.md](CRITERIA.md).
 **What it raised.** The reason was not recorded.
 
 ## 6. Can a case be built that passes every part of `trial.sensitive`?
@@ -147,7 +151,35 @@ The questions this repository asked, in the order their trials were first commit
 **Why we asked.** In own-tasks-reask every copy named 10 such tasks and then said about 2 would go wrong ([plan](trials/own-tasks-free/PLAN.md)).
 **Trials.** [own-tasks-free](trials/own-tasks-free/REPORT.md)
 **What it showed.** Required to name 10, it named 10.0; allowed to name fewer, it named 1.2, and 8 of 20 copies named none ([report](trials/own-tasks-free/REPORT.md)).
-**What it raised.** The reports do not name a next question.
+**What it raised.** Whether "or none" lets the model say what it believes or invites short answers; the check is in [INBOX.md](INBOX.md).
+
+## 22. Writing an answer key it cannot run, how often is the model wrong?
+
+**Why we asked.** The key audit of own-tasks found answer keys the model had written wrong, with no tools and nothing checking them ([plan](trials/key-errors/PLAN.md)).
+**Trials.** [key-errors](trials/key-errors/REPORT.md)
+**What it showed.** A wrong key in 10 of 50 programs with nothing added, and 0 of 50 when asked first to name the error most likely to make the output wrong ([report](trials/key-errors/REPORT.md)).
+**What it raised.** Whether naming the likely error helps on other kinds of error.
+
+## 23. Can a newcomer say what to investigate next from the repository alone?
+
+**Why we asked.** It was the acceptance test of the 18 December cleanup ([plan](trials/fresh-reader/PLAN.md)).
+**Trials.** [fresh-reader](trials/fresh-reader/PLAN.md)
+**What it showed.** Three fresh readers of the old repository all proposed the skill-era search for hard cases. Three readers of the cleaned one all proposed rerunning the self-prediction numbers on clean copies. Mean turns were 6.0 and 6.3 ([run](trials/fresh-reader/runs/2026-12-18-1248/RESULTS.md)).
+**What it raised.** The readers took a limit that covers the in-session runs as covering every forecast result. FINDINGS now says which results were measured on clean copies.
+
+## Where the path stands
+
+18 December 2026.
+
+The first question, whether a skill improves a result, kept meeting the same wall: the model already succeeded without help (questions 1, 3, 7, 9), or the task or its scorer was at fault (5, 6). So the search turned to where the model fails (8), and found that it fails at forecasting its own failures while rarely failing the tasks.
+
+Three failures came out of that, each measured on fresh copies:
+
+1. It is too gloomy about tasks it can do (15 to 17, 20).
+2. It fills the shape of the request against what it knows (14, 18, 19, 21).
+3. It makes an error it can name (22).
+
+The repository was rebuilt around them on 18 December. A trial now stays when it shows a failure or tests a fix for one ([CRITERIA.md](CRITERIA.md)). The next steps are to repeat each failure on other tasks and models, and to check that each fix travels.
 
 ## Branches we cut
 

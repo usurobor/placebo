@@ -1,6 +1,6 @@
 # Trials
 
-Trials this project has run, in the order they were first committed. A trial has a plan and predictions committed before any run.
+Trials this project has run, in the order they were first committed. A trial has a plan and predictions committed before any run. [CRITERIA.md](../CRITERIA.md) says what a trial must satisfy to stay; [FINDINGS.md](../FINDINGS.md) says which of these carry a finding and which were set aside.
 
 | Trial | The question | State |
 |---|---|---|
@@ -26,40 +26,31 @@ Trials this project has run, in the order they were first committed. A trial has
 | [forecast-articulate](forecast-articulate/REPORT.md) | Does writing out the procedure fix the forecast on a given task? | Run, 17 Dec 2026 |
 | [own-tasks-free](own-tasks-free/REPORT.md) | Told to name 10 tasks it expects to fail, does it expect them to fail? | Run, 18 Dec 2026 |
 | [key-errors](key-errors/PLAN.md) | Writing an answer key it cannot run, how often is the model wrong, and what raises or lowers it? | v1 gate failed by one (3 of 70); v2 batch 0 of 140, single 1 of 70; Run, 18 Dec 2026, four versions. Naming the likely error makes it count instead of derive; wrong keys 0 of 50 against 10 of 50 |
+| [fresh-reader](fresh-reader/PLAN.md) | Can a newcomer say what to investigate next from the repository alone, before and after the cleanup? | Run, 18 Dec 2026. Old repository: the skill-era search; cleaned one: rerun the self-prediction numbers clean |
 
 The path through them, with numbers, is in [RESEARCH.md](../RESEARCH.md). Plans that never ran are in [INBOX.md](../INBOX.md).
 
 ## Before any arm runs
 
-A trial starts only after its task passes two gates. The first pilot skipped both and learned little: with no guidance the checker already found 92.3% of the seeded lines, and 30 of the 41 lines were found by every run.
+A trial of a fix starts only after its task passes two gates. The first pilot skipped both and learned little: with no guidance the checker already found 92.3% of the seeded lines, and 30 of the 41 lines were found by every run.
 
 1. **The scorer is proven.** Feed it a perfect answer and an empty one. It must return the top score and the bottom score. Then score one real answer by hand and compare.
-2. **The baseline leaves room.** Run the None arm alone, on every source, with repeats. Continue only when its score sits at or below 70% on each source, and at least half of the scored items are neither always passed nor always failed. A source outside the window is made harder or easier and tried again, or dropped.
+2. **The baseline leaves room.** Run the nothing-added arm alone, with repeats. Continue only when the failure shows: a score at or below 70%, with at least half of the scored items neither always passed nor always failed. A task outside the window is made harder or easier and tried again, or dropped.
 
-The runs used for these gates are thrown away. The trial then runs None afresh, so the baseline in the report was not the one used to choose the task.
+The runs used for these gates are thrown away. The trial then runs nothing-added afresh, so the baseline in the report was not the one used to choose the task.
 
 ## Rules for every trial
 
 1. **Predictions first.** `PREDICTIONS.md` is committed before the first run and never edited afterwards.
-2. **Arms.** None, placebo, self-written and the skill, plus any further versions of the skill. The placebo's text is published with a statement of what it keeps and removes.
-3. **The unit is the source.** Whole source documents are held out; every arm meets every source; each cell is repeated.
-4. **The main outcome does not depend on the skill's own format.** An outcome that only the skill's arm can score well on by construction is secondary.
+2. **Clean copies.** Every call starts fresh, with no project files and no memory. A copy launched from a working session receives that session's context and does not count.
+3. **Arms.** A trial uses the arms its question needs. One that tests a piece of text also runs nothing-added and a placebo: text of the same shape without the content. Both texts are published.
+4. **The main comparison is named before the run.** The report leads with it, with an interval.
 5. **Every run counts.** Failed and crashed runs stay in the result.
-6. **The report leads with skill minus none**, with an interval, next to cost.
-7. **A finished trial updates [FINDINGS.md](../FINDINGS.md).** Its result goes on the row it supports or contradicts, or on a new row.
-
-## Review of every trial
-
-After a run, a reviewer reads the plan, the predictions, the run records and the report. The reviewer is an agent with a fresh context that wrote none of them.
-
-- **What it checks.** The trial against the rules above. It writes each finding with its location in the run records, and rates it: `changes the conclusion`, `weakens the conclusion` or `cosmetic`.
-- **What it may ask for.** Changes that make the trial more valid. A change chosen because of which arm it would favour is refused.
-- **A protocol change makes a new version.** The plan gets a new version number, new predictions are committed, and the trial runs again on sources no earlier version used. Results of every earlier version stay in the report.
-- **When it stops.** The reviewer is satisfied when a round finds nothing rated `changes the conclusion` or `weakens the conclusion`. The trial also stops after three versions or at its token budget, whichever comes first, and then reports the open findings as its limits.
+6. **A finished trial updates [FINDINGS.md](../FINDINGS.md).** Its result goes in the slot it fills: shows a failure, helped, or did not help.
 
 ## Running a trial
 
-A trial directory with a `trial.yaml` runs end to end: every task, every arm, every repeat, each a fresh `claude -p` call with no project files and no memory, then scored and reported against `none`. The format is described at the top of [run.py](../tools/run.py); [prime/trial.yaml](prime/trial.yaml) is the first one run; its [plan](prime/PLAN.md) and [predictions](prime/PREDICTIONS.md) were committed before it.
+A trial directory with a `trial.yaml` runs end to end: every task, every arm, every repeat, each a fresh `claude -p` call with no project files and no memory, then scored and reported against `none`. A trial with stages of its own brings a `run.py` in its folder, and the workflow runs that. The format is described at the top of [run.py](../tools/run.py); [prime/trial.yaml](prime/trial.yaml) is the first one run; its [plan](prime/PLAN.md) and [predictions](prime/PREDICTIONS.md) were committed before it.
 
 - Console: `python3 tools/run.py trials/run-it` (needs the `claude` CLI signed in).
 - GitHub: Actions, trial, Run workflow; or `gh workflow run trial.yml -R usurobor/placebo -f trial=prime`; or push a change to [RUN](RUN), whose last line names the trial.

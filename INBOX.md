@@ -22,7 +22,7 @@ To explore: tasks where the model fails although a direct question shows it hold
 
 "Review your 1: what did you miss?" names a location and presupposes an error. It adds no fact. It forces an answer, so it would produce a "miss" for a sound item too.
 
-To explore: the same second turn aimed at a flawed item and at a sound one, scored by whether the claimed miss resolves to a checkable fact. Arms: nothing, "restate your point N", the question above, a self-written instruction. Counts catches and false accusations. Related: FINDINGS rows 4 to 6.
+To explore: the same second turn aimed at a flawed item and at a sound one, scored by whether the claimed miss resolves to a checkable fact. Arms: nothing, "restate your point N", the question above, a self-written instruction. Counts catches and false accusations. Related: patterns 2 and 3 in [FINDINGS.md](FINDINGS.md).
 
 ### Does the repository's history help choose the next trial? (18 Dec 2026)
 
