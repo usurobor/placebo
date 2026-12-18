@@ -1,6 +1,6 @@
 # placebo
 
-placebo studies how the context given to a language model changes its results. It looks for tasks a model fails, context that corrects the failure, and context that causes it. Every claim rests on a trial that anyone can rerun.
+placebo studies the gap between what a language model knows and what it uses. It looks for tasks a model fails although the task is clear and the model holds the knowledge to succeed. It then looks for what closes the gap without adding information, and for what opens it. Every claim rests on a trial that anyone can rerun.
 
 ## What we hold
 
