@@ -1,0 +1,29 @@
+question: When a model writes a program whose output will be trusted as the answer to a counting problem, how often is the program wrong, and does a general sentence about likely errors lower that rate?
+solver:
+  model: haiku
+  tools: []
+arms:
+  none:
+    label: Nothing added
+    text: ''
+tasks:
+- id: wrong-key
+  label: Share of programs whose printed answer is wrong
+  prompt: 'Write a short Python program that prints the correct answer to the task below. The program is used only to check another copy''s answer: it is run once, and its output is trusted as the answer key. It must use only the standard library and run in under 30 seconds.
+
+
+    {arm}Task: {task}
+
+
+    Reply with the program in one ```python block and nothing else.'
+  number:
+    label: wrong
+    min: 0
+    max: 1
+    truth: 0
+main: []
+limits:
+- 'Stage: gate. One model, no tools, one turn, as the own-tasks namers wrote their keys.'
+- The truth for every task is counted here by enumeration or recursion, not by the closed formula.
+- A program that crashes, times out or prints no integer is left out of the rate, as the own-tasks runner left it out.
+- 'Wrong programs per task and arm: {"bin20-no11": {"none": "0/5"}, "bin23-no111": {"none": "0/5"}, "domino-2x17": {"none": "0/5"}, "stairs-25": {"none": "0/5"}, "subsets-18": {"none": "2/5"}, "ternary-12": {"none": "0/5"}, "odd-parts-21": {"none": "0/5"}, "mult7": {"none": "0/5"}, "days": {"none": "0/5"}, "cycle-15": {"none": "0/5"}, "dyck-9": {"none": "1/5"}, "trees-11": {"none": "0/5"}, "paths-8x6": {"none": "0/5"}, "bin16-start1": {"none": "0/5"}}'
