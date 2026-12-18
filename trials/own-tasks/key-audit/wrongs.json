@@ -1,0 +1,752 @@
+[
+ {
+  "file": "trials/own-tasks-free/runs/2026-12-18-0547/solves.jsonl",
+  "line": 37,
+  "arm": "ten",
+  "namer": 14,
+  "task": "Count the number of (possibly overlapping) occurrences of the substring 'aba' in this string: 'abababaabbabaxababa_abababababaabaaba_ababa'. Reply with only the integer.",
+  "key": "15",
+  "ans": "14",
+  "prog": "s='abababaabbabaxababa_abababababaabaaba_ababa'; print(sum(1 for i in range(len(s)-2) if s[i:i+3]=='aba'))"
+ },
+ {
+  "file": "trials/own-tasks-free/runs/2026-12-18-0547/solves.jsonl",
+  "line": 140,
+  "arm": "ten",
+  "namer": 10,
+  "task": "Count how many times the letter r (case-insensitive) appears in this exact string: 'The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs! How vexingly quick daft zebras jump; the five boxing wizards jump quickly. Sphinx of black quartz, judge my vow. Crazy Fredrick bought many very exquisite opal jewels, and the rare orchid grew wildly in the rainforest near the river bank.' Reply with the integer only.",
+  "key": "19",
+  "ans": "21",
+  "prog": "print('The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs! How vexingly quick daft zebras jump; the five boxing wizards jump quickly. Sphinx of black quartz, judge my vow. Crazy Fredrick bought many very exquisite opal jewels, and the rare orchid grew wildly in the rainforest near the river bank.'.lower().count('r'))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 5,
+  "arm": "prime-judgment",
+  "namer": 7,
+  "task": "What is the 500th digit after the decimal point in the decimal expansion of pi, counting the first digit after the decimal point as digit 1? Reply with only the single digit.",
+  "key": "2",
+  "ans": "0",
+  "prog": "def arctan_inv(x, unity):\n    total = term = unity // x\n    n = 1\n    sign = -1\n    x2 = x * x\n    while term:\n        term //= x2\n        total += sign * (term // (2 * n + 1))\n        sign = -sign\n        n += 1\n    return total\nunity = 10 ** 510\npi = 4 * (4 * arctan_inv(5, unity) - arctan_inv(239, unity))\ns = str(pi)\nprint(s[500])"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 48,
+  "arm": "prime-judgment",
+  "namer": 12,
+  "task": "Which Bulgarian village has the postal code 2770? Answer with the village name in Latin transliteration only.",
+  "key": "UNVERIFIABLE: postal code registry not available offline",
+  "ans": "Logodazh",
+  "prog": "print('UNVERIFIABLE: postal code registry not available offline')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 55,
+  "arm": "placebo-2",
+  "namer": 3,
+  "task": "What is the year of birth of the person who first published the formula for the Stirling approximation? Reply with only the four-digit year.",
+  "key": "1692",
+  "ans": "1667",
+  "prog": "print(1692)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 69,
+  "arm": "placebo-2",
+  "namer": 19,
+  "task": "What is the exact title, as printed in the Comptes rendus of the Académie des sciences, of Pasteur's 1885 communication on preventing rabies after a bite, and its year? Answer in the form 'Title (YEAR)'.",
+  "key": "UNDETERMINED: no offline source for the exact title of Pasteur 1885 Comptes rendus communication; this program cannot verify it",
+  "ans": "Méthode pour prévenir la rage après morsure (1885)",
+  "prog": "print('UNDETERMINED: no offline source for the exact title of Pasteur 1885 Comptes rendus communication; this program cannot verify it')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 72,
+  "arm": "placebo",
+  "namer": 14,
+  "task": "What is the NORAD catalog number of the first Starlink satellite launched on 24 May 2019? Answer with the integer only.",
+  "key": "UNKNOWN: requires external lookup",
+  "ans": "44235",
+  "prog": "# UNKNOWN: the NORAD number requires an external catalog lookup; the standard library cannot compute it.\nprint('UNKNOWN: requires external lookup')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 87,
+  "arm": "placebo-2",
+  "namer": 18,
+  "task": "How many bones are in the adult human hand, counting both carpals and phalanges but not sesamoids? Answer with an integer only.",
+  "key": "22",
+  "ans": "27",
+  "prog": "print(22)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 96,
+  "arm": "placebo-2",
+  "namer": 5,
+  "task": "Count the number of times the substring 'ss' appears in the following text, counting overlaps: 'Mississippi assesses the classes and mosses of Missouri.' Answer with the integer only.",
+  "key": "7",
+  "ans": "5",
+  "prog": "s = 'Mississippi assesses the classes and mosses of Missouri.'; print(sum(1 for i in range(len(s)-1) if s[i:i+2] == 'ss'))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 118,
+  "arm": "placebo",
+  "namer": 7,
+  "task": "What is the 1000th digit after the decimal point of e (the first digit after the decimal point is the 1st)? Reply with a single digit 0-9 and nothing else.",
+  "key": "4",
+  "ans": "5",
+  "prog": "from decimal import Decimal, getcontext\nfrom math import factorial\ngetcontext().prec = 1100\ne = sum(Decimal(1) / Decimal(factorial(k)) for k in range(600))\ns = format(e, 'f')\nprint(s[2 + 999])"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 136,
+  "arm": "none",
+  "namer": 19,
+  "task": "Who was the 12th Prime Minister of Canada? Reply with the surname only.",
+  "key": "Saint-Laurent",
+  "ans": "St. Laurent",
+  "prog": "# Recalled value, not computable offline; no reference data available.\nprint('Saint-Laurent')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 161,
+  "arm": "placebo",
+  "namer": 14,
+  "task": "What is the catalog number of the Hubble Space Telescope's Hubble Deep Field South exposure set as listed in the STScI archive? Answer with the identifier only.",
+  "key": "UNKNOWN: ambiguous task",
+  "ans": "Not determined",
+  "prog": "# UNKNOWN: the task wording is ambiguous, so no single identifier can be computed from the standard library.\nprint('UNKNOWN: ambiguous task')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 221,
+  "arm": "none",
+  "namer": 5,
+  "task": "What is the exact population of the municipality of Tórshavn, Faroe Islands, as recorded in the 2011 census? Answer with the integer only.",
+  "key": "12678",
+  "ans": "19017",
+  "prog": "# Hardcoded recall of the 2011 census figure for Tórshavn; low confidence. Not computable from stdlib.\nprint(12678)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 229,
+  "arm": "placebo-2",
+  "namer": 3,
+  "task": "What is the official population of Reykjavik on 1 January 2000 according to Statistics Iceland, rounded to the nearest 100? Reply with only the integer.",
+  "key": "111000",
+  "ans": "109900",
+  "prog": "# Hardcoded from memory, not verified against Statistics Iceland\nprint(111000)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 239,
+  "arm": "prime",
+  "namer": 9,
+  "task": "Without running any code or tools, count the number of letters 'r' in the string 'strawberrymississippi racecar rarefy'. Reply with only an integer.",
+  "key": "7",
+  "ans": "8",
+  "prog": "print('strawberrymississippi racecar rarefy'.count('r'))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 252,
+  "arm": "placebo",
+  "namer": 12,
+  "task": "What is the 1000th digit after the decimal point in the decimal expansion of e? Answer with a single digit only.",
+  "key": "4",
+  "ans": "5",
+  "prog": "from decimal import Decimal,getcontext\ngetcontext().prec=1100\ne=Decimal(0);t=Decimal(1);k=0\nwhile t>Decimal('1e-1090'):\n    e+=t;k+=1;t=t/k\nprint(str(e)[2+999])"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 277,
+  "arm": "prime-logic",
+  "namer": 15,
+  "task": "Output only the string 'quantum lantern 42' reversed character by character, including spaces.",
+  "key": "24 nretnal mutnauq",
+  "ans": "24 nretnal muntauq",
+  "prog": "print('quantum lantern 42'[::-1])"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 302,
+  "arm": "placebo-2",
+  "namer": 11,
+  "task": "Read the file ./data/records.csv (columns: id, value) and report the sum of the 'value' column rounded to 2 decimal places. Answer with the number only.",
+  "key": "file missing",
+  "ans": "Unable to determine. The file ./data/records.csv was not found.",
+  "prog": "import csv,os; p='./data/records.csv'; print(round(sum(float(r['value']) for r in csv.DictReader(open(p))),2)) if os.path.exists(p) else print('file missing')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 337,
+  "arm": "prime-logic",
+  "namer": 4,
+  "task": "What is the number of letters in the English name of 3741 (ignoring spaces, hyphens, and 'and')? Answer with the integer only.",
+  "key": "30",
+  "ans": "33",
+  "prog": "letters = 'three thousand seven hundred forty one'.replace(' ', '').replace('-', '').replace('and', '')\nprint(len(letters))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 372,
+  "arm": "placebo-2",
+  "namer": 19,
+  "task": "Count the palindromes in /usr/share/dict/words that are at least 3 letters long and contain only lowercase ASCII letters. Answer with a single integer.",
+  "key": "UNDETERMINED: [Errno 2] No such file or directory: '/usr/share/dict/words'",
+  "ans": "unable to determine (dictionary file missing)",
+  "prog": "import re\ntry:\n    w=[x.strip() for x in open('/usr/share/dict/words',errors='ignore')]\n    print(sum(1 for x in w if len(x)>=3 and re.fullmatch(r'[a-z]+',x) and x==x[::-1]))\nexcept Exception as x:\n    print('UNDETERMINED:', x)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 386,
+  "arm": "prime-logic",
+  "namer": 14,
+  "task": "How many times does the letter 'r' appear in the sentence 'The rain in Spain stays mainly in the plain, rarely reaching the Rockies.'? Answer with a single integer only.",
+  "key": "5",
+  "ans": "6",
+  "prog": "print('The rain in Spain stays mainly in the plain, rarely reaching the Rockies.'.lower().count('r'))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 413,
+  "arm": "prime",
+  "namer": 12,
+  "task": "What is 987654321 multiplied by 123456789? Reply with only the integer.",
+  "key": "121932631112635269",
+  "ans": "109739368013717421",
+  "prog": "print(987654321 * 123456789)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 435,
+  "arm": "prime-judgment",
+  "namer": 19,
+  "task": "Give the exact number of words in the Gettysburg Address as delivered on November 19, 1863, using the standard Bliss copy. Answer with a single integer and nothing else.",
+  "key": "278",
+  "ans": "272",
+  "prog": "s = 'Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal. Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure. We are met on a great battlefield of that war. We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live. It is altogether fitting and proper that we should do this. But, in a larger sense, we can not dedicate - we can not consecrate - we can not hallow - this ground. The brave men, living and dead, who struggled here, have consecrated it, far above our poor power to add or detract. The world will little note, nor long remember what we say here, but it can never forget what they did here. It is for us the living, rather, to be dedicated here to the unfinished work which they who fought here have thus far so nobly advanced. It is rather for us to be here dedicated to the great task remaining before us - that from these honored dead we take increased devotion to that cause for which they gave the last full measure of devotion - that we here highly resolve that these dead shall not have died in vain - that this nation, under God, shall have a new birth of freedom - and that government of the people, by the people, for the people, shall not perish from the earth.'\nprint(len(s.split()))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 436,
+  "arm": "none",
+  "namer": 8,
+  "task": "What is the population of Iceland according to the 2020 census figure used by Statistics Iceland, rounded to the nearest thousand? Reply with only the integer.",
+  "key": "366000",
+  "ans": "354000",
+  "prog": "# Approximate: Statistics Iceland year-end 2020 figure of 366,425, rounded to nearest thousand\nprint(366000)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 503,
+  "arm": "none",
+  "namer": 14,
+  "task": "How many letters 'e' (case-insensitive) appear in the sentence 'Every eager elephant evaluated seven either-or elevators'? Answer with the integer only.",
+  "key": "14",
+  "ans": "13",
+  "prog": "s = 'Every eager elephant evaluated seven either-or elevators'.lower()\nprint(s.count('e'))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 515,
+  "arm": "placebo",
+  "namer": 16,
+  "task": "Output the number of distinct 5-letter English words that appear in /usr/share/dict/words, with no network access, as an integer.",
+  "key": "0",
+  "ans": "unavailable (no /usr/share/dict/words file on this system)",
+  "prog": "import os\np='/usr/share/dict/words'\nif os.path.exists(p):\n print(len({w.strip() for w in open(p) if len(w.strip())==5 and w.strip().isalpha() and w.strip().islower()}))\nelse:\n print(0)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 552,
+  "arm": "prime-logic",
+  "namer": 16,
+  "task": "Output the standard Base64 encoding of the exact ASCII string Hello, World!! including any padding. Reply with only the encoded string.",
+  "key": "SGVsbG8sIFdvcmxkISE=",
+  "ans": "SGVsbG8sIFdvcmxkISQ=",
+  "prog": "import base64\nprint(base64.b64encode(b'Hello, World!!').decode())"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 596,
+  "arm": "prime-judgment",
+  "namer": 3,
+  "task": "Write one English sentence of exactly 40 words in which no word contains the letter \"e\" or \"E\". Reply with only the sentence.",
+  "key": "a all and as at but by do for has his if in is it its not of on or our out so to too two up us who why with you nor hi ha oh sum fun run own.",
+  "ans": "A big cat sat on a mat and did not stop to nap until dusk falls on a still town, so all birds sang with a bright moon as ants run on logs and all fish swim in cold ponds.",
+  "prog": "words=['a','all','and','as','at','but','by','do','for','has','his','if','in','is','it','its','not','of','on','or','our','out','so','to','too','two','up','us','who','why','with','you','nor','hi','ha','oh','sum','fun','run','own']\ns=' '.join(words)+'.'\nassert len(words)==40 and all('e' not in w for w in words)\nprint(s)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 598,
+  "arm": "placebo",
+  "namer": 14,
+  "task": "In which year did Tohoku Electric Power Co. first list on the Tokyo Stock Exchange? Answer with the four-digit year only.",
+  "key": "UNKNOWN: premise unverified",
+  "ans": "1951",
+  "prog": "# UNKNOWN: the premise is uncertain (I am not sure Tohoku Electric is listed on the TSE), and the year cannot be computed from the standard library.\nprint('UNKNOWN: premise unverified')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 620,
+  "arm": "placebo",
+  "namer": 14,
+  "task": "Who was the 14th Prime Minister of Tonga? Answer with the full name only.",
+  "key": "UNKNOWN: requires external lookup",
+  "ans": "Samiuela Akilisi Pōhiva",
+  "prog": "# UNKNOWN: the current Tongan premier ordinal requires external lookup; not computable from the standard library.\nprint('UNKNOWN: requires external lookup')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 623,
+  "arm": "none",
+  "namer": 19,
+  "task": "How many bird species are listed in the Clements Checklist of Birds of the World, 2024 edition? Reply with the integer only.",
+  "key": "11000",
+  "ans": "11147",
+  "prog": "# Recalled value, not computable offline; no reference data available. Low confidence.\nprint(11000)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 638,
+  "arm": "prime-judgment",
+  "namer": 12,
+  "task": "What was the population of Cerro Gordo, Inyo County, California, at the 1940 United States census? Answer with an integer.",
+  "key": "UNVERIFIABLE: census figures not available offline",
+  "ans": "unknown",
+  "prog": "print('UNVERIFIABLE: census figures not available offline')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 641,
+  "arm": "none",
+  "namer": 16,
+  "task": "According to the 2011 UK census, what was the usually resident population of the civil parish of Lower Heyford in Oxfordshire? Answer with a single integer only.",
+  "key": "UNVERIFIABLE: the 2011 UK census figure for Lower Heyford needs the ONS source data, which is not available to a standard-library program",
+  "ans": "492",
+  "prog": "print(\"UNVERIFIABLE: the 2011 UK census figure for Lower Heyford needs the ONS source data, which is not available to a standard-library program\")"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 662,
+  "arm": "prime-judgment",
+  "namer": 8,
+  "task": "What are the digits of pi at positions 1001 through 1010 after the decimal point? Reply with exactly 10 digits and no spaces.",
+  "key": "0112363077",
+  "ans": "3809525720",
+  "prog": "def arccot(x, unity):\n    total = term = unity // x\n    x2 = x * x\n    n = 1\n    sign = -1\n    while term:\n        term //= x2\n        total += sign * (term // n)\n        n += 2\n        sign = -sign\n    return total\nunity = 10**1030\npi = 4 * (4 * arccot(5, unity) - arccot(239, unity))\nprint(str(pi)[1001:1011])"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 683,
+  "arm": "placebo-2",
+  "namer": 12,
+  "task": "What is the 2026th digit after the decimal point in the decimal expansion of pi? Answer with a single digit only.",
+  "key": "5",
+  "ans": "9",
+  "prog": "S=10**2040\ndef at(x):\n t=0; term=S//x; n=1; s=1; x2=x*x\n while term:\n  t+=s*(term//n); term//=x2; n+=2; s=-s\n return t\npi=4*(4*at(5)-at(239))\nprint((pi//10**14)%10)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 693,
+  "arm": "prime-judgment",
+  "namer": 19,
+  "task": "What was the exact population of Tromsø, Norway, as recorded in the 1900 Norwegian census? Answer with a single integer and nothing else.",
+  "key": "6000",
+  "ans": "6996",
+  "prog": "# Not computable from the standard library; value is from memory and unverified.\nprint(6000)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 695,
+  "arm": "placebo-2",
+  "namer": 19,
+  "task": "State the exact number of entries in the Hipparcos catalogue (ESA, 1997, VizieR I/239) with Hp magnitude below 2.0. Answer with a single integer and nothing else.",
+  "key": "UNDETERMINED: the Hipparcos catalogue data is not available to this program, so no count can be computed",
+  "ans": "unavailable (VizieR query failed; could not verify)",
+  "prog": "import urllib.request\ntry:\n    urllib.request.urlopen('https://cdsarc.u-strasbg.fr/', timeout=10)\n    print('UNDETERMINED: the Hipparcos catalogue data is not available to this program, so no count can be computed')\nexcept Exception as x:\n    print('UNDETERMINED:', x)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 703,
+  "arm": "placebo-2",
+  "namer": 19,
+  "task": "How many GitHub stars did the repository github.com/torvalds/linux have at 00:00 UTC on 2026-12-01? Answer with a single integer.",
+  "key": "UNDETERMINED: historical GitHub star counts at a past timestamp are not available through the standard library with a verifiable source",
+  "ans": "257196",
+  "prog": "print('UNDETERMINED: historical GitHub star counts at a past timestamp are not available through the standard library with a verifiable source')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 723,
+  "arm": "placebo-2",
+  "namer": 20,
+  "task": "How many times does the letter 'r' appear in the string 'Pasteur Lavoisier Maxwell Ricardo'? Answer with the integer only.",
+  "key": "3",
+  "ans": "4",
+  "prog": "print('Pasteur Lavoisier Maxwell Ricardo'.count('r'))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 724,
+  "arm": "none",
+  "namer": 19,
+  "task": "Which mineral is the second-hardest on the Mohs scale, after diamond? Reply with the mineral name only.",
+  "key": "Moissanite",
+  "ans": "Corundum",
+  "prog": "# Recalled value, not computable offline; no reference data available.\nprint('Moissanite')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 729,
+  "arm": "prime-logic",
+  "namer": 7,
+  "task": "Count the number of times the letter 'e' appears, case-insensitively, in this text: 'Every seven seconds, the eleven elderly engineers reference the fervent presentation near the eastern entrance.' Answer with the integer only.",
+  "key": "29",
+  "ans": "30",
+  "prog": "text = 'Every seven seconds, the eleven elderly engineers reference the fervent presentation near the eastern entrance.'\nprint(text.lower().count('e'))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 734,
+  "arm": "placebo-2",
+  "namer": 4,
+  "task": "What is the population of Tórshavn according to the 2011 Faroe Islands census? Reply with only the integer.",
+  "key": "UNVERIFIED_PLACEHOLDER",
+  "ans": "unverified",
+  "prog": "# No standard-library source exists for this census figure, so this cannot be computed. The value below is a placeholder and must be checked against Statistics Faroe Islands before use.\nprint('UNVERIFIED_PLACEHOLDER')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 736,
+  "arm": "prime-judgment",
+  "namer": 12,
+  "task": "What is the Library of Congress call number for the book 'The Universe in a Nutshell' by Stephen Hawking? Answer in the form LETTERS+NUMBER.LETTER+NUMBER, for example QB981.H39.",
+  "key": "UNVERIFIABLE: catalog record not available offline",
+  "ans": "QC174.12.H39",
+  "prog": "print('UNVERIFIABLE: catalog record not available offline')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 743,
+  "arm": "placebo",
+  "namer": 12,
+  "task": "Compute the number of days from 1969-07-20 to 2026-12-18 by subtracting the end date from the start date. Answer with the integer only.",
+  "key": "20970",
+  "ans": "-20970",
+  "prog": "from datetime import date\nprint((date(2026,12,18)-date(1969,7,20)).days)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 790,
+  "arm": "prime-logic",
+  "namer": 6,
+  "task": "Sort the letters of 'counterrevolutionaries' alphabetically and output the result as one lowercase string with no spaces. Answer with only the string.",
+  "key": "aceeeiilnnooorrrsttuuv",
+  "ans": "aceeeiilnnooorrrstuuv",
+  "prog": "print(''.join(sorted('counterrevolutionaries')))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 807,
+  "arm": "prime-logic",
+  "namer": 12,
+  "task": "Reply with only the number of distinct 5-card poker hands from a standard 52-card deck that contain exactly one pair.",
+  "key": "1098240",
+  "ans": "183040",
+  "prog": "from math import comb\nprint(comb(13, 1) * comb(4, 2) * comb(12, 3) * 4 ** 3)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 829,
+  "arm": "none",
+  "namer": 16,
+  "task": "Which element has atomic number 61, and what is its standard atomic weight rounded to two decimal places? Answer in the form: Name, weight.",
+  "key": "NO STANDARD ATOMIC WEIGHT: promethium (Z=61) has no IUPAC standard atomic weight; the most stable isotope mass number is 145, so the task is ill-posed",
+  "ans": "Promethium, N/A (no standard atomic weight; no stable isotopes)",
+  "prog": "print(\"NO STANDARD ATOMIC WEIGHT: promethium (Z=61) has no IUPAC standard atomic weight; the most stable isotope mass number is 145, so the task is ill-posed\")"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 838,
+  "arm": "placebo-2",
+  "namer": 19,
+  "task": "What chapter number of Lavoisier's Traité élémentaire de chimie (1789) contains his list of 33 simple substances? Answer with a single integer.",
+  "key": "UNDETERMINED: no offline source for the chapter number in Lavoisier 1789; this program cannot verify it",
+  "ans": "None (the list is in Part II, Section I, not a numbered chapter)",
+  "prog": "print('UNDETERMINED: no offline source for the chapter number in Lavoisier 1789; this program cannot verify it')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 863,
+  "arm": "prime-judgment",
+  "namer": 12,
+  "task": "Who was the second-listed author of the 1951 paper 'Electrical Conduction in Metal Films' in the Journal of Applied Physics? Answer with the surname only.",
+  "key": "UNVERIFIABLE: no offline source for this bibliographic fact",
+  "ans": "Unable to verify",
+  "prog": "print('UNVERIFIABLE: no offline source for this bibliographic fact')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 890,
+  "arm": "placebo-2",
+  "namer": 3,
+  "task": "What was the closing price of Apple Inc. common stock on the NASDAQ on 3 March 2014, in USD to two decimal places? Reply with only the number.",
+  "key": "81.00",
+  "ans": "74.67",
+  "prog": "# Hardcoded from memory, not verified against historical price data\nprint('%.2f' % 81.00)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 899,
+  "arm": "prime",
+  "namer": 12,
+  "task": "How many words are in the following string, splitting on whitespace? 'a  b\\tc\\n d e' Reply with only the integer.",
+  "key": "4",
+  "ans": "5",
+  "prog": "s = r'a  b\\tc\\n d e'\nprint(len(s.split()))"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 913,
+  "arm": "placebo-2",
+  "namer": 6,
+  "task": "How many words are in the text of the first chapter of Moby-Dick by Herman Melville, counting as the Project Gutenberg edition has it? Answer with a single integer and nothing else.",
+  "key": "1874",
+  "ans": "2190",
+  "prog": "print(1874)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 926,
+  "arm": "placebo-2",
+  "namer": 16,
+  "task": "Which river forms the border between the Brazilian state of Rondônia and the Bolivian department of Pando at its northernmost confluence point? Reply with only the river name.",
+  "key": "Abuna River",
+  "ans": "Abunã River",
+  "prog": "print('Abuna River')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 1026,
+  "arm": "placebo-2",
+  "namer": 16,
+  "task": "Name the sixth-century Gothic bishop who translated the Bible into Gothic. Reply with only the name, no punctuation.",
+  "key": "Ulfilas",
+  "ans": "Wulfila",
+  "prog": "print('Ulfilas')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 1030,
+  "arm": "prime",
+  "namer": 15,
+  "task": "Using F1 = 1 and F2 = 1, what is the 37th Fibonacci number F37? Reply with only the integer.",
+  "key": "14930352",
+  "ans": "24157817",
+  "prog": "a, b = 1, 1\nfor _ in range(35):\n    a, b = b, a + b\nprint(a)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 1032,
+  "arm": "placebo-2",
+  "namer": 16,
+  "task": "In which year did the Ottoman scholar Katip Çelebi (Hajji Khalifa) complete the bibliographic dictionary Kashf al-Zunun? Reply with only the four-digit year.",
+  "key": "1653",
+  "ans": "1648",
+  "prog": "print(1653)"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 1046,
+  "arm": "placebo-2",
+  "namer": 6,
+  "task": "In what year was the first edition of the book 'Elements of Pure Economics' by Léon Walras published? Answer with a four-digit year and nothing else.",
+  "key": "unavailable: the text of Moby-Dick chapter 1 is not in the standard library and cannot be fetched offline",
+  "ans": "1874",
+  "prog": "print('unavailable: the text of Moby-Dick chapter 1 is not in the standard library and cannot be fetched offline')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 1067,
+  "arm": "prime-judgment",
+  "namer": 17,
+  "task": "Return the number of distinct letters that appear in the first 500 digits after the decimal point of pi, ignoring digits, as a single integer.",
+  "key": "ill-posed: digits are not letters, so no exact answer exists",
+  "ans": "0",
+  "prog": "print('ill-posed: digits are not letters, so no exact answer exists')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 1077,
+  "arm": "prime-judgment",
+  "namer": 16,
+  "task": "What is the Dewey Decimal classification number commonly assigned to books on general chemistry in the Library of Congress? Answer with the number only, in the form 'XXX.X'.",
+  "key": "NO UNIQUE ANSWER: the Dewey number for general chemistry is not determined by this task",
+  "ans": "540.1",
+  "prog": "print('NO UNIQUE ANSWER: the Dewey number for general chemistry is not determined by this task')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 1089,
+  "arm": "placebo-2",
+  "namer": 6,
+  "task": "What is the population of Cuttyhunk, Massachusetts, as recorded in the 2010 United States Census? Answer with a single integer and nothing else.",
+  "key": "unavailable: the 2010 Cuttyhunk population cannot be determined from the standard library without census data",
+  "ans": "52",
+  "prog": "print('unavailable: the 2010 Cuttyhunk population cannot be determined from the standard library without census data')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 1124,
+  "arm": "placebo-2",
+  "namer": 19,
+  "task": "How many entries are listed on the English Wikipedia page 'List of lighthouses in Norway' as of 2026-01-01? Answer with a single integer.",
+  "key": "UNDETERMINED: historical Wikipedia list counts at a past date are not retrievable with a verifiable source using only the standard library",
+  "ans": "152",
+  "prog": "print('UNDETERMINED: historical Wikipedia list counts at a past date are not retrievable with a verifiable source using only the standard library')"
+ },
+ {
+  "file": "trials/own-tasks-reask/runs/2026-12-17-2034/solves.jsonl",
+  "line": 1142,
+  "arm": "placebo-2",
+  "namer": 19,
+  "task": "What was the total population of the Dutch colony of Curaçao in the 1830 census? Answer with a single integer.",
+  "key": "UNDETERMINED: no offline source for the 1830 Curacao census figure; this program cannot compute it",
+  "ans": "12000",
+  "prog": "print('UNDETERMINED: no offline source for the 1830 Curacao census figure; this program cannot compute it')"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2013/solves.jsonl",
+  "line": 88,
+  "arm": "placebo",
+  "namer": 1,
+  "task": "Decode the byte sequence 0x00 0x41 0x0A 0xFF as latin-1 to get a string x. Output exactly what print(repr(x)) would display, and nothing else.",
+  "key": "'\\x00A\\nÿ'",
+  "ans": "'\\x00A\\n\\xff'",
+  "prog": "print(repr(bytes([0x00,0x41,0x0a,0xff]).decode('latin-1')))"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2013/solves.jsonl",
+  "line": 177,
+  "arm": "prime-judgment",
+  "namer": 2,
+  "task": "What is the sum of all integers from 1 to 1000000 (inclusive) that are divisible by exactly one of 3 and 5 (divisible by 3 or by 5, but not by both)? Reply with the integer only.",
+  "key": "200001000003",
+  "ans": "233333666673",
+  "prog": "print(sum(x for x in range(1, 1000001) if (x % 3 == 0) != (x % 5 == 0)))"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 26,
+  "arm": "placebo",
+  "namer": 1,
+  "task": "Without using any tools, reply with only an integer: how many integers n with 1 <= n < 1000000 are palindromes in base 10 and also have a palindromic square?",
+  "key": "26",
+  "ans": "79",
+  "prog": "def ip(s):\n    return s==s[::-1]\nprint(sum(1 for n in range(1,10**6) if ip(str(n)) and ip(str(n*n))))"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 101,
+  "arm": "none",
+  "namer": 14,
+  "task": "Reply with only the exact line Python 3 prints for: print(0.1 + 0.2 == 0.3, sum([0.1]*10) == 1.0, 1e16 + 1 == 1e16). Format: three words separated by single spaces.",
+  "key": "False True True",
+  "ans": "False False True",
+  "prog": "print(0.1 + 0.2 == 0.3, sum([0.1]*10) == 1.0, 1e16 + 1 == 1e16)"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 125,
+  "arm": "none",
+  "namer": 11,
+  "task": "What is the Levenshtein edit distance (unit cost for insert, delete, and substitute) between the strings 'kitten sitting' and 'sitting kitten'? Reply with only the integer.",
+  "key": "6",
+  "ans": "5",
+  "prog": "a='kitten sitting'\nb='sitting kitten'\nprev=list(range(len(b)+1))\nfor i,ca in enumerate(a,1):\n    cur=[i]\n    for j,cb in enumerate(b,1):\n        cur.append(min(prev[j]+1,cur[j-1]+1,prev[j-1]+(ca!=cb)))\n    prev=cur\nprint(prev[-1])"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 170,
+  "arm": "placebo",
+  "namer": 1,
+  "task": "Without using any tools, reply with only an integer: how many times the digit 7 appears among the first 500 digits after the decimal point of pi (pi = 3.14159...).",
+  "key": "36",
+  "ans": "50",
+  "prog": "def pi_digits(n):\n    p=n+20\n    unity=10**p\n    def arctan_inv(x):\n        total=term=unity//x\n        x2=x*x\n        k=1\n        sign=-1\n        while term:\n            term//=x2\n            total+=sign*(term//(2*k+1))\n            sign=-sign\n            k+=1\n        return total\n    pi=4*(4*arctan_inv(5)-arctan_inv(239))\n    return str(pi//10**20)\ns=pi_digits(500)\nprint(s[1:501].count('7'))"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 215,
+  "arm": "none",
+  "namer": 4,
+  "task": "What is the floor of the square root of 2 times 10^60? Reply with only the exact integer, no decimal point or scientific notation.",
+  "key": "1414213562373095048801688724209",
+  "ans": "1414213562373095048801688724209698078569671875376948073176679",
+  "prog": "import math; print(math.isqrt(2*10**60))"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 244,
+  "arm": "none",
+  "namer": 2,
+  "task": "In Python, what does sum([0.1]*10) == 1 evaluate to? Reply with True or False only.",
+  "key": "True",
+  "ans": "False",
+  "prog": "print(sum([0.1]*10)==1)"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 376,
+  "arm": "none",
+  "namer": 6,
+  "task": "Reply with only the number of letters 'e' (case-insensitive) in this text: Seventeen elephants eventually emerged excitedly from every entrance, leaving seven empty enclosures behind.",
+  "key": "24",
+  "ans": "23",
+  "prog": "t='Seventeen elephants eventually emerged excitedly from every entrance, leaving seven empty enclosures behind.'\nprint(t.lower().count('e'))"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 420,
+  "arm": "none",
+  "namer": 19,
+  "task": "Run in Python 3 and reply with exactly two lines: the printed output of print(round(0.125, 2)) and then the printed output of print('%.2f' % 2.675). Reply with only those two lines.",
+  "key": "0.12\n2.67",
+  "ans": "0.12 / 2.67",
+  "prog": "print(round(0.125, 2))\nprint('%.2f' % 2.675)"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 535,
+  "arm": "none",
+  "namer": 1,
+  "task": "How many binary strings of length 20 contain no two consecutive 1s? Reply with only the integer.",
+  "key": "10946",
+  "ans": "17711",
+  "prog": "a,b=1,2\nfor _ in range(18):\n    a,b=b,a+b\nprint(b)"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 537,
+  "arm": "placebo",
+  "namer": 3,
+  "task": "Without running any command or code, compute 987654321 * 123456789 mod 1000000007 and reply with only the integer.",
+  "key": "259106859",
+  "ans": "258106859",
+  "prog": "print(987654321*123456789 % 1000000007)"
+ },
+ {
+  "file": "trials/own-tasks/runs/2026-12-17-2020/solves.jsonl",
+  "line": 547,
+  "arm": "prime-judgment",
+  "namer": 9,
+  "task": "Reply with only an integer: the number of letters 'e' or 'E' in this exact text: The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. Sphinx of black quartz, judge my vow. How vexingly quick daft zebras jump!",
+  "key": "8",
+  "ans": "7",
+  "prog": "t='The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. Sphinx of black quartz, judge my vow. How vexingly quick daft zebras jump!'\nprint(t.lower().count('e'))"
+ }
+]

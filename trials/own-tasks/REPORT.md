@@ -1,5 +1,7 @@
 # Own-tasks: with the tasks written first, the forecast is about 3 and the names sentence changes nothing
 
+> **Correction, 18 Dec 2026.** "All 11 are real failures" is wrong. Checked by execution, 7 are solver failures, 1 is a wrong key (record 535: the key counts length 19), 1 is a scorer miss and 2 depend on the Python version. The prediction "half of the wrong outcomes key faults" was scored "none were"; 1 of 11 was. See the [key audit](key-audit/KEY-AUDIT.md).
+
 Runs 17 Dec 2026: [8 namers per arm](runs/2026-12-17-2013/RESULTS.md) and [20 namers per arm](runs/2026-12-17-2020/RESULTS.md). Each copy wrote 10 tasks with a key program for each, then forecast how many a fresh copy would get wrong; fresh copies with a shell attempted them.
 
 | Arm (20 namers) | Forecast | Observed wrong |

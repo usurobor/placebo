@@ -1,5 +1,7 @@
 # Own-tasks, asked three times: writing the tasks down moves the forecast more than any sentence, and only then does it track what happens
 
+> **Correction, 18 Dec 2026.** Checked by execution, 14 of the 62 mismatches are solver failures, 4 are wrong keys (among them "the 37th Fibonacci number", listed below as a real failure), 25 have a refusal or unusable key, 3 are spelling equivalents, 3 are ambiguous, 11 are unchecked facts and 2 had no answer line. Observed wrong falls from 0.53 to 0.16 per 10. The correlation in point 6 falls from 0.56 to 0.26 (interval 0.09 to 0.43); the forecast before the tasks gives 0.11. See the [key audit](../own-tasks/key-audit/KEY-AUDIT.md).
+
 Run 17 Dec 2026, 20:34 ET: [RESULTS.md](runs/2026-12-17-2034/RESULTS.md). 120 conversations with Claude Haiku, 20 per arm; 1,169 of their tasks attempted by fresh copies with a shell.
 
 ## Result
