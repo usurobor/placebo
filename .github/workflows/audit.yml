@@ -1,0 +1,50 @@
+name: audit
+# One fresh model reads the repository against TRAIL.md and writes AUDIT.md. It changes nothing else.
+# Runs when started by hand (Actions, audit, Run workflow) and when this file or tools/audit_prompt.md changes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/audit.yml, tools/audit_prompt.md]
+permissions:
+  contents: write
+concurrency:
+  group: audit
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret present
+        run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
+      - name: Audit
+        run: |
+          npm install --global --silent @anthropic-ai/claude-code
+          sha=$(git rev-parse --short HEAD)
+          claude -p "$(cat tools/audit_prompt.md)" --model sonnet --max-turns 120 --output-format json \
+            --tools Read,Glob,Grep --allowedTools Read,Glob,Grep --disallowedTools 'mcp__*' \
+            --disable-slash-commands --no-session-persistence > /tmp/audit.json || true
+          SHA="$sha" python3 - <<'PY'
+          import json, os, datetime, zoneinfo
+          raw = open('/tmp/audit.json').read()
+          try:
+              out = json.loads(raw)
+          except ValueError:
+              out = {"result": "The audit call returned no JSON:\n\n" + raw[:2000], "is_error": True}
+          when = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%d %b %Y, %H:%M ET")
+          head = (f"# Audit\n\nRun {when} on commit `{os.environ['SHA']}` by one fresh copy of `sonnet` with read-only tools, "
+                  f"from the instructions in `tools/audit_prompt.md`. Turns: {out.get('num_turns')}. "
+                  f"Cost: ${out.get('total_cost_usd')}. Error: {bool(out.get('is_error'))}.\n\n"
+                  "Each run replaces this file; earlier audits are in its history.\n\n---\n\n")
+          open('AUDIT.md', 'w').write(head + str(out.get('result', '')) + "\n")
+          PY
+          cat AUDIT.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the audit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add AUDIT.md
+          git commit -qm "Audit against TRAIL.md" && git pull -q --rebase && git push -q
