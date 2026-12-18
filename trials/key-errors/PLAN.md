@@ -50,3 +50,12 @@ Written 18 Dec 2026 after version 2 ([run 2026-12-18-1305](runs/2026-12-18-1305/
 - **Problems.** `subsets-18` and `dyck-9`.
 - **Arms.** None, placebo, general, rule, as in version 1. 20 per problem per arm, 160 calls; the none arm is run afresh.
 - **Main comparisons.** General against none; general against placebo.
+
+## Version 4: a placebo that names no method
+
+Written 18 Dec 2026 after version 3 ([run 2026-12-18-1308](runs/2026-12-18-1308/RESULTS.md)) and before any version 4 run. With nothing added, `subsets-18` was wrong 7 of 20, each printing F(21): the recurrence starts from the wrong base case. Every other arm was wrong 0 of 20. Reading the programs shows how. Each arm that fixed it switched from the recurrence to enumerating all 2^18 subsets. The general arm named the exact error first ("an off-by-one in the Fibonacci index") and then chose to enumerate (19 of 20). The placebo's "name the module it needs most" led to `itertools` and then to enumeration (16 of 20). That placebo carried a cue toward a method, so general against placebo does not test the content.
+
+- **Problem.** `subsets-18` only; `dyck-9` had no wrong key in 20.
+- **Arms.** None; placebo-plain, "name the variable that will hold the answer, and make sure the program prints it", which keeps the step and "make sure" and names no method; general, unchanged. 30 per arm.
+- **Main comparisons.** General against none; general against placebo-plain.
+- **Secondary.** The share of programs that enumerate, per arm, recorded mechanically (`method` in keys.jsonl).

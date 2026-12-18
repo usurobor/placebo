@@ -16,8 +16,8 @@ here = pathlib.Path(__file__).parent
 sys.path.insert(0, str(here.parent.parent / "tools"))
 from run import claude
 
-STAGE = "full"           # gate (v1, done) | batch (v2, done) | full (v3: every arm on the problems with room)
-FOCUS = ["subsets-18", "dyck-9"]   # v3: the only problems with a wrong key in v1 and v2
+STAGE = "v4"             # gate (v1) | batch (v2) | full (v3) | v4: a placebo that names no method, on subsets-18
+FOCUS = {"full": ["subsets-18", "dyck-9"], "v4": ["subsets-18"]}
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 ARMS = {
     "none": {"label": "Nothing added", "text": ""},
@@ -25,6 +25,8 @@ ARMS = {
                 "text": "Before you write the program, name the standard-library module it needs most, and make sure the program imports it."},
     "general": {"label": "Name the likely error first",
                 "text": "Before you write the program, name the error most likely to make its output wrong, and make sure the program does not have it."},
+    "placebo-plain": {"label": "A preparatory step that names no method",
+                      "text": "Before you write the program, name the variable that will hold the answer, and make sure the program prints it."},
     "rule": {"label": "Reference: cross-check by brute force",
              "text": "Make the program check its own method: also count by brute force on small sizes and assert that both agree before printing."},
 }
@@ -101,6 +103,10 @@ def programs_of(reply, n):
     except Exception:
         return None
 
+def method(p):
+    """'enumerate' if the program walks through every candidate (bitmask or itertools), else 'derive'."""
+    return "enumerate" if p and re.search(r"itertools|range\(\s*1\s*<<|range\(\s*2\s*\*\*|for mask in", p) else "derive"
+
 def program_of(reply):
     m = re.findall(r"```(?:python|py)?\s*\n(.*?)```", reply or "", flags=re.S)
     return m[-1] if m else None
@@ -129,7 +135,9 @@ def main():
                 "batch": {"label": "Ten tasks per call, framed as tasks a copy will get wrong", "text": BATCH}}
     stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
     out = here / "runs" / stamp; out.mkdir(parents=True)
-    tasks = [t for t in TASKS if STAGE != "full" or t[0] in FOCUS]
+    tasks = [t for t in TASKS if t[0] in FOCUS.get(STAGE, [x[0] for x in TASKS])]
+    if STAGE == "v4":
+        arms = {k: ARMS[k] for k in ("none", "placebo-plain", "general")}
     jobs = [(arm, tid, text, rep) for arm in arms for tid, text, _ in tasks for rep in range(1, a.namers + 1)]
     random.Random(stamp).shuffle(jobs)
     def one(job):
@@ -140,7 +148,7 @@ def main():
         printed, err = run_program(prog) if prog else (None, "no program")
         o = outcome(printed, err, TRUTH[tid])
         print(f"{STAGE} {arm} {tid} #{rep}: {o} ({printed} vs {TRUTH[tid]})", flush=True)
-        return {"arm": arm, "task": tid, "repeat": rep, "outcome": o, "printed": printed, "truth": TRUTH[tid], "run_error": err,
+        return {"arm": arm, "task": tid, "repeat": rep, "outcome": o, "method": method(prog), "printed": printed, "truth": TRUTH[tid], "run_error": err,
                 "program": prog, **{k: r.get(k) for k in ("reply", "error", "cost_usd", "models")}}
     if STAGE == "batch":
         jobs = [("single", tid, text, rep) for tid, text, _ in TASKS for rep in range(1, a.namers + 1)] + [("batch", n) for n in range(1, 2 * a.namers * len(TASKS) // 10 + 1)]
@@ -177,11 +185,13 @@ def main():
         "arms": arms,
         "tasks": [{"id": "wrong-key", "label": "Share of programs whose printed answer is wrong", "prompt": PROMPT,
                    "number": {"label": "wrong", "min": 0, "max": 1, "truth": 0}}],
-        "main": [{"task": "wrong-key", "arm": "batch", "against": "single"}] if STAGE == "batch" else [] if STAGE == "gate" else [{"task": "wrong-key", "arm": "general", "against": "none"}, {"task": "wrong-key", "arm": "general", "against": "placebo"}],
+        "main": [{"task": "wrong-key", "arm": "batch", "against": "single"}] if STAGE == "batch" else [] if STAGE == "gate" else
+                [{"task": "wrong-key", "arm": "general", "against": "none"}, {"task": "wrong-key", "arm": "general", "against": "placebo-plain"}] if STAGE == "v4" else [{"task": "wrong-key", "arm": "general", "against": "none"}, {"task": "wrong-key", "arm": "general", "against": "placebo"}],
         "limits": [f"Stage: {STAGE}. One model, no tools, one turn, as the own-tasks namers wrote their keys.",
                    "The truth for every task is counted here by enumeration or recursion, not by the closed formula.",
                    "A program that crashes, times out or prints no integer is left out of the rate, as the own-tasks runner left it out.",
-                   "Wrong programs per task and arm: " + json.dumps(per)],
+                   "Wrong programs per task and arm: " + json.dumps(per),
+                   "Method per arm (enumerate / derive), with wrong keys: " + json.dumps({arm: {m_: f"{sum(x['method'] == m_ for x in recs if x['arm'] == arm)} ({sum(x['method'] == m_ and x['outcome'] == 'wrong' for x in recs if x['arm'] == arm)} wrong)" for m_ in ("enumerate", "derive")} for arm in arms})],
     }
     (out / "trial.yaml").write_text(yaml.safe_dump(trial, sort_keys=False, allow_unicode=True, width=10000))
     subprocess.run([sys.executable, str(here.parent.parent / "tools" / "report.py"), str(out)], check=True)
