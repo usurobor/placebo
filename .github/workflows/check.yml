@@ -8,5 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30   # the trailer check reads recent commit messages
       - run: python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
       - run: python3 tools/test_tools.py

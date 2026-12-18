@@ -10,4 +10,4 @@ Then:
 4. Run `python3 tools/test_tools.py` before you commit. It must pass.
 5. Commit to `main` in small pieces, one change each, with a message that says what and why. No pull requests.
 6. When you make a failure of your own, or the maintainer corrects you, add a row to TRAIL.md in the same commit as the fix.
-7. A commit that fixes a failure ends its message with one line per property it concerns, in the form `Trail: consistent`. The commits are the log of occurrences: `git log --format='%(trailers:key=Trail,valueonly)' | sort | uniq -c` counts them.
+7. A commit that fixes a failure ends its message with one line per property it concerns, in the form `Trail: consistent`. The word must be a property listed in TRAIL.md; the check fails otherwise. The commits are the log of occurrences: `git log --format='%(trailers:key=Trail,valueonly)' | sort | uniq -c` counts them.

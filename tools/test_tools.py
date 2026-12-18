@@ -59,6 +59,25 @@ def test_scorer():
     assert score.score(key, {})["recall"] == 0.0
 
 
+def test_trailers():
+    """A `Trail:` line in a commit message must name a property that TRAIL.md lists."""
+    import subprocess
+    root = pathlib.Path(__file__).resolve().parent.parent
+    words = set()
+    for line in (root / "TRAIL.md").read_text().splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) > 2 and cells[1] and cells[1] != "Property" and not set(cells[1]) <= set("-"):
+            words.add(cells[1])
+    log = subprocess.run(["git", "-C", str(root), "log", "-30", "--format=%h%x09%(trailers:key=Trail,valueonly,separator=%x2C)"],
+                         capture_output=True, text=True).stdout
+    bad = []
+    for line in log.splitlines():
+        sha, _, values = line.partition("\t")
+        for v in filter(None, (x.strip() for x in values.split(","))):
+            if v not in words:
+                bad.append(f"{sha}: Trail: {v}")
+    assert not bad, "not a property in TRAIL.md: " + "; ".join(bad)
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]:
