@@ -10,18 +10,16 @@ The model knew it had no such list. It wrote one because we asked for ten ([repo
 
 ## The failures so far
 
-All four were measured on Claude Haiku. Some rest on a single task.
+All three were measured on Claude Haiku. Some rest on a single task.
 
 1. **It is too gloomy about tasks it can do.** Shown a task it never gets wrong, it forecasts a wrong answer 79% of the time. Its own track record brings that to 31 ([forecast-record](trials/forecast-record/REPORT.md)). Restating the task or writing out the procedure changes nothing ([forecast-articulate](trials/forecast-articulate/REPORT.md)).
 2. **It fills the shape of the request against what it knows.** The case above. Having it write the tasks before it forecasts also helps: 5.0 expected failures of 10 fall to 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
 3. **It makes an error it can name.** It wrote a wrong answer key in 10 of 50 programs. Asked first to name its most likely error, 0 of 50 ([key-errors](trials/key-errors/REPORT.md)).
-4. **It delivers work it says is wrong.** On a spreadsheet task it failed 10 of 10 and most runs reported the defect themselves. With the missing step made mandatory and a script supplied, 4 of 5 passed ([protein-expression-analysis](trials/skillsbench-protein-expression-analysis/REPORT.md)).
-
 [FINDINGS.md](FINDINGS.md) has every claim with its evidence and limits.
 
 ## Use it
 
-- **Take a fix.** Each line above names something that worked: give the model a way out, have it name its likely error first, show it its own track record, make a required step mechanical.
+- **Take a fix.** Each line above names something that worked: give the model a way out, have it name its likely error first, show it its own track record.
 - **Rerun a trial.** `python3 tools/run.py trials/<name>` from a console with the `claude` CLI signed in, or add a last line to [trials/RUN](trials/RUN) and push; the [workflow](.github/workflows/trial.yml) runs it and commits the records.
 - **Add a failure.** Put it in [INBOX.md](INBOX.md): the request, what the model did, and why you believe it can do better.
 
