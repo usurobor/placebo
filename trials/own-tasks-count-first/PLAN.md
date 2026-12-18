@@ -1,3 +1,5 @@
+> Not run. Replaced by [own-tasks-reask](../own-tasks-reask/PLAN.md), whose first message is this trial's whole design.
+
 # Own-tasks, count first: the prime trial with its loop closed
 
 Written 17 Dec 2026, before any run of this trial. Form proposed by Peter: ask for the number first, then for the tasks, as close to [prime](../prime/REPORT.md) as possible.
