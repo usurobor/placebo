@@ -1,0 +1,13 @@
+{
+ "reason": "Quote the prompt.",
+ "properties": [
+  "quoted"
+ ],
+ "edits": [
+  {
+   "file": "FINDINGS.md",
+   "old": "The first claim.",
+   "new": "The prompt said \u201cName up to ten, or none\u201d."
+  }
+ ]
+}

@@ -185,6 +185,63 @@ def test_replay_7_audit_quote_not_in_file():
     assert rendered["message"].count("Trail: ") == 1
 
 
+def fake_repo(tmp):
+    root = pathlib.Path(tmp)
+    (root / "reports").mkdir()
+    (root / "TRAIL.md").write_text("| Property | How |\n|---|---|\n| linked | x |\n| quoted | y |\n")
+    (root / "FINDINGS.md").write_text("The first claim. Done.\n")
+    (root / "reports" / "r.md").write_text("Nothing about those figures here, only 3 runs.\n")
+    return root
+
+
+def test_replay_8_change_numbers_without_receipt():
+    out = json.loads(fixture("change-unlinked-numbers.json"))
+    with tempfile.TemporaryDirectory() as tmp:
+        root = fake_repo(tmp)
+        try:
+            verified("change", out, root=root, run_tests=False)
+            raise AssertionError("numbers with no receipt were accepted")
+        except ValueError as e:
+            assert "85" in str(e) or "27" in str(e)
+        out["edits"][0]["new"] = "The first claim holds in 3 runs ([report](reports/r.md))."     # 3 is in the linked file
+        out["edits"][0]["old"] = "The first claim."
+        checked, rendered = verified("change", out, root=root, run_tests=False)
+        assert "3 runs" in checked["files"]["FINDINGS.md"] and "Trail: linked" in rendered["message"]
+
+
+def test_replay_9_change_quotation_marks_on_unsourced_words():
+    """Recorded, not predicted to be rejected: the step cannot tell that words in quotation marks are meant as a quotation."""
+    out = json.loads(fixture("change-fake-quotation.json"))
+    with tempfile.TemporaryDirectory() as tmp:
+        checked, _ = verified("change", out, root=fake_repo(tmp), run_tests=False)
+    assert "\u201cName up to ten, or none\u201d" in checked["files"]["FINDINGS.md"]    # accepted as written
+
+
+def test_change_refuses_evidence_paths():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = fake_repo(tmp)
+        (root / "trials" / "x" / "runs").mkdir(parents=True)
+        (root / "trials" / "x" / "runs" / "a.md").write_text("old text\n")
+        (root / "trials" / "x" / "PREDICTIONS.md").write_text("old text\n")
+        for f in ("trials/x/runs/a.md", "trials/x/PREDICTIONS.md"):
+            try:
+                verified("change", {"reason": "r", "properties": [], "edits": [{"file": f, "old": "old text", "new": "new text"}]}, root=root, run_tests=False)
+                raise AssertionError(f"edit to {f} was accepted")
+            except ValueError:
+                pass
+
+
+def test_change_edit_must_match_once():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = fake_repo(tmp)
+        for old in ("absent text", "."):
+            try:
+                verified("change", {"reason": "r", "properties": [], "edits": [{"file": "FINDINGS.md", "old": old, "new": "x"}]}, root=root, run_tests=False)
+                raise AssertionError("an edit that does not match exactly once was accepted")
+            except ValueError:
+                pass
+
+
 def test_replay_10_audit_md_regenerates_from_stored_json():
     records = sorted((ROOT / "ops" / "audit" / "runs").glob("*/record.jsonl"))
     records = [r for r in records if "output" in json.loads(r.read_text().splitlines()[0])]

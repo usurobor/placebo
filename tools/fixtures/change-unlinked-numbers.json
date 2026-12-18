@@ -1,0 +1,13 @@
+{
+ "reason": "Add the two rates.",
+ "properties": [
+  "linked"
+ ],
+ "edits": [
+  {
+   "file": "FINDINGS.md",
+   "old": "The first claim.",
+   "new": "The first claim holds in 85% of runs and 27% of reruns ([report](reports/r.md))."
+  }
+ ]
+}
