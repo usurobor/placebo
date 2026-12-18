@@ -1,3 +1,0 @@
-statement: The scorer fails only outputs that do not do the task as stated
-why: A scorer that enforces something the task never asked for lets a skill win by matching the scorer, and sinks honest runs in every arm.
-by: reader

@@ -1,4 +1,0 @@
-statement: The verdict carries a quote that is found at its address
-why: A verdict with no receipt is an opinion; the quote lets anyone check it in a minute.
-by: script
-script: properties/verify.py
