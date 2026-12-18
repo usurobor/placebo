@@ -1,6 +1,6 @@
 name: audit
 # One fresh model reads the repository against TRAIL.md; tools/step.py validates, verifies and renders AUDIT.md.
-# Runs when started by hand (Actions, audit, Run workflow) and when this file changes.
+# Runs when started by hand (Actions, audit, Run workflow) and when this file changes; an edit to this file is how a run is started from a session that cannot dispatch.
 on:
   workflow_dispatch:
   push:
