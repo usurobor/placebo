@@ -123,7 +123,7 @@ def verified(opname, output, root=ROOT, **ctx):
     """verify then render, without the model and without cue."""
     op = step.load(ROOT / "ops" / opname)
     checked = op["verify"](output, {"root": root, **ctx})
-    meta = {"commit": "abc1234", "model": "sonnet", "turns": 1, "cost": 0.0, "when": "01 Jan 2027, 00:00 ET"}
+    meta = {"commit": "abc1234", "model": "sonnet", "turns": 1, "cost": 0.0, "attempts": 1, "when": "01 Jan 2027, 00:00 ET"}
     return checked, op["render"](output, checked, meta)
 
 
