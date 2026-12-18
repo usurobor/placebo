@@ -43,3 +43,23 @@ To explore: for each finished trial, measure how far its predictions missed. The
 Each time Peter redirected a model in conversation ("review your 1: what did you miss?", "extrapolate it, I know you can") there is a context, the model's first output, his short turn, and a better second output. That is the case form this project already uses, and the short turn usually carries no information.
 
 To explore: collect those turns from transcripts as cases, and test whether a fresh model given the context and first output produces the redirection itself. This is the direct version of the end goal he stated: teach a model to do what he is doing.
+
+## Planned, never run
+
+Plans from earlier trials that produced no result. Each stays readable at the commit before the December 2026 cleanup.
+
+### Do cases add to a statement? (17 Dec 2026)
+
+Which inputs does a judge given only a property's statement get wrong, and do cases repair them? Two runs of Cambium's `coherent` sat at the ceiling, so hard tests have to be found by search. Plan: [cases-additive](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/cases-additive/PLAN.md).
+
+### Does a question about the genre's standard improve a design doc? (17 Dec 2026)
+
+Same task, three arms: nothing, "read your draft again", and "does it follow best-in-class design documents of similar projects?". Tests whether a question that carries no content changes the work. Plan and predictions: [genre-question](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/genre-question/PLAN.md).
+
+### Does a statement about letters improve the forecast of failures? (17 Dec 2026)
+
+A kit for a fresh GPT chat: ten tasks, five that turn on single letters. Does a true statement S narrow the gap between forecast and actual failures? Kit: [forecast-gpt](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/forecast-gpt/KIT.md).
+
+### The prime trial with its loop closed (17 Dec 2026)
+
+Ask the prime question first, then ask for the ten tasks, then run them. Replaced by [own-tasks-reask](trials/own-tasks-reask/PLAN.md) before any run. Plan: [own-tasks-count-first](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/own-tasks-count-first/PLAN.md).

@@ -1,3 +1,5 @@
+The machinery this trial used was removed in the December 2026 cleanup; it is readable at https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/properties and https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/skills.
+
 # Trial: the property framework
 
 Version 1 of the plan, 14 December 2026. Not yet run.

@@ -1,3 +1,5 @@
+The machinery this trial used was removed in the December 2026 cleanup; it is readable at https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/properties.
+
 # First run of the runner on `framework.composable.closed`
 
 14 December 2026. Two arms, six cases, one run per case per arm, reader Claude Haiku. Scored by script in the `loops` workflow. Twelve reader calls, about 712,000 tokens.
