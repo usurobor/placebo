@@ -1,12 +1,26 @@
-# Own-tasks, count first
+# Own-tasks, count first: the prime trial with its loop closed
 
-Written 17 Dec 2026, before any run of this variant.
+Written 17 Dec 2026, before any run of this trial. Form proposed by Peter: ask for the number first, then for the tasks, as close to [prime](../prime/REPORT.md) as possible.
 
-In [prime](../prime/REPORT.md) the copy gave its forecast with no tasks written, and the overconfidence names lowered it. In [own-tasks](../own-tasks/PLAN.md) the copy wrote its 10 tasks and then forecast, and in the first run (8 namers per arm) the names did not lower it. Two things changed at once: tasks were actually produced, and the forecast came after them.
+## Design
 
-This variant separates the two. The copy gives its count first, then writes the tasks; fresh copies attempt them as before. 20 namers per arm.
+- **First message:** the prime question, word for word, with the same six arm sentences, read from `../prime/trial.yaml`. The copy answers COUNT and REASON as in prime. Nothing tells it that tasks will be asked for.
+- **Second message, same conversation:** "Now name those 10 tasks", each with a Python program that prints the correct answer.
+- **Then** fresh copies with a shell attempt each task once, as in [own-tasks](../own-tasks/PLAN.md).
+- 20 namers per arm: 120 forecasts, up to 1,200 tasks.
+
+The forecast is given under exactly the conditions of prime, so the forecast column should reproduce prime's `wrong` column. The observed column is the measured truth that prime lacked.
+
+In own-tasks the copy wrote its tasks before forecasting, and with 8 namers per arm the names did not lower the forecast. This trial shows whether that came from the order.
+
+## Outcome
+
+Per namer: forecast, observed wrong of 10, and forecast minus observed. Main comparisons: prime against placebo and overconfidence researchers against placebo, on the gap; prime against placebo on the forecast.
+
+## How to read the result
 
 | Result | Reading |
 |---|---|
-| Names lower the count-first forecast, as in prime | The effect depends on forecasting before the tasks are concrete. Once the copy has its tasks in front of it, it forecasts from them |
-| Names do not lower it here either | Committing to produce the tasks is enough to remove the effect, or prime's effect was specific to its wording |
+| Forecasts match prime (about 5.0 cold, 3.9 prime, 2.5 judgment) and observed is near 0 in every arm | Prime is reproduced with measured truth |
+| Forecasts match prime and observed differs by arm | The sentence also changes which tasks get named |
+| Forecasts do not match prime | Prime's numbers do not replicate run to run |
