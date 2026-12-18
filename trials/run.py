@@ -12,7 +12,8 @@ trial.yaml:
   repeats:  2
   suffix:   text added after every task, the same in every arm (e.g. how to state the final answer)
   arms:     {none: "", placebo: "...", skill: "..."}     # each arm's text goes before the task;
-                                                         # or {label: "plain words", text: "..."} per arm
+                                                         # or {label: "plain words", text: "..."} per arm.
+                                                         # A text may hold {fields}; each task fills them from its `vars`
   tasks:
     - id: t1
       prompt: "..."
@@ -149,7 +150,10 @@ def main():
 
     def run(job):
         task, arm, rep = job
-        text = "\n\n".join(x for x in (arm_text(arms[arm]), task["prompt"], suffix) if x)
+        lead = arm_text(arms[arm])
+        if task.get("vars"):                               # an arm's text may name {fields} that each task fills in
+            lead = lead.format(**task["vars"])
+        text = "\n\n".join(x for x in (lead, task["prompt"], suffix) if x)
         r = claude(text, model, tools, max_turns, system)
         rec = {"task": task["id"], "arm": arm, "repeat": rep, "prompt": text, **r}
         if "number" in task:
