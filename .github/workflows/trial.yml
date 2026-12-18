@@ -49,7 +49,12 @@ jobs:
           args=()
           [ -n "$REPEATS" ] && args+=(--repeats "$REPEATS")
           [ -n "$MODEL" ] && args+=(--model "$MODEL")
-          python3 trials/run.py "trials/$TRIAL" "${args[@]}"
+          if [ -f "trials/$TRIAL/run.py" ]; then      # a trial with stages of its own brings its own runner
+            own=(); [ -n "$REPEATS" ] && own+=(--namers "$REPEATS"); [ -n "$MODEL" ] && own+=(--model "$MODEL")
+            python3 "trials/$TRIAL/run.py" "${own[@]}"
+          else
+            python3 trials/run.py "trials/$TRIAL" "${args[@]}"
+          fi
       - name: Commit the run
         if: always() && steps.pick.outputs.trial != ''
         env:
