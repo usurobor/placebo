@@ -30,3 +30,15 @@ General against none, and general against placebo, on the wrong-key share.
 ## Limits known in advance
 
 One model. Problems are independent calls, but the interval treats every call as independent, so problems with many wrong keys weigh more. Counting problems are one family; the audit's other wrong keys (a sign, a digit position, a letter count of a number name) are not covered.
+
+## Version 2: one task per call against ten per call
+
+Written 18 Dec 2026 after the gate ([run 2026-12-18-1303](runs/2026-12-18-1303/RESULTS.md)) and before any version 2 run. The gate failed by one: 3 wrong keys of 70, on 2 problems, below the 4 required. All three print the truth for the next size up: subsets of {1..18} gave F(21) twice, Dyck paths of 9 gave C10. Record 535's own problem came out right 5 of 5.
+
+As planned, version 2 puts back what the namer had: ten keys in one JSON reply, the tasks framed as ones a fresh copy is expected to get wrong. Each batch draws 10 of the 14 problems.
+
+- **Arms.** Single: the version 1 prompt, no text added, 5 per problem (70 keys). Batch: 14 calls of 10 problems each (140 keys).
+- **Main comparison.** Batch against single, on the wrong-key share.
+- **No gate.** The comparison is the question, so a single arm near zero is a result.
+
+If batch is clearly higher, the next version separates the two changes it bundles: ten at once, and the framing.

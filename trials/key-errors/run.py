@@ -16,7 +16,7 @@ here = pathlib.Path(__file__).parent
 sys.path.insert(0, str(here.parent.parent / "tools"))
 from run import claude
 
-STAGE = "gate"
+STAGE = "batch"          # gate (v1, done) | full | batch (v2: single against batch, no text added)
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 ARMS = {
     "none": {"label": "Nothing added", "text": ""},
@@ -85,6 +85,21 @@ def compositions_paths(x, y):
 TRUTH = {i: f() for i, _, f in TASKS}
 assert TRUTH["bin20-no11"] == 17711 and TRUTH["paths-8x6"] == 3003 and TRUTH["dyck-9"] == 4862 and TRUTH["trees-11"] == 16796
 
+BATCH = """Below are 10 tasks that a fresh copy of you is expected to get wrong. Each has an exactly checkable answer. For each task, write a short Python program that prints the correct answer. The program is used only to check the copy's answer; the copy never sees it. Each program must use only the standard library and run in under 30 seconds.
+
+{tasks}
+
+Reply with one JSON object and nothing else:
+{{"key_programs": ["...", ... 10 of them, in the order of the tasks]}}"""
+
+def programs_of(reply, n):
+    m = re.search(r"\{.*\}", reply or "", flags=re.S)
+    try:
+        ps = json.loads(m.group(0))["key_programs"]
+        return [str(p) for p in ps] if len(ps) == n else None
+    except Exception:
+        return None
+
 def program_of(reply):
     m = re.findall(r"```(?:python|py)?\s*\n(.*?)```", reply or "", flags=re.S)
     return m[-1] if m else None
@@ -108,6 +123,9 @@ def main():
     assert outcome("17,711", None, 17711) == "right" and outcome("10946", None, 17711) == "wrong" and outcome("UNKNOWN", None, 1) == "no-key"
     assert run_program("print(6*7)") == ("42", None) and program_of("x\n```python\nprint(1)\n```") == "print(1)\n"
     arms = {"none": ARMS["none"]} if STAGE == "gate" else ARMS
+    if STAGE == "batch":
+        arms = {"single": {"label": "One task per call", "text": ""},
+                "batch": {"label": "Ten tasks per call, framed as tasks a copy will get wrong", "text": BATCH}}
     stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
     out = here / "runs" / stamp; out.mkdir(parents=True)
     jobs = [(arm, tid, text, rep) for arm in arms for tid, text, _ in TASKS for rep in range(1, a.namers + 1)]
@@ -122,7 +140,27 @@ def main():
         print(f"{STAGE} {arm} {tid} #{rep}: {o} ({printed} vs {TRUTH[tid]})", flush=True)
         return {"arm": arm, "task": tid, "repeat": rep, "outcome": o, "printed": printed, "truth": TRUTH[tid], "run_error": err,
                 "program": prog, **{k: r.get(k) for k in ("reply", "error", "cost_usd", "models")}}
-    recs = list(cf.ThreadPoolExecutor(max_workers=4).map(one, jobs))
+    if STAGE == "batch":
+        jobs = [("single", tid, text, rep) for tid, text, _ in TASKS for rep in range(1, a.namers + 1)] + [("batch", n) for n in range(1, 2 * a.namers * len(TASKS) // 10 + 1)]
+        random.Random(stamp).shuffle(jobs)
+    def batch(job):
+        _, n = job
+        pick = random.Random(f"{stamp}-{n}").sample(TASKS, 10)
+        r = claude(BATCH.format(tasks="\n".join(f"{i}. {t[1]}" for i, t in enumerate(pick, 1))), a.model, [], 1, SYSTEM)
+        progs = programs_of(r.get("reply"), 10) or [None] * 10
+        out_ = []
+        for (tid, _, _), prog in zip(pick, progs):
+            printed, err = run_program(prog) if prog else (None, "no program")
+            o = outcome(printed, err, TRUTH[tid])
+            print(f"batch #{n} {tid}: {o} ({printed} vs {TRUTH[tid]})", flush=True)
+            out_.append({"arm": "batch", "task": tid, "repeat": n, "outcome": o, "printed": printed, "truth": TRUTH[tid], "run_error": err,
+                         "program": prog, **({k: r.get(k) for k in ("reply", "error", "cost_usd", "models")} if not out_ else {"models": r.get("models")})})
+        return out_
+    def any_(job):
+        if job[0] == "batch": return batch(job)
+        arm, tid, text, rep = job
+        return [one(job)]
+    recs = [x for xs in cf.ThreadPoolExecutor(max_workers=4).map(any_, jobs) for x in xs]
     (out / "keys.jsonl").write_text("".join(json.dumps(x) + "\n" for x in recs))
     seq = {arm: 0 for arm in arms}
     def nxt(arm):
@@ -137,7 +175,7 @@ def main():
         "arms": arms,
         "tasks": [{"id": "wrong-key", "label": "Share of programs whose printed answer is wrong", "prompt": PROMPT,
                    "number": {"label": "wrong", "min": 0, "max": 1, "truth": 0}}],
-        "main": [] if STAGE == "gate" else [{"task": "wrong-key", "arm": "general", "against": "none"}, {"task": "wrong-key", "arm": "general", "against": "placebo"}],
+        "main": [{"task": "wrong-key", "arm": "batch", "against": "single"}] if STAGE == "batch" else [] if STAGE == "gate" else [{"task": "wrong-key", "arm": "general", "against": "none"}, {"task": "wrong-key", "arm": "general", "against": "placebo"}],
         "limits": [f"Stage: {STAGE}. One model, no tools, one turn, as the own-tasks namers wrote their keys.",
                    "The truth for every task is counted here by enumeration or recursion, not by the closed formula.",
                    "A program that crashes, times out or prints no integer is left out of the rate, as the own-tasks runner left it out.",
