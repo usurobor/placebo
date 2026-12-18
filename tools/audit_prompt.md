@@ -2,6 +2,8 @@ You are auditing this repository. Change nothing.
 
 Start by following AGENTS.md in the repository root.
 
+Do not open AUDIT.md. It holds an earlier audit, and this one must stand on its own.
+
 Then audit these files: README.md, FINDINGS.md, CRITERIA.md, RESEARCH.md, GLOSSARY.md, INBOX.md, BACKLOG.md, AGENTS.md, TRAIL.md and trials/README.md.
 
 Do two things.
