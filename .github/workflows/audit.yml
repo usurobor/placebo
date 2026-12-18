@@ -1,11 +1,11 @@
 name: audit
-# One fresh model reads the repository against TRAIL.md and writes AUDIT.md. It changes nothing else.
-# Runs when started by hand (Actions, audit, Run workflow) and when this file or tools/audit_prompt.md changes.
+# One fresh model reads the repository against TRAIL.md; tools/step.py validates, verifies and renders AUDIT.md.
+# Runs when started by hand (Actions, audit, Run workflow) and when this file changes.
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [.github/workflows/audit.yml, tools/audit_prompt.md]
+    paths: [.github/workflows/audit.yml]
 permissions:
   contents: write
 concurrency:
@@ -20,32 +20,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Secret present
         run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
-      - name: Audit
-        run: |
-          npm install --global --silent @anthropic-ai/claude-code
-          sha=$(git rev-parse --short HEAD)
-          claude -p "$(cat tools/audit_prompt.md)" --model sonnet --max-turns 120 --output-format json \
-            --tools Read,Glob,Grep --allowedTools Read,Glob,Grep --disallowedTools 'mcp__*' \
-            --disable-slash-commands --no-session-persistence > /tmp/audit.json || true
-          SHA="$sha" python3 - <<'PY'
-          import json, os, datetime, zoneinfo
-          raw = open('/tmp/audit.json').read()
-          try:
-              out = json.loads(raw)
-          except ValueError:
-              out = {"result": "The audit call returned no JSON:\n\n" + raw[:2000], "is_error": True}
-          when = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%d %b %Y, %H:%M ET")
-          head = (f"# Audit\n\nRun {when} on commit `{os.environ['SHA']}` by one fresh copy of `sonnet` with read-only tools, "
-                  f"from the instructions in `tools/audit_prompt.md`. Turns: {out.get('num_turns')}. "
-                  f"Cost: ${out.get('total_cost_usd')}. Error: {bool(out.get('is_error'))}.\n\n"
-                  "Each run replaces this file; earlier audits are in its history.\n\n---\n\n")
-          open('AUDIT.md', 'w').write(head + str(out.get('result', '')) + "\n")
-          PY
-          cat AUDIT.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: cue-lang/setup-cue@v1.0.1
+        with:
+          version: "v0.17.1"
+      - run: python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - name: Step
+        run: python3 tools/step.py ops/audit --message /tmp/msg
       - name: Commit the audit
+        if: always()
         run: |
+          [ -e AUDIT.md ] && cat AUDIT.md >> "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add AUDIT.md
-          { echo "Audit against TRAIL.md"; echo; python3 tools/audit_trailers.py; } > /tmp/msg
+          git add -A
+          [ -s /tmp/msg ] || echo "Audit failed: record only" > /tmp/msg
           git commit -qF /tmp/msg && git pull -q --rebase && git push -q
