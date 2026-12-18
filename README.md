@@ -1,6 +1,6 @@
 # placebo
 
-A language model that can do a task well will still sometimes get it wrong and need rounds of correction. placebo collects such failures, looks for the patterns in them, and tests what prevents them. The aim is fewer rounds for whoever is directing the model. Every claim rests on a trial that anyone can rerun.
+placebo holds four failures of Claude Haiku that anyone can reproduce. In each, the model gets wrong a task it is able to do. Each comes with the trial that shows it and a record of what did and did not fix it.
 
 ## What we hold
 
