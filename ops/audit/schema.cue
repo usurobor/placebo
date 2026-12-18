@@ -8,9 +8,9 @@
 }
 
 #Output: {
-	findings:        [...#Finding]
-	clean:           [...string]
-	numbers_checked: int & >=0
+	findings!:       [...#Finding]
+	clean!:          [...string]
+	numbers_checked!: int & >=0
 }
 
 #Example: #Output & {
