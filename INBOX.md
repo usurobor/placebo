@@ -10,8 +10,6 @@ Each item later gets one of three decisions:
 
 The commit that moves or removes an item states the decision and the reason, so `git log INBOX.md` is the record. Processing the inbox is not built yet; see [BACKLOG.md](BACKLOG.md).
 
-The harvest's `sources/inbox.jsonl` is a different thing: new items pulled from feeds, waiting for triage.
-
 ## Items
 
 ### A defeater left out of an incidental claim (18 Dec 2026)
