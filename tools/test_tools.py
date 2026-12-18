@@ -242,6 +242,16 @@ def test_change_edit_must_match_once():
                 pass
 
 
+def test_solve_scorer_reads_the_envelope():
+    task = {"id": "wrong", "number": {"label": "COUNT", "min": 0, "max": 10, "truth": 0.4}}
+    assert verified("solve", {"count": 3, "reason": "r"}, task=task)[0] == {"value": 3}
+    try:
+        verified("solve", {"count": 11, "reason": "r"}, task=task)
+        raise AssertionError("a count outside the range was accepted")
+    except ValueError:
+        pass
+
+
 def test_replay_10_audit_md_regenerates_from_stored_json():
     records = sorted((ROOT / "ops" / "audit" / "runs").glob("*/record.jsonl"))
     records = [r for r in records if "output" in json.loads(r.read_text().splitlines()[0])]
