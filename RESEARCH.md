@@ -1,27 +1,39 @@
 # How we got here
 
-The short account of how this repository reached its current shape, as of 18 December 2026, and the branches it cut on the way. Each trial's own plan says what it followed from; [trials/README.md](trials/README.md) lists them in order.
+The path from the first question to the present one, told with hindsight. Only the steps that changed the direction are here.
 
-The first question, whether a skill improves a result, kept meeting the same wall: the model already succeeded without help ([property-framework](trials/property-framework/REPORT.md), [3d-scan-calc](trials/skillsbench-3d-scan-calc/REPORT.md), [own-cases](trials/own-cases/README.md), [run-it](trials/run-it/REPORT.md)), or the task or its scorer was at fault ([protein-expression-analysis](trials/skillsbench-protein-expression-analysis/REPORT.md), [own-case-relation-testing](trials/own-case-relation-testing/REPORT.md)). So the search turned to where the model fails ([self-prediction](trials/self-prediction/README.md)), and found that it fails at forecasting its own failures while rarely failing the tasks.
+## 1. Do skills work?
 
-Three failures came out of that, each measured on fresh copies:
+The project began in December 2026 with a pilot: three instructions for the same task scored 6.0, 10.0 and 12.3 out of 15, and the most detailed one came second. Reading a skill did not tell us whether it works. So we built a controlled trial with a placebo arm: the same text with its content removed.
 
-1. It is too gloomy about tasks it can do.
-2. It fills the shape of the request against what it knows.
-3. It makes an error it can name.
+## 2. The model kept succeeding without help
 
-The repository was rebuilt around them on 18 December. A trial now stays when it shows a failure or tests a fix for one ([CRITERIA.md](CRITERIA.md)). The next steps are to repeat each failure on other tasks and models, and to check that each fix travels.
+On benchmark tasks and on cases we built ourselves, the model with no skill mostly got the task right: 5 of 5 on one benchmark task ([3d-scan-calc](trials/skillsbench-3d-scan-calc/REPORT.md)), and 36 of 36, 18 of 18, 24 of 32 and 36 of 36 on four built cases ([own-cases](trials/own-cases/README.md)). A skill has nothing to add where nothing fails.
 
-## Branches we cut
+## 3. Where a skill seemed to work, the task was at fault
 
-**The property framework.** Skills as lists of checkable properties, with a shared library and assessments. Dropped after the pilot found no guided arm beat none ([report](trials/property-framework/REPORT.md)). It continues as Cambium in another repository. Readable at [properties/](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/properties), [skills/](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/skills) and [assessments/](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/assessments).
+One skill took a spreadsheet task from 0 of 10 to 4 of 5 ([protein-expression-analysis](trials/skillsbench-protein-expression-analysis/REPORT.md)). The formulas had been right all along; the test read stored values. On another task the test file itself was wrong ([own-case-relation-testing](trials/own-case-relation-testing/REPORT.md)). We learned to ask first whether the task is fair and whether the scorer decides the result.
 
-**The casebook of published studies.** Six studies read against one checklist (SkillCenter, Evaluating AGENTS.md, a two-agent ablation, reflective prompt optimization, a Popperian coding skill, profession prompts). Dropped in the pause review, which found that the loops that fed it were running the goal of 14 December ([review](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/reviews/pause-2026-12-17.md)). The README keeps a citation to each paper. Readable at [cases/](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/cases).
+## 4. So we asked the model where it fails
 
-**The harvest and review loops.** Scheduled loops that pulled sources, reviewed and reported. Paused on 17 December. The review found that they maintained their own process, that the loop able to stop the others never ran, and that the queue asked about plumbing ([review](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/reviews/pause-2026-12-17.md)). Readable at [ops/](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/ops), [sources/](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/sources), [reviews/](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/reviews) and [QUEUE.md](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/QUEUE.md).
+It named tasks and expected to fail about 30% of them. It failed about 4% ([self-prediction](trials/self-prediction/README.md)). The first failure we could reproduce was in what the model says about itself, while its work was sound. This changed the question from "does a skill help?" to "where does the model fail at something it can do?"
 
-**The redesign casebook.** Public cases where a project replaced its own design. The review records that all three cases were of a kind its own README excludes from the completeness count ([review](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/reviews/pause-2026-12-17.md)). Readable at [redesigns/](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/redesigns).
+## 5. The copies had to be clean
 
-**Promptfoo plumbing.** A compile step and scorer that ran property tests through Promptfoo. The reason for dropping it was not recorded; it served only the property framework. Readable at [trials/score_run.py](https://github.com/usurobor/placebo/blob/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/score_run.py).
+Those runs were launched from a working session, and its context reached every copy. We moved the trials to a workflow where each call starts fresh. The result held: asked how many of 10 hard tasks it would get wrong, the model says 5.0 where the truth is about 0.4 ([prime](trials/prime/REPORT.md)).
 
-**Planned trials that never ran.** Four plans moved to [INBOX.md](INBOX.md): [cases-additive](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/cases-additive), [genre-question](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/genre-question), [forecast-gpt](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/forecast-gpt) and [own-tasks-count-first](https://github.com/usurobor/placebo/tree/225fc0e43b58b8bf7a28d75e1cf6389e1c465175/trials/own-tasks-count-first). The last was replaced by own-tasks-reask before any run ([plan](trials/own-tasks-reask/PLAN.md)). The other three were never run; the files record no reason they stopped.
+## 6. First failure: too gloomy about tasks it can do
+
+Shown a task it never gets wrong, the model forecasts a wrong answer 80% of the time ([forecast-cells](trials/forecast-cells/REPORT.md)). Naming researchers, restating the task and writing out the procedure changed nothing. Its own track record brought 79 down to 31 ([forecast-record](trials/forecast-record/REPORT.md)).
+
+## 7. Second failure: it fills the shape of the request
+
+Having the model write its tasks before forecasting cut the forecast from 5.0 to 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)). That pointed at the request itself. Asked for exactly ten tasks it would fail, it names ten and expects to pass nearly all of them; allowed "or none", it names about one ([own-tasks-free](trials/own-tasks-free/REPORT.md)).
+
+## 8. Third failure: an error it can name
+
+Checking the answer keys the model had written for those tasks turned up wrong ones. Asked to write such a key, it got 10 of 50 wrong. Asked first to name its most likely error, 0 of 50 ([key-errors](trials/key-errors/REPORT.md)). This is the first failure found in the work itself.
+
+## 9. The repository was rebuilt around the failures
+
+On 18 December the purpose became what the path had already made it: reproducible failures on tasks the model can do, and what makes the model get them right. [CRITERIA.md](CRITERIA.md) says what stays. [FINDINGS.md](FINDINGS.md) holds the three failures. Next comes repeating each on other tasks and models, and checking that each fix travels.

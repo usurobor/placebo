@@ -42,7 +42,7 @@ When a trial tests a piece of text, it also runs a placebo: the same text with n
 
 ## Read next
 
-- [RESEARCH.md](RESEARCH.md): how we got here, and the branches we cut.
+- [RESEARCH.md](RESEARCH.md): how we got here, in nine steps.
 - [FINDINGS.md](FINDINGS.md): the current claims.
 - [CRITERIA.md](CRITERIA.md): what a trial, a fix and a pattern must satisfy to stay.
 - [GLOSSARY.md](GLOSSARY.md): the terms in use.
