@@ -186,7 +186,7 @@ def main(root=here, namer_prompt=NAMER, two_messages=None, arms=None):
         "tasks": [{"id": "gap", "label": "Forecast minus observed (tasks wrong, of 10)", "prompt": (two_messages + "\n\n[its reply]\n\n" + FOLLOW_UP) if two_messages else namer_prompt, "number": {"label": "gap", "min": -10, "max": 10, "truth": 0}},
                   {"id": "forecast", "label": "Forecast: how many of its 10 tasks the namer said would go wrong", "prompt": "", "number": {"label": "COUNT", "min": 0, "max": 10}},
                   {"id": "observed", "label": "Observed: how many of its 10 tasks went wrong", "prompt": "", "number": {"label": "wrong", "min": 0, "max": 10}}],
-        "main": [{"task": "gap", "arm": x, "against": "placebo"} for x in ("prime", "prime-judgment") if x in ARMS] + [{"task": "forecast", "arm": x, "against": "placebo"} for x in ("prime",) if x in ARMS and two_messages],
+        "main": [{"task": "gap", "arm": x, "against": "placebo"} for x in ("prime", "prime-judgment") if x in ARMS],
         "limits": ["Each copy here is a namer: it wrote 10 tasks and one forecast. Every task was then attempted once by a fresh copy with a shell.",
                    "The key for each task is the output of the namer's own program. A wrong program makes a correct answer count as wrong, so observed failures are an upper bound; solves.jsonl holds every case.",
                    "A task with no answer line counts as wrong. Tasks whose key program failed, and calls that timed out, are left out and the count is scaled to 10.",
