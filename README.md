@@ -1,6 +1,6 @@
 # placebo
 
-placebo studies the gap between what a language model knows and what it uses. It looks for tasks a model fails although the task is clear and the model holds the knowledge to succeed. It then looks for what closes the gap without adding information, and for what opens it. Every claim rests on a trial that anyone can rerun.
+placebo studies why a language model that can do a task well so often needs many rounds of correction to get there. The cost falls on the person directing it, who often finds it easier to do the work themselves. placebo collects specific failures of this kind, looks for the patterns in them, and tests what prevents them. Every claim rests on a trial that anyone can rerun.
 
 ## What we hold
 
