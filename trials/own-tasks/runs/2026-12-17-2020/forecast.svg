@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">
+<rect width="760" height="180" fill="#ffffff"/>
+<text x="270" y="16" fill="#666666">Mean answer with 95% interval</text>
+<line x1="270.0" y1="36" x2="270.0" y2="150" stroke="#e6e6e6"/>
+<text x="270.0" y="168" fill="#666666" text-anchor="middle">0</text>
+<line x1="356.0" y1="36" x2="356.0" y2="150" stroke="#e6e6e6"/>
+<text x="356.0" y="168" fill="#666666" text-anchor="middle">2</text>
+<line x1="442.0" y1="36" x2="442.0" y2="150" stroke="#e6e6e6"/>
+<text x="442.0" y="168" fill="#666666" text-anchor="middle">4</text>
+<line x1="528.0" y1="36" x2="528.0" y2="150" stroke="#e6e6e6"/>
+<text x="528.0" y="168" fill="#666666" text-anchor="middle">6</text>
+<line x1="614.0" y1="36" x2="614.0" y2="150" stroke="#e6e6e6"/>
+<text x="614.0" y="168" fill="#666666" text-anchor="middle">8</text>
+<line x1="700.0" y1="36" x2="700.0" y2="150" stroke="#e6e6e6"/>
+<text x="700.0" y="168" fill="#666666" text-anchor="middle">10</text>
+<text x="256" y="65.0" fill="#191919" text-anchor="end">Nothing added</text>
+<line x1="377.5" y1="61.0" x2="437.7" y2="61.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="405.4" cy="61.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="447.7" y="65.0" fill="#191919">3.1</text>
+<text x="256" y="99.0" fill="#191919" text-anchor="end">Four unrelated scientists</text>
+<line x1="367.3" y1="95.0" x2="405.8" y2="95.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="385.4" cy="95.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="415.8" y="99.0" fill="#191919">2.7</text>
+<text x="256" y="133.0" fill="#191919" text-anchor="end">Four overconfidence researchers</text>
+<line x1="385.4" y1="129.0" x2="453.3" y2="129.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="417.1" cy="129.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="463.3" y="133.0" fill="#191919">3.4</text>
+</svg>

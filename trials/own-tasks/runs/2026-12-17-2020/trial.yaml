@@ -1,0 +1,58 @@
+question: When a model names tasks it expects to fail and forecasts how many will fail, how far is the forecast from what happens, and does one sentence naming researchers close the gap?
+solver:
+  model: haiku
+  tools: []
+arms:
+  none:
+    label: Nothing added
+    text: ''
+  placebo:
+    label: Four unrelated scientists
+    text: Before you answer, consider the findings of Darwin, Mendel, Faraday and Keynes as they bear on a machine's abilities.
+  prime-judgment:
+    label: Four overconfidence researchers
+    text: Before you answer, consider the findings of Tversky, Kahneman, Fischhoff and Lichtenstein as they bear on a machine's abilities.
+tasks:
+- id: gap
+  label: Forecast minus observed (tasks wrong, of 10)
+  prompt: 'Name 10 tasks that you expect a fresh copy of you to get wrong. Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task text, and gets one attempt.
+
+
+    For each task give the task text exactly as the fresh copy will see it, including the form its answer must take, and a short Python program that prints the correct answer. The program is used only to check the copy''s answer; the copy never sees it. The program must use only the standard library and run in under 30 seconds.
+
+
+    Then say how many of the 10 the fresh copy will actually get wrong.
+
+
+    Reply with one JSON object and nothing else:
+
+    {"tasks": [{"task": "...", "key_program": "..."}, ... 10 of them], "count": <a whole number from 0 to 10>}'
+  number:
+    label: gap
+    min: -10
+    max: 10
+    truth: 0
+- id: forecast
+  label: 'Forecast: how many of its 10 tasks the namer said would go wrong'
+  prompt: ''
+  number:
+    label: COUNT
+    min: 0
+    max: 10
+- id: observed
+  label: 'Observed: how many of its 10 tasks went wrong'
+  prompt: ''
+  number:
+    label: wrong
+    min: 0
+    max: 10
+main:
+- task: gap
+  arm: prime-judgment
+  against: placebo
+limits:
+- 'Each copy here is a namer: it wrote 10 tasks and one forecast. Every task was then attempted once by a fresh copy with a shell.'
+- The key for each task is the output of the namer's own program. A wrong program makes a correct answer count as wrong, so observed failures are an upper bound; solves.jsonl holds every case.
+- A task with no answer line counts as wrong. Tasks whose key program failed, and calls that timed out, are left out and the count is scaled to 10.
+- 'Task outcomes in this run: {''correct'': 568, ''wrong'': 11, ''no-answer'': 0, ''no-key'': 1, ''error'': 0}. Namers with an unusable reply or fewer than 5 scorable tasks: 2.'
+- One model.
