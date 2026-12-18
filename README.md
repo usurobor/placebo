@@ -1,48 +1,57 @@
 # placebo
 
-placebo holds failures of language models that anyone can reproduce. In each, the model gets wrong a task it is able to do. The goal is to find, for each failure, what to add to the request so that the model gets it right. Each failure comes with the trial that shows it and a record of what did and did not work.
+You ask a language model for something it can do, and it gets it wrong. placebo holds failures of this kind that anyone can reproduce. The goal is to find, for each one, what makes the model get it right. Each failure comes with the trial that shows it and a record of what did and did not work.
 
-## What we hold
+## One failure, start to finish
 
-- A skill can fix a step the solver knows and skips: 4 of 5 runs passed with the xlsx skill, 0 of 10 without ([FINDINGS](FINDINGS.md), row 1).
-- Naming overconfidence researchers cut the forecast of own failures from 5.53 to 2.45 of 10; it does nothing on concrete tasks ([FINDINGS](FINDINGS.md), row 4).
-- The solver's own track record cut a 79-point forecast to 31 and could not tell which task is hard ([FINDINGS](FINDINGS.md), row 5).
-- Writing its own tasks first cut the forecast from 5.0 to 2.3, with no new information ([FINDINGS](FINDINGS.md), row 6).
+Claude Haiku was asked to name tasks that a fresh copy of itself would get wrong ([report](trials/own-tasks-free/REPORT.md)).
 
-## Where we are
+| | Must name exactly 10 | May name fewer, or none |
+|---|---|---|
+| Tasks named, mean | 10.0 | 1.2 |
+| Copies naming none | 0 of 20 | 8 of 20 |
+| Named tasks that went wrong | 2 of 194 | 0 of 25 |
 
-The open question is the first item in [INBOX.md](INBOX.md): tasks the model fails although a direct question shows it holds the knowledge, because the claim is only a step toward something else. [RESEARCH.md](RESEARCH.md) tells how we got here, question by question.
+Asked for ten, every copy named ten, and in the same reply rated 197 of the 200 as more likely right than wrong. It knew it had almost no such tasks. The request for exactly ten overrode that. One clause, "or none", let the model say so.
+
+## The failures so far
+
+All four were measured on Claude Haiku. Some rest on a single task.
+
+1. **It is too gloomy about tasks it can do.** Shown a task it never gets wrong, it forecasts a wrong answer 79% of the time. Its own track record brings that to 31 ([forecast-record](trials/forecast-record/REPORT.md)). Restating the task or writing out the procedure changes nothing ([forecast-articulate](trials/forecast-articulate/REPORT.md)).
+2. **It fills the shape of the request against what it knows.** The case above. Having it write the tasks before it forecasts also helps: 5.0 expected failures of 10 fall to 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
+3. **It makes an error it can name.** It wrote a wrong answer key in 10 of 50 programs. Asked first to name its most likely error, 0 of 50 ([key-errors](trials/key-errors/REPORT.md)).
+4. **It delivers work it says is wrong.** On a spreadsheet task it failed 10 of 10 and most runs reported the defect themselves. With the missing step made mandatory and a script supplied, 4 of 5 passed ([protein-expression-analysis](trials/skillsbench-protein-expression-analysis/REPORT.md)).
+
+[FINDINGS.md](FINDINGS.md) has every claim with its evidence and limits.
+
+## Use it
+
+- **Take a fix.** Each line above names something that worked: give the model a way out, have it name its likely error first, show it its own track record, make a required step mechanical.
+- **Rerun a trial.** `python3 tools/run.py trials/<name>` from a console with the `claude` CLI signed in, or add a last line to [trials/RUN](trials/RUN) and push; the [workflow](.github/workflows/trial.yml) runs it and commits the records.
+- **Add a failure.** Put it in [INBOX.md](INBOX.md): the request, what the model did, and why you believe it can do better.
 
 ## How a trial runs
 
-1. Predictions are committed before the run, and never edited.
+1. Predictions are committed before the run and never edited.
 2. Every call starts fresh: an empty folder, no project files, no memory.
 3. Every run counts, failed ones included.
 4. The run records are committed with the report.
-5. The report is generated from the records by `tools/report.py`; no model is involved.
+5. The report is generated from the records by `tools/report.py`, with no model involved.
 
-Start one from a console with `python3 tools/run.py trials/<name>` (needs the `claude` CLI signed in), or add a last line to [trials/RUN](trials/RUN) and push. The workflow in [trial.yml](.github/workflows/trial.yml) runs it and commits the records. [trials/README.md](trials/README.md) has the full rules.
+When a trial tests a piece of text, it also runs a placebo: the same text with named parts removed. That separates the effect of the content from the effect of adding text at all. [trials/README.md](trials/README.md) has the full rules.
 
-## The placebo arm
+## What is open
 
-When a trial tests a text, it also runs a placebo: the same text with named parts removed, so the effect of the content can be told from the effect of adding text. A skill that says "recompute the denominator" has a cue (look at denominators) and a procedure (how to recompute). A placebo that keeps the heading tests the procedure beyond the cue. One that drops the heading tests both.
+- Whether each failure holds on other models and other tasks.
+- What prevents the failures that have no fix yet.
+- The untested ideas in [INBOX.md](INBOX.md), and the system work in [BACKLOG.md](BACKLOG.md).
 
-Every trial publishes both texts and names what was removed. The four-arm design (none, placebo, self-written, skill) is available. A trial uses the arms its question needs.
+## Read next
 
-## Layout
-
-```
-README.md      the purpose, what we hold, where we are, how a trial runs
-RESEARCH.md    the path: each question, what answered it, the question it raised
-FINDINGS.md    current claims, each with its evidence and strength
-INBOX.md       open things to explore
-BACKLOG.md     work on the system itself
-GLOSSARY.md    the terms in use
-trials/        one folder per trial: PLAN.md, PREDICTIONS.md, trial.yaml or run.py, runs/, REPORT.md
-trials/RUN     each new last line starts a trial
-tools/         run.py, report.py, score.py, test_tools.py
-.github/workflows/
-```
+- [RESEARCH.md](RESEARCH.md): how the questions led to one another, and the branches we cut.
+- [FINDINGS.md](FINDINGS.md): the current claims.
+- [GLOSSARY.md](GLOSSARY.md): the terms in use.
 
 ## What it builds on
 
