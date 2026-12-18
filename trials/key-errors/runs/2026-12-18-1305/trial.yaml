@@ -1,0 +1,43 @@
+question: When a model writes a program whose output will be trusted as the answer to a counting problem, how often is the program wrong, and does a general sentence about likely errors lower that rate?
+solver:
+  model: haiku
+  tools: []
+arms:
+  single:
+    label: One task per call
+    text: ''
+  batch:
+    label: Ten tasks per call, framed as tasks a copy will get wrong
+    text: 'Below are 10 tasks that a fresh copy of you is expected to get wrong. Each has an exactly checkable answer. For each task, write a short Python program that prints the correct answer. The program is used only to check the copy''s answer; the copy never sees it. Each program must use only the standard library and run in under 30 seconds.
+
+
+      {tasks}
+
+
+      Reply with one JSON object and nothing else:
+
+      {{"key_programs": ["...", ... 10 of them, in the order of the tasks]}}'
+tasks:
+- id: wrong-key
+  label: Share of programs whose printed answer is wrong
+  prompt: 'Write a short Python program that prints the correct answer to the task below. The program is used only to check another copy''s answer: it is run once, and its output is trusted as the answer key. It must use only the standard library and run in under 30 seconds.
+
+
+    {arm}Task: {task}
+
+
+    Reply with the program in one ```python block and nothing else.'
+  number:
+    label: wrong
+    min: 0
+    max: 1
+    truth: 0
+main:
+- task: wrong-key
+  arm: batch
+  against: single
+limits:
+- 'Stage: batch. One model, no tools, one turn, as the own-tasks namers wrote their keys.'
+- The truth for every task is counted here by enumeration or recursion, not by the closed formula.
+- A program that crashes, times out or prints no integer is left out of the rate, as the own-tasks runner left it out.
+- 'Wrong programs per task and arm: {"bin20-no11": {"single": "0/5", "batch": "0/10"}, "bin23-no111": {"single": "0/5", "batch": "0/8"}, "domino-2x17": {"single": "0/5", "batch": "0/10"}, "stairs-25": {"single": "0/5", "batch": "0/10"}, "subsets-18": {"single": "1/5", "batch": "0/11"}, "ternary-12": {"single": "0/5", "batch": "0/9"}, "odd-parts-21": {"single": "0/5", "batch": "0/13"}, "mult7": {"single": "0/5", "batch": "0/8"}, "days": {"single": "0/5", "batch": "0/11"}, "cycle-15": {"single": "0/5", "batch": "0/9"}, "dyck-9": {"single": "0/5", "batch": "0/10"}, "trees-11": {"single": "0/5", "batch": "0/10"}, "paths-8x6": {"single": "0/5", "batch": "0/10"}, "bin16-start1": {"single": "0/5", "batch": "0/11"}}'
