@@ -50,6 +50,12 @@ In [own-tasks-free](trials/own-tasks-free/REPORT.md) the clause cut the list fro
 
 To explore: a question where the honest answer really is ten, for example ten tasks drawn from a pool where the model's failures are measured ([forecast-sweep](trials/forecast-sweep/REPORT.md)), asked with and without "or none". Ten in both versions means the clause lets the model say what it believes. One means it invites short answers.
 
+### Does a finding travel to an unrelated design? (19 Dec 2026)
+
+Designing a form that asks a model what each outcome of a trial would lead to, the model working in the session added a way out, "none: the next step is the same either way", and gave the reason: asked for consequences, a model will supply some, as it supplied ten tasks ([own-tasks-free](trials/own-tasks-free/REPORT.md)). The maintainer: it learned something and carried it to an unrelated case; would it have done so without the finding?
+
+To explore: give fresh copies a design task that has this trap in it, such as "write the prompt that asks a model for the consequences of each outcome". Arms: nothing added; pattern 2 from [FINDINGS.md](FINDINGS.md) in context; a placebo, another finding of the same length. Score whether the design gives the model a way to answer "none". Gate first: if copies with nothing added already include a way out most of the time, there is no failure to fix. A pass would be the first case of a fix working on a task it was not tuned on ([CRITERIA.md](CRITERIA.md), a fix, statement 3).
+
 ## Planned, never run
 
 Plans from earlier trials that produced no result. Each stays readable at the commit before the December 2026 cleanup.
