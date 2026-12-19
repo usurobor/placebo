@@ -1,0 +1,42 @@
+{
+ "model": "opus",
+ "design": {
+  "standard_way": "The usual way to cap paid retries is one retry budget counted in calls: each call is one attempt, and the last error goes into the next request. This is how tenacity or a backoff library counts attempts, and how an agent loop feeds back its last error. This design uses that approach. The hook's fix of a red push runs `python3 -m ops.eng --fix` with `rounds=1`, so each pushed attempt is one model call. The reason that attempt was rejected is read from its stored record and added to the next attempt's input. Eng's code rounds already work this way: `code_step()` runs one call per round, carries each rejection back through `retry_input`, and `rounds_used` counts calls. That loop is left as it is.",
+  "behaviours": [
+   {
+    "id": "three_attempts_make_three_calls",
+    "statement": "In each of the three loops, a model whose reply is always rejected (the sandbox's fix with the wrong edit `x * 4`) makes exactly three model calls before the loop gives up. (1) Pushing a red test with `python3 tools/push.py` exits 2 with a `failed/` branch. (2) Main is already red on origin and an empty `chore(eng)` commit is pushed with `python3 tools/push.py`; this exits 2 with a `failed/` branch. (3) On a request branch, eng makes three code calls and then the redesign call. Steps outside these loops keep their inner retry: `Settings()`, built with no arguments, has `rounds == 2`, and `ops.eng.drive.code_step().settings.rounds == 3`."
+   },
+   {
+    "id": "rejection_is_carried_into_the_next_attempt",
+    "statement": "In the hook's fix loop with a model whose fix is always rejected, the input of the second and the third model calls contains the reason the previous call's reply was rejected. That reason includes the rejected edit's new text `x * 4` and the words 'tests fail after the edits'. The input of the first call does not contain 'tests fail after the edits'."
+   }
+  ],
+  "unchanged": false,
+  "smallest": [
+   "ops/core/step.py: `Settings.model` gets a default (`model: str = \"sonnet\"`, changed in place on its line), because the written test builds `Settings()` with no arguments to read the default `rounds`",
+   "ops/eng/__main__.py: the `--fix` path runs the code STEP with `settings.rounds=1` (via `dataclasses.replace`), so one hook attempt is one model call",
+   "ops/core/push/act.py `fix`: if the commit being pushed (HEAD) added a `record.jsonl` under `ops/eng/code/runs/` whose `error` is set, append that error to request.md under a heading such as '## The previous attempt was rejected'. The error already holds 'tests fail after the edits' and the rejected edits, via `own()` in ops/eng/code/step.py. The first attempt has no such record and gets nothing extra",
+   "ops/core/attempts.py: the docstring says an attempt is one paid model call",
+   "No change to ops/eng/drive.py or ops/core/loop.py"
+  ],
+  "delete": [],
+  "net_lines": 12,
+  "budget_reason": "About 2 lines in ops/eng/__main__.py (the `dataclasses` import and the `replace` with `rounds=1`), about 6 in ops/core/push/act.py (the `StepRecord` import, finding the record HEAD added, reading its error, appending the section to request.md), up to 3 for a pure helper in ops/core/push/pure.py, about 1 for the docstring in attempts.py, and 0 in ops/core/step.py, where the `model` line is changed in place: 12 at most.",
+  "touches": [
+   "ops/eng/__main__.py",
+   "ops/core/push/act.py",
+   "ops/core/push/pure.py",
+   "ops/core/attempts.py",
+   "ops/core/step.py"
+  ],
+  "out_of_scope": [
+   "Restructuring eng's code rounds into one `operate` run per call: the loop already makes one call per round, counts calls in `rounds_used`, and carries each rejection back. `test_the_limit_on_attempts_has_one_home` pins `code_step().settings.rounds == attempts.ATTEMPTS`",
+   "Changing the inner retry (`rounds=2`) of the audit, the trial's solve, judge and interpret, and eng's design and test steps",
+   "The design step's fallback from opus to sonnet",
+   "Changing `ATTEMPTS`, the halt line, the `failed/` branch naming or the check workflow file",
+   "Counting or limiting cost in dollars"
+  ],
+  "on_failure": "The design gives way. My first design wrote the behaviour as `Settings().rounds` is still 2, and the test step took it literally: test_three_attempts_make_three_calls (tools/test_tools.py:1423) builds `Settings()` with no arguments. `Settings.model` in ops/core/step.py has no default, and that file was not in `touches`. In its earlier rounds the code step said the test needs a default for `Settings.model` and that ops/core/step.py is outside the design. In its last round it put a sentence of prose before the JSON, which caused the parse error that was reported. Revision: ops/core/step.py is added to `touches`, and `smallest` says to give `model` a default in place, which adds no lines, so the budget stays 12. Nothing else changes. To the code step: change `model: str` to `model: str = \"sonnet\"` on its own line, leave the rest of ops/core/step.py alone, and reply with the JSON value only, with no text before it."
+ }
+}
