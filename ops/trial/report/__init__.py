@@ -75,8 +75,7 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
     P = {p.id: p for p in panels}      # a local lookup table
     if interpretation:
         L = [f"# {mark}{interpretation.headline}", "",
-             f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET.{nomodel} " + ("A model wrote the text and a script checked its figures" if interpretation.earlier else
-                                                                          "A model wrote the text as a template and a script filled in every figure") + "; the tables come from the records.</sub>", "",
+             f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET.{nomodel} A model wrote the text as a template and a script filled in every figure; the tables come from the records.</sub>", "",
              f"**The question.** {t.question or c.trial_name}", "", *([interpretation.figures, ""] if interpretation.figures else []), f"**Answer:** {interpretation.answer}", "", f"![{P[main_id].label}]({main_id}.svg)", "",
              "## What was done", ""]
     else:
@@ -134,7 +133,7 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
             left += [f"A model was asked to interpret this run and the step failed ({failed_note}); this report has no interpretation."]
         items: list[str] = []
         seen: set[str] = set()
-        for x in [*left, *([c.part] if c.part else []), *interpretation.doubts, *t.limits,
+        for x in [*left, *interpretation.doubts, *t.limits,
                   "The likely ranges cover other copies of this one model only; other models and other questions may differ."]:
             if re.sub(r"\W+", " ", x).strip().lower() not in seen:
                 seen.add(re.sub(r"\W+", " ", x).strip().lower())

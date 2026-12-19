@@ -20,7 +20,6 @@ import unittest.mock
 from typing import Any, Callable, Iterator, get_args
 
 import yaml
-from pydantic import TypeAdapter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -48,7 +47,7 @@ from ops.trial.finish import finish                                             
 from ops.trial.unfinished import unfinished                                    # noqa: E402
 from ops.trial import report                                                       # noqa: E402
 from ops.trial.interpret.facts import clause, facts_of, figures, facts_shown, labels_of, prose_of, rule_effect, short, title  # noqa: E402
-from ops.trial.interpret.shapes import Average, Comparison, EarlierInterpretation, Fact, Headlined, InterpretOutput, Prediction, PredictionFact, PredictionRow, PredictionVerdict, Prose, Stored  # noqa: E402
+from ops.trial.interpret.shapes import Average, Comparison, Fact, InterpretOutput, PredictionFact, PredictionRow, PredictionVerdict, Prose  # noqa: E402
 from ops.trial.results import Computed, Verdict                                   # noqa: E402
 from ops.trial.settings import Comparison as SettingsComparison, AnswerTask, Call, DifferenceAbout, MeanAbout, NoNumberAbout, IntegerTask, JudgeTask, NumberSpec, NumberTask, Answers, Outcome, PredictionEntry, Task, read_calls, read_predictions, read_trial  # noqa: E402
 from ops.trial.solve import step as solve                                          # noqa: E402
@@ -110,12 +109,11 @@ def test_report() -> None:
 
 
 def test_every_run_folder_regenerates() -> None:
-    """Every committed run folder with records gives its RESULTS.md again (the footer aside). One was written by an earlier report and is skipped."""
-    older = {"2026-12-18-2001"}
+    """Every committed run folder with records gives its RESULTS.md again (the footer aside)."""
     done = 0
     for res in sorted((ROOT / "trials").glob("*/runs/*/RESULTS.md")):
         run = res.parent
-        if run.name in older and run.parent.parent.name == "prime" or not (run / "trial.yaml").exists():
+        if not (run / "trial.yaml").exists():
             continue
         with tempfile.TemporaryDirectory() as tmp:
             assert without_footer(regenerated(run, tmp) / "RESULTS.md") == without_footer(res), f"{run.relative_to(ROOT)}: RESULTS.md differs when regenerated"
@@ -266,15 +264,10 @@ def test_replay_11_interpret_good_template_passes_and_is_filled() -> None:
     v = interpret.verify(out, ctx)
     assert isinstance(v, Accepted) and v.checked.facts_used == ("m1", "t1", "m2", "d1")
     assert json.loads(interpret.render(out, v.checked, loop_meta()).files[0].text) == json.loads(fixture("interpret-template.json"))
-    d1 = next(f for f in facts if f.id == "d1")
     prose = prose_of(out, c, (), ())
     assert prose.headline == "Four overconfidence researchers: 1.9 lower than with Nothing added (3.4 against 5.3), more than chance"      # computed: the model writes no title
     assert prose.answer.startswith("Fresh copies of a small model were asked to forecast their own mistakes. The average guess was 5.3 with Nothing added.") and "{" not in prose.answer
     assert prose.means[1].endswith("in this run of 10 copies each; a gap more than chance would give.")      # {d1:full}
-    old = {**json.loads(fixture("interpret-template.json")), "headline": "A sentence changed the guess: {d1}"}      # runs up to 2026-12-19-0830: a stored headline, short with `format: 2`, in full without
-    for extra, words in (({"format": 2}, short(d1, False)), ({}, clause(d1))):
-        stored: Stored = TypeAdapter(Stored).validate_python({**old, **extra}, strict=False)
-        assert isinstance(stored, Headlined) and prose_of(stored, c, (), ()).headline == "A sentence changed the guess: " + words
 
 
 def test_title_is_computed_from_the_facts() -> None:
@@ -343,8 +336,7 @@ def test_interpret_fixtures_fit_the_shape() -> None:
     assert wire.read(fixture("interpret-template.json"))[0] is not None
     value, why = wire.read(json.dumps({**json.loads(fixture("interpret-template.json")), "predictions": []}))
     assert value is None and "`predictions`" in str(why)      # a model gives no verdicts
-    assert isinstance(TypeAdapter(Stored).validate_json(fixture("interpret-earlier.json")), EarlierInterpretation)
-    assert type(TypeAdapter(Stored).validate_json(fixture("interpret-template.json"))) is InterpretOutput
+    assert type(InterpretOutput.model_validate_json(fixture("interpret-template.json"))) is InterpretOutput
 
 
 def test_examples_are_valid_and_a_missing_field_is_named() -> None:
@@ -440,19 +432,17 @@ def test_prediction_verdicts_are_computed_from_the_facts() -> None:
 def test_every_fixed_set_of_choices_is_named_in_what_is_rendered() -> None:
     """For each Literal or union that reaches rendered text, one loop over all its values: a value added to the type is covered with no new test."""
     c, facts, _ = prime_ctx()
-    def table(verdict: str, earlier: bool) -> str:
-        prose = Prose(headline="h", answer="a", means=("m",), doubts=(), predictions=(PredictionRow(n=1, predicted="p", measured="m", verdict=verdict),), computed=not earlier, earlier=earlier)
+    def table(verdict: str) -> str:
+        prose = Prose(headline="h", answer="a", means=("m",), doubts=(), predictions=(PredictionRow(n=1, predicted="p", measured="m", verdict=verdict),), computed=True)
         return report.render(c, prose, report.RunFiles(False, (), None))
     for verdict in get_args(PredictionVerdict):
-        assert f"| 1 | p | m | {verdict} |" in table(verdict, False), verdict
+        assert f"| 1 | p | m | {verdict} |" in table(verdict), verdict
         assert f"prediction 1, \u201ct\u201d: {verdict};" in clause(PredictionFact(id="p1", n=1, text="t", verdict=verdict, measured="x")), verdict
-    for verdict in get_args(Prediction.model_fields["verdict"].annotation):       # the earlier format's verdicts
-        assert f"| 1 | p | m | {verdict} |" in table(verdict, True), verdict
     integer = IntegerTask(id="i", prompt="p", integer=1, group="g")
     for i, outcome in enumerate(get_args(Outcome)):                               # the outcomes of a call: one column each, in the order of the type
         trial = read_trial(yaml.safe_dump({"arms": {"none": "", "x": "hi"}, "tasks": [integer.model_dump(mode="json", exclude_none=True)]}), "sample")
         calls = tuple(Call(task="i", arm=a, repeat=1, outcome=outcome, right=outcome != "wrong") for a in ("none", "x"))
-        md = report.render(results.compute(trial, calls, "t", "r", None), None, report.RunFiles(False, (), None))
+        md = report.render(results.compute(trial, calls, "t", "r"), None, report.RunFiles(False, (), None))
         assert "| g | 1 | " + " | ".join("1" if j == i else "0" for j in range(len(get_args(Outcome)))) + " |" in md, outcome
     for kind in get_args(Verdict):                                                # the ending of a comparison
         text = results.ending(kind, True)
@@ -461,7 +451,7 @@ def test_every_fixed_set_of_choices_is_named_in_what_is_rendered() -> None:
     for task in SAMPLE_TASKS:                                                     # every task kind is named in a report
         trial = read_trial(yaml.safe_dump({"arms": {"none": "", "x": "hi"}, "tasks": [task.model_dump(mode="json", exclude_none=True)]}), "sample")
         calls = tuple(Call(task=task.id, arm=a, repeat=1, value=3, right=True, outcome="correct", answer="a") for a in ("none", "x"))
-        md = report.render(results.compute(trial, calls, "t", "r", None), None, report.RunFiles(False, (), None))
+        md = report.render(results.compute(trial, calls, "t", "r"), None, report.RunFiles(False, (), None))
         assert task.id in md, type(task).__name__
 
 

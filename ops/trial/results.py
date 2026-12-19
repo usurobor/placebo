@@ -95,7 +95,6 @@ class Computed:
     failed: int
     nonum: int
     base: str
-    part: str
     models: tuple[str, ...]
     repeats: int
 
@@ -142,21 +141,6 @@ def panels_of(t: Trial, recs: tuple[Call, ...], run: str) -> tuple[Panel, ...]:
     return tuple(out)
 
 
-def left_out(t: Trial, original: Trial | None) -> str:
-    """One plain sentence on the planned versions and questions this run did not use, or "". Labels come from the trial's own trial.yaml when it has them."""
-    if not t.dropped:
-        return ""
-    orig = original or t
-    ids = {x.id for x in t.tasks} | {p.id for p in t.pools}
-    a = list(dict.fromkeys(x for m in t.dropped for x in (m.arm, m.against) if x not in t.arm_ids()))
-    q = list(dict.fromkeys(m.task for m in t.dropped if m.task not in ids))
-    def join(xs: list[str]) -> str:
-        return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
-    what = [x for x in (f"the version{'s' * (len(a) > 1)} " + join([f'"{orig.label_of(k)}"' for k in a]) if a else "",
-                        f"the question{'s' * (len(q) > 1)} " + join([f'"{orig.question_label(k)}"' for k in q]) if q else "") if x]
-    return f"This run used only part of the planned versions and questions: it left out {' and '.join(what)}, so the comparisons planned between them are missing."
-
-
 def ending(kind: Verdict, has_truth: bool) -> str:
     match kind:
         case "none":
@@ -169,14 +153,14 @@ def ending(kind: Verdict, has_truth: bool) -> str:
             assert_never(kind)
 
 
-def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, original: Trial | None) -> Computed:
+def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str) -> Computed:
     """Everything the report says, worked out from the run's records."""
     arms = t.arm_ids()
     models = tuple(sorted({m for r in recs for m in r.models}))
     repeats = max(r.repeat for r in recs)
     panels = panels_of(t, recs, run_name)
     P = {p.id: p for p in panels}      # a local lookup table
-    c0 = Computed(t, trial_name, run_name, recs, panels, tuple(x for x in t.tasks if not isinstance(x, NumberTask)), (), (), (), "", None, 0, 0, "", "", models, repeats)
+    c0 = Computed(t, trial_name, run_name, recs, panels, tuple(x for x in t.tasks if not isinstance(x, NumberTask)), (), (), (), "", None, 0, 0, "", models, repeats)
     rows: list[MainResult] = []
     lines: list[str] = []
     mlines: list[str] = []
@@ -193,12 +177,8 @@ def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, or
         mlines.append(f"- {p.label}: \"{c0.label(m.arm)}\" {ma:.1f} against \"{c0.label(m.against)}\" {mb:.1f}, difference {cmp.d:+.1f} (likely range {cmp.lo:+.1f} to {cmp.hi:+.1f}): {ends}")
         lines.append(f"- **{p.label}** With \"{c0.label(m.arm)}\": {ma:.1f} on average. With \"{c0.label(m.against)}\": "
                      f"{mb:.1f}.{truth} Difference {cmp.d:+.1f} (95% interval {cmp.lo:+.1f} to {cmp.hi:+.1f}): {ends}")
-    for m in t.dropped:
-        lines.append(f"- Named before the run, not made here: `{m.arm}` against `{m.against}` on `{m.task}` ({m.why}).")
     kinds = [r.verdict for r in rows]
-    if not kinds and t.dropped:
-        word = "The comparisons named before the run were dropped by the filters; the results are below."
-    elif not kinds:
+    if not kinds:
         word = "No main comparison was named before the run; the results are below."
     elif all(k == "closer" for k in kinds):
         word = "Yes."
@@ -215,4 +195,4 @@ def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, or
         best = firsts.pop() if len(firsts) == 1 else None
     return Computed(t, trial_name, run_name, recs, panels, c0.rw, tuple(lines), tuple(mlines), tuple(rows), word, best,
                     sum(r.error is not None for r in recs), sum(sum(s.missing for s in p.stats) for p in panels),
-                    "none" if "none" in arms else arms[0], left_out(t, original), models, repeats)
+                    "none" if "none" in arms else arms[0], models, repeats)

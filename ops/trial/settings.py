@@ -80,10 +80,6 @@ class Comparison(Shape):
     against: str
 
 
-class Dropped(Comparison):      # serves run folders made before 2026-12-19, when a run could be cut down; a new run drops nothing
-    why: str
-
-
 class Solver(Shape):
     model: str | None = None
     tools: tuple[str, ...] = ()
@@ -122,7 +118,7 @@ class Trial(Shape):
     pools: Annotated[tuple[Pool, ...], listed("id", "label")] = ()
     tasks: Annotated[tuple[Task, ...], Field(min_length=1)]
     main: tuple[Comparison, ...] = ()
-    dropped: tuple[Dropped, ...] = ()
+    dropped: tuple[()] = ()      # a run is always whole; kept empty only so the stored trial.yaml of runs 2026-12-19-1150 and 2026-12-19-1201, which hold `dropped: []`, still read
     limits: tuple[str, ...] = ()
     judge: JudgeSettings | None = None
 
