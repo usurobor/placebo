@@ -1,8 +1,10 @@
-"""Pure: the code step: a model with read-only tools returns edits to documents or, when the request is failing tests, to code. They stand only if the tests pass on a copy with the edits applied."""
+"""Pure: the code step: a model with read-only tools returns edits to documents or, when the request is failing tests, to code. They stand only if the tests pass on a copy with the edits applied.
+Also which `failed/` branches are resolved: one is when the failing test it was opened for is, by name, a test on main."""
+import re
 from dataclasses import dataclass
 from typing import Self
 
-from ops.core import edits
+from ops.core import edits, trail
 from ops.core.edits import Edit
 from ops.core.shapes import Shape, Text, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
@@ -26,7 +28,6 @@ class CodeChecked(Shape):
 
 @dataclass(frozen=True)
 class CodeCtx:
-    trail: frozenset[str]
     tree: Tree
     fix: bool                       # the request is failing tests: code may change
     tests: TestRunner | None        # runs the tests on a copy with files replaced; None: do not run them
@@ -44,7 +45,7 @@ def doc_ok(path: str) -> bool:
 def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
     """Apply `edits` to the tree, then the tests must pass. In fix mode code under tools/ and ops/ may change except tools/test_tools.py and fixtures/;
     otherwise only documents (.md outside ops/). Returns the new text of each file touched."""
-    bad = [p for p in out.properties if p not in ctx.trail]
+    bad = [p for p in out.properties if p not in trail.words(ctx.tree.text("TRAIL.md") or "")]
     if bad:
         return Rejected(f"properties not in TRAIL.md: {bad}")
     new = edits.apply(ctx.tree, out.edits, fix_ok if ctx.fix else doc_ok)
@@ -68,3 +69,18 @@ STEP = Step(
     settings=Settings(model="sonnet", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=60, files=("TRAIL.md", "ops/code/REQUEST.md")),
     output=wire_of(CodeOutput, CodeOutput.example(), CodeOutput.model_json_schema),
     checked=CodeChecked, verify=verify, render=render)
+
+
+class Branch(Shape):
+    name: str
+    test: str | None      # the first failing test named in the message of the branch's last commit
+
+
+def failing_test(message: str) -> str | None:
+    """The first `FAIL <test>` line of a commit message; the hook writes one per failing test. The branch name cannot be used: tools/push.py cuts it at 40 characters and numbers repeats."""
+    m = re.search(r"^FAIL (\w+)", message, re.M)
+    return m.group(1) if m else None
+
+
+def resolved(branches: tuple[Branch, ...], main_tests: frozenset[str]) -> tuple[Branch, ...]:
+    return tuple(b for b in branches if b.test in main_tests)

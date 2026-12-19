@@ -24,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from ops.audit import step as audit                                                # noqa: E402
-from ops.code.branches import Branch, failing_test, resolved                       # noqa: E402
+from ops.code.step import Branch, failing_test, resolved                       # noqa: E402
 from ops.code import step as code                                                  # noqa: E402
 from ops.core import loop, trail                                                   # noqa: E402
 from ops.core.edits import Edit                                                    # noqa: E402
@@ -109,13 +109,6 @@ def test_every_run_folder_regenerates() -> None:
             assert without_footer(regenerated(run, tmp) / "RESULTS.md") == without_footer(res), f"{run.relative_to(ROOT)}: RESULTS.md differs when regenerated"
         done += 1
     assert done >= 20
-
-
-def test_scorer() -> None:
-    task = NumberTask(id="n", prompt="p", number=NumberSpec(label="COUNT", min=0, max=10))
-    assert score.read_number(task, "x\nCOUNT: 4\nREASON: y") == 4
-    assert score.read_number(task, "no number") is None
-    assert score.read_number(task, "COUNT: 11") is None
 
 
 def dry(trial_dir: pathlib.Path, *args: str, inspect: Callable[[pathlib.Path], None] | None = None) -> tuple[list[dict[str, object]], str]:
@@ -268,11 +261,6 @@ def test_interpret_fixtures_fit_the_shape() -> None:
     assert value is None and "`extra`" in str(why)
 
 
-def test_code_fixtures_fit_the_shape() -> None:
-    for name in ("code-fake-quotation.json", "code-unlinked-numbers.json"):
-        assert code.STEP.output.read(fixture(name))[0] is not None, name
-
-
 def test_examples_are_valid_and_a_missing_field_is_named() -> None:
     """The example shown to the model is a valid reply; the same value with a required field removed is rejected, naming the field."""
     wires: list[Wire[object]] = [audit.STEP.output, code.STEP.output, reproduce.STEP.output, interpret.STEP.output, judge.step_for("haiku").output, solve.WIRE]   # type: ignore[list-item]
@@ -320,6 +308,20 @@ def test_replay_15_interpret_doubt_figures_are_checked() -> None:
     assert "1.75" in rejected(interpreted(one_seven, res, preds, ""))
 
 
+def run_copy(tmp: str, interpretation: str | None = None) -> pathlib.Path:
+    """A copy of the prime run; with `interpretation`, its RESULTS.md is removed and that text is its interpretation.json."""
+    run = pathlib.Path(tmp) / "prime" / "runs" / RUN_1916.name
+    shutil.copytree(RUN_1916, run)
+    if interpretation is not None:
+        (run / "RESULTS.md").unlink()
+        (run / "interpretation.json").write_text(interpretation)
+    return run
+
+
+def report_of(run: pathlib.Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, "-m", "ops.trial.report", str(run)], capture_output=True, text=True, cwd=ROOT)
+
+
 def test_report_fails_loudly_on_a_bad_interpretation_file() -> None:
     """interpretation.json that lacks a field the renderer reads stops the report, naming the file and the field; no RESULTS.md is written."""
     good = json.loads(fixture("interpret-good.json"))
@@ -328,50 +330,38 @@ def test_report_fails_loudly_on_a_bad_interpretation_file() -> None:
         if bad is not None:
             data[field] = bad
         with tempfile.TemporaryDirectory() as tmp:
-            run = pathlib.Path(tmp) / "prime" / "runs" / RUN_1916.name
-            shutil.copytree(RUN_1916, run)
-            (run / "RESULTS.md").unlink()
-            (run / "interpretation.json").write_text(json.dumps(data))
-            r = subprocess.run([sys.executable, "-m", "ops.trial.report", str(run)], capture_output=True, text=True, cwd=ROOT)
+            run = run_copy(tmp, json.dumps(data))
+            r = report_of(run)
             assert r.returncode and "interpretation.json" in r.stderr and f"`{field}" in r.stderr and not (run / "RESULTS.md").exists(), (field, r.stderr[-300:])
 
 
 def test_report_renders_the_verdict_not_tested() -> None:
     """A prediction whose verdict is 'not tested' (as in the rejected output of commit 538616a) renders."""
     good = json.loads(fixture("interpret-good.json"))
-    verdict = json.loads(fixture("interpret-not-tested.json"))["verdict"]
     for p in good["predictions"]:
-        p["verdict"] = verdict
+        p["verdict"] = json.loads(fixture("interpret-not-tested.json"))["verdict"]
     with tempfile.TemporaryDirectory() as tmp:
-        run = pathlib.Path(tmp) / "prime" / "runs" / RUN_1916.name
-        shutil.copytree(RUN_1916, run)
-        (run / "RESULTS.md").unlink()
-        (run / "interpretation.json").write_text(json.dumps(good))
-        r = subprocess.run([sys.executable, "-m", "ops.trial.report", str(run)], capture_output=True, text=True, cwd=ROOT)
+        run = run_copy(tmp, json.dumps(good))
+        r = report_of(run)
         assert r.returncode == 0 and (run / "RESULTS.md").exists(), r.stderr[-300:]
-
-
-def fixed(text: str) -> Model:
-    return runner.fixed(text)
 
 
 def test_interpret_step_failure_keeps_the_run() -> None:
     """A reply that fails the check leaves a run with its plain report and a stated reason."""
     for reply in (fixture("interpret-bad-figure.json"), "not json"):
         with tempfile.TemporaryDirectory() as tmp:
-            out = pathlib.Path(tmp) / "prime" / "runs" / RUN_1916.name
-            shutil.copytree(RUN_1916, out)
+            out = run_copy(tmp)
             with contextlib.redirect_stdout(io.StringIO()):
-                runner.interpret(PRIME, out, fixed(reply))
+                runner.interpret(PRIME, out, runner.fixed(reply))
             assert not (out / "interpretation.json").exists() and (out / "interpretation-failed.txt").read_text().strip()
             assert not (out / "failure.md").exists()      # the same rejection twice only fails the step
-            subprocess.run([sys.executable, "-m", "ops.trial.report", str(out)], check=True, capture_output=True, cwd=ROOT)
-            assert "the step failed" in (out / "RESULTS.md").read_text()
+            assert report_of(out).returncode == 0 and "the step failed" in (out / "RESULTS.md").read_text()
 
 
 def test_scorer_by_task_kind() -> None:
     """For each task kind a perfect reply scores top and an empty or malformed one scores bottom."""
     number = NumberTask(id="n", prompt="p", number=NumberSpec(label="CHANCE", min=0, max=100))
+    assert [score.read_number(number, x) for x in ("x\nCHANCE: 4\nREASON: y", "no number", "CHANCE: 101")] == [4, None, None]
     assert score.score(number, 100, None) == score.NumberScore(value=100) and score.score(number, 0, None) == score.NumberScore(value=0)
     assert [score.score(number, v, a) for v, a in ((None, None), (101, None), (None, "7"))] == [score.NumberScore(value=None)] * 3
     answer = AnswerTask(id="a", prompt="p", answer="s 9", also=("9 s",))
@@ -445,29 +435,20 @@ def test_missing_required_field_names_file_and_field() -> None:
         assert "trials/x/trial.yaml" in str(e) and "`arms`" in str(e) and "`tasks`" in str(e)
 
 
-def module_kinds() -> dict[str, tuple[str, ast.Module]]:
-    """Every module under ops/, tools/push.py and hooks/pre-push: its dotted name, the kind its docstring names in the first line, and its syntax tree."""
-    paths = [p for p in sorted((ROOT / "ops").rglob("*.py")) if "runs" not in p.parts and p.stat().st_size] + [ROOT / "tools" / "push.py", ROOT / "hooks" / "pre-push"]
-    out = {}
-    for p in paths:
-        tree = ast.parse(p.read_text())
-        first = (ast.get_docstring(tree) or "").splitlines()[:1]
-        kind = re.match(r"(Shapes|Pure|Effects)\b", first[0]) if first else None
-        assert kind, f"{p.relative_to(ROOT)}: the first line of the docstring must start with Shapes, Pure or Effects"
-        out[".".join(p.relative_to(ROOT).with_suffix("").parts).removesuffix(".__init__")] = (kind.group(1), tree)
-    return out
-
-
 def test_every_module_is_one_kind() -> None:
-    """A Shapes or Pure module imports no module that does input or output, no Effects module, and calls no `open`, `print`, `.read_text`, `.write_text`; `random` only as a seeded `random.Random(seed)`; a Shapes module holds no function."""
-    mods = module_kinds()
-    effects = {n for n, (k, _) in mods.items() if k == "Effects"}
+    """Every module under ops/, tools/push.py and hooks/pre-push starts its docstring with Shapes, Pure or Effects. A Shapes or Pure module imports no module that does input or
+    output and no Effects module, calls no `open`, `print`, `.read_text`, `.write_text`, uses `random` only as a seeded `random.Random(seed)`; a Shapes module holds no function."""
+    paths = [p for p in sorted((ROOT / "ops").rglob("*.py")) if "runs" not in p.parts and p.stat().st_size] + [ROOT / "tools" / "push.py", ROOT / "hooks" / "pre-push"]
+    trees = {".".join(p.relative_to(ROOT).with_suffix("").parts).removesuffix(".__init__"): ast.parse(p.read_text()) for p in paths}
+    kinds = {n: (re.match(r"(Shapes|Pure|Effects)\b", ast.get_docstring(t) or "") or [""])[0] for n, t in trees.items()}      # a local lookup table
+    assert all(kinds.values()), f"the docstring must start with Shapes, Pure or Effects: {[n for n, k in kinds.items() if not k]}"
+    effects = {n for n, k in kinds.items() if k == "Effects"}
     io = {"subprocess", "os", "sys", "pathlib", "shutil", "tempfile", "datetime", "time"}
     bad = []
-    for name, (kind, tree) in mods.items():
-        if kind == "Effects":
+    for name, tree in trees.items():
+        if name in effects:
             continue
-        if kind == "Shapes" and any(isinstance(n, ast.FunctionDef) for n in tree.body):
+        if kinds[name] == "Shapes" and any(isinstance(n, ast.FunctionDef) for n in tree.body):
             bad.append(f"{name}: a Shapes module holds a function")
         for n in ast.walk(tree):
             imported = [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module or "", *(f"{n.module}.{a.name}" for a in n.names)] if isinstance(n, ast.ImportFrom) else []
@@ -500,25 +481,20 @@ def test_only_model_py_calls_a_model() -> None:
     assert callers == ["ops/core/model.py"], f"files that call `claude`: {callers}"
 
 
-def audit_ctx(root: pathlib.Path = ROOT) -> audit.AuditCtx:
-    tree = read_tree(root)
-    return audit.AuditCtx(trail.words(tree.text("TRAIL.md") or ""), tree)
-
-
 def test_replay_6_audit_property_missing_or_unknown() -> None:
     """Replay of the log bug: a finding with no property, or a property that is not a row of TRAIL.md and not declared, stops the run."""
     value, why = audit.STEP.output.read(fixture("audit-missing-property.json"))
     assert value is None and "`findings.0.property`" in str(why)
     out = audit.AuditOutput.model_validate_json(fixture("audit-unknown-property.json"))
-    assert "not a row of TRAIL.md" in rejected(audit.verify(out, audit_ctx()))
+    assert "not a row of TRAIL.md" in rejected(audit.verify(out, read_tree(ROOT)))
     declared = out.model_copy(update={"findings": (out.findings[0].model_copy(update={"new_property": "vague"}),)})      # declared as a proposal: accepted, and rendered as New:
-    v = audit.verify(declared, audit_ctx())
+    v = audit.verify(declared, read_tree(ROOT))
     assert isinstance(v, Accepted) and "New: vague" in audit.render(declared, v.checked, loop_meta()).message
 
 
 def test_replay_7_audit_quote_not_in_file() -> None:
     out = audit.AuditOutput.model_validate_json(fixture("audit-bad-quote.json"))
-    v = audit.verify(out, audit_ctx())
+    v = audit.verify(out, read_tree(ROOT))
     assert isinstance(v, Accepted) and [f.found for f in v.checked.findings] == [True, False]
     rendered = audit.render(out, v.checked, loop_meta())
     assert "1 verified, 1 unverified" in rendered.files[0].text and "words that are in no file" not in rendered.files[0].text
@@ -535,8 +511,7 @@ def fake_repo(tmp: str) -> pathlib.Path:
 
 
 def code_ctx(root: pathlib.Path, fix: bool = False, tests: bool = False) -> code.CodeCtx:
-    tree = read_tree(root)
-    return code.CodeCtx(trail.words(tree.text("TRAIL.md") or ""), tree, fix, runner_in(root) if tests else None)
+    return code.CodeCtx(read_tree(root), fix, runner_in(root) if tests else None)
 
 
 def test_replay_8_code_numbers_without_receipt() -> None:

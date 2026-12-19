@@ -2,7 +2,7 @@
 import pathlib
 import subprocess
 
-from ops.code.branches import Branch, failing_test, resolved
+from ops.code.step import Branch, failing_test, resolved
 from ops.core.edits import test_defs
 
 

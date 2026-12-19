@@ -70,15 +70,19 @@ class Compared:
     closer: bool | None
 
 
-@dataclass(frozen=True)
-class MainRow:
+class MainResult(Shape):
     panel: str
     arm: str
     against: str
-    difference: float
-    low: float
-    high: float
+    difference: float | None
+    low: float | None
+    high: float | None
     verdict: Verdict
+
+
+def clean(x: float) -> float | None:
+    """JSON-able: nan becomes None."""
+    return None if x != x else x
 
 
 @dataclass(frozen=True)
@@ -91,7 +95,7 @@ class Computed:
     rw: tuple[Task, ...]                # the tasks scored right or wrong
     lines: tuple[str, ...]              # the answer's lines, plain form
     mlines: tuple[str, ...]             # the same, for the form with an interpretation
-    mainrows: tuple[MainRow, ...]
+    mainrows: tuple[MainResult, ...]
     word: str
     best: str | None
     failed: int
@@ -111,8 +115,13 @@ class Computed:
         return Compared(d, lo, hi, lo > 0 or hi < 0, closer)
 
 
-def _stats(arms: tuple[str, ...], run: str, pid: str, vals: Callable[[str], tuple[Number, ...]], missing: Callable[[str], int]) -> tuple[ArmStat, ...]:
-    return tuple(ArmStat(a, vals(a), missing(a), mean(vals(a)), mean_ci(vals(a), f"{run}{pid}{a}")) for a in arms)
+def _stats(arms: tuple[str, ...], run: str, pid: str, rs: list[Call], value: Callable[[Call], Number | None]) -> tuple[ArmStat, ...]:
+    """The mean and interval of each arm over the records `rs`, `value` being the number a record gives; a record with none is counted as missing."""
+    out = []
+    for a in arms:
+        vals = tuple(v for r in rs if r.arm == a and (v := value(r)) is not None)
+        out.append(ArmStat(a, vals, sum(r.arm == a and value(r) is None for r in rs), mean(vals), mean_ci(vals, f"{run}{pid}{a}")))
+    return tuple(out)
 
 
 def panels_of(t: Trial, recs: tuple[Call, ...], run: str) -> tuple[Panel, ...]:
@@ -120,31 +129,19 @@ def panels_of(t: Trial, recs: tuple[Call, ...], run: str) -> tuple[Panel, ...]:
     out: list[Panel] = []
     for pool in t.pools:            # number tasks sharing a pool are reported together, as answer minus truth
         members = tuple(x for x in t.tasks if isinstance(x, NumberTask) and x.pool == pool.id)
-        truth = {x.id: x.number.truth for x in members}      # a local lookup table
-        rs = [r for r in recs if r.task in truth]
         span = max((x.number.max if x.number.max is not None else 10) - (x.number.min if x.number.min is not None else 0) for x in members)
-        def diffs(a: str, rs: list[Call] = rs, truth: dict[str, Number | None] = truth) -> tuple[Number, ...]:
-            return tuple(r.value - (truth[r.task] or 0) for r in rs if r.arm == a and r.value is not None)
-        def absent(a: str, rs: list[Call] = rs) -> int:
-            return sum(r.arm == a and r.value is None for r in rs)
-        out.append(Panel(pool.id, pool.label, -span, span, 0, ", answer minus observed", None, members, _stats(arms, run, pool.id, diffs, absent)))
+        out.append(Panel(pool.id, pool.label, -span, span, 0, ", answer minus observed", None, members, _stats(
+            arms, run, pool.id, [r for r in recs if any(x.id == r.task for x in members)],
+            lambda r: None if r.value is None else r.value - next(x.number.truth or 0 for x in members if x.id == r.task))))
     for task in (x for x in t.tasks if isinstance(x, NumberTask) and x.pool not in {p.id for p in t.pools}):
         n = task.number
-        rs = [r for r in recs if r.task == task.id]
-        def given(a: str, rs: list[Call] = rs) -> tuple[Number, ...]:
-            return tuple(r.value for r in rs if r.arm == a and r.value is not None)
-
-        def lacking(a: str, rs: list[Call] = rs) -> int:
-            return sum(r.arm == a and r.value is None for r in rs)
         out.append(Panel(task.id, task.label or task.id, n.min if n.min is not None else 0, n.max if n.max is not None else 10, n.truth, "", task.prompt, None,
-                         _stats(arms, run, task.id, given, lacking)))
+                         _stats(arms, run, task.id, [r for r in recs if r.task == task.id], lambda r: r.value)))
     rw = tuple(x for x in t.tasks if not isinstance(x, NumberTask))
     if rw:
-        ids = {x.id for x in rw}
-        rs = [r for r in recs if r.task in ids]
         what = f"Share of answers that are not wrong, on {len(rw)} tasks" if any(isinstance(x, IntegerTask) for x in rw) else f"Share of right answers on {len(rw)} tasks"
         out.append(Panel("right-answers", what, 0, 100, None, " (percent)", None, None, _stats(
-            arms, run, "right-answers", lambda a: tuple(100.0 * bool(r.right) for r in rs if r.arm == a), lambda a: 0)))
+            arms, run, "right-answers", [r for r in recs if any(x.id == r.task for x in rw)], lambda r: 100.0 * bool(r.right))))
     return tuple(out)
 
 
@@ -183,14 +180,14 @@ def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, or
     panels = panels_of(t, recs, run_name)
     P = {p.id: p for p in panels}      # a local lookup table
     c0 = Computed(t, trial_name, run_name, recs, panels, tuple(x for x in t.tasks if not isinstance(x, NumberTask)), (), (), (), "", None, 0, 0, "", "", models, repeats)
-    rows: list[MainRow] = []
+    rows: list[MainResult] = []
     lines: list[str] = []
     mlines: list[str] = []
     for m in t.main:
         p = P[m.task if m.task in P else "right-answers"]
         cmp = c0.compare(p, m.arm, m.against)
         kind: Verdict = "none" if not cmp.clear else "closer" if cmp.closer or (cmp.closer is None and cmp.d > 0) else "further"
-        rows.append(MainRow(p.id, c0.label(m.arm), c0.label(m.against), cmp.d, cmp.lo, cmp.hi, kind))
+        rows.append(MainResult(panel=p.id, arm=c0.label(m.arm), against=c0.label(m.against), difference=clean(cmp.d), low=clean(cmp.lo), high=clean(cmp.hi), verdict=kind))
         truth = f" The truth is about {p.truth:g}." if p.truth is not None else ""
         if p.pooled:
             truth = " A perfect forecast gives 0."
@@ -258,16 +255,6 @@ class QuestionResult(Shape):
     versions: tuple[VersionResult, ...]
 
 
-class MainResult(Shape):
-    panel: str
-    arm: str
-    against: str
-    difference: float | None
-    low: float | None
-    high: float | None
-    verdict: Verdict
-
-
 class Results(Shape):
     question: str | None
     interval_level: int
@@ -280,11 +267,6 @@ class Results(Shape):
     questions: tuple[QuestionResult, ...]
     main: tuple[MainResult, ...]
     labels: tuple[str, ...]
-
-
-def clean(x: float) -> float | None:
-    """JSON-able: nan becomes None."""
-    return None if x != x else x
 
 
 def results(c: Computed) -> Results:
@@ -304,7 +286,7 @@ def results(c: Computed) -> Results:
         questions.append(QuestionResult(id=p.id, label=p.label, truth=p.truth, lowest_answer=p.lo, highest_answer=p.hi, versions=tuple(versions)))
     return Results(question=c.trial.question, interval_level=95, repeats=c.repeats, calls=len(c.calls), calls_failed=c.failed, replies_without_a_number=c.nonum,
                    rule_answer=c.word, compared_with=c.label(c.base), questions=tuple(questions),
-                   main=tuple(MainResult(panel=m.panel, arm=m.arm, against=m.against, difference=clean(m.difference), low=clean(m.low), high=clean(m.high), verdict=m.verdict) for m in c.mainrows),
+                   main=c.mainrows,
                    labels=tuple(c.label(a) for a in c.trial.arm_ids()) + tuple(p.label for p in c.panels))
 
 

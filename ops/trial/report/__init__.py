@@ -1,13 +1,7 @@
-"""Pure: print a run's report from its computed results. The plain form has no model text; the form with an interpretation holds the parts a model wrote, and says so.
+"""Pure: print a run's report from its computed results. `python3 -m ops.trial.report <run folder>` (run_folder.py) reads the records and writes it.
 
-  python3 -m ops.trial.report trials/<name>/runs/<time>
-
-`run_folder.py` reads the run folder (calls.jsonl and trial.yaml in it, the trial's own trial.yaml if the run has no copy) and writes RESULTS.md and one chart per question (<task>.svg) beside them; running it again rewrites both.
-
-Order of the report: the question, the answer, what was done, the results, the limits, then details.
-The answer is worked out by rule from the comparisons trial.yaml names under `main`:
-a comparison counts when its 95% interval excludes 0, and it is "closer" when the arm's mean is nearer the truth.
-The fields of trial.yaml are the classes in ops/trial/settings.py; the figures come from ops/trial/results.py. Here is only the printing.
+The report reads top down: the question, the answer, what was done, the results, the limits, then details. The answer is worked out by rule from the comparisons trial.yaml names under `main`:
+a comparison counts when its 95% interval excludes 0, and it is "closer" when the arm's mean is nearer the truth. The figures come from ops/trial/results.py.
 """
 import html
 import re

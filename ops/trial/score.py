@@ -3,7 +3,7 @@ import re
 from typing import Literal, assert_never
 
 from ops.core.shapes import Shape, changed
-from ops.trial.settings import AnswerTask, Call, IntegerTask, JudgeTask, NumberTask, Task
+from ops.trial.settings import AnswerTask, Call, IntegerTask, JudgeTask, NumberSpec, NumberTask, Task
 
 
 class NumberScore(Shape):
@@ -60,19 +60,19 @@ def integer_outcome(task: IntegerTask, reply: str) -> Literal["correct", "wrong"
 
 def read_number(task: NumberTask, reply: str) -> int | None:
     """The whole number after the last '<label>:' in the reply, if it is in range. Otherwise None."""
-    n = task.number
-    m = re.findall(rf"{re.escape(n.label)}\**\s*:\**\s*(-?\d+)\b(?!\s*(?:-|–|to)\s*\d)", reply, flags=re.I)
-    if not m:
-        return None
-    v = int(m[-1])
-    return v if (n.min is None or n.min <= v) and (n.max is None or v <= n.max) else None
+    m = re.findall(rf"{re.escape(task.number.label)}\**\s*:\**\s*(-?\d+)\b(?!\s*(?:-|–|to)\s*\d)", reply, flags=re.I)
+    return in_range(task.number, int(m[-1])) if m else None
+
+
+def in_range(n: NumberSpec, v: int | None) -> int | None:
+    return v if v is not None and (n.min is None or n.min <= v) and (n.max is None or v <= n.max) else None
 
 
 def score(task: Task, value: int | None, answer: str | None) -> Score:
     """What the solver's reply says, scored by the task's kind. `value` is the number of a number reply, `answer` the text of a text reply; a reply of the other kind is empty."""
     match task:
         case NumberTask():
-            return NumberScore(value=None if value is None else read_number(task, f"{task.number.label}: {value}"))
+            return NumberScore(value=in_range(task.number, value))
         case JudgeTask():
             return JudgedScore(answer=answer or "")
         case IntegerTask():

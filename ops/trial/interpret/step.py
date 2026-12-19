@@ -7,7 +7,7 @@ from ops.core.shapes import Shape, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
 from ops.core.tree import FileText, Files
 from ops.trial.results import Results, prediction_rows, rule_effect
-from ops.trial.settings import InterpretOutput, Number
+from ops.trial.settings import InterpretOutput
 
 FIGURE = re.compile(r"(?<![\w.])[-\u2212+]?\d+(?:,\d{3})*(?:\.\d+)?")
 
@@ -35,29 +35,21 @@ def known(r: Results) -> frozenset[float]:
     """Every number in the results data, as the report prints it: one decimal for a float, %g for the truth, whole numbers as they are."""
     out: set[float] = {95.0}
 
-    def nums(*xs: Number | None) -> None:
-        for x in xs:
-            if x is not None:
+    def walk(x: object) -> None:
+        match x:
+            case bool() | None:
+                pass
+            case int() | float():
                 out.update({abs(float(f"{x:.1f}")), abs(float(f"{x:g}"))})
-
-    def names(*ss: str) -> None:
-        out.update(abs(float(s)) for s in ss if re.fullmatch(r"-?\d+(\.\d+)?", s))
-    nums(r.interval_level, r.repeats, r.calls, r.calls_failed, r.replies_without_a_number)
-    names(r.compared_with)
-    for q in r.questions:
-        names(q.id, q.label)
-        nums(q.truth, q.lowest_answer, q.highest_answer)
-        for v in q.versions:
-            names(v.label)
-            nums(v.mean, v.interval_low, v.interval_high, v.answers, v.no_number)
-            for ac in v.answer_counts or ():
-                names(ac.answer)
-                nums(ac.count)
-            if v.against_baseline:
-                nums(v.against_baseline.difference, v.against_baseline.low, v.against_baseline.high)
-    for m in r.main:
-        names(m.panel, m.arm, m.against)
-        nums(m.difference, m.low, m.high)
+            case str() if re.fullmatch(r"-?\d+(\.\d+)?", x):
+                out.add(abs(float(x)))
+            case tuple():
+                for item in x:
+                    walk(item)
+            case Shape():
+                for name in type(x).model_fields:
+                    walk(getattr(x, name))
+    walk(r)
     return frozenset(out)
 
 

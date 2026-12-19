@@ -1,11 +1,11 @@
 """Pure: the audit step: a model with read-only tools checks the repository against TRAIL.md and returns findings; a finding stands only when its quote is in the file it names."""
 import posixpath
 import re
-from dataclasses import dataclass
 from typing import Annotated, Self
 
 from pydantic import Field
 
+from ops.core import trail
 from ops.core.shapes import Shape, Text, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
 from ops.core.tree import FileText, Files, Tree
@@ -40,12 +40,6 @@ class AuditChecked(Shape):
     findings: tuple[CheckedFinding, ...]
 
 
-@dataclass(frozen=True)
-class AuditCtx:
-    trail: frozenset[str]          # the properties of TRAIL.md
-    tree: Tree
-
-
 def squash(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
@@ -56,14 +50,15 @@ def quote_found(tree: Tree, f: Finding) -> bool:
     return text is not None and squash(f.quote) in squash(text)
 
 
-def verify(out: AuditOutput, ctx: AuditCtx) -> Accepted[AuditChecked] | Rejected:
+def verify(out: AuditOutput, tree: Tree) -> Accepted[AuditChecked] | Rejected:
     """Reject the whole output if a property is neither a row of TRAIL.md nor declared as new. Mark each finding's quote found or not."""
+    known = trail.words(tree.text("TRAIL.md") or "")
     for f in out.findings:
-        if f.new_property is not None and (f.new_property != f.property or f.new_property in ctx.trail):
+        if f.new_property is not None and (f.new_property != f.property or f.new_property in known):
             return Rejected(f"new_property {f.new_property!r} must equal property {f.property!r} and not be a row of TRAIL.md")
-        if f.new_property is None and f.property not in ctx.trail:
+        if f.new_property is None and f.property not in known:
             return Rejected(f"property {f.property!r} is not a row of TRAIL.md and is not declared in new_property")
-    return Accepted(AuditChecked(findings=tuple(CheckedFinding(**f.model_dump(), found=quote_found(ctx.tree, f)) for f in out.findings)))
+    return Accepted(AuditChecked(findings=tuple(CheckedFinding(**f.model_dump(), found=quote_found(tree, f)) for f in out.findings)))
 
 
 def render(out: AuditOutput, checked: AuditChecked, meta: Meta) -> Files:

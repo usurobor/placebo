@@ -1,31 +1,10 @@
-"""Effects: the trial operation, as a function: map the loop (ops/trial/solve, and ops/trial/judge for judged tasks) over its tasks, arms and repeats, then write the report.
+"""Effects: the trial operation: map the solve step (and the judge step for judged tasks) over a trial's tasks, arms and repeats, write the run folder, then the report and the interpretation. Usage, task kinds and the report are in trials/README.md.
 
   python3 -m ops.trial trials/<name> [--repeats N] [--model M] [--arms a,b] [--tasks x,y] [--dry-run] [--out DIR] [--no-interpret]
 
-Reads trials/<name>/trial.yaml (the fields are the classes of ops/trial/settings.py). Each task, arm and repeat is one fresh step: the
-arm's text, the task and the suffix go to the model after the instruction of the solve step, and the reply must be one JSON value.
-The solver's settings (model, tools, max_turns, system) are the trial's own; a solver with tools works in an empty folder.
-Writes <runs/ET time>/: calls.jsonl (the shape report.py reads), steps.jsonl (each step's whole record) and trial.yaml (the trial as run,
-after --arms and --tasks, with the comparisons under `main` that the filters dropped listed under `dropped`), then hands the folder to report.py.
-A comparison under `main` is kept when its task (or pool) and both arms are kept.
---dry-run answers from a fixed list, calls no model, and writes to a temporary folder (printed), never under trials/.
-Needs the `claude` CLI signed in, or CLAUDE_CODE_OAUTH_TOKEN set.
-
-Task kinds, with the field of the solver's JSON reply that is scored (ops/trial/score.py):
-  number   {label, min, max}  `value`; the whole number in range, else no number
-  answer   (+ `also`)         `answer`; equals the key or one of `also`, after lower-casing and dropping punctuation
-  integer                     `answer`; outcome correct, wrong, unknown or no-answer. Only wrong is a failure
-  judge                       `answer` goes to a second step, the judge, which returns PASS or FAIL
-A failed step is recorded and scored wrong (for a number task, no number).
-
-A step whose script raised (the record has a `traceback`) also leaves `failure.md` in the run folder, and the run ends with exit code 3 after writing
-everything it can. The workflow then gives that file to ops.core.reproduce. A script that fails while the report is written is recorded the same way.
-A step whose replies were rejected twice only fails: the run is kept and the workflow ends red.
-
-After the calls the report is written, then one more step, interpret, reads the plan, the predictions and the computed results and returns an
-interpretation (headline, answer, points, predictions against what happened, doubts). A script checks every figure in it against the results, and
-report.py writes the report again with it merged in. `--no-interpret` skips the step. If the step fails the run keeps its report without the
-interpretation, and the reason is written to interpretation-failed.txt and printed.
+A comparison under `main` is kept when its task (or pool) and both arms are kept; the ones the filters drop are listed under `dropped` in the run's trial.yaml.
+A step whose script raised leaves `failure.md` in the run folder, and the run ends with exit code 3 after writing everything it can; the workflow gives that file to ops.core.reproduce.
+A step whose replies were rejected twice only fails. If the interpret step fails, the run keeps its plain report and the reason goes to interpretation-failed.txt.
 """
 import argparse
 import concurrent.futures as cf
@@ -86,23 +65,23 @@ def interpret(trial_dir: pathlib.Path, out: pathlib.Path, model: Model | None = 
         extra = "\n\n".join(f"## {name}\n\n{text}" for name, text in (
             ("PLAN.md", plan), ("PREDICTIONS.md", preds), ("trial.yaml, as run", read_if(out / "trial.yaml")), ("Computed results, as data (JSON)", res.model_dump_json(indent=1))) if text)
         outcome = run(INTERPRET, InterpretCtx(res, preds, plan), extra, model)
+        (out / "interpret.jsonl").write_text(outcome.record.model_dump_json(exclude_none=True) + "\n")
         match outcome:
             case Done(rec, rendered):
                 for f in rendered.files:
                     (out / f.path).write_text(f.text)
-                (out / "interpret.jsonl").write_text(rec.model_dump_json(exclude_none=True) + "\n")
                 print(f"interpretation written (${rec.meta.cost if rec.meta else 0})", flush=True)
+                return
             case Failed(rec, error):
-                (out / "interpret.jsonl").write_text(rec.model_dump_json(exclude_none=True) + "\n")
                 note_failure(out, rec)
-                (out / "interpretation-failed.txt").write_text(" ".join(error.split())[:400] + "\n")
-                print(f"::warning::interpret step failed: {' '.join(error.split())[:400]}", flush=True)
+                reason = error
             case _:
                 assert_never(outcome)
     except Exception as e:                 # a failed interpretation must not lose the run
-        reason = " ".join(str(e).split())[:400]
-        (out / "interpretation-failed.txt").write_text(reason + "\n")
-        print(f"::warning::interpret step failed: {reason}", flush=True)
+        reason = str(e)
+    reason = " ".join(reason.split())[:400]
+    (out / "interpretation-failed.txt").write_text(reason + "\n")
+    print(f"::warning::interpret step failed: {reason}", flush=True)
 
 
 def fixed(text: str) -> Model:
