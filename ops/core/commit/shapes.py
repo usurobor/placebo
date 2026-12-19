@@ -35,8 +35,11 @@ class Known(Shape):
 
 
 class Message(Shape):
-    """The text of a commit message, and what exists; `known` None: do not check names against the repository (a script that renders a message)."""
-    text: str
+    """A commit message read once, and what exists; `known` None: do not check names against the repository (a script that renders a message)."""
+    lines: tuple[str, ...]
+    head: tuple[str, str | None, str] | None      # type, scope, subject; None when the first line is not `type(scope): subject`
+    start: int      # the index of the line where the trailer block starts
+    trailers: tuple[tuple[int, str, str], ...]      # line number, key, value
     known: Known | None = None
 
 

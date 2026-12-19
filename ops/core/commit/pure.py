@@ -19,93 +19,76 @@ SAID = {"type": f"the type is one of {', '.join(get_args(CommitType))}", "scope"
         "subject": "the subject is one line with no space at its ends and no full stop at its end"}
 
 
-def lines_of(m: Message) -> list[str]:
-    return m.text.rstrip().split("\n")
-
-
-def block(lines: list[str]) -> int:
-    """Where the trailer block starts: the last paragraph, when every line of it is `Key: value`; else the end."""
-    start = len(lines)
-    while start > 2 and TRAILER.fullmatch(lines[start - 1]):
+def read(text: str, known: Known | None) -> Message:
+    """The text read once. The trailer block is the last paragraph, when every line of it is `Key: value`; else it is empty."""
+    ls = text.rstrip().split("\n")
+    start = len(ls)
+    while start > 2 and TRAILER.fullmatch(ls[start - 1]):
         start -= 1
-    return len(lines) if start == len(lines) or lines[start - 1] else start
-
-
-def subject_of(m: Message) -> str | None:
-    h = HEAD.fullmatch(lines_of(m)[0])
-    return h.group(3) if h else None
-
-
-def trailers(lines: list[str]) -> list[tuple[int, str, str]]:
-    return [(n, *line.split(": ", 1)) for n, line in enumerate(lines[block(lines):], block(lines) + 1)]    # type: ignore[misc]
+    start = len(ls) if start == len(ls) or ls[start - 1] else start
+    h = HEAD.fullmatch(ls[0])
+    return Message(lines=tuple(ls), head=h.groups() if h else None, start=start, known=known,      # type: ignore[arg-type]
+                   trailers=tuple((n, t[1], t[2]) for n, l in enumerate(ls[start:], start + 1) if (t := TRAILER.fullmatch(l))))
 
 
 def skip_marker(m: Message) -> str | None:
-    return next((f"line {n}: {l!r} tells GitHub to skip its workflows" for n, l in enumerate(lines_of(m), 1) if SKIP.search(l)), None)
+    return next((f"line {n}: {l!r} tells GitHub to skip its workflows" for n, l in enumerate(m.lines, 1) if SKIP.search(l)), None)
 
 
 def header_form(m: Message) -> str | None:
-    return None if HEAD.fullmatch(first := lines_of(m)[0]) else f"line 1: {first!r} is not `type(scope): subject`"
+    return None if m.head else f"line 1: {m.lines[0]!r} is not `type(scope): subject`"
 
 
 def first_line_fits(m: Message) -> str | None:
-    n = len(lines_of(m)[0])
-    return f"line 1: the first line is {n} characters; at most {MAX_FIRST_LINE}" if n > MAX_FIRST_LINE else None
+    return f"line 1: the first line is {n} characters; at most {MAX_FIRST_LINE}" if (n := len(m.lines[0])) > MAX_FIRST_LINE else None
 
 
 def subject_is_one_sentence(m: Message) -> str | None:
-    s = subject_of(m)
-    return "line 1: the subject is one sentence" if s and re.search(r"[.!?] \S", s) else None
+    return "line 1: the subject is one sentence" if m.head and re.search(r"[.!?] \S", m.head[2]) else None
 
 
 def subject_is_not_a_banned_word(m: Message) -> str | None:
-    s = subject_of(m)
-    return f"line 1: {s!r} says nothing; the subject says what changed" if s and s.lower() in BANNED else None
+    return f"line 1: {m.head[2]!r} says nothing; the subject says what changed" if m.head and m.head[2].lower() in BANNED else None
 
 
 def second_line_is_blank(m: Message) -> str | None:
-    ls = lines_of(m)
-    return f"line 2: {ls[1]!r} must be blank; the first line is the subject alone" if len(ls) > 1 and ls[1] else None
+    return f"line 2: {m.lines[1]!r} must be blank; the first line is the subject alone" if len(m.lines) > 1 and m.lines[1] else None
 
 
 def scope_exists(m: Message) -> str | None:
-    h = HEAD.fullmatch(lines_of(m)[0])
-    if not (m.known and h and h.group(2) is not None):
+    if not (m.known and m.head and m.head[1] is not None):
         return None
-    allowed = m.known.trials if h.group(1) == "run" else m.known.scopes
-    return None if h.group(2) in allowed else f"line 1: scope {h.group(2)!r} is not one of {sorted(allowed)}"
+    kind, scope, _ = m.head
+    allowed = m.known.trials if kind == "run" else m.known.scopes
+    return None if scope in allowed else f"line 1: scope {scope!r} is not one of {sorted(allowed)}"
 
 
 def trailer_key_is_allowed(m: Message) -> str | None:
-    return next((f"line {n}: trailer key {k!r} is not one of {KEYS}" for n, k, _ in trailers(lines_of(m)) if k not in KEYS), None)
+    return next((f"line {n}: trailer key {k!r} is not one of {KEYS}" for n, k, _ in m.trailers if k not in KEYS), None)
 
 
 def trail_is_a_property(m: Message) -> str | None:
-    known = m.known
-    return next((f"line {n}: {v!r} is not a property in TRAIL.md" for n, k, v in trailers(lines_of(m)) if known and k == "Trail" and v not in known.properties), None)
+    return next((f"line {n}: {v!r} is not a property in TRAIL.md" for n, k, v in m.trailers if m.known and k == "Trail" and v not in m.known.properties), None)
 
 
 def trailer_is_in_the_block(m: Message) -> str | None:
-    ls = lines_of(m)
-    return next((f"line {n}: {l!r} is not in the trailer block, the last paragraph" for n, l in enumerate(ls[:block(ls)], 1) if n > 2 and re.match(r"(Trail|New): ", l)), None)
+    return next((f"line {n}: {l!r} is not in the trailer block, the last paragraph" for n, l in enumerate(m.lines[:m.start], 1) if n > 2 and re.match(r"(Trail|New): ", l)), None)
 
 
-def build(text: str) -> Commit | str:
+def build(m: Message) -> Commit | str:
     """The typed value, or what the types say is wrong with it."""
-    ls = lines_of(Message(text=text))
-    h = HEAD.fullmatch(ls[0])
-    if not h:
+    if not m.head:
         return "line 1: no type(scope): subject"
-    ts = trailers(ls)
+    kind, scope, subject = m.head
     try:
-        return Commit(type=h.group(1), scope=h.group(2), subject=h.group(3), body="\n".join(ls[2:block(ls)]).strip(),      # type: ignore[arg-type]
-                      trail=tuple(v for _, k, v in ts if k == "Trail"), new=tuple(v for _, k, v in ts if k == "New"))
+        return Commit(type=kind, scope=scope, subject=subject, body="\n".join(m.lines[2:m.start]).strip(),      # type: ignore[arg-type]
+                      trail=tuple(v for _, k, v in m.trailers if k == "Trail"), new=tuple(v for _, k, v in m.trailers if k == "New"))
     except ValidationError as e:
         return "; ".join(f"line 1: {SAID.get(str(x['loc'][0]), x['msg'])}" for x in e.errors(include_url=False))
 
 
 def fits_the_types(m: Message) -> str | None:
-    return r if HEAD.fullmatch(lines_of(m)[0]) and isinstance(r := build(m.text), str) else None
+    return r if m.head and isinstance(r := build(m), str) else None
 
 
 RULES = (skip_marker, header_form, first_line_fits, subject_is_one_sentence, subject_is_not_a_banned_word, second_line_is_blank, scope_exists,
@@ -113,14 +96,14 @@ RULES = (skip_marker, header_form, first_line_fits, subject_is_one_sentence, sub
 
 
 def rejections(text: str, known: Known | None) -> tuple[Rejection, ...]:
-    return check(RULES, Message(text=text, known=known))
+    return check(RULES, read(text, known))
 
 
 def parse(text: str, known: Known | None) -> Commit | Rejected:
     """The typed value, or every reason it is refused, naming the line at fault."""
     if bad := rejections(text, known):
         return Rejected("\n".join(f"{r.rule}: {r.reason}" for r in bad))
-    c = build(text)
+    c = build(read(text, known))
     assert isinstance(c, Commit)
     return c
 

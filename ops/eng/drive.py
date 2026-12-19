@@ -79,7 +79,8 @@ def designed(root: pathlib.Path, name: str, intent: str, model: Model | None) ->
 
 
 def give_up(branch: str, step: str, reason: str) -> int:
-    print(f"{'::error::' if os.environ.get('GITHUB_ACTIONS') else ''}{branch}: the {step} step gave up: {' '.join(reason.split())[:300]}")
+    said = f"{branch}: the {step} step gave up: {' '.join(reason.split())[:300]}"
+    print(f"::error::{said}\n{said}" if os.environ.get('GITHUB_ACTIONS') else said)
     return 1
 
 
