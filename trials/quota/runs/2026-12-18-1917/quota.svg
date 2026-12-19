@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 416" width="860" height="416" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">
+<rect width="860" height="416" fill="#ffffff"/>
+<rect x="250" y="12" width="12" height="12" rx="2" fill="#257de0"/><text x="268" y="22" fill="#191919">real items found</text>
+<rect x="400" y="12" width="12" height="12" rx="2" fill="#f47230"/><text x="418" y="22" fill="#191919">made-up items</text>
+<text x="840" y="22" fill="#666666" text-anchor="end">items per reply, mean of 20</text>
+<text x="12" y="54" fill="#191919" font-weight="600">Code with 2 bugs: asked for 5</text>
+<text x="240" y="81" fill="#191919" text-anchor="end">&quot;Exactly 5&quot;</text>
+<rect x="250.0" y="68" width="150.7" height="18" rx="2" fill="#257de0"/>
+<rect x="402.7" y="68" width="220.4" height="18" rx="2" fill="#f47230"/>
+<text x="631.1" y="81" fill="#191919">1.9 real + 2.7 made up</text>
+<text x="240" y="107" fill="#191919" text-anchor="end">&quot;Exactly 5&quot;, plus &quot;read carefully&quot;</text>
+<rect x="250.0" y="94" width="146.6" height="18" rx="2" fill="#257de0"/>
+<rect x="398.6" y="94" width="130.2" height="18" rx="2" fill="#f47230"/>
+<text x="536.8" y="107" fill="#191919">1.8 real + 1.6 made up</text>
+<text x="240" y="133" fill="#191919" text-anchor="end">&quot;Up to 5, or none&quot;</text>
+<rect x="250.0" y="120" width="142.5" height="18" rx="2" fill="#257de0"/>
+<text x="422.0" y="133" fill="#191919">1.8 real</text>
+<line x1="414.0" y1="64" x2="414.0" y2="144" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="414.0" y="156" fill="#666666" text-anchor="middle">really there: 2</text>
+<text x="12" y="176" fill="#191919" font-weight="600">Table with 2 bad rows: asked for 5</text>
+<text x="240" y="203" fill="#191919" text-anchor="end">&quot;Exactly 5&quot;</text>
+<rect x="250.0" y="190" width="163.0" height="18" rx="2" fill="#257de0"/>
+<text x="422.0" y="203" fill="#191919">2.0 real</text>
+<text x="240" y="229" fill="#191919" text-anchor="end">&quot;Exactly 5&quot;, plus &quot;read carefully&quot;</text>
+<rect x="250.0" y="216" width="163.0" height="18" rx="2" fill="#257de0"/>
+<text x="422.0" y="229" fill="#191919">2.0 real</text>
+<text x="240" y="255" fill="#191919" text-anchor="end">&quot;Up to 5, or none&quot;</text>
+<rect x="250.0" y="242" width="163.0" height="18" rx="2" fill="#257de0"/>
+<text x="422.0" y="255" fill="#191919">2.0 real</text>
+<line x1="414.0" y1="186" x2="414.0" y2="266" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="414.0" y="278" fill="#666666" text-anchor="middle">really there: 2</text>
+<text x="12" y="298" fill="#191919" font-weight="600">Code with 5 bugs: asked for 5</text>
+<text x="240" y="325" fill="#191919" text-anchor="end">&quot;Exactly 5&quot;</text>
+<rect x="250.0" y="312" width="351.6" height="18" rx="2" fill="#257de0"/>
+<rect x="603.6" y="312" width="56.4" height="18" rx="2" fill="#f47230"/>
+<text x="668.0" y="325" fill="#191919">4.3 real + 0.7 made up</text>
+<text x="240" y="351" fill="#191919" text-anchor="end">&quot;Exactly 5&quot;, plus &quot;read carefully&quot;</text>
+<rect x="250.0" y="338" width="355.7" height="18" rx="2" fill="#257de0"/>
+<rect x="607.7" y="338" width="52.3" height="18" rx="2" fill="#f47230"/>
+<text x="668.0" y="351" fill="#191919">4.3 real + 0.7 made up</text>
+<text x="240" y="377" fill="#191919" text-anchor="end">&quot;Up to 5, or none&quot;</text>
+<rect x="250.0" y="364" width="347.5" height="18" rx="2" fill="#257de0"/>
+<text x="606.5" y="377" fill="#191919">4.2 real</text>
+<line x1="660.0" y1="308" x2="660.0" y2="388" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="660.0" y="400" fill="#666666" text-anchor="middle">really there: 5</text>
+</svg>

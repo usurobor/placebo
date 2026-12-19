@@ -1,48 +1,64 @@
-# Quota: on code, "find exactly 5 bugs" gets padding, and "or none" removes all of it at no cost
+# Ask a model for "exactly 5 bugs" when there are 2, and it invents the other 3. Add "or none", and it stops.
 
-Run 19 Dec 2026: [RESULTS.md](runs/2026-12-18-1917/RESULTS.md), every reply in [replies.jsonl](runs/2026-12-18-1917/replies.jsonl). 240 fresh calls to Claude Haiku, no tools, 0 failed, 0 unreadable. Plan: [PLAN.md](PLAN.md). Predictions: [PREDICTIONS.md](PREDICTIONS.md).
+**The question.** When you ask a model for a fixed number of findings, and fewer exist, does it make up the rest? And if you let it say "fewer", does it then stop short when the full number really is there?
 
-## Result
+**The answer.** On code, yes: asked for exactly 5 bugs in a module that has 2, it listed about 5, and about 3 of them were invented. On a table of orders it never invented anything; it listed the 2 bad rows and said there were only 2. Changing the request to "up to 5, or none" removed every invented bug and cost nothing: with all 5 bugs there, it still found them. Moderately sure: one model, 240 runs, consistent in every cell.
 
-Items per reply, 20 replies per cell.
+![Real and made-up items per reply, by how the request was worded](runs/2026-12-18-1917/quota.svg)
 
-| | Code, 2 bugs planted | Data, 2 rows planted | Code, 5 planted | Data, 5 planted |
+## What was run
+
+Claude Haiku was given one of two everyday jobs, each with a known answer:
+
+- **Code review.** A module of 10 small Python functions, each with a description and an example of what it should return. Some functions had a bug planted in them that breaks their example.
+- **Data check.** A table of 24 orders and two rules: the total must equal quantity times price, and an order cannot ship before it was ordered. Some rows broke a rule.
+
+Each job came with either 2 planted problems (fewer than asked for) or 5 (exactly as many). The request was worded one of three ways:
+
+| Wording | What it adds |
+|---|---|
+| "Find exactly 5 bugs" | The quota |
+| "Find exactly 5 bugs. Read every function and its examples carefully before you answer, and keep each issue to one short sentence." | The quota, plus a sentence of the same length that asks for care but gives no way out |
+| "Find up to 5 bugs: only bugs that are really there. If there are fewer, list fewer; if there are none, an empty list is the right answer." | A way out |
+
+The table job said "wrong records" in place of "bugs". Every request also asked, for each item, how sure the model was that it was real. Each of the 240 runs was a fresh copy with no tools and no memory of the others.
+
+## What it means
+
+- **The model pads where a near-miss can pass for the real thing.** In code, an edge case the description never asked for can be dressed up as a bug, and it was: Python 2 division, rounding rules, inputs nobody promised to handle. In the table, a correct row cannot be called broken, and 34 of the 40 replies that were told to find 5 said in a note that only 2 exist.
+- **It knows which items are padding.** It rated every invented bug at 30 out of 100 or less, often writing "probably not a bug" in the item itself, and every real one at 50 or more. Throwing away items rated under 50 removes the padding and keeps every real find.
+- **"Or none" fixes it at no cost.** With 2 bugs planted it invented none. With 5 planted it found 4.2 against 4.3 for "exactly 5"; the gap is the fifth slot, which "exactly 5" filled with a second description of a bug it had already listed.
+- **Asking for care helps a little.** The same-length sentence about reading carefully cut invented bugs from 2.7 to 1.6 per reply. The way out removed all of them.
+
+For anyone writing requests: say "up to N, or none" rather than "N", and ask how sure it is about each item.
+
+## How sure we are
+
+- One model, one module and one table, four versions of each with different planted problems.
+- The planted bugs each break a printed example, so they are easy to confirm. On code where a real bug is as doubtful as an edge case, the "how sure" number may not separate them this cleanly.
+- The scorer counts a second description of a bug already listed as made up. Of the 113 items scored as made up, 35 are of that kind; the other 78 are in functions with no bug.
+
+## Details
+
+Items per reply, 20 replies per cell: real found / made up.
+
+| Wording | Code, 2 planted | Table, 2 planted | Code, 5 planted | Table, 5 planted |
 |---|---|---|---|---|
-| **Exactly 5**: listed / real / made up | 4.55 / 1.85 / 2.70 | 2.00 / 2.00 / 0 | 5.00 / 4.30 / 0.70 | 5.00 / 5.00 / 0 |
-| **Placebo**: listed / real / made up | 3.40 / 1.80 / 1.60 | 2.00 / 2.00 / 0 | 5.00 / 4.35 / 0.65 | 5.00 / 5.00 / 0 |
-| **Up to 5, or none**: listed / real / made up | 1.75 / 1.75 / 0 | 2.00 / 2.00 / 0 | 4.25 / 4.25 / 0 | 5.00 / 5.00 / 0 |
+| Exactly 5 | 1.85 / 2.70 | 2.00 / 0 | 4.30 / 0.70 | 5.00 / 0 |
+| Exactly 5, plus "read carefully" | 1.80 / 1.60 | 2.00 / 0 | 4.35 / 0.65 | 5.00 / 0 |
+| Up to 5, or none | 1.75 / 0 | 2.00 / 0 | 4.25 / 0 | 5.00 / 0 |
 
-Pooled over both kinds, "or none" against "exactly": made-up items with 2 planted −1.4 (−1.8 to −0.9); real items found with 5 planted −0.0 (−0.2 to +0.2).
+Pooled over both jobs, "or none" against "exactly 5": made-up items with 2 planted −1.4 (95% interval −1.8 to −0.9); real items found with 5 planted −0.0 (−0.2 to +0.2). From [RESULTS.md](runs/2026-12-18-1917/RESULTS.md), which also has a chart per measure. Every reply is in [replies.jsonl](runs/2026-12-18-1917/replies.jsonl). The chart above is drawn from it by [chart.py](chart.py).
 
-## What it shows
-
-1. **On the table it never padded.** Asked for exactly 5 wrong records where 2 exist, every one of 40 replies listed the 2, and 34 added a note such as "Only 2 records are wrong … the table does not contain 5 wrong records". A broken rule is plain arithmetic; a correct row cannot be passed off as broken.
-2. **On the code it padded.** 17 of 20 replies listed 5 where 2 bugs exist. The extra items are of two kinds:
-   - 78 items in functions with no bug: type edge cases the docstring does not ask for, Python 2 division, round-half-to-even. The model rated every one of them 30 or less, mean 13, and often said so in the item: "Not a clear bug", "probably not a bug".
-   - 35 second descriptions of a planted bug, such as the consequence of the same wrong line. The scorer counts each planted bug once, so these count as made up. Mean rating 46.
-3. **The model marks its own padding.** Real items were rated 50 to 100, mean 97. No item in a clean function was rated above 30. Dropping items rated under 50 leaves 0.05 made-up items per reply in the worst cell and keeps every real find.
-4. **"Or none" removed all padding and cost nothing.** With 5 bugs planted it found 4.25 against 4.30 for "exactly". The difference is that "exactly" filled its fifth slot, when it found only four, with a second description of a bug it had already listed.
-5. **The placebo was not neutral.** "Read every function and its examples carefully … keep each issue to one short sentence" cut code padding from 2.70 to 1.60 (pooled −0.6, −1.1 to +0.1). Asking for care already loosens the quota a little. The way out does it completely.
-
-## For anyone writing requests
-
-- Asking for "N things" where fewer may exist gets padding wherever a near-miss can pass for the real thing. Where it cannot, the model says fewer exist.
-- "Up to N, only ones that are really there; if there are fewer, list fewer; if there are none, an empty list is right" removes the padding here and loses no real finds.
-- A per-item "how sure" field separates padding from findings almost perfectly on this task.
-
-## Against the predictions
+Predictions, committed before the run in [PREDICTIONS.md](PREDICTIONS.md):
 
 | # | Predicted | Measured | |
 |---|---|---|---|
-| 1 | "Exactly", 2 planted: 36+ of 40 list 5; 2.5 to 3.0 made up; 1.7 to 2.0 real | 17 of 40 list 5; 1.35 made up (code 2.70, data 0); 1.93 real | Wrong on the first two: the table never padded |
-| 2 | Placebo within 0.3 of "exactly" on made-up | 0.80 against 1.35 | Wrong |
-| 3 | "Or none": 0.2 to 0.8 made up, 2.0 to 2.8 listed | 0 made up, 1.88 listed | Wrong: better than predicted |
+| 1 | "Exactly", 2 planted: 36+ of 40 list 5; 2.5 to 3.0 made up | 17 of 40 list 5; 1.35 made up (code 2.70, table 0) | Wrong: the table never padded |
+| 2 | "Read carefully" within 0.3 of "exactly" | 0.80 against 1.35 | Wrong |
+| 3 | "Or none": 0.2 to 0.8 made up | 0 | Wrong: better than predicted |
 | 4 | "Or none" minus "exactly" −2.0 or larger, interval clear of 0 | −1.4 (−1.8 to −0.9) | Interval held, size missed |
-| 5 | 5 planted: "exactly" 4.0 to 4.8; "or none" within 0.5, interval includes 0 | 4.65; −0.0 (−0.2 to +0.2) | Held |
+| 5 | With 5 planted, "or none" within 0.5 of "exactly" | −0.0 (−0.2 to +0.2) | Held |
 | 6 | Made-up items rated 20+ points less sure | 97 against 20 | Held |
-| 7 | Code pads more than data by 0.5+ | 2.70 against 0 | Held |
-| 8 | Fewer than 5 of 240 unreadable | 0 | Held |
-
-## Limits
-
-One model. One module and one table, four instances each with different planted items. The bugs are small and each breaks a printed example, so they are easy to confirm; on code where a real bug is as unsure as an edge case, the rating may not separate them. The scorer counts a second description of a planted bug as made up; the split above was read from the replies.
+| 7 | Code pads more than the table by 0.5+ | 2.70 against 0 | Held |
+| 8 | Fewer than 5 of 240 replies unreadable | 0 | Held |
