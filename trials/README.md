@@ -2,6 +2,8 @@
 
 Trials this project has run, in the order they were first committed. A trial run through the workflow has a plan and predictions committed before any run; some earlier ones hold their predictions inside the plan or report. [CRITERIA.md](../CRITERIA.md) says what a trial must satisfy to stay; [FINDINGS.md](../FINDINGS.md) says which of these carry a finding, which were set aside, and which fill no slot.
 
+A `trial.yaml` and each record of a run's `calls.jsonl` are checked against [tools/trial.cue](../tools/trial.cue).
+
 | Trial | The question | State |
 |---|---|---|
 | [property-framework](property-framework/REPORT.md) | Does guidance built on shared, checkable properties produce better skills? | Run, 13 Dec 2026. No guided arm beat none |
