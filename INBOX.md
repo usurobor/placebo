@@ -84,6 +84,24 @@ After a crash (a table had no entry for the verdict "not tested"), a model was a
 
 A trial: fresh copies get a crash report and the code, and write one test. Score by script: run each test against the broken code (must fail), a correct repair (must pass), and two or three wrong repairs that stop the crash and print the wrong thing (should fail). Versions: as asked; with "the test must also fail for a repair that stops the crash and gives a wrong result"; with a placebo line. The count of wrong repairs each test catches is the measure.
 
+### Does a coding skill raise the level of the code? (19 Dec 2026)
+
+The maintainer's reading of the rebuild of this repository's own tools: the model's default is not yet good engineering, and written conventions change what it builds. An agent given no conventions wrote loose files loaded by path and dictionaries keyed by strings; given the section "When you write Python here" in [AGENTS.md](AGENTS.md), agents wrote frozen classes, exhaustive matching and pure functions. That is an impression from one repository, and the same work also grew the code by more than a third.
+
+This is the question the project started with, a skill against no skill against a placebo skill, on work where an accepted standard exists.
+
+A trial:
+
+- **Task.** One coding task of real size with room for design: a small tool with input to check, a few kinds of data and a report to write. Fresh copies, each in an empty folder, with tests they cannot see.
+- **Versions.** No skill; the skill (the AGENTS.md section, or a published style guide); a placebo skill of the same length and tone that says nothing about how to write code.
+- **Scored by script first.** Hidden tests passed; the strict type checker passes; counts of string-keyed dictionaries, untyped functions and functions that mix computing with input or output; lines of code. These are cheap and say nothing about taste.
+- **Then an independent judge,** as the maintainer suggests, rating each result against what the field accepts as good practice, on the scale engineering ladders use (roughly level 3, a junior, to level 7, a principal). The judge is a different model from the solver, sees no version labels, and scores each named practice separately before giving a level.
+- **The judge has to be proven before its scores count,** like any scorer here ([CRITERIA.md](CRITERIA.md)): give it code samples whose level is known (public examples written to show junior and senior work on the same task) and check that it orders them correctly, and that two runs of the judge agree.
+
+What would make it worth keeping: the skill beats both no skill and the placebo on the judge's level and on the script's counts, and the working code is not worse. What to watch for: a skill that raises the level and the line count together, which is what happened here.
+
+Related: "Does it build what it knows is not the standard way?" above asks whether one question does what the skill does.
+
 ## Planned, never run
 
 Plans from earlier trials that produced no result. Each stays readable at the commit before the December 2026 cleanup.
