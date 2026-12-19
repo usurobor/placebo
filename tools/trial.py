@@ -18,6 +18,11 @@ Task kinds, with the field of the solver's JSON reply that is scored (the rules 
   integer                     `answer`; outcome correct, wrong, unknown or no-answer. Only wrong is a failure
   judge                       `answer` goes to a second step, ops/judge, which returns PASS or FAIL
 A failed step is recorded and scored wrong (for a number task, no number).
+
+After the calls the report is written, then one more step, ops/interpret, reads the plan, the predictions and the computed results and
+returns a JSON interpretation (headline, answer, points, predictions against what happened, doubts). A script checks every figure in it
+against the results, and report.py writes the report again with it merged in. `--no-interpret` skips the step. If the step fails the run
+keeps its report without the interpretation, and the reason is written to interpretation-failed.txt and printed.
 """
 import argparse, concurrent.futures as cf, datetime, itertools, json, pathlib, random, re, subprocess, sys, tempfile, zoneinfo
 import yaml
@@ -88,11 +93,15 @@ DRYING = {}                              # in a dry run: the task and the operat
 
 def dry_run_patch():
     """Replace the model call and the `cue` check with replies from a fixed list, shaped as each task kind expects."""
-    counters = {"solve": itertools.count(), "judge": itertools.count()}
+    counters = {"solve": itertools.count(), "judge": itertools.count(), "interpret": itertools.count()}
     def call(cfg, text):
         i = next(counters[DRYING["op"]])
         task = DRYING["task"]
-        if DRYING["op"] == "judge":
+        if DRYING["op"] == "interpret":
+            out = {"headline": "A dry-run headline.", "answer": "A dry-run answer.", "means": [{"text": "A dry-run point.", "numbers": []}],
+                   "predictions": [{"n": n, "predicted": "A dry-run prediction.", "measured": "A dry-run measurement.", "verdict": "partly"}
+                                   for n in report.prediction_rows(DRYING["predictions"])], "doubts": ["A dry-run doubt."]}
+        elif DRYING["op"] == "judge":
             out = {"verdict": "PASS" if i % 2 == 0 else "FAIL", "reason": "A dry-run verdict."}
         elif "number" in task:
             n = task["number"]
@@ -106,7 +115,8 @@ def dry_run_patch():
         return {"reply": json.dumps(out), "turns": 1, "cost_usd": 0.0, "models": ["dry"]}
     def validate(op, text):
         out = json.loads(text)
-        ok = out.get("verdict") in ("PASS", "FAIL") if op["dir"].name == "judge" else type(out.get("value")) is int or isinstance(out.get("answer"), str)
+        ok = (out.get("verdict") in ("PASS", "FAIL") if op["dir"].name == "judge" else isinstance(out.get("headline"), str) if op["dir"].name == "interpret"
+              else type(out.get("value")) is int or isinstance(out.get("answer"), str))
         if not ok:
             raise ValueError("dry-run check rejected the reply")
         return out
@@ -127,10 +137,41 @@ def narrow(t, arms, tasks):
     t["main"] = kept
     return dropped
 
+def read_if(path):
+    return path.read_text().strip() if path.exists() else ""
+
+def interpret(trial_dir, out, dry):
+    """The interpret step. Writes interpretation.json to the run folder, or interpretation-failed.txt with the reason; never raises."""
+    saved = step.call_model, step.validate
+    try:
+        D = report.compute(out)
+        res = report.results(D)
+        preds = read_if(trial_dir / "PREDICTIONS.md")
+        extra = "\n\n".join(f"## {name}\n\n{text}" for name, text in (
+            ("PLAN.md", read_if(trial_dir / "PLAN.md")), ("PREDICTIONS.md", preds),
+            ("trial.yaml, as run", read_if(out / "trial.yaml")), ("Computed results, as data (JSON)", json.dumps(res, indent=1))) if text)
+        if dry:
+            dry_run_patch()
+            DRYING.update(task=None, op="interpret", predictions=preds)
+        rec = step.run(step.load(ROOT / "ops" / "interpret"), extra, {"results": res, "predictions": preds})
+        for name, text in rec["rendered"]["files"].items():
+            (out / name).write_text(text)
+        (out / "interpret.jsonl").write_text(json.dumps({k: v for k, v in rec.items() if k != "rendered"}) + "\n")
+        print(f"interpretation written (${rec['meta']['cost']})", flush=True)
+    except Exception as e:                 # a failed interpretation must not lose the run
+        reason = " ".join(str(e).split())[:400]
+        if isinstance(e, step.StepError) and e.record:
+            (out / "interpret.jsonl").write_text(json.dumps({k: v for k, v in e.record.items() if k != "rendered"}) + "\n")
+        (out / "interpretation-failed.txt").write_text(reason + "\n")
+        print(f"::warning::interpret step failed: {reason}", flush=True)
+    finally:
+        step.call_model, step.validate = saved
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("trial"); ap.add_argument("--repeats", type=int); ap.add_argument("--model")
     ap.add_argument("--arms"); ap.add_argument("--tasks"); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--out")
+    ap.add_argument("--no-interpret", action="store_true")
     a = ap.parse_args(argv)
     d = pathlib.Path(a.trial)
     t = yaml.safe_load((d / "trial.yaml").read_text())
@@ -209,6 +250,9 @@ def main(argv=None):
     (out / "steps.jsonl").write_text("".join(json.dumps(s) + "\n" for _, ss in results for s in ss))
     (out / "trial.yaml").write_text(yaml.safe_dump(t, allow_unicode=True, sort_keys=False))
     subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True)
+    if not a.no_interpret:
+        interpret(d, out, a.dry_run)
+        subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True)
     if a.dry_run:
         print("dry run written to", out)
 

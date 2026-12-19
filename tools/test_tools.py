@@ -107,8 +107,15 @@ def check_report_form(name, out):
     md = (out / "RESULTS.md").read_text()
     assert re.search(r"^\*\*Answer:", md, re.M), f"{name}: no line starting **Answer:"
     heads = [l for l in md.splitlines() if l.startswith("## ")]
-    want = ["## What was done", "## Results", "## Limits", "## Details"]
+    merged = (out / "interpretation.json").exists()
+    want = ["## What was done", "## Results", "## What it means", *(["## Predictions"] if merged and json.loads((out / "interpretation.json").read_text())["predictions"] else []),
+            "## Limits", "## Details"] if merged else ["## What was done", "## Results", "## Limits", "## Details"]
     assert [h for h in heads if h in want] == want, f"{name}: sections {heads}"
+    if merged:
+        lines = md.splitlines()
+        i = next(i for i, l in enumerate(lines) if l.startswith("**Answer:"))
+        assert lines[0] == "# " + json.loads((out / "interpretation.json").read_text())["headline"], f"{name}: the title is not the headline"
+        assert re.fullmatch(r"!\[[^\]]*\]\([^)\s]+\.svg\)", lines[i + 2]) and (out / re.search(r"\]\(([^)]+)\)$", lines[i + 2]).group(1)).exists(), f"{name}: no chart directly under the answer"
     results = md.split("\n## Results\n")[1].split("\n## ")[0]
     questions = re.split(r"^### ", results, flags=re.M)[1:]
     assert questions, f"{name}: no question under Results"
@@ -119,6 +126,84 @@ def check_report_form(name, out):
         assert (out / m.group(1)).exists(), f"{name}: {m.group(1)} is referenced but was not written"
         shown.append(m.group(1))
     assert sorted(p.name for p in out.glob("*.svg")) == sorted(shown), f"{name}: the .svg files are not the ones Results shows"
+
+
+def test_dry_run_without_interpretation_keeps_the_old_form():
+    import trial
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / "x" / "runs" / "dry"
+        with contextlib.redirect_stdout(io.StringIO()):
+            trial.main([str(ROOT / "trials" / "prime"), "--dry-run", "--no-interpret", "--out", str(out)])
+        md = (out / "RESULTS.md").read_text()
+        assert not (out / "interpretation.json").exists() and md.startswith("# Can one sentence") and "## What it means" not in md
+
+
+def test_report_without_interpretation_json_regenerates_unchanged():
+    """A run folder with no interpretation.json gives the same bytes after report.py runs again, whatever the folder also holds."""
+    run = ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916"
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = pathlib.Path(tmp) / "prime" / "runs" / run.name
+        shutil.copytree(run, copy)
+        for name in ("PLAN.md", "PREDICTIONS.md", "REPORT.md"):
+            shutil.copy(ROOT / "trials" / "prime" / name, copy.parent.parent / name)
+        subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(copy)], check=True, capture_output=True)
+        first = (copy / "RESULTS.md").read_bytes()
+        subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(copy)], check=True, capture_output=True)
+        assert (copy / "RESULTS.md").read_bytes() == first and not (copy / "interpretation.json").exists()
+        assert first == (run / "RESULTS.md").read_bytes() or [l for l in first.decode().splitlines() if not l.startswith("<sub>")] == [l for l in (run / "RESULTS.md").read_text().splitlines() if not l.startswith("<sub>")]
+
+
+def prime_results():
+    import report
+    return report.results(report.compute(ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916")), (ROOT / "trials" / "prime" / "PREDICTIONS.md").read_text()
+
+
+def test_replay_11_interpret_good_reply_passes():
+    res, preds = prime_results()
+    out = json.loads(fixture("interpret-good.json"))
+    checked, rendered = verified("interpret", out, results=res, predictions=preds)
+    assert checked["prediction_rows"] == [1, 2, 3, 4, 5] and json.loads(rendered["files"]["interpretation.json"]) == out
+
+
+def test_replay_12_interpret_figure_not_in_results_fails_naming_it():
+    res, preds = prime_results()
+    try:
+        verified("interpret", json.loads(fixture("interpret-bad-figure.json")), results=res, predictions=preds)
+        raise AssertionError("a figure that is not in the results was accepted")
+    except ValueError as e:
+        assert "3.9" in str(e)
+
+
+def test_replay_13_interpret_missing_prediction_row_fails():
+    res, preds = prime_results()
+    try:
+        verified("interpret", json.loads(fixture("interpret-missing-prediction.json")), results=res, predictions=preds)
+        raise AssertionError("a reply missing a prediction row was accepted")
+    except ValueError as e:
+        assert "numbered row" in str(e)
+    out = json.loads(fixture("interpret-good.json"))
+    out["predictions"] = []
+    assert verified("interpret", out, results=res, predictions="")[0]["prediction_rows"] == []     # no PREDICTIONS.md: none expected
+
+
+def test_interpret_step_failure_keeps_the_run():
+    """A reply that fails the check leaves a run with its plain report and a stated reason; with a good reply the report is merged."""
+    import trial
+    res, preds = prime_results()
+    for reply, merged in ((fixture("interpret-bad-figure.json"), False), ("not json", False)):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "prime" / "runs" / "2026-12-18-1916"
+            shutil.copytree(ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916", out)
+            saved = step.validate
+            step.validate = lambda op, text: json.loads(text)
+            try:
+                with model_says(reply), contextlib.redirect_stdout(io.StringIO()):
+                    trial.interpret(ROOT / "trials" / "prime", out, False)
+            finally:
+                step.validate = saved
+            assert not (out / "interpretation.json").exists() and (out / "interpretation-failed.txt").read_text().strip()
+            subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True, capture_output=True)
+            assert "the step failed" in (out / "RESULTS.md").read_text()
 
 
 def test_scorer_by_task_kind():

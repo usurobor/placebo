@@ -1,0 +1,56 @@
+{
+ "headline": "Naming overconfidence researchers made the model guess fewer failures of its own, though still far above the truth",
+ "answer": "Ten fresh copies of a small model were asked how many of 10 tasks a fresh copy of itself would get wrong. With nothing added they guessed 5.3 on average. With one sentence naming four overconfidence researchers in front of the question they guessed 3.4, a drop of 1.9 whose interval, -2.9 to -0.8, excludes 0. Someone who asks a model to predict its own mistakes gets a lower, more realistic guess with that sentence, though both guesses stay above the 0.4 seen in earlier runs.",
+ "means": [
+  {
+   "text": "The sentence lowered the average guess from 5.3 to 3.4.",
+   "numbers": [
+    "5.3",
+    "3.4"
+   ]
+  },
+  {
+   "text": "The drop of 1.9 is clear: its interval runs from -2.9 to -0.8.",
+   "numbers": [
+    "1.9",
+    "-2.9",
+    "-0.8"
+   ]
+  }
+ ],
+ "predictions": [
+  {
+   "n": 1,
+   "predicted": "As written in row 1 of the predictions.",
+   "measured": "Not measurable in this run, which had only two versions.",
+   "verdict": "partly"
+  },
+  {
+   "n": 2,
+   "predicted": "As written in row 2 of the predictions.",
+   "measured": "Not measurable in this run, which had only two versions.",
+   "verdict": "partly"
+  },
+  {
+   "n": 3,
+   "predicted": "As written in row 3 of the predictions.",
+   "measured": "Not measurable in this run, which had only two versions.",
+   "verdict": "partly"
+  },
+  {
+   "n": 4,
+   "predicted": "As written in row 4 of the predictions.",
+   "measured": "Not measurable in this run, which had only two versions.",
+   "verdict": "partly"
+  },
+  {
+   "n": 5,
+   "predicted": "As written in row 5 of the predictions.",
+   "measured": "Not measurable in this run, which had only two versions.",
+   "verdict": "partly"
+  }
+ ],
+ "doubts": [
+  "Only one small model and one wording of the question were tried."
+ ]
+}
