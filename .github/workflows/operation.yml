@@ -1,0 +1,62 @@
+name: operation
+# Runs an operation that is started by a request: a change to ops/<name>/REQUEST.md runs tools/step.py on ops/<name>
+# and commits what the step hands back (the files, the record under ops/<name>/runs/, and the commit message).
+# Also runs by hand (Actions, operation, Run workflow) with the operation's name.
+on:
+  workflow_dispatch:
+    inputs:
+      op:
+        description: "Operation folder under ops/"
+        default: audit
+  push:
+    branches: [main]
+    paths: ['ops/*/REQUEST.md']
+permissions:
+  contents: write
+concurrency:
+  group: operation
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+      - name: Secret present
+        run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
+      - uses: cue-lang/setup-cue@v1.0.1
+        with:
+          version: "v0.17.1"
+      - run: python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - name: Which operations
+        id: pick
+        env:
+          INPUT_OP: ${{ inputs.op }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = push ]; then
+            ops=$( (git diff --name-only "$BEFORE" "$GITHUB_SHA" -- 'ops/*/REQUEST.md' || git diff --name-only HEAD~1 HEAD -- 'ops/*/REQUEST.md') | cut -d/ -f2 | tr '\n' ' ')
+          else ops="$INPUT_OP"; fi
+          for op in $ops; do [ -f "ops/$op/instruction.md" ] || { echo "::error::no operation ops/$op"; exit 1; }; done
+          [ -n "$ops" ] || { echo "::error::no request file changed"; exit 1; }
+          echo "ops=$ops" >> "$GITHUB_OUTPUT"
+      - name: Step, then commit what it hands back
+        env:
+          OPS: ${{ steps.pick.outputs.ops }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          status=0
+          for op in $OPS; do
+            rm -f /tmp/msg
+            python3 tools/step.py "ops/$op" --message /tmp/msg || status=1
+            git add -A
+            [ -s /tmp/msg ] || echo "$op failed: record only" > /tmp/msg
+            cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"
+            git commit -qF /tmp/msg && git pull -q --rebase && git push -q
+          done
+          exit $status
