@@ -184,18 +184,12 @@ class InterpretOutput(Interpretation):
             doubts=("The test used one model and one question.",))
 
 
-def read_yaml(cls: type[Shape], text: str, where: str) -> Shape:
-    """Read a YAML file as a shape. A file that does not fit stops the run with a message naming the file and the field."""
+def read_trial(text: str, where: str) -> Trial:
+    """Read a trial.yaml. A file that does not fit stops the run with a message naming the file and the field."""
     try:
-        return cls.model_validate_json(json.dumps(yaml.safe_load(text)))
+        return Trial.model_validate_json(json.dumps(yaml.safe_load(text)))      # the parsed file is a dictionary: read once, here, then typed
     except ValidationError as e:
         raise SystemExit(f"{where}: {explain(e)}")
-
-
-def read_trial(text: str, where: str) -> Trial:
-    trial = read_yaml(Trial, text, where)
-    assert isinstance(trial, Trial)
-    return trial
 
 
 def read_calls(text: str, where: str) -> tuple[Call, ...]:

@@ -385,7 +385,7 @@ def test_scorer_by_task_kind() -> None:
     assert score.failed(number) == score.NumberScore(value=None) and score.failed(integer) == score.IntegerScore(outcome="error", right=False) and score.failed(answer) == score.RightScore(right=False)
     verdicts = [judge.verify(judge.JudgeOutput(verdict=v), None) for v in ("PASS", "FAIL")]
     assert verdicts == [Accepted(judge.JudgeChecked(right=True)), Accepted(judge.JudgeChecked(right=False))]
-    assert judge.STEP_READ("PASS") is None if False else judge.step_for("haiku").output.read('{"verdict": "pass"}')[0] is None      # a verdict is exactly PASS or FAIL
+    assert judge.step_for("haiku").output.read('{"verdict": "pass"}')[0] is None      # a verdict is exactly PASS or FAIL
 
 
 def test_judged_task_dry_run_records_the_verdict() -> None:

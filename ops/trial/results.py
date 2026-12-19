@@ -6,9 +6,8 @@ from dataclasses import dataclass
 from typing import Callable, Literal, assert_never
 
 from ops.core.shapes import Shape
-from ops.trial.settings import Call, IntegerTask, NumberTask, Task, Trial
+from ops.trial.settings import Call, IntegerTask, Number, NumberTask, Task, Trial
 
-Number = int | float
 Verdict = Literal["none", "closer", "further"]
 NAN = float("nan")
 

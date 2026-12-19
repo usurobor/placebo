@@ -13,8 +13,8 @@ import html
 import re
 from dataclasses import dataclass
 
-from ops.trial.results import Computed, Number, mean
-from ops.trial.settings import IntegerTask, Interpretation
+from ops.trial.results import Computed, mean
+from ops.trial.settings import IntegerTask, Interpretation, Number
 
 INK, MUTED, GRID, MARK, SURFACE = "#191919", "#666666", "#e6e6e6", "#257de0", "#ffffff"
 

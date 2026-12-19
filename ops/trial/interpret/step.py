@@ -7,10 +7,9 @@ from ops.core.shapes import Shape, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
 from ops.core.tree import FileText, Files
 from ops.trial.results import Results, prediction_rows, rule_effect
-from ops.trial.settings import InterpretOutput
+from ops.trial.settings import InterpretOutput, Number
 
 FIGURE = re.compile(r"(?<![\w.])[-\u2212+]?\d+(?:,\d{3})*(?:\.\d+)?")
-Number = int | float
 
 
 class InterpretChecked(Shape):
