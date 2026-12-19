@@ -60,6 +60,10 @@ A trial directory with a `trial.yaml` runs end to end through the trial operatio
 - Console: `python3 -m ops.trial trials/prime` (needs the `claude` CLI signed in). A run is always the whole trial: every version, every question, the copies the settings state; there are no filters. `--dry-run [--repeats N]` answers from a fixed list, calls no model and writes to a temporary folder it prints, not under `trials/`; its report's title starts "DRY RUN, canned replies" and says its figures mean nothing.
 - GitHub: Actions, trial, Run workflow; or `gh workflow run trial.yml -R usurobor/placebo -f trial=prime`; or push a change to [RUN](RUN), whose last line is `<name> [model]`: the whole trial, with the copies its settings state. The same trial on a second model is a legitimate run.
 
+- A test of the machinery runs on a branch named `test/<name>`: push a change to [RUN](RUN) there, and the workflow runs the same whole trial and commits its run folder to that branch, never to `main`.
+- A test branch has no cut-down options; it only keeps the run off `main`, where a push rule refuses any change to a committed run folder ([ops/core/push/pure.py](../ops/core/push/pure.py)).
+- The sixteen cut-down test runs of 18 and 19 December are kept on branch `test/runs-2026-12-18`.
+
 Each run writes `trials/<name>/runs/<ET time>/` with `calls.jsonl` (every prompt and reply), a copy of `trial.yaml`, `RESULTS.md` and one chart per question, and the workflow commits it. Nothing runs on a schedule.
 
 ### The report
