@@ -21,7 +21,7 @@ How to write it:
 
 The fields:
 
-- `headline`: one sentence of at most 25 words after the facts are filled in, built around one comparison fact. It is the report's title.
+- `headline`: one sentence of at most 25 words after the facts are filled in, built around one comparison fact. It is the report's title. The comparison takes most of the words (the facts list its count), so give the headline a short lead-in, as in "Naming the researchers to a model: {d1}", and nothing more.
 - `answer`: two to four plain sentences: what happened, and what it means for someone who uses a model. Each figure appears once; the headline's comparison is not pointed at again.
 - `effect`: `clear` when some version clearly differs from the baseline (a comparison fact says "more than chance would give"), `none` when none does. A script compares it with the rule-based result and rejects a reply that disagrees.
 - `means`: a short list of points (usually two to four), each a string with its facts.

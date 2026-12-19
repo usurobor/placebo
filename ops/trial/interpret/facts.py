@@ -82,7 +82,7 @@ def several_questions(facts: tuple[Fact, ...]) -> bool:
 def facts_shown(facts: tuple[Fact, ...]) -> str:
     """The facts as the model is shown them: each id with what `{id}` prints, and for a comparison what `{id:full}` prints."""
     many = several_questions(facts)
-    return "\n".join(f"- {f.id}: {short(f, many)}" + (f"\n  {{{f.id}:full}}: {full(f, many)}" if isinstance(f, Comparison) else "") for f in facts)
+    return "\n".join(f"- {f.id}: {short(f, many)}" + (f"\n  ({len(short(f, many).split())} words in a headline)\n  {{{f.id}:full}}: {full(f, many)}" if isinstance(f, Comparison) else "") for f in facts)
 
 
 def said_range(r: Range) -> str:

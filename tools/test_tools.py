@@ -338,7 +338,7 @@ def test_replay_15_interpret_short_forms_leave_no_room_for_a_false_direction_or_
     assert "form `short`" in rejected(interpret.verify(good.model_copy(update={"answer": "See {t1:short}."}), ctx))
     assert isinstance(interpret.verify(good.model_copy(update={"means": ("{d1:full}.",)}), ctx), Accepted)      # the full form may sit in the points
     lines = facts_shown(facts)
-    assert "- m1: 5.3 with Nothing added\n" in lines and "{d1:full}: with Four overconfidence researchers the average was 1.9 lower than" in lines
+    assert "- m1: 5.3 with Nothing added\n" in lines and " words in a headline)" in lines and "{d1:full}: with Four overconfidence researchers the average was 1.9 lower than" in lines
 
 
 def test_replay_13_interpret_the_rewrite_of_run_2001_is_rejected() -> None:
