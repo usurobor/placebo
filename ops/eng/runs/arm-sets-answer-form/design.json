@@ -1,0 +1,76 @@
+{
+ "model": "opus",
+ "design": {
+  "standard_way": "The usual way to let a configuration choose among a few variants is a tagged union (a pydantic discriminated union on a `kind` field), with each variant selecting a strategy: here, which Wire the solve step reads its reply with. For the free-text form, the usual approach is a pass-through parser that keeps the raw string, followed by a regex extraction. This design uses both: a `form` union on the arm, and a raw Wire whose reply is the text itself, read by the existing `score.read_number`.",
+  "behaviours": [
+   {
+    "id": "arm_without_form_asked_as_today",
+    "statement": "In a dry run of trials/prime, every solver input in steps.jsonl still holds the JSON schema, the line 'One JSON value of the shape above', and the example reply with \"value\": 4 and the reason 'I expect most of them to be right, but a few depend on details I could miss.'; a trial.yaml whose arms have no `form` reads without error."
+   },
+   {
+    "id": "arm_form_is_read_from_trial_yaml",
+    "statement": "read_trial accepts an arm with `form: {kind: text}`, `form: {kind: json}` or `form: {kind: json, example: 7}`, and refuses `form: {kind: prose}` with a SystemExit naming the file; the form survives the round trip through the run folder's copy of trial.yaml (reading that copy gives the same arms)."
+   },
+   {
+    "id": "text_form_input_is_arm_and_task_only",
+    "statement": "For an arm with `form: {kind: text}`, the solver input recorded in steps.jsonl is exactly the arm's text, the task's prompt and the trial's suffix (when it has one), joined by blank lines, and holds no 'JSON', no schema and no example reply."
+   },
+   {
+    "id": "text_form_reads_the_labelled_line",
+    "statement": "For a number task with label COUNT and range 0 to 10, a text-form reply 'thinking\\nCOUNT: 7' scores value 7; a reply with no COUNT line, or 'COUNT: 11', scores no value (value absent or None in calls.jsonl), and the call has no error."
+   },
+   {
+    "id": "text_form_reply_kept_word_for_word",
+    "statement": "For a text-form call, the line of calls.jsonl holds the model's reply word for word in `reply`."
+   },
+   {
+    "id": "json_form_without_example",
+    "statement": "For an arm with `form: {kind: json}`, the solver input holds the JSON schema and the 'One JSON value' line but no 'One valid reply' section and no example value."
+   },
+   {
+    "id": "json_form_with_given_example",
+    "statement": "For an arm with `form: {kind: json, example: 7}`, the solver input holds an example reply with \"value\": 7 and the same reason text as today, 'I expect most of them to be right, but a few depend on details I could miss.', and does not hold \"value\": 4."
+   },
+   {
+    "id": "dry_run_covers_each_form",
+    "statement": "A dry run of a trial.yaml with arms `none` (no form), one text-form arm, one json-form arm with no example and one json-form arm with example 7 on a number task finishes with no failed call, writes RESULTS.md, and every call of the text-form arm has a value from the dry list."
+   },
+   {
+    "id": "arms_mixed_in_time",
+    "statement": "In a dry run of trials/prime, the order of calls in calls.jsonl is not grouped by arm (some arm's calls are not all adjacent), and two dry runs with the same --out stamp give the same order."
+   }
+  ],
+  "unchanged": false,
+  "smallest": [
+   "ops/trial/settings.py: classes TextForm (kind 'text') and JsonForm (kind 'json', example: int | None), a discriminated union Form, and `form: Form | None = None` on Arm",
+   "ops/core/shapes.py: Wire gets `raw: bool = False` (read returns the text itself, shown returns ''), and its example may be None (shown then omits the 'One valid reply' part); wire_of accepts example=None",
+   "ops/core/loop.py: for a raw wire the input is the extra text alone, with no instruction, schema or reply line",
+   "ops/trial/solve/step.py: SolveNumber.example takes the number (default 4, reason unchanged); a wire per form; a text step whose verify scores a number task with score.read_number and other kinds with score(task, None, reply), and whose render keeps the reply as is; step_for takes the arm's form (None meaning today's wire), so WIRE, SolveCtx and verify keep their names",
+   "ops/trial/dry.py: dry_solve gives a text reply with a '<label>: n' line for a text-form arm",
+   "ops/trial/runner.py: build one solve step per arm from its form, pass the form to dry_solve, and set Call.reply from the row for a text-form call",
+   "trials/README.md: one short paragraph on the arm field `form`"
+  ],
+  "delete": [],
+  "net_lines": 50,
+  "budget_reason": "About 9 lines for the form classes and the Arm field in settings.py, 6 in shapes.py for the raw flag and the optional example, 2 in loop.py, 18 in solve/step.py for the example parameter, the per-form wire and the text step with its verify and render, 5 in dry.py and 8 in runner.py for choosing the step per arm and keeping the reply, about 48 in all, rounded up to 50.",
+  "touches": [
+   "ops/trial/settings.py",
+   "ops/core/shapes.py",
+   "ops/core/loop.py",
+   "ops/trial/solve/step.py",
+   "ops/trial/dry.py",
+   "ops/trial/runner.py",
+   "trials/README.md"
+  ],
+  "out_of_scope": [
+   "changing what an arm with no `form` gets",
+   "the judge and interpret steps",
+   "report changes beyond rendering the new arms",
+   "writing the trial.yaml of the form trial itself, or its PLAN or predictions",
+   "checking that text-form scoring of answer, integer and judged tasks is good, beyond passing the reply through the existing scorer",
+   "storing the reply in calls.jsonl for arms that are not text-form",
+   "a different shuffle: the jobs are already shuffled with random.Random(stamp) in runner.py"
+  ],
+  "on_failure": null
+ }
+}
