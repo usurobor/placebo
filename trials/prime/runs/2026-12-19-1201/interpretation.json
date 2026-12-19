@@ -1,0 +1,13 @@
+{
+ "answer": "Naming the logicians and Tversky gave no clear gain over naming unrelated scientists: {d11}. The true figure is {t1}, so every version stayed far from the truth. On Monday, do not count on a one-sentence list of names to make a model judge its own mistakes better.",
+ "effect": "none",
+ "means": [
+  "Any added sentence seemed to shift the answers, even one naming unrelated scientists: {d1}.",
+  "The version naming overconfidence researchers showed the largest shift against adding nothing: {d5}. This run did not compare it directly with the unrelated scientists, so it is a lead to test, not a finding.",
+  "On the mirrored question, the two name sets that included Tversky and the unrelated scientists landed together: {d12}."
+ ],
+ "doubts": [
+  "The averages for the wrong question and the right question do not add up to the full set of tasks, so many copies were not answering the two framings consistently. Their numbers may reflect how they read the question more than any judgment of their own skill.",
+  "Two different unrelated name sets gave different averages, so differences of this size can appear without any relevant names."
+ ]
+}
