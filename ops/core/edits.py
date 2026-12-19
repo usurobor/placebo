@@ -24,13 +24,18 @@ def numbers(text: str) -> set[str]:
     return set(NUMBER.findall(LINK.sub("]()", text)))
 
 
-def test_defs(text: str) -> dict[str, str]:
-    """The test functions of a Python source: name -> source text. A source that does not parse has none."""
+class TestDef(Shape):
+    name: str
+    source: str
+
+
+def test_defs(text: str) -> tuple[TestDef, ...]:
+    """The test functions of a Python source. A source that does not parse has none."""
     try:
         tree = ast.parse(text)
     except SyntaxError:
-        return {}
-    return {n.name: ast.get_source_segment(text, n) or "" for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")}
+        return ()
+    return tuple(TestDef(name=n.name, source=ast.get_source_segment(text, n) or "") for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_"))
 
 
 def _one(tree: Tree, e: Edit, ok: Callable[[PurePosixPath], bool], create: bool) -> Tree | Rejected:

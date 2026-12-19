@@ -43,12 +43,11 @@ def test_ok(rel: PurePosixPath) -> bool:
 def verify(out: ReproduceOutput, ctx: ReproduceCtx) -> Accepted[ReproduceChecked] | Rejected:
     """Apply the edits (tools/test_tools.py and files under fixtures/ only) and run the tests, which must fail with a FAIL line that names a test
     the edits added or changed. A test that passes does not reproduce anything."""
-    before = edits.test_defs(ctx.tree.text("tools/test_tools.py") or "")
+    before = set(edits.test_defs(ctx.tree.text("tools/test_tools.py") or ""))
     new = edits.apply(ctx.tree, out.edits, test_ok, create=True)
     if isinstance(new, Rejected):
         return new
-    after = edits.test_defs(new.text("tools/test_tools.py") or "")
-    added = {n for n, src in after.items() if before.get(n) != src}
+    added = {d.name for d in edits.test_defs(new.text("tools/test_tools.py") or "") if d not in before}
     changed = tuple(FileText(path=p, text=new.text(p) or "") for p in dict.fromkeys(e.file for e in out.edits))
     result = ctx.tests(changed)
     if not result.code:

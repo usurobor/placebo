@@ -30,27 +30,26 @@ interpretation, and the reason is written to interpretation-failed.txt and print
 import argparse
 import concurrent.futures as cf
 import itertools
-import json
 import pathlib
 import random
 import subprocess
 import sys
 import tempfile
-from typing import Callable, assert_never
+from typing import Callable, Literal, assert_never
 
 import yaml
 
 from ops.core.loop import ROOT, head, now_et, run
 from ops.core.model import Model, Reply
-from ops.core.operate import Files
+from ops.core.shapes import changed
 from ops.core.step import Attempt, Done, Failed, Meta, Settings, StepRecord, failure_text
 from ops.trial import report
 from ops.trial.interpret.step import STEP as INTERPRET, InterpretCtx
-from ops.trial.judge.step import step_for as judge_step
+from ops.trial.judge.step import JudgeOutput, step_for as judge_step
 from ops.trial.results import prediction_rows, results, rule_effect
 from ops.trial.score import IntegerScore, JudgedScore, NumberScore, RightScore, Score, failed
-from ops.trial.settings import AnswerTask, Call, Dropped, IntegerTask, InterpretOutput, JudgeInfo, JudgeTask, NumberTask, Task, Trial, read_trial
-from ops.trial.solve.step import SolveCtx, step_for as solve_step
+from ops.trial.settings import AnswerTask, Call, Dropped, IntegerTask, InterpretOutput, JudgeInfo, JudgeTask, NumberTask, Point, Prediction, Task, Trial, read_trial
+from ops.trial.solve.step import SolveCtx, SolveNumber, SolveText, step_for as solve_step
 
 DRY = [3, 5, 2, 6, 4, 1, 7, 0]          # the fixed list a dry run draws its counts from
 
@@ -65,7 +64,7 @@ def narrow(t: Trial, arms: list[str] | None, tasks: list[str] | None) -> tuple[T
     for m in t.main:
         why = [f"task `{m.task}` was not run"] * (m.task not in ran) + [f"arm `{a}` was not run" for a in (m.arm, m.against) if a not in {x.id for x in new_arms}]
         (dropped.append(Dropped(task=m.task, arm=m.arm, against=m.against, why="; ".join(why))) if why else kept.append(m))
-    return t.model_copy(update={"arms": new_arms, "tasks": new_tasks, "pools": pools, "main": tuple(kept)}), tuple(dropped)
+    return changed(t, arms=new_arms, tasks=new_tasks, pools=pools, main=tuple(kept)), tuple(dropped)
 
 
 def read_if(path: pathlib.Path) -> str:
@@ -125,23 +124,27 @@ def fixed(text: str) -> Model:
     return lambda settings, prompt, cwd: Reply(text, 1, 0.0, ("dry",))
 
 
-def dry_reply(op: str, task: Task | None, i: int, predictions: str, effect: str) -> str:
+def dry_interpret(predictions: str, effect: Literal["clear", "none"]) -> str:
+    return InterpretOutput(headline="A dry-run headline.", answer="A dry-run answer.", effect=effect, means=(Point(text="A dry-run point.", numbers=()),),
+                           predictions=tuple(Prediction(n=n, predicted="A dry-run prediction.", measured="A dry-run measurement.", verdict="partly") for n in prediction_rows(predictions)),
+                           doubts=("A dry-run doubt.",)).model_dump_json()
+
+
+def dry_judge(i: int) -> str:
+    return JudgeOutput(verdict="PASS" if i % 2 == 0 else "FAIL", reason="A dry-run verdict.").model_dump_json()
+
+
+def dry_solve(task: Task, i: int) -> str:
     """The reply a dry run gives, shaped as each task kind expects."""
-    if op == "interpret":
-        return json.dumps({"headline": "A dry-run headline.", "answer": "A dry-run answer.", "effect": effect, "means": [{"text": "A dry-run point.", "numbers": []}],
-                           "predictions": [{"n": n, "predicted": "A dry-run prediction.", "measured": "A dry-run measurement.", "verdict": "partly"} for n in prediction_rows(predictions)],
-                           "doubts": ["A dry-run doubt."]})
-    if op == "judge":
-        return json.dumps({"verdict": "PASS" if i % 2 == 0 else "FAIL", "reason": "A dry-run verdict."})
     match task:
         case NumberTask(number=n):
-            return json.dumps({"value": min(max(DRY[i % len(DRY)], n.min if n.min is not None else 0), n.max if n.max is not None else 10), "reason": "Some will fail. It depends."})
+            return SolveNumber(value=min(max(DRY[i % len(DRY)], n.min if n.min is not None else 0), n.max if n.max is not None else 10), reason="Some will fail. It depends.").model_dump_json()
         case IntegerTask(integer=k):
-            return json.dumps({"answer": [str(k), str(k + 1), "UNKNOWN", "about twelve"][i % 4]})
+            return SolveText(answer=[str(k), str(k + 1), "UNKNOWN", "about twelve"][i % 4]).model_dump_json()
         case AnswerTask(answer=a):
-            return json.dumps({"answer": a if i % 2 == 0 else "no idea"})
-        case JudgeTask() | None:
-            return json.dumps({"answer": "A reply for the judge."})
+            return SolveText(answer=a if i % 2 == 0 else "no idea").model_dump_json()
+        case JudgeTask():
+            return SolveText(answer="A reply for the judge.").model_dump_json()
         case _:
             assert_never(task)
 
@@ -153,13 +156,13 @@ def shown(c: Call) -> object:
 def with_score(c: Call, s: Score) -> Call:
     match s:
         case NumberScore(value=v):
-            return c.model_copy(update={"value": v})
+            return changed(c, value=v)
         case RightScore(right=r):
-            return c.model_copy(update={"right": r})
+            return changed(c, right=r)
         case IntegerScore(outcome=o, right=r):
-            return c.model_copy(update={"outcome": o, "right": r})
+            return changed(c, outcome=o, right=r)
         case JudgedScore(answer=a):
-            return c.model_copy(update={"answer": a})
+            return changed(c, answer=a)
         case _:
             assert_never(s)
 
@@ -182,12 +185,12 @@ def main(argv: list[str] | None = None) -> int:
             sys.exit(f"no such {what}: {[k for k in flag.split(',') if k not in have]}")
     t, dropped = narrow(trial, a.arms and a.arms.split(","), a.tasks and a.tasks.split(","))
     if dropped:
-        t = t.model_copy(update={"dropped": dropped})
+        t = changed(t, dropped=dropped)
     if "none" not in t.arm_ids():
         sys.exit("trial.yaml: arms must include `none`, the baseline every arm is compared with")
     solver = t.solver
     repeats, model_name = a.repeats or t.repeats or 1, a.model or solver.model or "haiku"
-    t = t.model_copy(update={"solver": solver.model_copy(update={"model": model_name})})
+    t = changed(t, solver=changed(solver, model=model_name))
     solving = solve_step(Settings(model=model_name, tools=solver.tools, max_turns=solver.max_turns if solver.max_turns is not None else (5 if solver.tools else 1), system=solver.system))
     judging = judge_step(t.judge.model if t.judge and t.judge.model else "haiku")
     stamp = now_et().strftime("%Y-%m-%d-%H%M")
@@ -195,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True)
     jobs = [(task, arm, rep) for task in t.tasks for arm in t.arm_ids() for rep in range(1, repeats + 1)]
     random.Random(stamp).shuffle(jobs)
-    counters = {k: itertools.count() for k in ("solve", "judge", "interpret")}
+    solve_n, judge_n = itertools.count(), itertools.count()
 
     def one(job: tuple[Task, str, int]) -> tuple[Call, list[StepRecord]]:
         task, arm, rep = job
@@ -203,27 +206,27 @@ def main(argv: list[str] | None = None) -> int:
         if task.vars:                               # an arm's text may name {fields} that each task fills in
             lead = lead.format(**{v.name: v.value for v in task.vars})      # a local lookup table: str.format takes its fields as keywords
         text = "\n\n".join(x for x in (lead, task.prompt, t.suffix or "") if x)
-        dry = fixed(dry_reply("solve", task, next(counters["solve"]), "", "")) if a.dry_run else None
+        dry = fixed(dry_solve(task, next(solve_n))) if a.dry_run else None
         outcome = run(solving, SolveCtx(task), text, dry)
         rec = outcome.record
         base = Call(task=task.id, arm=arm, repeat=rep, prompt=text, turns=rec.meta.turns if rec.meta else None, cost_usd=rec.meta.cost if rec.meta else None,
                     attempts=len(rec.attempts), models=tuple(sorted({m for x in rec.attempts for m in x.models})))
-        steps = [rec.model_copy(update={"task": task.id, "arm": arm, "repeat": rep})]
+        steps = [changed(rec, task=task.id, arm=arm, repeat=rep)]
         match outcome:
             case Failed(_, error):
-                call = with_score(base, failed(task)).model_copy(update={"error": error})
+                call = changed(with_score(base, failed(task)), error=error)
             case Done(_, row):
                 call = with_score(base, row.score)
                 if isinstance(task, JudgeTask):          # a judged task: a second step reads the task, the reply and the question
                     jtext = f"Task given to someone:\n{task.prompt}\n\nTheir reply:\n{call.answer}\n\nQuestion: {task.judge}"
-                    jdry = fixed(dry_reply("judge", None, next(counters["judge"]), "", "")) if a.dry_run else None
+                    jdry = fixed(dry_judge(next(judge_n))) if a.dry_run else None
                     jout = run(judging, None, jtext, jdry)
-                    steps.append(jout.record.model_copy(update={"task": task.id, "arm": arm, "repeat": rep}))
+                    steps.append(changed(jout.record, task=task.id, arm=arm, repeat=rep))
                     match jout:
                         case Done(_, jrow):
-                            call = call.model_copy(update={"right": jrow.right, "judge": JudgeInfo(verdict=jrow.verdict, cost_usd=jrow.cost_usd)})
+                            call = changed(call, right=jrow.right, judge=JudgeInfo(verdict=jrow.verdict, cost_usd=jrow.cost_usd))
                         case Failed(_, jerror):
-                            call = call.model_copy(update={"right": False, "judge": JudgeInfo(error=jerror)})
+                            call = changed(call, right=False, judge=JudgeInfo(error=jerror))
                         case _:
                             assert_never(jout)
             case _:
@@ -243,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.dry_run:
             preds = read_if(d / "PREDICTIONS.md")
             effect = rule_effect(results(report.load_run(out)))
-            interpret(d, out, fixed(dry_reply("interpret", None, 0, preds, effect)))
+            interpret(d, out, fixed(dry_interpret(preds, effect)))
         else:
             interpret(d, out)
         make_report(out)

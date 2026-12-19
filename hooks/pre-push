@@ -25,7 +25,7 @@ def main():
         print("push refused: these commits tell GitHub to skip the automatic check, which main may never do:\n" + "\n".join(x.strip() for x in skipping)
               + "\nReword them (git commit --amend, or git rebase) and push again.", file=sys.stderr)
         return 1
-    sha, clean = pushed[0], {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    sha, clean = pushed[0], {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}      # the environment, a dictionary by nature
     with tempfile.TemporaryDirectory() as tmp:
         git("worktree", "add", "--detach", tmp + "/tree", sha)
         r = subprocess.run([sys.executable, "tools/test_tools.py"], cwd=tmp + "/tree", env=clean, capture_output=True, text=True)

@@ -79,7 +79,7 @@ def render(c: Computed, interpretation: Interpretation | None, files: RunFiles) 
     sub = f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET. This report is generated from the run's records by `tools/report.py`; no model wrote it.</sub>"
     best_line = ["", f"Closest to the truth on every question: **{lab(c.best)}**."] if c.best else []
     main_id = c.mainrows[0].panel if c.mainrows else panels[0].id
-    P = {p.id: p for p in panels}
+    P = {p.id: p for p in panels}      # a local lookup table
     if interpretation:
         L = [f"# {interpretation.headline}", "",
              f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET. A model wrote the text and a script checked its figures; the tables come from the records.</sub>", "",

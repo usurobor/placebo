@@ -10,6 +10,7 @@ from typing import Annotated, Any, Callable, Generic, TypeVar, cast
 from pydantic import BaseModel, JsonValue, ConfigDict, StringConstraints, TypeAdapter, ValidationError
 
 T = TypeVar("T")
+S = TypeVar("S", bound=BaseModel)
 
 
 class Shape(BaseModel):
@@ -19,10 +20,15 @@ class Shape(BaseModel):
 Text = Annotated[str, StringConstraints(min_length=1)]
 
 
+def changed(shape: S, **fields: object) -> S:
+    """A copy of a shape with some fields replaced."""
+    return shape.model_copy(update=fields)      # pydantic's interface is a dictionary; the keywords become one here and nowhere else
+
+
 def explain(e: ValidationError) -> str:
     """One line per problem: where it is in the value and what is wrong there."""
     lines = []
-    for x in e.errors(include_url=False):
+    for x in e.errors(include_url=False):      # a list of dictionaries: pydantic's own error report
         if x["type"] == "json_invalid":
             return f"the reply is not one JSON value: {x['msg']}"
         where = ".".join(str(p) for p in x["loc"]) or "(the whole reply)"
@@ -55,5 +61,6 @@ class Wire(Generic[T]):
 
 
 def wire_of(cls: object, example: T, schema: Callable[[], dict[str, Any]] | None = None) -> Wire[T]:
+    # `schema` returns pydantic's JSON Schema, a dictionary: the library's own interface
     adapter: TypeAdapter[T] = TypeAdapter(cast(Any, cls))      # a class or a union of classes
     return Wire(adapter, example, json.dumps(schema() if schema else adapter.json_schema(), indent=1))

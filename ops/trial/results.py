@@ -170,7 +170,7 @@ def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, or
     models = tuple(sorted({m for r in recs for m in r.models}))
     repeats = max(r.repeat for r in recs)
     panels = panels_of(t, recs, run_name)
-    P = {p.id: p for p in panels}
+    P = {p.id: p for p in panels}      # a local lookup table
     c0 = Computed(t, trial_name, run_name, recs, panels, tuple(x for x in t.tasks if not isinstance(x, NumberTask)), (), (), (), "", None, 0, 0, "", "", models, repeats)
     rows: list[MainRow] = []
     lines: list[str] = []

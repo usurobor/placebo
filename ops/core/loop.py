@@ -12,6 +12,7 @@ import zoneinfo
 from typing import assert_never
 
 from ops.core.model import CallFailed, Model, call_for
+from ops.core.shapes import changed
 from ops.core.step import Accepted, Attempt, Chk, Ctx, Done, Failed, Meta, Out, Ren, Rejected, Step, StepRecord
 from ops.core.tree import FileText
 
@@ -49,11 +50,11 @@ def run(step: Step[Out, Ctx, Chk, Ren], ctx: Ctx, extra: str = "", model: Model 
             got = call(step.settings, prompt, str(root))
             if isinstance(got, CallFailed):
                 err = "model call failed: " + got.error
-                return Failed(rec.model_copy(update={"error": err}), err)
-            rec = rec.model_copy(update={"attempts": rec.attempts + (Attempt(reply=got.reply, turns=got.turns, cost_usd=got.cost_usd, models=got.models),)})
+                return Failed(changed(rec, error=err), err)
+            rec = changed(rec, attempts=rec.attempts + (Attempt(reply=got.reply, turns=got.turns, cost_usd=got.cost_usd, models=got.models),))
             value, why = step.output.read(got.reply)
             if value is not None:
-                rec = rec.model_copy(update={"output": step.output.dump(value)})
+                rec = changed(rec, output=step.output.dump(value))
                 verdict = step.verify(value, ctx)
                 match verdict:
                     case Accepted(checked):
@@ -63,21 +64,21 @@ def run(step: Step[Out, Ctx, Chk, Ren], ctx: Ctx, extra: str = "", model: Model 
                         why = reason
                     case _ as never:
                         assert_never(never)
-            last = rec.attempts[-1].model_copy(update={"error": why})
-            rec = rec.model_copy(update={"attempts": rec.attempts[:-1] + (last,)})
+            last = changed(rec.attempts[-1], error=why)
+            rec = changed(rec, attempts=rec.attempts[:-1] + (last,))
             prompt = retry_input(text, why or "")
         if accepted is None:
             err = "rejected after one retry: " + (rec.attempts[-1].error or "")
-            return Failed(rec.model_copy(update={"error": err}), err)
+            return Failed(changed(rec, error=err), err)
         out, checked = accepted
         a = rec.attempts
         meta = Meta(commit=head(root), model=step.settings.model, turns=sum(x.turns or 0 for x in a), cost=round(sum(x.cost_usd or 0 for x in a), 4),
                     attempts=len(a), when=now_et().strftime("%d %b %Y, %H:%M ET"))
-        rec = rec.model_copy(update={"checked": checked.model_dump(mode="json"), "meta": meta})
+        rec = changed(rec, checked=checked.model_dump(mode="json"), meta=meta)
         return Done(rec, step.render(out, checked, meta))
     except Exception as e:      # a script of the step raised: it is broken, not rejected
         err = f"{type(e).__name__}: {e}"
-        return Failed(rec.model_copy(update={"error": err, "traceback": traceback.format_exc()}), err)
+        return Failed(changed(rec, error=err, traceback=traceback.format_exc()), err)
 
 
 def rerender(step: Step[Out, Ctx, Chk, Ren], rec: StepRecord) -> Ren:

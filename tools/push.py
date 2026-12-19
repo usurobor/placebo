@@ -14,7 +14,7 @@ def main() -> int:
     red = pathlib.Path(git("rev-parse", "--git-path", "placebo-red").stdout.strip())
     red.unlink(missing_ok=True)
     for left in (2, 1, 0):
-        rc = subprocess.run(["git", "push", "origin", "HEAD"], env={**os.environ, "PLACEBO_FIXES": str(left)}).returncode
+        rc = subprocess.run(["git", "push", "origin", "HEAD"], env={**os.environ, "PLACEBO_FIXES": str(left)}).returncode      # env: the environment is a dictionary by nature
         now = git("rev-parse", "HEAD").stdout.strip()
         if rc == 0 or now == head:
             break
