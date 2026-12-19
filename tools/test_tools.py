@@ -1402,6 +1402,59 @@ def test_three_red_rounds_ask_for_a_redesign_and_three_more_halt_the_branch() ->
         assert rc == 0 and calls == ["code:sonnet"] and "x * 3\n" in git(origin, "show", "main:tools/calc.py").stdout, (said, calls)
 
 
+WRONG_FIX: dict[str, object] = {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]}
+
+
+def counting_claude(tmp: str) -> pathlib.Path:
+    """Make the sandbox's fake `claude` log its arguments, one file per call; returns the folder of logs."""
+    calls = pathlib.Path(tmp, "calls")
+    calls.mkdir()
+    (pathlib.Path(tmp) / "bin" / "claude").write_text(f'#!/bin/sh\nd="{calls}"\nn=$(ls "$d" | wc -l)\nprintf \'%s\\n\' "$@" > "$d/call$n"\ncat "$FAKE_REPLY"\n')
+    return calls
+
+
+def logged(calls: pathlib.Path) -> list[str]:
+    return [p.read_text() for p in sorted(calls.iterdir(), key=lambda p: int(p.name[4:]))]
+
+
+def test_three_attempts_make_three_calls() -> None:
+    from ops.core.step import Settings
+    from ops.eng import drive as eng_drive
+    assert Settings().rounds == 2 and eng_drive.code_step().settings.rounds == 3
+    with tempfile.TemporaryDirectory() as tmp:      # the hook's fix of a red push
+        work, origin, env = sandbox(tmp, WRONG_FIX)
+        calls = counting_claude(tmp)
+        r = push_red_test(work, env)
+        assert r.returncode == 2 and git(origin, "branch", "--list", "failed/*").stdout.split() and len(logged(calls)) == 3, (r.stderr[-300:], len(logged(calls)))
+    with tempfile.TemporaryDirectory() as tmp:      # the check workflow's fix of a red main
+        work, origin, env = sandbox(tmp, WRONG_FIX)
+        calls = counting_claude(tmp)
+        (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
+        git(work, "commit", "-qam", "test: a test that fails", env=env)
+        assert git(work, "push", "--no-verify", "-q", "origin", "main", env=env).returncode == 0
+        git(work, "commit", "--no-verify", "--allow-empty", "-qm", "chore(eng): wake the check", env=env)
+        r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
+        assert r.returncode == 2 and git(origin, "branch", "--list", "failed/*").stdout.split() and len(logged(calls)) == 3, (r.stderr[-300:], len(logged(calls)))
+    with tempfile.TemporaryDirectory() as tmp:      # eng's code rounds on a request branch
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        request_branch(work, env)
+        calls_made: list[str] = []
+        driven(work, eng_model(calls_made, DESIGN.model_dump(), TEST_REPLY, WRONG_FIX))
+        first = calls_made.index("code:sonnet")
+        assert calls_made[first:first + 4] == ["code:sonnet"] * 3 + ["design:opus"], calls_made
+
+
+def test_rejection_is_carried_into_the_next_attempt() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, WRONG_FIX)
+        calls = counting_claude(tmp)
+        push_red_test(work, env)
+        said = logged(calls)
+        assert len(said) == 3 and "tests fail after the edits" not in said[0], len(said)
+        for later in said[1:]:
+            assert "tests fail after the edits" in later and "x * 4" in later
+
+
 def test_a_design_the_code_cannot_meet_is_revised_once_and_the_code_meets_the_revision() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)
