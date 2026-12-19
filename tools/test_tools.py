@@ -1414,6 +1414,41 @@ def test_code_over_the_budget_or_leaving_a_deletion_is_rejected_with_the_count()
         assert isinstance(judged(DESIGN, fix), Accepted)
 
 
+def test_design_touches_allow_a_document_design_touches_allow_a_document() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = mini_repo(tmp, defect=False)
+        design = DESIGN.model_copy(update={"touches": ("DOC.md", "tools/calc.py")})
+        edits = (Edit(file="DOC.md", old="A sentence.", new="A better sentence."), Edit(file="tools/calc.py", old="x + x", new="x * 2"))
+        v = code.verify(code_output(*edits), code.CodeCtx(read_tree(root), True, runner_in(root), design))
+        assert isinstance(v, Accepted), rejected(v)
+        assert any(f.path == "DOC.md" and "A better sentence." in f.text for f in v.checked.files)
+
+
+def test_design_forbids_tests_fixtures_evidence_github_design_forbids_tests_fixtures_evidence_github() -> None:
+    named = ("DOC.md", "tools/test_tools.py", "tools/fixtures/f.json", "trials/x/runs/a.md", "trials/x/PREDICTIONS-v2.md", ".github/workflows/w.yml")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = mini_repo(tmp, defect=False)
+        for p in named[2:]:
+            (root / p).parent.mkdir(parents=True, exist_ok=True)
+            (root / p).write_text("old text\n")
+        design = DESIGN.model_copy(update={"touches": named + ("tools/calc.py",)})
+        ctx = code.CodeCtx(read_tree(root), True, runner_in(root), design)
+        ok = code.verify(code_output(Edit(file="DOC.md", old="A sentence.", new="A better sentence."), Edit(file="tools/calc.py", old="x + x", new="x * 2")), ctx)
+        assert isinstance(ok, Accepted), rejected(ok)
+        for p in named[1:]:
+            old = "def test_double" if p == "tools/test_tools.py" else "old text"
+            assert "not allowed here" in rejected(code.verify(code_output(Edit(file=p, old=old, new="new text")), ctx)), p
+
+
+def test_design_delete_path_counts_as_named_design_delete_path_counts_as_named() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = mini_repo(tmp, defect=False)
+        design = DESIGN.model_copy(update={"touches": ("tools/calc.py",), "delete": ("DOC.md",)})
+        v = code.verify(code_output(Edit(file="DOC.md", old="A sentence.\n", new="")), code.CodeCtx(read_tree(root), True, runner_in(root), design))
+        why = v.reason if isinstance(v, Rejected) else ""
+        assert "outside" not in why and "not allowed here" not in why, why
+
+
 def test_a_model_is_shown_the_failing_tests_and_not_what_other_tests_printed() -> None:
     from ops.eng.pure import failures
     run = "ok   test_a\nnoise of a test\nFAIL test_b - the reason\nmore of the reason\nok   test_c\nFAIL test_d - x\n"
