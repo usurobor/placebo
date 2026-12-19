@@ -11,21 +11,19 @@ The types, and what each means here. When a commit fits two, take the first in t
 - chore: upkeep that none of these names: workflows, settings, a record of a failed attempt.
 
 The scope is optional: an operation under ops/ (audit, trial, code, core) or hooks, docs, inbox. The subject is one line, the whole first line at most 72 characters, with no full
-stop at its end and no second sentence. The trailers are `Trail: <a property in TRAIL.md>` and `New: <a property proposed in an audit>`. A message never carries a marker that
+stop at its end and no second sentence. The rules a type cannot carry (the first line's length, one sentence, the banned words, the trailers and the skip markers) are the functions of ops/core/commit/pure.py, one each. The trailers are `Trail: <a property in TRAIL.md>` and `New: <a property proposed in an audit>`. A message never carries a marker that
 makes GitHub skip its workflows. The body is free text.
 """
-import re
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal
 
-from pydantic import StringConstraints, field_validator, model_validator
+from pydantic import StringConstraints
 
-from ops.core.shapes import Shape, Text
+from ops.core.shapes import Shape
 
 CommitType = Literal["feat", "fix", "docs", "test", "refactor", "chore", "run", "audit"]
-SKIP = re.compile(r"\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks:\s*true", re.I | re.M)      # the markers GitHub honours
-TRAILER = re.compile(r"([A-Za-z][A-Za-z-]*): (\S.*)")
-BANNED = frozenset({"wip", "fix", "update", "changes", "misc"})
-MAX_FIRST_LINE = 72
+Scope = Annotated[str, StringConstraints(pattern=r"^[a-z0-9._-]+$")]
+Subject = Annotated[str, StringConstraints(pattern=r"^\S([^\n]*[^\s.])?$")]      # one line, no space at either end, no full stop at its end
+Line = Annotated[str, StringConstraints(pattern=r"^[^\n]+$")]
 
 
 class Known(Shape):
@@ -35,40 +33,16 @@ class Known(Shape):
     trials: frozenset[str]          # the folders of trials/ with a trial.yaml
 
 
+class Message(Shape):
+    """The text of a commit message, and what exists; `known` None: do not check names against the repository (a script that renders a message)."""
+    text: str
+    known: Known | None = None
+
+
 class Commit(Shape):
     type: CommitType
-    scope: Annotated[str, StringConstraints(pattern=r"[a-z0-9._-]+")] | None = None
-    subject: Text
+    scope: Scope | None = None
+    subject: Subject
     body: str = ""
-    trail: tuple[Text, ...] = ()
-    new: tuple[Text, ...] = ()
-
-    @field_validator("subject")
-    @classmethod
-    def _subject(cls, v: str) -> str:
-        if "\n" in v or v != v.strip():
-            raise ValueError("the subject is one line with no spaces at its ends")
-        if v.endswith("."):
-            raise ValueError("the subject has no full stop at its end")
-        if re.search(r"[.!?] \S", v):
-            raise ValueError("the subject is one sentence")
-        if v.lower() in BANNED:
-            raise ValueError(f"{v!r} says nothing; the subject says what changed")
-        return v
-
-    @field_validator("subject", "body")
-    @classmethod
-    def _no_skip(cls, v: str) -> str:
-        if m := SKIP.search(v):
-            raise ValueError(f"{m.group(0)!r} tells GitHub to skip its workflows")
-        return v
-
-    @model_validator(mode="after")
-    def _first_line(self) -> Self:
-        first = f"{self.type}{f'({self.scope})' if self.scope else ''}: {self.subject}"
-        if len(first) > MAX_FIRST_LINE:
-            raise ValueError(f"the first line is {len(first)} characters; at most {MAX_FIRST_LINE}")
-        last = self.body.split("\n\n")[-1].splitlines()
-        if not (self.trail or self.new) and last and all(TRAILER.fullmatch(x) for x in last):
-            raise ValueError("the body ends in lines of the form `Key: value`, which would read as trailers")
-        return self
+    trail: tuple[Line, ...] = ()
+    new: tuple[Line, ...] = ()

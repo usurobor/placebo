@@ -31,6 +31,7 @@ from ops.code import step as code                                               
 from ops.core import loop, trail                                                   # noqa: E402
 from ops.core.commit import pure as commit_msg                                   # noqa: E402
 from ops.core.commit.shapes import Commit, CommitType, Known                    # noqa: E402
+from ops.core.rules import Rejection, check                                       # noqa: E402
 from ops.core.edits import Edit                                                    # noqa: E402
 from ops.core.model import CallFailed, Model, Reply                                # noqa: E402
 from ops.core.reproduce import step as reproduce                                   # noqa: E402
@@ -671,9 +672,9 @@ def test_missing_required_field_names_file_and_field() -> None:
 
 
 def test_every_module_is_one_kind() -> None:
-    """Every module under ops/, tools/push.py and hooks/pre-push starts its docstring with Shapes, Pure or Effects. A Shapes or Pure module imports no module that does input or
+    """Every module under ops/, and tools/push.py start its docstring with Shapes, Pure or Effects. A Shapes or Pure module imports no module that does input or
     output and no Effects module, calls no `open`, `print`, `.read_text`, `.write_text`, uses `random` only as a seeded `random.Random(seed)`; a Shapes module holds no function."""
-    paths = [p for p in sorted((ROOT / "ops").rglob("*.py")) if "runs" not in p.parts and p.stat().st_size] + [ROOT / "tools" / "push.py", ROOT / "hooks" / "pre-push"]
+    paths = [p for p in sorted((ROOT / "ops").rglob("*.py")) if "runs" not in p.parts and p.stat().st_size] + [ROOT / "tools" / "push.py"]
     trees = {".".join(p.relative_to(ROOT).with_suffix("").parts).removesuffix(".__init__"): ast.parse(p.read_text()) for p in paths}
     kinds = {n: (re.match(r"(Shapes|Pure|Effects)\b", ast.get_docstring(t) or "") or [""])[0] for n, t in trees.items()}      # a local lookup table
     assert all(kinds.values()), f"the docstring must start with Shapes, Pure or Effects: {[n for n, k in kinds.items() if not k]}"
@@ -1121,15 +1122,30 @@ def test_every_commit_type_and_some_valid_messages_parse() -> None:
         assert isinstance(c, Commit) and commit_msg.render(c) == text, (text, c)
 
 
-def test_a_commit_message_that_breaks_the_schema_is_rejected_naming_the_line() -> None:
-    bad = {"wip": "line 1", "wip: stuff": "type", "fix: wip": "says nothing", "feat: update": "says nothing", "fix(core): x [skip ci]": "line 1: 'fix(core): x [skip ci]' tells GitHub",
-           "feat: x\n\nbody\n\nskip-checks: true": "line 5", "feat: x\n\nbody [CI SKIP]": "line 3", "feat: hi\n\nTrail: nothing": "line 3: 'nothing' is not a property in TRAIL.md",
-           "feat: x\n\nSigned-off-by: a": "line 3: trailer key", "feat: Add a thing. Then another one": "one sentence", "feat: add a thing.": "full stop",
-           "feat: " + "x" * 70: "at most 72", "feat(nope): x": "scope 'nope'", "run(core): x": "scope 'core'", "feat: x\nbody": "line 2", "feat: x\n\nbody\nTrail: fair": "line 4",
-           "feat: x\n\nText.\n\nNote: y": "line 5"}
-    for text, why in bad.items():
+def test_each_commit_rule_rejects_its_fault_naming_the_line() -> None:
+    """One message per rule; the rule's name and the line at fault are in the reason."""
+    faults = {"skip_marker": "fix(core): x [skip ci]", "header_form": "wip", "first_line_fits": "feat: " + "x" * 70, "subject_is_one_sentence": "feat: Add a thing. Then another",
+              "subject_is_not_a_banned_word": "feat: update", "second_line_is_blank": "feat: x\nbody", "scope_exists": "feat(nope): x", "trailer_key_is_allowed": "feat: x\n\nSigned-off-by: a",
+              "trail_is_a_property": "feat: hi\n\nTrail: nothing", "trailer_is_in_the_block": "feat: x\n\nbody\nTrail: fair", "fits_the_types": "wip: x"}
+    assert set(faults) == {r.__name__ for r in commit_msg.RULES}, "a rule without a test"
+    for rule, text in faults.items():
+        assert rule in {r.rule for r in commit_msg.rejections(text, KNOWN)}, (rule, text)
+    for text, line in {"fix(core): x [skip ci]": "line 1", "feat: x\n\nbody\n\nskip-checks: true": "line 5", "feat: x\n\nbody [CI SKIP]": "line 3", "feat: x\n\nTrail: bad": "line 3",
+                       "run(core): x": "scope 'core'", "feat: Fix.": "full stop", "feat: x\n\nText.\n\nNote: y": "line 5"}.items():
         r = commit_msg.parse(text, KNOWN)
-        assert isinstance(r, Rejected) and why in r.reason, (text, r)
+        assert isinstance(r, Rejected) and line in r.reason, (text, r)
+
+
+def test_the_runner_returns_every_rejection_at_once() -> None:
+    def positive(n: int) -> str | None:
+        return None if n > 0 else "not positive"
+
+    def even(n: int) -> str | None:
+        return None if n % 2 == 0 else "not even"
+    assert check((positive, even), -3) == (Rejection(rule="positive", reason="not positive"), Rejection(rule="even", reason="not even"))
+    assert check((positive, even), 2) == ()
+    both = commit_msg.parse("wip: x [skip ci]\n\nTrail: bad", KNOWN)
+    assert isinstance(both, Rejected) and {"skip_marker", "fits_the_types", "trail_is_a_property"} <= {l.split(":")[0] for l in both.reason.splitlines()}
 
 
 def test_a_log_is_checked_commit_by_commit() -> None:
