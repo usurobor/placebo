@@ -3,6 +3,7 @@ and, when there is a design, the code meets its budget (`unmet`).
 Also which `failed/` and `request/` branches are resolved: a failed one is when the failing test it was opened for is, by name, a test on main; a request branch, when its tip is in main."""
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Self
 
@@ -47,6 +48,15 @@ def fix_ok(path: str) -> bool:
     return path.split("/")[0] in ("tools", "ops") and path != "tools/test_tools.py" and "fixtures" not in path.split("/")
 
 
+def design_ok(design: Design) -> Callable[[str], bool]:
+    """With a design, code may change what it names (touches and delete), never the tests, fixtures, runs, PREDICTIONS files or .github."""
+    def ok(path: str) -> bool:
+        parts = path.split("/")
+        return (within(design.touches + design.delete, path) and path != "tools/test_tools.py"
+                and not {"fixtures", "runs", ".github"} & set(parts) and not parts[-1].startswith("PREDICTIONS"))
+    return ok
+
+
 def doc_ok(path: str) -> bool:
     return path.endswith(".md") and path.split("/")[0] != "ops"
 
@@ -56,16 +66,16 @@ def commit_of(out: CodeOutput) -> Commit:
 
 
 def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
-    """Apply `edits` to the tree, then the tests must pass. In fix mode code under tools/ and ops/ may change except tools/test_tools.py and fixtures/;
-    otherwise only documents (.md outside ops/). Returns the new text of each file touched."""
-    if ctx.design and (outside := sorted({e.file for e in out.edits if not within(ctx.design.touches, e.file)})):
+    """Apply `edits` to the tree, then the tests must pass. With a design, only its touches and delete paths may change (`design_ok`); in fix mode with none, code under tools/ and ops/
+    except tools/test_tools.py and fixtures/; otherwise only documents (.md outside ops/). Returns the new text of each file touched."""
+    if ctx.design and (outside := sorted({e.file for e in out.edits if not within(ctx.design.touches + ctx.design.delete, e.file)})):
         return Rejected(f"the design lets the code change only {list(ctx.design.touches)}; these edits are outside it: {outside}")
     bad = [p for p in out.properties if p not in trail.words(ctx.tree.text("TRAIL.md") or "")]
     if bad:
         return Rejected(f"properties not in TRAIL.md: {bad}")
     if broken := problems(commit_of(out)):
         return Rejected(f"the commit message breaks the schema: {broken}")
-    new = edits.apply(ctx.tree, out.edits, fix_ok if ctx.fix else doc_ok)
+    new = edits.apply(ctx.tree, out.edits, design_ok(ctx.design) if ctx.design else fix_ok if ctx.fix else doc_ok)
     if isinstance(new, Rejected):
         return new
     changed = tuple(FileText(path=p, text=new.text(p) or "") for p in dict.fromkeys(e.file for e in out.edits))
