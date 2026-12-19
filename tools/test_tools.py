@@ -5,7 +5,7 @@
 2. report: tools/report.py regenerates a committed RESULTS.md (footer line aside).
 3. scorer: the runner's own scoring functions give a perfect answer the top score and an empty answer the bottom.
 """
-import contextlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile
+import contextlib, io, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -62,7 +62,8 @@ def dry(trial_dir, *args, inspect=None):
     import trial
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "x" / "runs" / "dry"
-        trial.main([str(trial_dir), "--dry-run", "--out", str(out), *args])
+        with contextlib.redirect_stdout(io.StringIO()):
+            trial.main([str(trial_dir), "--dry-run", "--out", str(out), *args])
         assert (out / "RESULTS.md").exists() and (out / "steps.jsonl").exists()
         if inspect:
             inspect(out)
@@ -276,7 +277,7 @@ def test_cue_accepts_example_and_rejects_bad():
 
 def vet(definition, path):
     r = subprocess.run(["cue", "vet", "-c", "-d", definition, str(ROOT / "tools" / "trial.cue"), str(path)], capture_output=True, text=True)
-    return "" if r.returncode == 0 else f"{path.relative_to(ROOT)}: " + "\n".join(r.stderr.splitlines()[:15])
+    return "" if r.returncode == 0 else f"{path.relative_to(ROOT)}: " + "\n".join(l[:300] for l in r.stderr.splitlines()[:15])
 
 
 def test_trial_files_fit_trial_cue():

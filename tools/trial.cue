@@ -14,7 +14,12 @@
 	truth?: number
 }
 
-// A task has an id, a prompt and exactly one scored kind. The `...` inside the alternatives only lets the other fields through; the outer struct stays closed.
+// A task has an id, a prompt and exactly one scored kind. _kinds is open so that it only adds the exclusions; #Task stays closed.
+_kinds: {number: #Number, answer?: _|_, also?: _|_, integer?: _|_, judge?: _|_} |
+	{answer: string, also?: [...string], number?: _|_, integer?: _|_, judge?: _|_} |
+	{integer: int, number?: _|_, answer?: _|_, also?: _|_, judge?: _|_} |
+	{judge: string, number?: _|_, answer?: _|_, also?: _|_, integer?: _|_}
+
 #Task: {
 	id!:     string
 	prompt!: string
@@ -27,7 +32,7 @@
 	also?:    [...string]
 	integer?: int
 	judge?:   string
-} & ({number!: _, ...} | {answer!: _, ...} | {integer!: _, ...} | {judge!: _, ...})
+} & _kinds
 
 #Comparison: {
 	task!:    string // a task id or a pool id
