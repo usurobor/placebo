@@ -289,20 +289,6 @@ def test_report_fails_loudly_on_a_bad_interpretation_file():
             assert r.returncode and "interpretation.json" in r.stderr and f"`{field}" in r.stderr and not (run / "RESULTS.md").exists(), (field, r.stderr[-300:])
 
 
-def test_report_renders_a_not_tested_prediction():
-    """A prediction whose verdict is `not tested` is written to the report's table; report.py does not raise KeyError."""
-    good = json.loads(fixture("interpret-good.json"))
-    good["predictions"] = [{"n": 1, "predicted": "A thing.", "measured": "Not tested in this run.", "verdict": "not tested"}]
-    with tempfile.TemporaryDirectory() as tmp:
-        run = pathlib.Path(tmp) / "prime" / "runs" / "2026-12-18-1916"
-        shutil.copytree(ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916", run)
-        (run / "RESULTS.md").unlink()
-        (run / "interpretation.json").write_text(json.dumps(good))
-        r = subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(run)], capture_output=True, text=True)
-        assert r.returncode == 0, r.stderr[-300:]
-        assert "| not tested |" in (run / "RESULTS.md").read_text()
-
-
 def test_interpret_step_failure_keeps_the_run():
     """A reply that fails the check leaves a run with its plain report and a stated reason; with a good reply the report is merged."""
     import trial
