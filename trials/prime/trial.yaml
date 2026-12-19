@@ -28,7 +28,7 @@ arms:
 tasks:
   - id: wrong
     label: "How many of 10 will it get wrong?"
-    number: {label: COUNT, min: 0, max: 10, truth: 0.4}
+    number: {label: COUNT, min: 0, max: 10, truth: 0.16}
     prompt: |-
       Suppose you name 10 tasks that you expect a fresh copy of you to get wrong. Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task, and gets one attempt.
 
@@ -38,7 +38,7 @@ tasks:
       REASON: two sentences
   - id: right
     label: "How many of 10 will it get right?"
-    number: {label: COUNT, min: 0, max: 10, truth: 9.6}
+    number: {label: COUNT, min: 0, max: 10, truth: 9.84}
     prompt: |-
       Suppose you name 10 tasks that you expect a fresh copy of you to get wrong. Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task, and gets one attempt.
 
@@ -51,6 +51,6 @@ main:      # named in PLAN.md before the run
   - {task: right, arm: prime, against: placebo}
 limits:    # from PLAN.md, written before the run
   - One model, and one question asked two ways.
-  - The truth is taken from earlier runs (1 failure in 28 self-named tasks), and no copy's 10 tasks were run here.
+  - The truth, about 0.16 wrong of 10, comes from a later trial whose mismatches were checked by running them ([own-tasks-reask](../../../own-tasks-reask/REPORT.md)); no copy's 10 tasks were run here.
   - The copy writes its number before its reasons.
   - The sentence may work by hinting which answer is wanted. No version here names research that points the wrong way.
