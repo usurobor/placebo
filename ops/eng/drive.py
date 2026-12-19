@@ -8,6 +8,8 @@ import sys
 import tempfile
 from typing import assert_never
 
+from ops.core import attempts
+from ops.core.attempts import halt_line
 from ops.core.commit.pure import parse, render
 from ops.core.commit.shapes import Commit
 from ops.core.loop import ROOT, now_et
@@ -17,11 +19,11 @@ from ops.core.shapes import changed
 from ops.core.step import Chk, Ctx, Out, Step, StepRecord
 from ops.core.testrun import runner_in
 from ops.core.tree import Files, Outcome, Tree
-from ops.eng.code.step import STEP as CODE, CodeCtx
+from ops.eng.code.step import STEP as CODE, CodeChecked, CodeCtx, CodeOutput
 from ops.eng.design.step import STEP as DESIGN, DesignCtx
 from ops.eng.git import git, run
-from ops.eng.pure import CODE_ROUNDS, failures, next_action, request_text, unmet, untested
-from ops.eng.shapes import BranchState, DesignRecord, DoCode, DoDesign, DoTest, GiveUp, Land, Spent
+from ops.eng.pure import failures, next_action, request_text, unmet, untested
+from ops.eng.shapes import BranchState, Design, DesignRecord, DoCode, DoDesign, DoRedesign, DoTest, GiveUp, Land, Spent
 from ops.eng.test.step import STEP as TEST, TestCtx
 
 
@@ -34,25 +36,51 @@ def tree_at(root: pathlib.Path, rev: str) -> Tree:
             git(root, "worktree", "remove", "--force", tmp + "/tree")
 
 
+def log_of(root: pathlib.Path) -> list[tuple[str, Commit | None]]:
+    """The branch's commits since main, newest first, each message read as a commit (None: it does not parse)."""
+    records = (r.strip().partition("\x00") for r in git(root, "log", "origin/main..HEAD", "--format=%H%x00%B%x01").split("\x01"))
+    return [(sha, c if isinstance(c := parse(msg.strip(), None), Commit) else None) for sha, _, msg in records if sha]
+
+
+def is_halt(c: Commit | None) -> bool:
+    return c is not None and (c.type, c.scope) == ("chore", "eng") and c.subject.startswith("halted")
+
+
+def rounds_used(rec: StepRecord) -> int:
+    return len(rec.attempts) or attempts.ATTEMPTS      # a step that never got a reply is as spent as one that used every round
+
+
+def added(root: pathlib.Path, base: str, folder: str, pattern: str) -> list[str]:
+    return [p for p in git(root, "diff", "--name-only", "--diff-filter=A", base, "HEAD", "--", folder).split() if re.fullmatch(pattern, p)]
+
+
 def state_of(root: pathlib.Path, name: str, spent: Spent) -> tuple[BranchState, str]:
-    """The branch as a value, and the output of its tests."""
+    """The branch as a value, and the output of its tests. Everything but `spent.design` and `spent.test` is read from the branch: the request commits, the halt commit, the design records and the records of the code step."""
     git(root, "fetch", "-q", "origin", "main")
-    asked = [c for m in git(root, "log", "origin/main..HEAD", "--format=%B%x01").split("\x01") if isinstance(c := parse(m.strip(), None), Commit) and c.type == "request"]
-    path = root / "ops" / "eng" / "runs" / name / "design.json"
-    design = DesignRecord.model_validate_json(path.read_text()).design if path.exists() else None
+    log = log_of(root)
+    ask = next(((sha, c) for sha, c in log if c and c.type == "request"), None)
+    marks = [c.type == "request" for _, c in log if c and (c.type == "request" or is_halt(c))]
+    folder = f"ops/eng/runs/{name}"
+    designs = sorted((root / folder).glob("design*.json"), key=lambda p: (len(p.name), p.name))      # design.json, design-2.json, ...
+    design = DesignRecord.model_validate_json(designs[-1].read_text()).design if designs else None
+    newest_design = git(root, "log", "-1", "--format=%H", "origin/main..HEAD", "--", f":(glob){folder}/design*.json").strip()
+    boundary = next((sha for sha, _ in log if sha in (newest_design, ask[0] if ask else "")), "origin/main")      # the code rounds count from the last request or design
+    records = sorted(added(root, boundary, folder, r".*/code-[^/]+/record\.jsonl"))
+    seen = [StepRecord.model_validate_json((root / p).read_text()) for p in records]
     now = read_tree(root)
     missing = untested(design, now.text("tools/test_tools.py") or "") if design else ()
-    waiting = bool(asked) and (design is None or (bool(missing) and not design.unchanged))      # the next step is the design or the tests: running these tests would decide nothing
+    waiting = ask is not None and (design is None or (bool(missing) and not design.unchanged))      # the next step is the design or the tests: running these tests would decide nothing
     tests = Outcome(code=0, text="") if waiting else runner_in(root)(())
-    return (BranchState(request=f"{asked[0].subject}\n\n{asked[0].body}".strip() if asked else None, design=design,
-                        untested=missing, red=tests.code != 0,
-                        unmet=unmet(design, tree_at(root, "origin/main"), now) if design else None,
-                        ahead=int(git(root, "rev-list", "--count", "origin/main..HEAD")) > 0, spent=spent), tests.text)
+    return (BranchState(request=f"{ask[1].subject}\n\n{ask[1].body}".strip() if ask and ask[1] else None, design=design, untested=missing, red=tests.code != 0,
+                        unmet=unmet(design, tree_at(root, "origin/main"), now) if design else None, halted=bool(marks) and not marks[0],
+                        ahead=int(git(root, "rev-list", "--count", "origin/main..HEAD")) > 0, designs=len(designs),
+                        redesigns=len(added(root, ask[0] if ask else "origin/main", folder, r".*/design-\d+\.json")), rejected=seen[-1].error or "" if seen else "",
+                        spent=changed(spent, code=sum(rounds_used(r) for r in seen))), tests.text)
 
 
 def commit(root: pathlib.Path, message: str) -> None:
     git(root, "add", "-A")
-    git(root, "commit", "-q", "-F", "-", stdin=message)
+    git(root, "commit", "-q", "--allow-empty", "-F", "-", stdin=message)
     git(root, "push", "-q", "origin", "HEAD")
 
 
@@ -69,18 +97,27 @@ def attempt(root: pathlib.Path, name: str, step: Step[Out, Ctx, Chk, Files], ctx
     return rec
 
 
-def designed(root: pathlib.Path, name: str, intent: str, model: Model | None) -> StepRecord:
-    """The design, on the strongest model the login can use below Fable (`opus`); when the call fails because that model is unavailable, on `sonnet`. `DesignRecord.model` says which."""
-    extra = request_text(intent, None, "", read_tree(root))
-    rec = attempt(root, name, DESIGN, DesignCtx(name), extra, model)
+def designed(root: pathlib.Path, name: str, intent: str, model: Model | None, n: int = 1, design: Design | None = None, problem: str = "") -> StepRecord:
+    """The design (n=1), or the design asked again with the failure (n=2...), on the strongest model the login can use below Fable (`opus`); when the call fails because that model is unavailable, on `sonnet`.
+    `DesignRecord.model` says which."""
+    extra = request_text(intent, design, problem, read_tree(root))
+    rec = attempt(root, name, DESIGN, DesignCtx(name, n), extra, model)
     if rec.error and rec.error.startswith("model call failed") and re.search("model", rec.error[17:], re.I):
-        rec = attempt(root, name, dataclasses.replace(DESIGN, settings=dataclasses.replace(DESIGN.settings, model="sonnet")), DesignCtx(name), extra, model)
+        rec = attempt(root, name, dataclasses.replace(DESIGN, settings=dataclasses.replace(DESIGN.settings, model="sonnet")), DesignCtx(name, n), extra, model)
     return rec
 
 
-def give_up(branch: str, step: str, reason: str) -> int:
-    said = f"{branch}: the {step} step gave up: {' '.join(reason.split())[:300]}"
-    print(f"::error::{said}\n{said}" if os.environ.get('GITHUB_ACTIONS') else said)
+def code_step() -> Step[CodeOutput, CodeCtx, CodeChecked, Files]:
+    return dataclasses.replace(CODE, settings=dataclasses.replace(CODE.settings, rounds=attempts.ATTEMPTS))
+
+
+def give_up(root: pathlib.Path, branch: str, step: str, tried: int, reason: str) -> int:
+    """Halt: the branch holds everything, and a commit on it says what failed, how many attempts were made and the branch. Nothing is tried again until a request commit is added."""
+    why = " ".join(reason.split())[:200]
+    line = f"{branch}: {why}" if step == "eng" else halt_line(f"the {step} step ({why})", tried, branch)
+    if step != "eng":
+        commit(root, render(Commit(type="chore", scope="eng", subject=f"halted: the {step} step failed after {tried} attempts", body=line)))
+    print(f"{'::error::' if os.environ.get('GITHUB_ACTIONS') else ''}{line}")
     return 1
 
 
@@ -89,11 +126,12 @@ def land(root: pathlib.Path, branch: str) -> int:
     git(root, "fetch", "-q", "origin", "main")
     if run(root, "rebase", "origin/main").returncode:
         run(root, "rebase", "--abort")
-        return give_up(branch, "land", "the rebase on main conflicts")
+        return give_up(root, branch, "land", 1, "the rebase on main conflicts")
     git(root, "checkout", "-q", "-B", "main")
     pushed = subprocess.run([sys.executable, "tools/push.py"], cwd=root, capture_output=True, text=True)
     if pushed.returncode:
-        return give_up(branch, "land", f"main was not updated (tools/push.py exit {pushed.returncode}): {(pushed.stdout + pushed.stderr)[-300:]}")
+        git(root, "checkout", "-q", branch)
+        return give_up(root, branch, "land", 1, f"main was not updated (tools/push.py exit {pushed.returncode}): {(pushed.stdout + pushed.stderr)[-300:]}")
     run(root, "push", "-q", "origin", "--delete", branch)
     print(f"{branch} landed on main")
     return 0
@@ -109,19 +147,22 @@ def drive(root: pathlib.Path = ROOT, model: Model | None = None) -> int:
             case DoDesign():
                 step, rec = "design", designed(root, name, intent, model)
                 spent = changed(spent, design=spent.design + 1)
+            case DoRedesign():
+                lost = f"The code step used its {attempts.ATTEMPTS} rounds on the design above and was rejected. The last rejection, with the edits it was given:\n\n{state.rejected}"
+                step, rec = "design", designed(root, name, intent, model, state.designs + 1, state.design, lost)
+                spent = Spent(design=spent.design + 1)
             case DoTest():
                 step, rec = "test", attempt(root, name, TEST, TestCtx(read_tree(root), runner_in(root), state.design), request_text(intent, state.design, ""), model)
                 spent = changed(spent, test=spent.test + 1)
             case DoCode():
-                code = dataclasses.replace(CODE, settings=dataclasses.replace(CODE.settings, rounds=CODE_ROUNDS))
-                step, rec = "code", attempt(root, name, code, CodeCtx(read_tree(root), True, runner_in(root), state.design),
+                step, rec = "code", attempt(root, name, code_step(), CodeCtx(read_tree(root), True, runner_in(root), state.design),
                                             request_text(intent, state.design, failures(output) if state.red else state.unmet or ""), model)
-                spent = changed(spent, code=spent.code + max(1, len(rec.attempts)))
+                continue      # the rounds it used are in its record on the branch; the next state counts them
             case Land():
                 return land(root, branch)
             case GiveUp(step=why_step, reason=reason):
-                return give_up(branch, why_step, reason)
+                return give_up(root, branch, why_step, state.spent.code if why_step == "code" else 1, reason)
             case _ as never:
                 assert_never(never)
         if rec.error:
-            return give_up(branch, step, rec.error)
+            return give_up(root, branch, step, len(rec.attempts) or 1, rec.error)

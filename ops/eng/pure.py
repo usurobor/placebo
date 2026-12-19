@@ -1,22 +1,24 @@
 """Pure: what eng decides: the next action from a branch's state, whether the code meets the design, which behaviours lack a test, and what each step is shown."""
 import re
 
+from ops.core import attempts
 from ops.core.edits import test_defs
 from ops.core.tree import FileText, Tree
-from ops.eng.shapes import Action, BranchState, Design, DoCode, DoDesign, DoTest, GiveUp, Land
-
-CODE_ROUNDS = 4
-
+from ops.eng.shapes import Action, BranchState, Design, DoCode, DoDesign, DoRedesign, DoTest, GiveUp, Land
 
 def next_action(s: BranchState) -> Action:
     """A function of the branch alone: where the work stands says what is next."""
     d = s.design
+    if s.halted:
+        return GiveUp(step="eng", reason="halted: add a commit of type request to this branch to take it up again")
     if d is None and s.request is not None:
         return DoDesign() if s.spent.design < 1 else GiveUp(step="design", reason="no design was accepted")
     if d is not None and s.untested and not d.unchanged:
         return DoTest() if s.spent.test < 1 else GiveUp(step="test", reason=f"no failing test names: {', '.join(s.untested)}")
     if s.red or s.unmet:
-        return DoCode() if s.spent.code < CODE_ROUNDS else GiveUp(step="code", reason=s.unmet or "the tests still fail")
+        if s.spent.code < attempts.ATTEMPTS:
+            return DoCode()
+        return DoRedesign() if d is not None and s.redesigns < 1 else GiveUp(step="code", reason=s.rejected or s.unmet or "the tests still fail")      # the middle is asked again, once
     return Land() if s.ahead else GiveUp(step="eng", reason="no request commit and no failing test on this branch")
 
 
@@ -34,6 +36,10 @@ def failures(output: str) -> str:
 def untested(d: Design, tests_source: str) -> tuple[str, ...]:
     names = [t.name for t in test_defs(tests_source)]
     return tuple(b.id for b in d.behaviours if not any(b.id in n for n in names))
+
+
+def within(touches: tuple[str, ...], path: str) -> bool:
+    return any(path == t or path.startswith(t.rstrip("/") + "/") for t in touches)
 
 
 def counted(path: str) -> bool:

@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 from ops.audit import step as audit                                                # noqa: E402
 from ops.eng.drive import drive                                                    # noqa: E402
 from ops.eng.pure import next_action                                               # noqa: E402
-from ops.eng.shapes import Behaviour, BranchState, Design, DesignRecord, DoCode, DoDesign, DoTest, GiveUp, Land, Spent  # noqa: E402
+from ops.eng.shapes import Behaviour, BranchState, Design, DesignRecord, DoCode, DoDesign, DoRedesign, DoTest, GiveUp, Land, Spent  # noqa: E402
 from ops.eng.code.step import Branch, failing_test, resolved                   # noqa: E402
 from ops.eng.code import step as code                                              # noqa: E402
 from ops.core import loop, trail                                                   # noqa: E402
@@ -929,7 +929,7 @@ def test_bare_push_of_a_red_main_is_refused() -> None:
         assert git(work, "push", "origin", "main", env=env).returncode == 0 and len(heads(origin)) == 3
 
 
-def test_two_failed_fixes_push_a_failed_branch_and_leave_main() -> None:
+def test_three_failed_fixes_push_a_failed_branch_and_leave_main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         bad_edit = {"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}
         work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [bad_edit]})
@@ -940,7 +940,33 @@ def test_two_failed_fixes_push_a_failed_branch_and_leave_main() -> None:
         assert git(origin, "rev-parse", "main").stdout == before
         log = git(origin, "log", "--format=%s", branches[0]).stdout.splitlines()
         assert log[-2] == "test: a test that fails"
-        assert sum(s.startswith("chore(hooks): failed attempt to fix") for s in log) == 2 and "test_triple" in git(origin, "show", f"{branches[0]}:tools/test_tools.py").stdout
+        assert sum(s.startswith("chore(hooks): failed attempt to fix") for s in log) == 3 and "test_triple" in git(origin, "show", f"{branches[0]}:tools/test_tools.py").stdout
+        assert log[0] == "chore(hooks): halted: the fix attempts are used up" and f"the test test_triple failed after 3 attempts; the branch {branches[0]} holds them" in git(origin, "log", "-1", "--format=%B", branches[0]).stdout
+
+
+def test_a_halted_test_is_not_attempted_again_while_its_branch_stands_and_another_test_is() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]})
+        assert push_red_test(work, env).returncode == 2
+        branch = git(origin, "branch", "--list", "failed/*").stdout.split()[0]
+        head = git(work, "rev-parse", "HEAD").stdout
+        r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
+        assert r.returncode not in (0, 2) and branch in r.stderr and git(work, "rev-parse", "HEAD").stdout == head, r.stderr      # nothing was attempted: no new commit
+        assert git(origin, "branch", "--list", "failed/*").stdout.split() == [branch]
+    from ops.core.push.shapes import Fix, Red, Refuse
+    red = Red(output="", fails=("FAIL test_other - x",), fixes_left=3, has_model=True, head_is_pushed=True, tree_is_clean=True, failed_branches=(branch,))
+    assert push_pure.decide(red) == Fix(red=red)      # a different failing test is attempted
+    assert isinstance(push_pure.decide(red.model_copy(update={"fails": ("FAIL test_triple - x",)})), Refuse)
+
+
+def test_the_limit_on_attempts_has_one_home() -> None:
+    from ops.core import attempts
+    from ops.core.push import retry
+    from ops.eng import drive as eng_drive
+    state = BranchState(request=None, design=DESIGN, untested=(), red=True, unmet=None, ahead=True, halted=False, designs=1, redesigns=0, spent=Spent(code=2))
+    assert next_action(state) == DoCode() and len(retry.rounds()) == attempts.ATTEMPTS + 1 and eng_drive.code_step().settings.rounds == attempts.ATTEMPTS == 3
+    with unittest.mock.patch.object(attempts, "ATTEMPTS", 2):
+        assert next_action(state) == DoRedesign() and len(retry.rounds()) == 3 and eng_drive.code_step().settings.rounds == 2
 
 
 def test_a_failed_branch_is_resolved_when_its_test_is_on_main() -> None:
@@ -1159,14 +1185,14 @@ def test_the_messages_of_the_fix_round_conform() -> None:
 def test_each_push_rule_and_what_the_tests_decide() -> None:
     from ops.core.push.shapes import Allow, Fix, Green, Red, Refuse
     red = Red(output="", fails=("FAIL test_a - x",), fixes_left=2, has_model=True, head_is_pushed=True, tree_is_clean=True)
-    broken = {"fix_rounds_are_left": red.model_copy(update={"fixes_left": 0}), "a_model_is_here": red.model_copy(update={"has_model": False}),
+    broken = {"no_failed_branch_stands_for_this_test": red.model_copy(update={"failed_branches": ("failed/2026-12-19-a",)}), "fix_rounds_are_left": red.model_copy(update={"fixes_left": 0}), "a_model_is_here": red.model_copy(update={"has_model": False}),
               "head_is_the_pushed_commit_and_the_tree_is_clean": red.model_copy(update={"tree_is_clean": False})}
     assert set(broken) == {r.__name__ for r in push_pure.FIX_BLOCKERS} and not check(push_pure.FIX_BLOCKERS, red)
     for name, r in broken.items():
         assert [x.rule for x in check(push_pure.FIX_BLOCKERS, r)] == [name] and isinstance(push_pure.decide(r), Refuse)
     assert isinstance(push_pure.decide(Green()), Allow) and push_pure.decide(red) == Fix(red=red)
     both = push_pure.decide(red.model_copy(update={"fixes_left": 0, "has_model": False}))
-    assert isinstance(both, Refuse) and "the fix rounds are used up; there is no model here" in both.reasons[1]
+    assert isinstance(both, Refuse) and "the fix attempts are used up; there is no model here" in both.reasons[1]
     push = Push(sha="a", log="abc1234\x00wip\n\x01", known=KNOWN, commits=())
     assert [x.rule for x in check(push_pure.PUSH_RULES, push)] == ["commits_fit_the_schema"] and not check(push_pure.PUSH_RULES, push.model_copy(update={"log": "abc1234\x00docs: x\n\x01"}))
     assert push_pure.main_update("refs/heads/main aaa refs/heads/main bbb\n") == ("aaa", "bbb") and push_pure.main_update("refs/heads/x aaa refs/heads/x bbb\n") is None
@@ -1228,7 +1254,7 @@ def test_a_log_is_checked_commit_by_commit() -> None:
 # ---- the eng operation: a request on a branch, from design to main ------------------------------------------------------
 
 DESIGN = Design(standard_way="Multiplying is the usual way; this design uses it.", behaviours=(Behaviour(id="triple_of_two", statement="triple(2) is 6"),), unchanged=False,
-                smallest=("triple multiplies by three",), delete=(), net_lines=0, out_of_scope=())
+                smallest=("triple multiplies by three",), delete=(), net_lines=0, budget_reason="One expression changes, so no line is added or removed.", touches=("tools/calc.py",), out_of_scope=())
 TEST_REPLY: dict[str, object] = {"reason": "triple_of_two", "edits": [{"file": "tools/test_tools.py", "old": '\n\nif __name__ == "__main__":',
                                                                        "new": '\n\ndef test_triple_of_two():\n    assert calc.triple(2) == 6\n\nif __name__ == "__main__":'}]}
 UNUSED = "\ndef unused():\n    return 0\n"
@@ -1241,7 +1267,8 @@ def eng_model(calls: list[str], design: object, test: object, code: object, opus
         calls.append(f"{step}:{s.model}")
         if opus_unavailable and s.model == "opus":
             return CallFailed("There's an issue with the selected model (opus). It may not exist or you may not have access to it.")
-        return Reply(json.dumps({"design": design, "test": test, "code": code}[step]), 1, 0.0, ())      # a lookup of three fixed names
+        said = design[min(calls.count("design:sonnet") + calls.count("design:opus") - 1, len(design) - 1)] if step == "design" and isinstance(design, tuple) else design
+        return Reply(json.dumps({"design": said, "test": test, "code": code}[step]), 1, 0.0, ())      # a lookup of three fixed names
     return model
 
 
@@ -1260,7 +1287,7 @@ def design_on_main(origin: pathlib.Path) -> DesignRecord:
 
 
 def test_next_action_is_a_function_of_the_branch() -> None:
-    base = BranchState(request=None, design=None, untested=(), red=False, unmet=None, ahead=True, spent=Spent())
+    base = BranchState(request=None, design=None, untested=(), red=False, unmet=None, ahead=True, halted=False, designs=0, redesigns=0, spent=Spent())
     spent = Spent(design=1, test=1, code=4)
     for state, want in (
             (base.model_copy(update={"request": "r", "ahead": False}), DoDesign()),
@@ -1270,6 +1297,9 @@ def test_next_action_is_a_function_of_the_branch() -> None:
             (base.model_copy(update={"design": DESIGN, "red": True}), DoCode()),
             (base.model_copy(update={"design": DESIGN, "unmet": "the code grew"}), DoCode()),
             (base.model_copy(update={"red": True}), DoCode()),
+            (base.model_copy(update={"design": DESIGN, "red": True, "spent": Spent(code=3), "designs": 1}), DoRedesign()),
+            (base.model_copy(update={"design": DESIGN, "unmet": "grew", "spent": Spent(code=3), "designs": 2, "redesigns": 1}), GiveUp(step="code", reason="grew")),
+            (base.model_copy(update={"request": "r", "halted": True}), GiveUp(step="eng", reason="halted: add a commit of type request to this branch to take it up again")),
             (base.model_copy(update={"design": DESIGN}), Land()),
             (base.model_copy(update={"red": True, "spent": spent}), GiveUp(step="code", reason="the tests still fail")),
             (base.model_copy(update={"design": DESIGN, "untested": ("triple_of_two",), "spent": spent}), GiveUp(step="test", reason="no failing test names: triple_of_two")),
@@ -1330,6 +1360,7 @@ def test_code_over_the_budget_or_leaving_a_deletion_is_rejected_with_the_count()
         def judged(design: Design, edit: Edit) -> Accepted[code.CodeChecked] | Rejected:
             return code.verify(code_output(edit), code.CodeCtx(read_tree(root), True, runner_in(root), design))
         assert "changed by +2 lines; the design allows at most +0" in rejected(judged(DESIGN, fix.model_copy(update={"new": "x * 3\n    # a\n    # b"})))
+        assert "outside" in rejected(judged(DESIGN.model_copy(update={"touches": ("tools/other.py",)}), fix))
         assert "still there: ['double']" in rejected(judged(DESIGN.model_copy(update={"delete": ("double",)}), fix))
         assert "nothing was done" in rejected(judged(DESIGN, Edit(file="tools/calc.py", old="x * 3 + 1", new="x * 3 + 1")))
         assert isinstance(judged(DESIGN, fix), Accepted)
@@ -1346,17 +1377,49 @@ def test_a_model_is_shown_the_failing_tests_and_not_what_other_tests_printed() -
         assert "FAIL test_triple" in why and "xxxxx" not in why
 
 
-def test_four_red_rounds_give_up_and_leave_the_branch() -> None:
+def test_three_red_rounds_ask_for_a_redesign_and_three_more_halt_the_branch() -> None:
+    """Rounds are ATTEMPTS per design; the design is asked again once, with the failure; then the work halts with one line, on the branch too, and a push does not wake it, a request commit does."""
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)
         request_branch(work, env)
         before = git(origin, "rev-parse", "main").stdout
         calls: list[str] = []
         wrong = {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]}
-        rc, said = driven(work, eng_model(calls, DESIGN.model_dump(), TEST_REPLY, wrong))
-        assert rc == 1 and calls.count("code:sonnet") == 4 and said.splitlines()[-1].startswith("request/triple: the code step gave up: "), (said, calls)
+        model = eng_model(calls, DESIGN.model_dump(), TEST_REPLY, wrong)
+        rc, said = driven(work, model)
+        assert rc == 1 and calls.count("code:sonnet") == 6 and calls.count("design:opus") == 2, (said, calls)
+        assert said.splitlines()[-1].startswith("the code step (rejected after 3 rounds: tests fail after the edits: FAIL test_triple_of_two") and said.endswith(" failed after 3 attempts; the branch request/triple holds them\n"), said
         log = git(origin, "log", "--format=%s", "request/triple").stdout.splitlines()
-        assert "chore(eng): the code step failed, record only" in log and "test(eng): failing tests for what was asked" in log and git(origin, "rev-parse", "main").stdout == before
+        assert log[0] == "chore(eng): halted: the code step failed after 3 attempts" and "chore(eng): design 2 of request triple" in log and git(origin, "rev-parse", "main").stdout == before
+        (work / "DOC.md").write_text("an ordinary push\n")
+        git(work, "add", "-A", env=env)
+        git(work, "commit", "-qm", "docs: an ordinary push", env=env)
+        calls.clear()
+        rc, said = driven(work, model)
+        assert rc == 1 and calls == [] and "halted: add a commit of type request" in said, (said, calls)
+        git(work, "commit", "-q", "--allow-empty", "-m", "request: try again\n\nThe redesign path exists now.", env=env)
+        rc, said = driven(work, eng_model(calls, DESIGN.model_dump(), TEST_REPLY, FIX_REPLY))
+        assert rc == 0 and calls == ["code:sonnet"] and "x * 3\n" in git(origin, "show", "main:tools/calc.py").stdout, (said, calls)
+
+
+def test_a_design_the_code_cannot_meet_is_revised_once_and_the_code_meets_the_revision() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        request_branch(work, env)
+        calls: list[str] = []
+        strict = DESIGN.model_copy(update={"net_lines": -3}).model_dump()      # the fix changes no line count: this budget cannot be met
+        revised = {**DESIGN.model_dump(), "on_failure": "The budget was a reduction the request does not ask for."}
+        rc, said = driven(work, eng_model(calls, (strict, revised), TEST_REPLY, FIX_REPLY))
+        assert rc == 0 and calls == ["design:opus", "test:sonnet"] + ["code:sonnet"] * 3 + ["design:opus", "code:sonnet"], (said, calls)
+        assert design_on_main(origin).design.net_lines == -3 and "design-2.json" in git(origin, "ls-tree", "-r", "--name-only", "main").stdout
+
+
+def test_a_code_edit_outside_what_the_design_touches_is_rejected_naming_the_file() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = mini_repo(tmp, defect=True)
+        (root / "tools" / "other.py").write_text("x = 1\n")
+        why = rejected(code.verify(code_output(Edit(file="tools/other.py", old="x = 1", new="x = 2")), code.CodeCtx(read_tree(root), True, runner_in(root), DESIGN)))
+        assert "tools/other.py" in why and "tools/calc.py" in why
 
 
 def test_a_branch_with_a_red_test_and_no_request_goes_straight_to_code() -> None:

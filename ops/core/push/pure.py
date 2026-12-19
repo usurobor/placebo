@@ -22,7 +22,19 @@ def commits_fit_the_schema(p: Push) -> str | None:
 
 
 def fix_rounds_are_left(r: Red) -> str | None:
-    return "the fix rounds are used up" if r.fixes_left < 1 else None
+    return "the fix attempts are used up" if r.fixes_left < 1 else None
+
+
+def failed_slug(test: str) -> str:
+    """The part of a `failed/<ET date>-<slug>` branch name that stands for a failing test."""
+    return test.removeprefix("test_")[:40]
+
+
+def no_failed_branch_stands_for_this_test(r: Red) -> str | None:
+    """A halted failure stays halted until its branch is cleared: no automatic attempt is made again for it."""
+    slug = failed_slug(r.fails[0].split()[1]) if r.fails[0].split()[1:] else ""
+    return next((f"the branch {b} already holds the failed attempts for this test; delete it, or fix the test, to try again" for b in r.failed_branches
+                 if re.fullmatch(rf"failed/\d{{4}}-\d\d-\d\d-{re.escape(slug)}", b)), None)
 
 
 def a_model_is_here(r: Red) -> str | None:
@@ -69,7 +81,7 @@ def a_run_folder_comes_from_a_run_commit(p: Push) -> str | None:
 
 
 PUSH_RULES = (commits_fit_the_schema, run_folders_are_not_edited, a_run_folder_comes_from_a_run_commit)
-FIX_BLOCKERS = (fix_rounds_are_left, a_model_is_here, head_is_the_pushed_commit_and_the_tree_is_clean)
+FIX_BLOCKERS = (no_failed_branch_stands_for_this_test, fix_rounds_are_left, a_model_is_here, head_is_the_pushed_commit_and_the_tree_is_clean)
 
 
 def decide(tests: Tests) -> Action:

@@ -13,7 +13,7 @@ from ops.core.edits import Edit
 from ops.core.shapes import Shape, Text, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
 from ops.core.tree import FileText, Files, TestRunner, Tree
-from ops.eng.pure import failures, unmet
+from ops.eng.pure import failures, unmet, within
 from ops.eng.shapes import Design
 
 
@@ -58,6 +58,8 @@ def commit_of(out: CodeOutput) -> Commit:
 def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
     """Apply `edits` to the tree, then the tests must pass. In fix mode code under tools/ and ops/ may change except tools/test_tools.py and fixtures/;
     otherwise only documents (.md outside ops/). Returns the new text of each file touched."""
+    if ctx.design and (outside := sorted({e.file for e in out.edits if not within(ctx.design.touches, e.file)})):
+        return Rejected(f"the design lets the code change only {list(ctx.design.touches)}; these edits are outside it: {outside}")
     bad = [p for p in out.properties if p not in trail.words(ctx.tree.text("TRAIL.md") or "")]
     if bad:
         return Rejected(f"properties not in TRAIL.md: {bad}")

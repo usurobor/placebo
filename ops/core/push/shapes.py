@@ -36,6 +36,7 @@ class Red(Shape):
     has_model: bool
     head_is_pushed: bool
     tree_is_clean: bool
+    failed_branches: tuple[str, ...] = ()      # the `failed/` branches that stand on the remote
 
 
 Tests = Green | Red

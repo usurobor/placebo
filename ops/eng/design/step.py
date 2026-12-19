@@ -12,10 +12,12 @@ from ops.eng.shapes import Design, DesignRecord
 @dataclass(frozen=True)
 class DesignCtx:
     name: str      # the request's short name: the folder of its records
+    n: int = 1     # 1: the design; 2 or more: the design asked again after the code could not meet it
 
 
 class DesignChecked(Shape):
     name: str
+    n: int
     design: Design
 
 
@@ -23,13 +25,13 @@ def verify(out: Design, ctx: DesignCtx) -> Accepted[DesignChecked] | Rejected:
     ids = [b.id for b in out.behaviours]
     if dup := sorted({i for i in ids if ids.count(i) > 1}):
         return Rejected(f"behaviour ids must be unique; repeated: {dup}")
-    return Accepted(DesignChecked(name=ctx.name, design=out))
+    return Accepted(DesignChecked(name=ctx.name, n=ctx.n, design=out))
 
 
 def render(out: Design, checked: DesignChecked, meta: Meta) -> Files:
     record = DesignRecord(model=meta.model, design=out)
-    return Files(files=(FileText(path=f"ops/eng/runs/{checked.name}/design.json", text=record.model_dump_json(indent=1) + "\n"),),
-                 message=message_of(Commit(type="chore", scope="eng", subject=f"design of request {checked.name}"[:72 - len("chore(eng): ")].rstrip(" -."),
+    return Files(files=(FileText(path=f"ops/eng/runs/{checked.name}/" + ("design.json" if checked.n == 1 else f"design-{checked.n}.json"), text=record.model_dump_json(indent=1) + "\n"),),
+                 message=message_of(Commit(type="chore", scope="eng", subject=(f"design of request {checked.name}" if checked.n == 1 else f"design {checked.n} of request {checked.name}")[:60].rstrip(" -."),
                                            body=f"Behaviours: {', '.join(b.id for b in out.behaviours)}.\n\nWritten by {meta.model}; the standard way, in its words: {out.standard_way}")))
 
 
