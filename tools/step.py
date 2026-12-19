@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The one loop: build the input, call the model, validate, verify, render, hand back what to commit.
+"""The one loop: build the input, call the model, validate, verify (one retry with the error if either rejects), render, hand back what to commit.
 
   python3 tools/step.py ops/<name> [--extra FILE] [--runs DIR] [--message FILE]
   python3 tools/step.py ops/<name> --rerender RECORD.jsonl      # render again from a stored record, no model
@@ -101,7 +101,7 @@ def run(op, extra="", ctx=None):
     """One pass of the loop. Returns the record plus `rendered`; raises StepError (with .record) when it fails."""
     text = build_input(op, extra)
     rec = {"op": op["dir"].name, "input": text, "attempts": []}
-    prompt, out = text, None
+    prompt, out, checked = text, None, None
     for _ in range(2):
         try:
             r = call_model(op["cfg"], prompt)
@@ -111,23 +111,19 @@ def run(op, extra="", ctx=None):
         rec["attempts"].append(r)
         try:
             out = validate(op, r["reply"])
+            checked = op["verify"](out, {"root": ROOT, **(ctx or {})})
             break
         except ValueError as e:
-            r["error"] = str(e)
+            r["error"], rec["output"], out = str(e), out, None
             prompt = text + f"\n\n## Your previous reply was rejected\n\n{e}\n\nReturn the corrected JSON value only."
     if out is None:
-        rec["error"] = "no valid reply after one retry: " + rec["attempts"][-1]["error"]
+        rec["error"] = "rejected after one retry: " + rec["attempts"][-1]["error"]
         raise StepError(rec["error"], rec)
     a = rec["attempts"]
     rec["meta"] = {"commit": sha(), "model": op["cfg"].get("model", "sonnet"), "turns": sum(x["turns"] or 0 for x in a),
                    "cost": round(sum(x["cost_usd"] or 0 for x in a), 4), "attempts": len(a),
                    "when": datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%d %b %Y, %H:%M ET")}
-    rec["output"] = out
-    try:
-        rec["checked"] = op["verify"](out, {"root": ROOT, **(ctx or {})})
-    except ValueError as e:
-        rec["error"] = f"rejected: {e}"
-        raise StepError(rec["error"], rec)
+    rec["output"], rec["checked"] = out, checked
     rec["rendered"] = op["render"](out, rec["checked"], rec["meta"])
     return rec
 

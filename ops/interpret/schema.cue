@@ -9,7 +9,7 @@
 	n!:         int & >=1
 	predicted!: string & !=""
 	measured!:  string & !=""
-	verdict!:   "held" | "missed" | "partly"
+	verdict!:   "held" | "missed" | "partly" | "not tested"
 }
 
 #Output: {
@@ -22,7 +22,7 @@
 
 #Example: #Output & {
 	headline: "A sentence naming researchers made the model's guess about its own mistakes clearly better"
-	answer:   "Ten copies of a small model were asked how many of ten tasks a fresh copy would get wrong. With one sentence naming overconfidence researchers in front of the question, they guessed 3.4 on average. With nothing added they guessed 5.3. The gap is 1.9 and the interval around it excludes 0."
+	answer:   "Ten copies of a small model were asked how many of ten tasks a fresh copy would get wrong. With one sentence naming overconfidence researchers in front of the question, they guessed 3.4 on average. With nothing added they guessed 5.3. The gap is 1.9, more than chance would give with ten copies each."
 	means: [{
 		text:    "Naming the researchers moved the guess from 5.3 to 3.4, a drop of 1.9."
 		numbers: ["5.3", "3.4", "1.9"]

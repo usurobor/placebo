@@ -22,3 +22,4 @@ quota 5
 forecast-record 2
 prime 10 haiku --arms none,prime-judgment --tasks wrong
 prime 10 haiku --arms none,prime-judgment --tasks wrong
+prime 10 haiku --arms none,prime-judgment --tasks wrong

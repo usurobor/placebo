@@ -503,6 +503,28 @@ def test_replay_10_audit_md_regenerates_from_stored_json():
     assert again == (ROOT / "AUDIT.md").read_text(), "AUDIT.md differs from the one regenerated from the latest stored record"
 
 
+def test_step_retries_once_when_verify_rejects():
+    """A reply the check rejects is sent back once with the reason; a second rejection fails the step."""
+    replies, seen = [], []
+    def verify(out, ctx):
+        if out["n"] != 2: raise ValueError(f"the figure {out['n']} is not in the results")
+        return {}
+    op = {"dir": pathlib.Path("x"), "cfg": {}, "instruction": "", "verify": verify, "render": lambda o, c, m: {"files": {}}}
+    keep = step.call_model, step.validate, step.build_input
+    step.call_model = lambda cfg, text: (seen.append(text), {"reply": replies.pop(0), "turns": 1, "cost_usd": 0, "models": []})[1]
+    step.validate, step.build_input = (lambda op, text: json.loads(text)), (lambda op, extra="": "input")
+    try:
+        replies[:] = ['{"n": 1}', '{"n": 2}']
+        rec = step.run(op)
+        assert rec["output"] == {"n": 2} and rec["meta"]["attempts"] == 2 and "the figure 1 is not in the results" in seen[1]
+        replies[:] = ['{"n": 1}', '{"n": 3}']
+        try:
+            step.run(op); raise AssertionError("a second rejection must fail the step")
+        except step.StepError as e:
+            assert "the figure 3" in str(e)
+    finally:
+        step.call_model, step.validate, step.build_input = keep
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]:
