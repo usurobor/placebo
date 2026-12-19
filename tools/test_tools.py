@@ -105,8 +105,8 @@ def test_report() -> None:
 
 
 def test_every_run_folder_regenerates() -> None:
-    """Every committed run folder with records gives its RESULTS.md again (the footer aside). Three were written by an earlier report or a failed one and are skipped."""
-    older = {"2026-12-18-2001", "2026-12-18-2026", "2026-12-18-2100"}
+    """Every committed run folder with records gives its RESULTS.md again (the footer aside). One was written by an earlier report and is skipped."""
+    older = {"2026-12-18-2001"}
     done = 0
     for res in sorted((ROOT / "trials").glob("*/runs/*/RESULTS.md")):
         run = res.parent
