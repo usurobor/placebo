@@ -340,6 +340,8 @@ def test_replay_15_interpret_short_forms_leave_no_room_for_a_false_direction_or_
             value: object = (text,) if field in ("means", "doubts") else text
             assert "word of direction or change" in rejected(interpret.verify(good.model_copy(update={field: value}), ctx)), (field, text)
     assert isinstance(interpret.verify(good.model_copy(update={"doubts": ("Less data than one would like, and nothing more to say.",)}), ctx), Accepted)      # no figure in the doubt: no direction can be read into one
+    assert "word of direction or change" in rejected(interpret.verify(good.model_copy(update={"answer": "Naming the researchers raised the guess."}), ctx))      # no fact pointed at, and still no way to say which way
+    assert isinstance(interpret.verify(good.model_copy(update={"answer": "The gap was more than chance would give, and both guesses were far too many: {t1}."}), ctx), Accepted)
     assert "used twice" in rejected(interpret.verify(good.model_copy(update={"answer": "The researchers did it: {d1}. Again: {d1:full}."}), ctx))
     assert isinstance(interpret.verify(good.model_copy(update={"means": ("{d1:full}.",)}), ctx), Accepted)      # the full form may sit in the points
     lines = facts_shown(facts)

@@ -11,6 +11,8 @@ from ops.trial.interpret.facts import PLACEHOLDER, refs
 from ops.trial.interpret.shapes import Average, Comparison, Fact, InterpretOutput
 
 DIRECTION = re.compile(r"\b(lower\w*|higher|rais\w+|reduc\w+|increas\w+|decreas\w+|drop\w*|fell|fall\w*|rose|rise\w*|fewer|less|more|bigger|smaller)\b", re.I)
+NEVER = re.compile(r"(?!)")
+TURN = re.compile(r"\b(lower\w*|higher|rais\w+|reduc\w+|increas\w+|decreas\w+|drop\w*|fell|fall\w*|rose|rise\w*)\b", re.I)      # says which way; banned in the answer even with no fact, since the title states the direction
 
 
 class InterpretChecked(Shape):
@@ -44,7 +46,7 @@ def verify(out: InterpretOutput, ctx: InterpretCtx) -> Accepted[InterpretChecked
         if digit := re.search(r"\d", own):
             near = own[max(0, digit.start() - 25):digit.end() + 15].strip()
             return Rejected(f"{where} has the digit {digit.group(0)} of its own, in \u201c{near}\u201d. Write no figure, not even one that restates the question (say \u201ca set of tasks\u201d, not a number of tasks): point at a fact instead, as {{{next(iter(known))}}}")
-        if any(i in averages for i in ids) and (word := DIRECTION.search(own)):
+        if word := (DIRECTION if any(i in averages for i in ids) else TURN if where == "the answer" else NEVER).search(own):
             return Rejected(f"{where} has the word `{word.group(0)}`, a word of direction or change. Only a comparison fact states a direction, in its own words: remove yours")
         used += ids
     top = [i for i, _ in refs(out.answer)]
