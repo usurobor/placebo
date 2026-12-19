@@ -14,6 +14,7 @@ class Average(Shape):
     arm: str
     question: str
     version: str                       # the arm's label
+    short: str                         # the arm's short name
     asked: str                         # the question's label
     mean: float
 
@@ -24,7 +25,9 @@ class Comparison(Shape):
     against: str
     question: str
     version: str
+    short: str
     baseline: str                      # the label of `against`
+    baseline_short: str
     asked: str
     mean: float
     other: float                       # the mean of `against`
@@ -74,8 +77,14 @@ class InterpretOutput(Shape):
     @classmethod
     def example(cls) -> Self:
         return cls(headline="A sentence naming overconfidence researchers changed the guess: {d1}",
-                   answer="Fresh copies of a small model were asked to forecast their own mistakes. {m1}. {d1}. The trial gives the truth: {t1}.",
-                   effect="clear", means=("{m2}.", "{d1}."), doubts=("The test used one model and one question.",))
+                   answer="Fresh copies of a small model were asked to forecast their own mistakes. The average guess was {m1}. The trial gives the truth: {t1}.",
+                   effect="clear", means=("The average guess was {m2}.", "{d1:full}."), doubts=("The test used one model and one question.",))
+
+
+class Interpreted(InterpretOutput):
+    """What interpretation.json holds from 2026-12-19: the reply as checked, with the format of its placeholders. Without `format` the file is an InterpretOutput, whose
+    placeholders print each fact in full; format 2 prints the short form, and `{id:full}` the full one."""
+    format: Literal[2]
 
 
 class Point(Shape):
@@ -102,7 +111,7 @@ class EarlierInterpretation(Shape):
     doubts: tuple[Text, ...]
 
 
-Stored = InterpretOutput | EarlierInterpretation
+Stored = Interpreted | InterpretOutput | EarlierInterpretation
 
 
 class PredictionRow(Shape):

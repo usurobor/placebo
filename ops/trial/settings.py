@@ -24,6 +24,7 @@ def listed(key: str, value: str) -> BeforeValidator:
 class Arm(Shape):
     id: str
     label: str | None = None
+    short: str | None = None           # a short lower-case name for inside a sentence; the label when absent
     text: str | None = None
 
 
@@ -113,6 +114,10 @@ class Trial(Shape):
     def label_of(self, arm: str) -> str:
         """An arm's label, or its id when it has none."""
         return next((a.label if a.label is not None else a.id for a in self.arms if a.id == arm), arm)
+
+    def short_of(self, arm: str) -> str:
+        """An arm's short name, or its label when it has none."""
+        return next((a.short for a in self.arms if a.id == arm and a.short is not None), self.label_of(arm))
 
     def text_of(self, arm: str) -> str:
         return next((a.text or "" for a in self.arms if a.id == arm), "")

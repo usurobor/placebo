@@ -2,7 +2,7 @@
 import re
 from typing import Literal, assert_never
 
-from ops.trial.interpret.shapes import (Average, Comparison, Counts, EarlierInterpretation, Fact, InterpretOutput, LeftOut, PredictionFact, PredictionRow,
+from ops.trial.interpret.shapes import (Average, Comparison, Counts, EarlierInterpretation, Fact, Interpreted, InterpretOutput, LeftOut, PredictionFact, PredictionRow,
                                          PredictionVerdict, Prose, Stored, Truth)
 from ops.trial.results import Computed
 from ops.trial.settings import DifferenceAbout, MeanAbout, NoNumberAbout, PredictionEntry, Range
@@ -35,9 +35,54 @@ def clause(f: Fact) -> str:
             assert_never(f)
 
 
-def sentence(f: Fact) -> str:
-    c = clause(f)
-    return c[0].upper() + c[1:] + "."
+def chance(f: Comparison) -> str:
+    return "a gap more than chance would give" if f.clear else "a gap that could be chance"
+
+
+def size(f: Comparison) -> str | None:
+    """"1.2 lower" or "1.2 higher"; None when the averages round to the same figure."""
+    n = f"{abs(f.d):.1f}"
+    return None if n == "0.0" else f"{n} {'lower' if f.d < 0 else 'higher'}"
+
+
+def short(f: Fact, several: bool) -> str:
+    """The fact as the least that keeps it true inside a sentence. The question is named only when the run has several."""
+    on = f" on {q(f.asked)}" if several and isinstance(f, (Average, Comparison)) else ""
+    match f:
+        case Average():
+            return f"{f.mean:.1f} with {f.short}{on}"
+        case Comparison():
+            lead = f"{g} with {f.short} than with {f.baseline_short}" if (g := size(f)) else f"about the same with {f.short} as with {f.baseline_short}"
+            return f"{lead}{on} ({f.mean:.1f} against {f.other:.1f}), {chance(f)}"
+        case Truth():
+            return f"about {f.truth:g}" + (f" for {q(f.asked)}" if several else "")
+        case Counts():
+            return f"{f.calls} calls, {f.failed or 'none'} failed" + (f", {f.no_number} replies gave no number in range" if f.no_number else "")
+        case LeftOut():
+            return clause(f)
+        case PredictionFact():
+            return f"prediction {f.n} {f.verdict}" + (f" ({f.measured})" if f.verdict == "not tested" else "")
+        case _:
+            assert_never(f)
+
+
+def full(f: Fact, several: bool) -> str:
+    """The short form, except for a comparison, which also says how many copies stand behind it."""
+    if not isinstance(f, Comparison):
+        return short(f, several)
+    on = f" on {q(f.asked)}" if several else ""
+    how = f"{g} than" if (g := size(f)) else "about the same as"
+    return f"with {f.short} the average{on} was {how} with {f.baseline_short} ({f.mean:.1f} against {f.other:.1f}), in this run of {f.copies} copies each; {chance(f)}"
+
+
+def several_questions(facts: tuple[Fact, ...]) -> bool:
+    return len({f.question for f in facts if isinstance(f, Average)}) > 1
+
+
+def facts_shown(facts: tuple[Fact, ...]) -> str:
+    """The facts as the model is shown them: each id with what `{id}` prints, and for a comparison what `{id:full}` prints."""
+    many = several_questions(facts)
+    return "\n".join(f"- {f.id}: {short(f, many)}" + (f"\n  {{{f.id}:full}}: {full(f, many)}" if isinstance(f, Comparison) else "") for f in facts)
 
 
 def said_range(r: Range) -> str:
@@ -82,7 +127,7 @@ def judged(e: PredictionEntry, facts: tuple[Fact, ...]) -> tuple[PredictionVerdi
 def facts_of(c: Computed, entries: tuple[PredictionEntry, ...]) -> tuple[Fact, ...]:
     """Every fact the interpretation may point at, with ids stable within a run: m (averages), d (comparisons), t (truths), n (counts), x (what was left out), p (predictions)."""
     arms = c.trial.arm_ids()
-    means = [Average(id=f"m{i}", arm=a, question=p.id, version=c.label(a), asked=p.label, mean=p.stat(a).mean)
+    means = [Average(id=f"m{i}", arm=a, question=p.id, version=c.label(a), short=c.short(a), asked=p.label, mean=p.stat(a).mean)
              for i, (p, a) in enumerate(((p, a) for p in c.panels for a in arms), 1)]
     pairs = [(p, a, c.base) for p in c.panels for a in arms if a != c.base]
     by_id = {p.id: p for p in c.panels}      # a local lookup table
@@ -90,7 +135,7 @@ def facts_of(c: Computed, entries: tuple[PredictionEntry, ...]) -> tuple[Fact, .
     diffs = []
     for i, (p, a, b) in enumerate(pairs, 1):
         k = c.compare(p, a, b)
-        diffs.append(Comparison(id=f"d{i}", arm=a, against=b, question=p.id, version=c.label(a), baseline=c.label(b), asked=p.label,
+        diffs.append(Comparison(id=f"d{i}", arm=a, against=b, question=p.id, version=c.label(a), short=c.short(a), baseline=c.label(b), baseline_short=c.short(b), asked=p.label,
                                 mean=p.stat(a).mean, other=p.stat(b).mean, d=k.d, clear=k.clear, copies=c.repeats))
     truths = [Truth(id=f"t{i}", asked=p.label, truth=p.truth) for i, p in enumerate((p for p in c.panels if p.truth is not None), 1) if p.truth is not None]
     base: tuple[Fact, ...] = (*means, *diffs, *truths, Counts(id="n1", calls=len(c.calls), failed=c.failed, no_number=c.nonum, copies=c.repeats),
@@ -114,15 +159,22 @@ def rule_effect(c: Computed, facts: tuple[Fact, ...]) -> Literal["clear", "none"
     return "clear" if any(f.clear for f in facts if isinstance(f, Comparison) and f.against == c.base) else "none"
 
 
-PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
+PLACEHOLDER = re.compile(r"\{([^{}:]*)(?::([^{}]*))?\}")      # `{d1}` or `{d1:full}`
 
 
-def fill(text: str, facts: tuple[Fact, ...]) -> str:
-    """The text with each `{id}` replaced by the fact's words; a fact at the start of a sentence starts with a capital."""
+def refs(text: str) -> tuple[tuple[str, str], ...]:
+    """The facts a text points at: (id, form), the form being "" or "full"."""
+    return tuple((m.group(1), m.group(2) or "") for m in PLACEHOLDER.finditer(text))
+
+
+def fill(text: str, facts: tuple[Fact, ...], format: Literal[1, 2]) -> str:
+    """The text with each placeholder replaced by the fact's words; a fact at the start of a sentence starts with a capital. Format 1 (runs up to 2026-12-19-0804) prints every fact in full."""
     by_id = {f.id: f for f in facts}      # a local lookup table
+    many = several_questions(facts)
 
     def one(m: re.Match[str]) -> str:
-        words = clause(by_id[m.group(1)])
+        f = by_id[m.group(1)]
+        words = clause(f) if format == 1 else full(f, many) if m.group(2) else short(f, many)
         before = text[:m.start()].rstrip()
         return words[0].upper() + words[1:] if not before or before[-1] in ".!?" else words
     return PLACEHOLDER.sub(one, text)
@@ -144,12 +196,13 @@ def prose_of(stored: Stored, c: Computed, entries: tuple[PredictionEntry, ...], 
         case EarlierInterpretation():
             return Prose(headline=stored.headline, answer=stored.answer, means=tuple(p.text for p in stored.means), doubts=stored.doubts, computed=False, earlier=True,
                          predictions=tuple(PredictionRow(n=p.n, predicted=p.predicted, measured=p.measured, verdict=p.verdict) for p in sorted(stored.predictions, key=lambda p: p.n)))
-        case InterpretOutput():
+        case InterpretOutput():       # also an Interpreted, which is one
+            fmt: Literal[1, 2] = stored.format if isinstance(stored, Interpreted) else 1
             facts = facts_of(c, entries)
             judged_rows = tuple(PredictionRow(n=f.n, predicted=f.text, measured=f.measured[0].upper() + f.measured[1:] + ".", verdict=f.verdict)
                                 for f in sorted((f for f in facts if isinstance(f, PredictionFact)), key=lambda f: f.n))
             written = tuple(PredictionRow(n=n, predicted=t, measured=None, verdict=None) for n, t in rows)
-            return Prose(headline=fill(stored.headline, facts), answer=fill(stored.answer, facts), means=tuple(fill(m, facts) for m in stored.means),
-                         doubts=tuple(fill(d, facts) for d in stored.doubts), predictions=judged_rows or written, computed=bool(judged_rows), earlier=False)
+            return Prose(headline=fill(stored.headline, facts, fmt), answer=fill(stored.answer, facts, fmt),
+                         means=tuple(fill(m, facts, fmt) for m in stored.means), doubts=tuple(fill(d, facts, fmt) for d in stored.doubts), predictions=judged_rows or written, computed=bool(judged_rows), earlier=False)
         case _:
             assert_never(stored)

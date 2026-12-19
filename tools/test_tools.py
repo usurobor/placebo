@@ -42,8 +42,8 @@ from ops.trial.judge import step as judge                                       
 from ops.trial.finish import finish                                              # noqa: E402
 from ops.trial.unfinished import unfinished                                    # noqa: E402
 from ops.trial import report                                                       # noqa: E402
-from ops.trial.interpret.facts import clause, facts_of, labels_of, prose_of, rule_effect  # noqa: E402
-from ops.trial.interpret.shapes import Comparison, EarlierInterpretation, Fact, InterpretOutput, Prediction, PredictionFact, PredictionRow, PredictionVerdict, Prose, Stored  # noqa: E402
+from ops.trial.interpret.facts import clause, facts_of, facts_shown, labels_of, prose_of, rule_effect, short  # noqa: E402
+from ops.trial.interpret.shapes import Comparison, EarlierInterpretation, Fact, Interpreted, InterpretOutput, Prediction, PredictionFact, PredictionRow, PredictionVerdict, Prose, Stored  # noqa: E402
 from ops.trial.results import Computed, Verdict                                   # noqa: E402
 from ops.trial.settings import AnswerTask, Call, DifferenceAbout, MeanAbout, NoNumberAbout, IntegerTask, JudgeTask, NumberSpec, NumberTask, Outcome, PredictionEntry, Task, narrow, read_calls, read_predictions, read_trial  # noqa: E402
 from ops.trial.solve import step as solve                                          # noqa: E402
@@ -262,10 +262,15 @@ def test_replay_11_interpret_good_template_passes_and_is_filled() -> None:
     out = reply_of("interpret-template.json")
     v = interpret.verify(out, ctx)
     assert isinstance(v, Accepted) and v.checked.facts_used == ("d1", "m1", "t1", "m2")
-    assert json.loads(interpret.render(out, v.checked, loop_meta()).files[0].text) == json.loads(fixture("interpret-template.json"))
-    prose = prose_of(out, c, (), ())
-    assert prose.headline == "A sentence naming overconfidence researchers changed the model's guess: " + clause(next(f for f in facts if f.id == "d1"))
-    assert prose.answer.startswith("Fresh copies of a small model were asked to forecast their own mistakes. With \u201cNothing added\u201d the average on ") and "{" not in prose.answer
+    assert json.loads(interpret.render(out, v.checked, loop_meta()).files[0].text) == {**json.loads(fixture("interpret-template.json")), "format": 2}      # the file records the format
+    d1 = next(f for f in facts if f.id == "d1")
+    stored = Interpreted(**out.model_dump(), format=2)
+    prose = prose_of(stored, c, (), ())
+    assert prose.headline == "A sentence naming overconfidence researchers changed the model's guess: " + short(d1, False)
+    assert prose.headline.endswith("lower with Four overconfidence researchers than with Nothing added (3.4 against 5.3), a gap more than chance would give")
+    assert prose.answer.startswith("Fresh copies of a small model were asked to forecast their own mistakes. The average guess was 5.3 with Nothing added.") and "{" not in prose.answer
+    assert prose.means[1].endswith("in this run of 10 copies each; a gap more than chance would give.")      # {d1:full}
+    assert prose_of(out, c, (), ()).headline == "A sentence naming overconfidence researchers changed the model's guess: " + clause(d1)      # no `format`: the earlier rule, in full
 
 
 def test_interpret_fixtures_fit_the_shape() -> None:
@@ -299,12 +304,12 @@ def test_replay_12_interpret_the_five_manipulations_are_impossible_or_rejected()
     assert isinstance(d1, Comparison) and d1.d < 0 and d1.mean < d1.other
     # 1. swapped means: the model writes no figure, so it cannot put the means the wrong way round; the fact states them in the true order
     assert "digit" in rejected(interpret.verify(good.model_copy(update={"answer": "The guess went from 3.4 to 5.3. {d1}"}), ctx))
-    shown = prose_of(good, c, (), ()).headline
-    assert f"{abs(d1.d):.1f} lower than" in shown and f"({d1.mean:.1f} against {d1.other:.1f})" in shown
+    shown = prose_of(Interpreted(**good.model_dump(), format=2), c, (), ()).headline
+    assert f"{abs(d1.d):.1f} lower with" in shown and f"({d1.mean:.1f} against {d1.other:.1f})" in shown
     # 2. `raised` for `lowered`: a direction word beside a comparison is rejected; where none is written the fact's own `lower` is what prints
     for word in ("raised", "lowered", "reduced", "higher"):
-        assert "beside a comparison" in rejected(interpret.verify(good.model_copy(update={"headline": f"The sentence {word} the guess: {{d1}}"}), ctx)), word
-    assert " lower than " in prose_of(good.model_copy(update={"means": ("The sentence made a difference: {d1}.",)}), c, (), ()).means[0]
+        assert "word of direction or change" in rejected(interpret.verify(good.model_copy(update={"headline": f"The sentence {word} the guess: {{d1}}"}), ctx)), word
+    assert " lower with " in prose_of(Interpreted(**good.model_copy(update={"means": ("The sentence made a difference: {d1}.",)}).model_dump(), format=2), c, (), ()).means[0]
     # 3. an untested prediction marked held: the model has no field for a verdict; the computed one is `not tested` (the run had 10 copies, the prediction needs 20)
     assert interpret.STEP.output.read(json.dumps({**json.loads(fixture("interpret-template.json")), "predictions": [{"n": 1, "verdict": "held"}]}))[0] is None
     p1 = next(f for f in facts if f.id == "p1")
@@ -313,6 +318,26 @@ def test_replay_12_interpret_the_five_manipulations_are_impossible_or_rejected()
     # 4. an invented figure, 5. a figure in the doubts
     assert "digit 7" in rejected(interpret.verify(good.model_copy(update={"headline": "A drop of 7 {d1}"}), ctx))
     assert "doubt 1" in rejected(interpret.verify(good.model_copy(update={"doubts": ("Fewer than 5 of 240 replies lack a number.",)}), ctx))
+
+
+def test_replay_15_interpret_short_forms_leave_no_room_for_a_false_direction_or_a_repeat() -> None:
+    """With averages available as short values a model could write `rose from {m1} to {m2}`, with the means swapped or not. Direction and change words are rejected in every field,
+    so the comparison fact's own words are the only statement of direction. Also rejected: a fact used twice in the headline and answer together, a sentence twice in the answer,
+    a headline of more than 30 words, a form other than `full`."""
+    c, facts, ctx = prime_ctx()
+    good = reply_of("interpret-template.json")
+    for text in ("The guess rose from {m1} to {m2}.", "The guess went from {m2} down to {m1}, and it fell.", "Guesses were bigger with {m1}."):
+        for field in ("headline", "answer", "means", "doubts"):
+            value: object = (text,) if field in ("means", "doubts") else text
+            assert "word of direction or change" in rejected(interpret.verify(good.model_copy(update={field: value}), ctx)), (field, text)
+    assert "used twice" in rejected(interpret.verify(good.model_copy(update={"answer": "The researchers did it: {d1}."}), ctx))
+    assert "used twice" in rejected(interpret.verify(good.model_copy(update={"answer": "The researchers did it: {d1:full}."}), ctx))
+    assert "says" in rejected(interpret.verify(good.model_copy(update={"answer": "Nothing changed here. Nothing changed here. {t1}."}), ctx))
+    assert "words" in rejected(interpret.verify(good.model_copy(update={"headline": "word " * 30 + "{d1}"}), ctx))
+    assert "form `short`" in rejected(interpret.verify(good.model_copy(update={"answer": "See {t1:short}."}), ctx))
+    assert isinstance(interpret.verify(good.model_copy(update={"means": ("{d1:full}.",)}), ctx), Accepted)      # the full form may sit in the points
+    lines = facts_shown(facts)
+    assert "- m1: 5.3 with Nothing added\n" in lines and "{d1:full}: with Four overconfidence researchers the average was 1.9 lower than" in lines
 
 
 def test_replay_13_interpret_the_rewrite_of_run_2001_is_rejected() -> None:
@@ -562,10 +587,10 @@ def test_pending_finds_exactly_the_unfinished_folders_and_finishes_them() -> Non
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             assert finish(root, model) == 0
-        assert len(calls) == 1 and "- d1: With" in calls[0] and "## Facts" in calls[0]      # one model call, for the folder never tried
+        assert len(calls) == 1 and "- d1: 1.9 lower with" in calls[0] and "## Facts" in calls[0]      # one model call, for the folder never tried
         lines = [x for x in out.getvalue().splitlines() if x.startswith("trials/")]
         assert lines == [f"{runs}2026-12-19-0001: interpreted; report written", f"{runs}2026-12-19-0003: interpretation already tried; report written"]
-        assert "1.9 lower than" in (root / runs / "2026-12-19-0001" / "RESULTS.md").read_text().splitlines()[0]
+        assert "1.9 lower with" in (root / runs / "2026-12-19-0001" / "RESULTS.md").read_text().splitlines()[0]
         assert "the step failed" in (root / runs / "2026-12-19-0003" / "RESULTS.md").read_text() and not (root / runs / "2026-12-19-0003" / "interpretation.json").exists()
         assert unfinished(read_tree(root)) == ()
         with contextlib.redirect_stdout(out):

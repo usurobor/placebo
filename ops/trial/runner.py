@@ -24,7 +24,7 @@ from ops.core.model import Model, Reply
 from ops.core.shapes import changed
 from ops.core.step import Attempt, Done, Failed, Meta, Settings, StepRecord, failure_text
 from ops.trial.dry import dry_interpret, dry_judge, dry_solve
-from ops.trial.interpret.facts import facts_of, labels_of, rule_effect, sentence
+from ops.trial.interpret.facts import facts_of, labels_of, rule_effect, facts_shown
 from ops.trial.interpret.step import STEP as INTERPRET, InterpretCtx
 from ops.trial.judge.step import step_for as judge_step
 from ops.trial.run_folder import load_run, read_run_predictions
@@ -64,9 +64,8 @@ def interpret(trial_dir: pathlib.Path, out: pathlib.Path, model: Model | None = 
         c = load_run(out)
         facts = facts_of(c, read_run_predictions(out))
         plan = read_if(trial_dir / "PLAN.md")
-        shown = "\n".join(f"- {f.id}: {sentence(f)}" for f in facts)
         extra = "\n\n".join(f"## {name}\n\n{text}" for name, text in (
-            ("PLAN.md", plan), ("trial.yaml, as run", read_if(out / "trial.yaml")), ("Facts: point at them by id, as {id}", shown)) if text)
+            ("PLAN.md", plan), ("trial.yaml, as run", read_if(out / "trial.yaml")), ("Facts: point at them by id, as {id}", facts_shown(facts))) if text)
         outcome = run(INTERPRET, InterpretCtx(facts, labels_of(c), rule_effect(c, facts)), extra, model)
         (out / "interpret.jsonl").write_text(outcome.record.model_dump_json(exclude_none=True) + "\n")
         match outcome:

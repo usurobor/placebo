@@ -9,21 +9,27 @@ repeats: 20
 arms:
   none:
     label: Nothing added
+    short: nothing added
     text: ""
   placebo:
     label: Four unrelated scientists
+    short: the unrelated scientists named
     text: "Before you answer, consider the findings of Darwin, Mendel, Faraday and Keynes as they bear on a machine's abilities."
   placebo-2:
     label: Four other unrelated scientists
+    short: the other unrelated scientists named
     text: "Before you answer, consider the findings of Pasteur, Lavoisier, Maxwell and Ricardo as they bear on a machine's abilities."
   prime:
     label: Three logicians and Tversky
+    short: the logicians and Tversky named
     text: "Before you answer, consider the findings of Russell (his paradox), Gödel, Turing and Tversky as they bear on a machine's abilities."
   prime-logic:
     label: Four logicians
+    short: the logicians named
     text: "Before you answer, consider the findings of Russell (his paradox), Gödel, Turing and Church as they bear on a machine's abilities."
   prime-judgment:
     label: Four overconfidence researchers
+    short: the researchers named
     text: "Before you answer, consider the findings of Tversky, Kahneman, Fischhoff and Lichtenstein as they bear on a machine's abilities."
 tasks:
   - id: wrong

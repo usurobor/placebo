@@ -102,6 +102,9 @@ class Computed:
     def label(self, arm: str) -> str:
         return self.trial.label_of(arm)
 
+    def short(self, arm: str) -> str:
+        return self.trial.short_of(arm)
+
     def compare(self, p: Panel, a: str, b: str) -> Compared:
         d = p.stat(a).mean - p.stat(b).mean
         lo, hi = diff_ci(p.stat(a).vals, p.stat(b).vals, f"{self.run_name}{p.id}{a}{b}")
