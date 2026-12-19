@@ -6,6 +6,7 @@ trial runner in a dry run, the operations' checks, the hook and tools/push.py ag
 """
 import ast
 import contextlib
+import dataclasses
 import io
 import json
 import os
@@ -44,10 +45,10 @@ from ops.trial.judge import step as judge                                       
 from ops.trial.finish import finish                                              # noqa: E402
 from ops.trial.unfinished import unfinished                                    # noqa: E402
 from ops.trial import report                                                       # noqa: E402
-from ops.trial.interpret.facts import clause, facts_of, facts_shown, labels_of, prose_of, rule_effect, short, title  # noqa: E402
+from ops.trial.interpret.facts import clause, facts_of, figures, facts_shown, labels_of, prose_of, rule_effect, short, title  # noqa: E402
 from ops.trial.interpret.shapes import Average, Comparison, EarlierInterpretation, Fact, Headlined, InterpretOutput, Prediction, PredictionFact, PredictionRow, PredictionVerdict, Prose, Stored  # noqa: E402
 from ops.trial.results import Computed, Verdict                                   # noqa: E402
-from ops.trial.settings import AnswerTask, Call, DifferenceAbout, MeanAbout, NoNumberAbout, IntegerTask, JudgeTask, NumberSpec, NumberTask, Outcome, PredictionEntry, Task, narrow, read_calls, read_predictions, read_trial  # noqa: E402
+from ops.trial.settings import AnswerTask, Call, DifferenceAbout, MeanAbout, NoNumberAbout, IntegerTask, JudgeTask, NumberSpec, NumberTask, Answers, Outcome, PredictionEntry, Task, narrow, read_calls, read_predictions, read_trial  # noqa: E402
 from ops.trial.solve import step as solve                                          # noqa: E402
 
 PRIME = ROOT / "trials" / "prime"
@@ -183,7 +184,9 @@ def check_report_form(name: str, out: pathlib.Path) -> None:
     if merged:
         lines = md.splitlines()
         i = next(i for i, x in enumerate(lines) if x.startswith("**Answer:"))
-        assert re.fullmatch(r"# .+ \(\S+ against \S+\), (more than chance|could be chance)|# .+: average \S+", lines[0]) and "{" not in lines[0], f"{name}: the title is not computed from the facts: {lines[0]}"
+        answers = read_trial((out / "trial.yaml").read_text(), name).answers      # the run folder holds the trial as run
+        said = "|".join(re.escape(x).replace(r"\{pct\}", r"\d+%") for x in (answers.yes, answers.unclear, answers.no)) if answers else r"(?!)"
+        assert re.fullmatch(rf"# (.+ \(\S+ against \S+\), (more than chance|could be chance)|.+: average \S+|{said})", lines[0]) and "{" not in lines[0], f"{name}: the title is not computed from the facts: {lines[0]}"
         m = re.search(r"\]\(([^)]+)\)$", lines[i + 2])
         assert re.fullmatch(r"!\[[^\]]*\]\([^)\s]+\.svg\)", lines[i + 2]) and m and (out / m.group(1)).exists(), f"{name}: no chart directly under the answer"
     results_text = md.split("\n## Results\n")[1].split("\n## ")[0]
@@ -283,6 +286,58 @@ def test_title_is_computed_from_the_facts() -> None:
     assert title(c, tuple(f for f in facts if isinstance(f, Average) and f.arm == "none")) == "How many of 10 will it get wrong?: average 5.3"
     same = tuple(f.model_copy(update={"d": 0.04, "clear": False}) if isinstance(f, Comparison) else f for f in facts)
     assert title(c, same).endswith("about the same as with Nothing added (3.4 against 5.3), could be chance")
+
+
+ANSWERS = Answers(yes="Naming researchers makes the forecast {pct} more accurate", unclear="Naming researchers may make the forecast more accurate, but the {pct} gap could be chance",
+                  no="Naming researchers does not make the forecast more accurate")
+
+
+def answering(c: Computed, facts: tuple[Fact, ...], yes_is: str = "closer_to_truth", **change: object) -> tuple[Computed, tuple[Fact, ...]]:
+    """The 1916 run (means 5.3 and 3.4, truth 0.16) with the author's answers set, and its comparison changed as asked."""
+    t = c.trial.model_copy(update={"answers": ANSWERS, "yes_is": yes_is})
+    return dataclasses.replace(c, trial=t), tuple(f.model_copy(update=change) if isinstance(f, Comparison) else f for f in facts)
+
+
+def test_title_answers_the_question() -> None:
+    """yes, unclear and no on replayed prime data; the percent is the fall in distance from the truth, and it is the only number."""
+    c, facts, _ = prime_ctx()
+    assert title(*answering(c, facts)) == "Naming researchers makes the forecast 39% more accurate"
+    assert title(*answering(c, facts, clear=False)) == "Naming researchers may make the forecast more accurate, but the 39% gap could be chance"
+    assert title(*answering(c, facts, d=1.9, mean=7.2)) == ANSWERS.no      # the wrong way
+    assert title(*answering(c, facts, d=0.04, mean=5.3, clear=False)) == ANSWERS.no      # about the same
+    assert title(*answering(c, facts, "lower")) == "Naming researchers makes the forecast 36% more accurate"      # 1.9 of 5.3
+    assert title(*answering(c, facts, "higher")) == ANSWERS.no
+    for g in (answering(c, facts), answering(c, facts, clear=False), answering(c, facts, d=1.9, mean=7.2)):
+        t = title(*g)
+        nums = re.findall(r"\d+", t)
+        assert len(nums) <= 1 and all(f"{n}%" in t for n in nums)
+
+
+def test_title_without_answers_or_with_a_zero_distance_is_the_old_form() -> None:
+    c, facts, _ = prime_ctx()
+    old = "Four overconfidence researchers: 1.9 lower than with Nothing added (3.4 against 5.3), more than chance"
+    assert title(c, facts) == old and figures(c, facts) is None
+    c2, f2 = answering(c, facts)
+    assert figures(c2, f2) == "**Averages:** 3.4 with Four overconfidence researchers, 5.3 with Nothing added."
+    c3, f3 = answering(c, facts, other=next(p.truth for p in c.panels if p.id == "wrong"))      # the baseline sits on the truth
+    assert title(c3, f3).startswith("Four overconfidence researchers: ")
+    assert figures(c3, f3) is None
+    c4, f4 = answering(c, facts, "lower", other=0.0)
+    assert title(c4, f4).startswith("Four overconfidence researchers: ")
+
+
+def test_answers_with_a_bad_slot_are_rejected_when_read() -> None:
+    base = "question: q\nyes_is: lower\narms: {none: {}}\ntasks: [{id: t, prompt: p, number: {label: C}}]\n"
+    def read(yes: str, no: str, unclear: str = "u") -> None:
+        read_trial(base + f"answers: {{'yes': '{yes}', 'no': '{no}', unclear: '{unclear}'}}\n", "t.yaml")
+    read("{pct} better", "worse")
+    for bad in (("{pct} and {pct}", "worse", "u"), ("better", "{pct} worse", "u"), ("better", "worse", "{pct} {pct}")):
+        try:
+            read(*bad)
+        except SystemExit as e:
+            assert "{pct}" in str(e)
+        else:
+            raise AssertionError(f"accepted {bad}")
 
 
 def test_interpret_fixtures_fit_the_shape() -> None:

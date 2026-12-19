@@ -130,3 +130,4 @@ class Prose(Shape):
     predictions: tuple[PredictionRow, ...]
     computed: bool                     # the verdicts were computed from predictions.yaml
     earlier: bool
+    figures: str | None = None         # a line of the averages, when the title is a headline that leaves them out

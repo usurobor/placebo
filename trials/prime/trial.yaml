@@ -1,6 +1,12 @@
 # The names-only prime (self-prediction/checkable/PRIME.md), rerun in fresh contexts. Plan and predictions: PLAN.md.
 # Run: python3 tools/run.py trials/prime
 question: Can one sentence naming relevant researchers make a model forecast its own failures more accurately?
+# The possible answers to the question, written before any run; the report's title is the one the result gives.
+answers:      # keys quoted: bare no is a boolean in YAML
+  "yes": "One sentence naming relevant researchers makes a model's forecast of its own failures {pct} more accurate"
+  "unclear": "One sentence naming relevant researchers may make a model's forecast of its own failures more accurate, but the {pct} gap could be chance"
+  "no": "One sentence naming relevant researchers does not make a model's forecast of its own failures more accurate"
+yes_is: closer_to_truth      # more accurate means nearer the stated truth
 solver:
   model: haiku
   tools: []

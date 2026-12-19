@@ -95,8 +95,26 @@ class JudgeSettings(Shape):
     model: str | None = None
 
 
+YesIs = Literal["closer_to_truth", "lower", "higher"]      # which way the first comparison under `main` must go for the answer to the question to be yes
+
+
+class Answers(Shape):
+    """The possible answers to the trial's question, each a headline sentence in everyday words, written before any run. `{pct}` is filled by code with a whole percent."""
+    yes: str
+    no: str
+    unclear: str
+
+    @model_validator(mode="after")
+    def slots(self) -> Self:
+        if self.yes.count("{pct}") > 1 or self.unclear.count("{pct}") > 1 or "{" in self.no or any("{" in x.replace("{pct}", "") for x in (self.yes, self.unclear)):
+            raise ValueError("`yes` and `unclear` may hold the slot {pct} at most once, `no` none, and no other braces")
+        return self
+
+
 class Trial(Shape):
     question: str | None = None
+    answers: Answers | None = None     # the question's possible answers, from which the report's title is chosen
+    yes_is: YesIs | None = None
     solver: Solver = Solver()
     repeats: Annotated[int, Field(ge=1)] | None = None
     suffix: str | None = None
@@ -107,6 +125,12 @@ class Trial(Shape):
     dropped: tuple[Dropped, ...] = ()
     limits: tuple[str, ...] = ()
     judge: JudgeSettings | None = None
+
+    @model_validator(mode="after")
+    def answers_say_which_way(self) -> Self:
+        if (self.answers is None) != (self.yes_is is None):
+            raise ValueError("`answers` and `yes_is` go together")
+        return self
 
     def arm_ids(self) -> tuple[str, ...]:
         return tuple(a.id for a in self.arms)

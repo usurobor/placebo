@@ -85,14 +85,55 @@ def facts_shown(facts: tuple[Fact, ...]) -> str:
     return "\n".join(f"- {f.id}: {short(f, many)}" + (f"\n  {{{f.id}:full}}: {full(f, many)}" if isinstance(f, Comparison) else "") for f in facts)
 
 
-def title(c: Computed, facts: tuple[Fact, ...]) -> str:
-    """The report's title, from the facts alone: the first comparison named before the run (else the first), as version, size and direction, both averages and what the rule says about chance;
-    with no comparison, the question and its average. The question's label is left out of a comparison's title: the report prints it just below."""
+def answered(c: Computed, pick: Comparison) -> str | None:
+    """The trial author's sentence that answers the question for this comparison, with the percent filled in; None when the trial has no `answers` or a percent cannot be worked out (a zero distance or baseline, no stated truth).
+    yes: the gap goes the way `yes_is` says and the rule calls it more than chance; unclear: the same way, could be chance; no: about the same, or the other way."""
+    ans, yes_is = c.trial.answers, c.trial.yes_is
+    if ans is None or yes_is is None:
+        return None
+    truth = next((p.truth for p in c.panels if p.id == pick.question), None)
+    match yes_is:
+        case "closer_to_truth":
+            if truth is None or (before := abs(pick.other - truth)) == 0:
+                return None
+            gain, base = before - abs(pick.mean - truth), before
+        case "lower":
+            gain, base = -pick.d, abs(pick.other)
+        case "higher":
+            gain, base = pick.d, abs(pick.other)
+        case _:
+            assert_never(yes_is)
+    if base == 0:
+        return None
+    pct = f"{round(100 * gain / base)}%"
+    if size(pick) is None or gain <= 0 or pct == "0%":
+        return ans.no
+    return (ans.yes if pick.clear else ans.unclear).replace("{pct}", pct)
+
+
+def main_pick(c: Computed, facts: tuple[Fact, ...]) -> Comparison | None:
+    """The first comparison named before the run (else the first), or None when the facts hold none."""
     comps = [f for f in facts if isinstance(f, Comparison)]
     named = [f for f in comps for m in c.trial.main[:1] if (f.arm, f.against) == (m.arm, m.against) and f.question in (m.task, "right-answers")]
-    if not (pick := next(iter(named or comps), None)):
+    return next(iter(named or comps), None)
+
+
+def figures(c: Computed, facts: tuple[Fact, ...]) -> str | None:
+    """The two averages the answer-form title leaves out, as one short line; None when the title is the older form that carries them."""
+    pick = main_pick(c, facts)
+    if pick is None or answered(c, pick) is None:
+        return None
+    return f"**Averages:** {pick.mean:.1f} with {pick.short}, {pick.other:.1f} with {pick.baseline_short}."
+
+
+def title(c: Computed, facts: tuple[Fact, ...]) -> str:
+    """The report's title, from the facts alone. With `answers` in the trial: the author's sentence that answers the question. Without: the first comparison named before the run (else the first),
+    as version, size and direction, both averages and what the rule says about chance; with no comparison, the question and its average."""
+    if not (pick := main_pick(c, facts)):
         avg = next(f for f in facts if isinstance(f, Average))
         return f"{avg.asked}: average {avg.mean:.1f}"
+    if (a := answered(c, pick)) is not None:
+        return a
     how = f"{g} than with {pick.baseline_short}" if (g := size(pick)) else f"about the same as with {pick.baseline_short}"
     return f"{pick.short[0].upper() + pick.short[1:]}: {how} ({pick.mean:.1f} against {pick.other:.1f}), {'more than chance' if pick.clear else 'could be chance'}"
 
@@ -213,4 +254,5 @@ def prose_of(stored: Stored, c: Computed, entries: tuple[PredictionEntry, ...], 
                         for f in sorted((f for f in facts if isinstance(f, PredictionFact)), key=lambda f: f.n))
     written = tuple(PredictionRow(n=n, predicted=t, measured=None, verdict=None) for n, t in rows)
     return Prose(headline=fill(stored.headline, facts, fmt) if isinstance(stored, Headlined) else title(c, facts), answer=fill(stored.answer, facts, fmt),
-                 means=tuple(fill(m, facts, fmt) for m in stored.means), doubts=tuple(fill(d, facts, fmt) for d in stored.doubts), predictions=judged_rows or written, computed=bool(judged_rows), earlier=False)
+                 means=tuple(fill(m, facts, fmt) for m in stored.means), doubts=tuple(fill(d, facts, fmt) for d in stored.doubts), predictions=judged_rows or written, computed=bool(judged_rows), earlier=False,
+                 figures=None if isinstance(stored, Headlined) else figures(c, facts))

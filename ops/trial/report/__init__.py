@@ -74,7 +74,7 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
         L = [f"# {interpretation.headline}", "",
              f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET. " + ("A model wrote the text and a script checked its figures" if interpretation.earlier else
                                                                           "A model wrote the text as a template and a script filled in every figure") + "; the tables come from the records.</sub>", "",
-             f"**The question.** {t.question or c.trial_name}", "", f"**Answer:** {interpretation.answer}", "", f"![{P[main_id].label}]({main_id}.svg)", "",
+             f"**The question.** {t.question or c.trial_name}", "", *([interpretation.figures, ""] if interpretation.figures else []), f"**Answer:** {interpretation.answer}", "", f"![{P[main_id].label}]({main_id}.svg)", "",
              "## What was done", ""]
     else:
         L = [f"# {t.question or c.trial_name}", "", f"**Answer: {c.word}**", "", *c.lines, *best_line, "", sub, "", "## What was done", ""]
