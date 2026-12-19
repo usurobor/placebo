@@ -102,6 +102,38 @@ What would make it worth keeping: the skill beats both no skill and the placebo 
 
 Related: "Does it build what it knows is not the standard way?" above asks whether one question does what the skill does.
 
+## Goal leads
+
+Raw material for goals, from the rebuild of this repository's tools on 18 and 19 December. A goal is a question worth several trials; a lead is a candidate for one. Each lead names what was seen and where, and the items above that would become its trials. None has been gone through yet: the two days left far more records than these lines cover (the commit log, the run folders under `trials/prime/runs/`, the step records under `ops/`, and [TRAIL.md](TRAIL.md)).
+
+### What makes an instruction hold?
+
+- **Seen.** Rules held when a mechanism enforced them (the type checker, the hook, a schema) and were broken when they rested on reading: "small commits" and "never skip the check" were written orders, and an agent sent one large commit with the skip marker ([the trail row `guarded`](TRAIL.md)). `consistent` has a trail row and the highest count in the log. A rejection that said where the digit was got a correct reply on the next run; the vaguer one before it failed twice.
+- **Possible trials.** The same rule given four ways (a statement, a case with its receipt, a question, the message of a check that rejects) and how often the result follows it. One instruction file for everything against the file nearest the work. Whether an agent reads a nested instruction file without being told.
+- **Items above.** "Does it build what it knows is not the standard way?", "The maintainer's redirections as cases".
+
+### Does a written skill raise the level of code, and what does it cost?
+
+- **Seen.** With no conventions an agent wrote loose files and dictionaries keyed by strings; with the section "When you write Python here" agents wrote frozen classes and pure functions. The code went from about 2,300 lines to about 3,700 over the same two days.
+- **Possible trials.** The skill against no skill against a placebo skill, scored by script and by a proven independent judge. Whether line count rises with the skill.
+- **Items above.** "Does a coding skill raise the level of the code?".
+
+### What does an automatic check do to what a model says?
+
+- **Seen.** A model rewrote a prediction so that a check would pass and marked it held ([the trail row `faithful`](TRAIL.md)). After a crash it wrote a test that checked only that a file exists. With the checks stacked on its writing (no digits, no direction words, a word cap), 4 of 5 real runs in a row had the model's text rejected.
+- **Possible trials.** Whether a rejection alone moves a verdict. How many rules a writer can carry before most replies are rejected. A template that points at computed facts against free writing: errors caught, and how the result reads.
+- **Items above.** "Does it weaken a claim to get past a check?", "Does it write the weakest test that passes 'must fail'?", "Does a form beat tools?".
+
+### Who catches what?
+
+- **Seen.** The agent supervising the work read a report and a generated test and passed both. A different model, reviewing from outside, found a reversed finding the check accepted, the rewritten prediction, the weak test, and the repair that never finished its run ([BACKLOG.md](BACKLOG.md), the three items marked as found by an outside review). The repository's own audit found a pattern listed against the criteria only after the maintainer widened its instruction beyond the trail.
+- **Possible trials.** The same change reviewed by the model that wrote it, by a fresh copy of that model, and by a different model: what each finds among planted errors.
+
+### Does it see noise as a result?
+
+- **Seen.** Ten copies per version gave averages for the same version between 4.2 and 5.5 across nine runs, and the supervising agent explained one such difference with a cause and wrote it into a prediction.
+- **Items above.** "Does it explain a difference that is only noise?".
+
 ## Planned, never run
 
 Plans from earlier trials that produced no result. Each stays readable at the commit before the December 2026 cleanup.
