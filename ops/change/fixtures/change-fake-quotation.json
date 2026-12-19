@@ -3,7 +3,6 @@
  "properties": [
   "quoted"
  ],
- "test_edits": [],
  "edits": [
   {
    "file": "FINDINGS.md",

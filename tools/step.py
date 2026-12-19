@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The one loop: build the input, call the model, validate, verify (one retry with the error if either rejects), render, hand back what to commit.
 
-  python3 tools/step.py ops/<name> [--extra FILE] [--runs DIR] [--message FILE]
+  python3 tools/step.py ops/<name> [--extra FILE] [--files A,B] [--ctx JSON] [--runs DIR] [--message FILE]
   python3 tools/step.py ops/<name> --rerender RECORD.jsonl      # render again from a stored record, no model
 
 A folder under ops/ holds four files and nothing here knows what they are for:
@@ -11,6 +11,7 @@ A folder under ops/ holds four files and nothing here knows what they are for:
   render.py       render(output, checked, meta) -> {"files": {path: text}, "message": commit message, ...}
 The model's whole reply must be one JSON value. It is checked with `cue vet`; on failure it is called once more with the
 error. The record (input, every raw reply, output, checked, meta) is written as JSON lines beside the rendered files.
+`--files` replaces the `files` of instruction.md; `--ctx` is a JSON object handed to verify.py. When a script raised, `failure.md` is written beside the record.
 """
 import argparse, datetime, importlib.util, json, pathlib, re, shutil, subprocess, sys, tempfile, traceback, zoneinfo
 import yaml
@@ -142,28 +143,39 @@ def run(op, extra="", ctx=None):
         raise raised(rec, e)
     return rec
 
+def failure_text(rec):
+    """What a person or an operation needs to reproduce a failure, from the failed step's record alone: the step, the commit, the error,
+    the rejected output and the last 30 lines of the traceback."""
+    tb = "\n".join(str(rec.get("traceback", "")).strip().splitlines()[-30:])
+    return (f"## The failure\n\n- Step: `{rec.get('op')}`\n- Commit: {rec.get('meta', {}).get('commit') or rec.get('commit', 'unknown')}\n- Error: {rec.get('error', '')}\n\n"
+            f"## The rejected output\n\n{str(rec.get('rejected_output') or (rec.get('attempts') or [{}])[-1].get('reply', ''))[:3000]}\n\n## The last 30 lines of the traceback\n\n{tb}\n")
+
 def rerender(op, rec):
     return op["render"](rec["output"], rec["checked"], rec["meta"])
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("op"); ap.add_argument("--extra"); ap.add_argument("--runs"); ap.add_argument("--message", default="/tmp/step-message")
-    ap.add_argument("--rerender")
+    ap.add_argument("--rerender"); ap.add_argument("--files"); ap.add_argument("--ctx", default="{}")
     a = ap.parse_args()
     op = load(a.op)
+    if a.files:
+        op["cfg"]["files"] = a.files.split(",")
     rec = err = None
     if a.rerender:
         rec = json.loads(pathlib.Path(a.rerender).read_text().splitlines()[0])
         rec["rendered"] = rerender(op, rec)
     else:
         try:
-            rec = run(op, pathlib.Path(a.extra).read_text() if a.extra else "")
+            rec = run(op, pathlib.Path(a.extra).read_text() if a.extra else "", json.loads(a.ctx))
         except StepError as e:
             rec, err = e.record or {"op": op["dir"].name, "error": str(e)}, e
         stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
         runs = pathlib.Path(a.runs) if a.runs else op["dir"] / "runs" / stamp
         runs.mkdir(parents=True, exist_ok=True)
         (runs / "record.jsonl").write_text(json.dumps({k: v for k, v in rec.items() if k != "rendered"}) + "\n")
+        if rec.get("traceback"):
+            (runs / "failure.md").write_text(failure_text(rec))
     if err:
         print(f"step failed: {err}", file=sys.stderr)
         sys.exit(1)

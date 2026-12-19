@@ -197,7 +197,7 @@ def test_interpret_fixture_fits_schema():
 def test_change_fixtures_fit_schema():
     if need_cue("change fixtures"):
         op = step.load(ROOT / "ops" / "change")
-        for name in ("change-test-first.json", "change-fake-quotation.json", "change-unlinked-numbers.json"):
+        for name in ("change-fake-quotation.json", "change-unlinked-numbers.json"):
             step.validate(op, fixture(name))
 
 
@@ -319,7 +319,7 @@ def test_interpret_step_failure_keeps_the_run():
             finally:
                 step.validate = saved
             assert not (out / "interpretation.json").exists() and (out / "interpretation-failed.txt").read_text().strip()
-            assert json.loads((out / "failure.json").read_text())["op"] == "interpret"      # the same rejection twice triggers a change
+            assert not (out / "failure.md").exists()      # the same rejection twice only fails the step
             subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True, capture_output=True)
             assert "the step failed" in (out / "RESULTS.md").read_text()
 
@@ -574,7 +574,7 @@ def test_change_refuses_evidence_paths():
         (root / "trials" / "x" / "PREDICTIONS.md").write_text("old text\n")
         for f in ("trials/x/runs/a.md", "trials/x/PREDICTIONS.md"):
             try:
-                verified("change", {"reason": "r", "properties": [], "test_edits": [], "edits": [{"file": f, "old": "old text", "new": "new text"}]}, root=root, run_tests=False)
+                verified("change", {"reason": "r", "properties": [], "edits": [{"file": f, "old": "old text", "new": "new text"}]}, root=root, run_tests=False)
                 raise AssertionError(f"edit to {f} was accepted")
             except ValueError:
                 pass
@@ -585,7 +585,7 @@ def test_change_edit_must_match_once():
         root = fake_repo(tmp)
         for old in ("absent text", "."):
             try:
-                verified("change", {"reason": "r", "properties": [], "test_edits": [], "edits": [{"file": "FINDINGS.md", "old": old, "new": "x"}]}, root=root, run_tests=False)
+                verified("change", {"reason": "r", "properties": [], "edits": [{"file": "FINDINGS.md", "old": old, "new": "x"}]}, root=root, run_tests=False)
                 raise AssertionError("an edit that does not match exactly once was accepted")
             except ValueError:
                 pass
@@ -624,56 +624,153 @@ def mini_repo(tmp, defect):
     return root
 
 
-def change(test_edits, edits, **ctx):
-    return {"reason": "r", "properties": [], "test_edits": test_edits, "edits": edits}
+FAILING_TESTS = MINI_TESTS.replace('\n\nif __name__ == "__main__":', NEW_TEST[:-len('if __name__ == "__main__":')] + '\nif __name__ == "__main__":', 1)
 
+def change(edits):
+    return {"reason": "r", "properties": [], "edits": edits}
 
-def test_replay_16_change_test_first():
-    """A test that passes before the fix is rejected; one that fails and then passes is accepted; code with no test is rejected; test_edits stay in tests."""
-    add_test = {"file": "tools/test_tools.py", "old": '\n\nif __name__ == "__main__":', "new": NEW_TEST}
+def test_change_fixes_a_failing_test_and_only_code():
+    """Fix mode: edits to code that make the tests pass are accepted; edits to the test file, a fixtures/ folder or a document, and a fix that leaves a test failing, are rejected.
+    Without fix mode only a document may change."""
     fix = {"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 3"}
     with tempfile.TemporaryDirectory() as tmp:
         root = mini_repo(tmp, defect=True)
-        checked, rendered = verified("change", change([add_test], [fix]), root=root)
-        assert checked["failed_before_the_fix"] == ["test_triple"] and set(checked["files"]) == {"tools/test_tools.py", "tools/calc.py"}
+        (root / "tools" / "test_tools.py").write_text(FAILING_TESTS)
+        (root / "tools" / "fixtures").mkdir()
+        (root / "tools" / "fixtures" / "f.json").write_text("{}\n")
+        assert verified("change", change([fix]), root=root, fix=True)[0]["files"] == {"tools/calc.py": "def double(x):\n    return x + x\n\ndef triple(x):\n    return x * 3\n"}
         for name, out, why in (
-                ("a test that passes before the fix", change([{**add_test, "new": NEW_TEST.replace("== 6", ">= 0")}], [fix]), "does not fail before the fix"),
-                ("a code edit with empty test_edits", change([], [fix]), "`test_edits` is empty"),
-                ("test_edits that touch code", change([fix], []), "may touch only"),
-                ("a fix that leaves the test failing", change([add_test], [{**fix, "new": "x * 4"}]), "tests fail after the edits"),
-                ("a changed test that still passes", change([{"file": "tools/test_tools.py", "old": "assert True", "new": "assert 1 == 1"}], [fix]), "does not fail before the fix")):
+                ("an edit to the test", change([fix, {"file": "tools/test_tools.py", "old": "== 6", "new": ">= 0"}]), "not allowed here"),
+                ("an edit to a fixture", change([fix, {"file": "tools/fixtures/f.json", "old": "{}", "new": "[]"}]), "not allowed here"),
+                ("an edit to a document", change([fix, {"file": "DOC.md", "old": "A sentence.", "new": "B."}]), "not allowed here"),
+                ("a fix that leaves the test failing", change([{**fix, "new": "x * 4"}]), "tests fail after the edits")):
             try:
-                verified("change", out, root=root)
+                verified("change", out, root=root, fix=True)
                 raise AssertionError(f"{name} was accepted")
             except ValueError as e:
                 assert why in str(e), (name, str(e)[:300])
-        # a plain request: a document edit with no test
-        checked, _ = verified("change", change([], [{"file": "DOC.md", "old": "A sentence.", "new": "A better sentence."}]), root=root, run_tests=False)
-        assert checked["files"] == {"DOC.md": "A better sentence.\n"}
-        # a new fixture file may be created by test_edits
-        make = {"file": "tools/fixtures/f.json", "old": "", "new": "{}\n"}
-        assert "tools/fixtures/f.json" in verified("change", change([add_test, make], [fix]), root=root)[0]["files"]
-        # the triggered change is held to tools/ and ops/
         try:
-            verified("change", change([], [{"file": "DOC.md", "old": "A sentence.", "new": "B."}]), root=root, run_tests=False, only_under=("tools/", "ops/"))
-            raise AssertionError("an edit outside tools/ and ops/ was accepted")
+            verified("change", change([fix]), root=root, run_tests=False)
+            raise AssertionError("a code edit was accepted outside fix mode")
         except ValueError as e:
-            assert "only files under" in str(e)
+            assert "not allowed here" in str(e)
 
+ADD_TEST = {"file": "tools/test_tools.py", "old": '\n\nif __name__ == "__main__":', "new": NEW_TEST}
 
-def failed_record(**kw):
-    return {"op": "report", "commit": "abc1234", "error": "ValueError: boom", "attempts": [], **kw}
+def test_reproduce_wants_a_test_that_fails():
+    """ops/reproduce accepts a new test that fails and is named in a FAIL line, and a new fixture file; it rejects a test that passes, a failure of some other test, and any file but the tests and fixtures."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = mini_repo(tmp, defect=True)
+        make = {"file": "tools/fixtures/f.json", "old": "", "new": "{}\n"}
+        checked, rendered = verified("reproduce", {"reason": "r", "edits": [ADD_TEST, make]}, root=root)
+        assert checked["failing"] == ["test_triple"] and set(checked["files"]) == {"tools/test_tools.py", "tools/fixtures/f.json"} and "test_triple" in rendered["message"]
+        for name, edits, why in (
+                ("a test that passes", [{**ADD_TEST, "new": NEW_TEST.replace("== 6", ">= 0")}], "does not fail"),
+                ("a test file that does not run", [{"file": "tools/test_tools.py", "old": "def test_other", "new": "def test_other(:"}], "no FAIL line names a test you added"),
+                ("an edit to code", [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 3"}], "not allowed here"),
+                ("a file outside fixtures", [{"file": "tools/new.json", "old": "", "new": "{}"}], "not allowed here")):
+            try:
+                verified("reproduce", {"reason": "r", "edits": edits}, root=root)
+                raise AssertionError(f"{name} was accepted")
+            except ValueError as e:
+                assert why in str(e), (name, str(e)[:300])
 
+# ---- the hook and tools/push.py, against a bare repository and a fake model ---------------------------------------------
 
-def test_trigger_conditions():
-    """A script that raised, or the same rejection twice, triggers; one rejection that the retry fixed, two different ones and the change itself do not."""
-    import trigger
-    same = [{"error": "the figure 9 is not in the results", "reply": "{}"}, {"error": "the figure  9 is not in the results", "reply": "{}"}]
-    assert trigger.why(failed_record(traceback="Traceback...")) and trigger.why(failed_record(attempts=same))
-    assert trigger.why({"op": "interpret", "attempts": [{"error": "a"}, {"error": "b"}]}) is None
-    assert trigger.why({"op": "interpret", "attempts": [{"error": "a"}, {"reply": "{}"}]}) is None
-    assert trigger.why({"op": "interpret", "attempts": [{"error": "a"}]}) is None
-    assert trigger.why({"op": "change", "traceback": "Traceback...", "attempts": same}) is None
+def git(cwd, *a, env=None):
+    return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, env=env)
+
+def sandbox(tmp, reply, token=True):
+    """A bare `origin`, a clone `work` with the hook switched on and a green commit pushed, a fake `claude` that answers with `reply` and a fake `cue`.
+    Returns (work, origin, env)."""
+    tmp = pathlib.Path(tmp)
+    bin_ = tmp / "bin"
+    bin_.mkdir()
+    for name, body in (("claude", 'cat "$FAKE_REPLY"'), ("cue", "exit 0")):
+        (bin_ / name).write_text(f"#!/bin/sh\n{body}\n")
+        (bin_ / name).chmod(0o755)
+    (tmp / "reply.json").write_text(json.dumps({"result": json.dumps(reply), "num_turns": 1, "total_cost_usd": 0, "modelUsage": {}}))
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_OAUTH_TOKEN"}
+    env.update(PATH=f"{bin_}:{env['PATH']}", FAKE_REPLY=str(tmp / "reply.json"), **({"CLAUDE_CODE_OAUTH_TOKEN": "fake"} if token else {}))
+    origin, work = tmp / "origin.git", tmp / "work"
+    git(tmp, "init", "-q", "--bare", "-b", "main", str(origin))
+    work.mkdir()
+    mini_repo(work, defect=True)
+    (work / ".gitignore").write_text("__pycache__/\n")
+    for f in ("tools/step.py", "tools/edits.py", "tools/trail.py", "tools/push.py", "hooks/pre-push"):
+        (work / f).parent.mkdir(exist_ok=True)
+        shutil.copy(ROOT / f, work / f)
+    shutil.copytree(ROOT / "ops" / "change", work / "ops" / "change", ignore=shutil.ignore_patterns("runs", "fixtures", "__pycache__"))
+    for c in (["init", "-q", "-b", "main"], ["config", "user.name", "t"], ["config", "user.email", "t@t"], ["remote", "add", "origin", str(origin)], ["add", "-A"], ["commit", "-qm", "green"],
+              ["push", "-q", "origin", "main"], ["config", "core.hooksPath", "hooks"]):
+        assert git(work, *c, env=env).returncode == 0, c
+    return work, origin, env
+
+def push_red_test(work, env, push=("python3", "tools/push.py")):
+    """Commit a failing test on top of the green commit, then push."""
+    (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
+    git(work, "commit", "-qam", "A test that fails", env=env)
+    return subprocess.run(push, cwd=work, capture_output=True, text=True, env=env)
+
+FIX_REPLY = {"reason": "The renderer added 1.", "properties": [], "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 3"}]}
+
+def heads(origin):
+    return git(origin, "log", "--format=%s", "main").stdout.splitlines()
+
+def test_push_green_goes_through():
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        (work / "DOC.md").write_text("B.\n")
+        git(work, "commit", "-qam", "Doc", env=env)
+        r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
+        assert r.returncode == 0 and heads(origin)[0] == "Doc", r.stderr
+
+def test_push_red_is_fixed_and_the_fix_lands_on_top():
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        r = push_red_test(work, env)
+        log = heads(origin)
+        assert r.returncode == 0 and len(log) == 3 and log[1] == "A test that fails" and log[0].startswith("Fix the failing test test_triple"), (r.stderr, log)
+        assert git(origin, "rev-parse", "main").stdout == git(work, "rev-parse", "HEAD").stdout
+        assert "FAIL test_triple" in git(origin, "log", "-1", "--format=%B", "main").stdout and not git(origin, "branch", "--list", "failed/*").stdout
+
+def test_bare_push_of_a_red_main_is_refused():
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        before = git(origin, "rev-parse", "main").stdout
+        r = push_red_test(work, env, push=("git", "push", "origin", "main"))
+        assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "push refused" in r.stderr
+        assert git(work, "log", "-1", "--format=%s").stdout.startswith("Fix the failing test")        # the fix waits locally; the next push carries it
+        assert git(work, "push", "origin", "main", env=env).returncode == 0 and len(heads(origin)) == 3
+
+def test_two_failed_fixes_push_a_failed_branch_and_leave_main():
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [{**FIX_REPLY["edits"][0], "new": "x * 4"}]})
+        before = git(origin, "rev-parse", "main").stdout
+        r = push_red_test(work, env)
+        branches = git(origin, "branch", "--list", "failed/*").stdout.split()
+        assert r.returncode == 2 and len(branches) == 1 and re.fullmatch(r"failed/\d{4}-\d\d-\d\d-triple", branches[0]) and branches[0] in r.stdout.strip().splitlines()[-1], (r.stdout, r.stderr[-500:])
+        assert git(origin, "rev-parse", "main").stdout == before
+        log = git(origin, "log", "--format=%s", branches[0]).stdout.splitlines()
+        assert log[-2] == "A test that fails"
+        assert sum(s.startswith("Failed attempt to fix") for s in log) == 2 and "test_triple" in git(origin, "show", f"{branches[0]}:tools/test_tools.py").stdout
+
+def test_push_to_another_branch_is_not_checked():
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        git(work, "checkout", "-qb", "feature", env=env)
+        (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
+        git(work, "commit", "-qam", "red", env=env)
+        assert git(work, "push", "origin", "feature", env=env).returncode == 0
+        assert git(origin, "rev-parse", "feature").returncode == 0 and len(heads(origin)) == 1
+
+def test_no_model_means_refusal_naming_the_tests():
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY, token=False)
+        before = git(origin, "rev-parse", "main").stdout
+        r = push_red_test(work, env)
+        assert r.returncode == 1 and "FAIL test_triple" in r.stderr and "No fix was attempted" in r.stderr
+        assert git(origin, "rev-parse", "main").stdout == before and not git(origin, "branch", "--list", "failed/*").stdout
 
 
 def test_step_keeps_the_traceback_when_a_script_raises():
@@ -695,59 +792,8 @@ def test_step_keeps_the_traceback_when_a_script_raises():
         step.call_model, step.validate, step.build_input = keep
 
 
-def test_trigger_request_is_built_from_the_record():
-    import trigger
-    tb = "\n".join(f"line {i}" for i in range(1, 51))
-    text = trigger.request(failed_record(traceback=tb, rejected_output="THE REJECTED FILE", error="ValueError: boom"))
-    for want in ("`report`", "abc1234", "ValueError: boom", "THE REJECTED FILE", "line 50", "line 21", "tools/ and ops/", "a script raised"):
-        assert want in text, want
-    assert "line 20\n" not in text and "line 20" not in text.split("traceback")[1]
-
-
-def change_reply(test_ok=True):
-    """ops/change/fixtures/change-test-first.json: a test that fails first, then the fix, for the repository that mini_repo builds."""
-    reply = fixture("change-test-first.json")
-    return reply if test_ok else reply.replace("== 6", ">= 0")
-
-
-def test_trigger_runs_the_change_once_test_first():
-    """The failure becomes a change request; the change is applied when its test fails first and passes after, rejected when not; never twice; never for a change."""
-    import trigger
-    keep = step.validate, step.ROOT, trigger.ROOT
-    step.validate = lambda op, text: json.loads(text)
-    try:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = mini_repo(tmp, defect=True)
-            shutil.copytree(ROOT / "ops" / "change", root / "ops" / "change", ignore=shutil.ignore_patterns("runs", "fixtures", "__pycache__"))
-            step.ROOT = trigger.ROOT = root
-            marker = root / "marker"
-            seen = []
-            def says(reply):
-                saved = step.call_model
-                step.call_model = lambda cfg, text: (seen.append(text), {"reply": reply, "turns": 1, "cost_usd": 0.0, "models": []})[1]
-                return saved
-            saved = says(change_reply(test_ok=False))
-            try:
-                code, msg = trigger.fire(failed_record(traceback="Traceback: boom"), marker)
-                assert code == 1 and not msg and marker.exists() and "ValueError: boom" in seen[0] and "Traceback: boom" in seen[0]
-                assert "x * 3 + 1" in (root / "tools" / "calc.py").read_text()                      # nothing was applied
-                n = len(seen)
-                assert trigger.fire(failed_record(traceback="Traceback: boom"), marker) == (0, "") and len(seen) == n      # one change per run
-                marker.unlink()
-                assert trigger.fire({**failed_record(traceback="x"), "op": "change"}, marker) == (0, "") and not marker.exists()
-                says(change_reply())
-                code, msg = trigger.fire(failed_record(traceback="Traceback: boom"), marker)
-            finally:
-                step.call_model = saved
-            assert code == 0 and (root / "tools" / "calc.py").read_text().count("+ 1") == 0 and "test_triple" in (root / "tools" / "test_tools.py").read_text()
-            assert msg.startswith("Fix the failure of the report step (a script raised)") and "ValueError: boom" in msg and msg.rstrip().endswith("Trail: linked")
-            assert list((root / "ops" / "change" / "runs").glob("*/record.jsonl"))
-    finally:
-        step.validate, step.ROOT, trigger.ROOT = keep
-
-
-def test_report_failure_is_kept_for_the_trigger():
-    """report.py raising on a hand-edited interpretation leaves failure.json with the traceback and the file it refused."""
+def test_report_failure_is_kept():
+    """report.py raising on a hand-edited interpretation leaves failure.md with the step, the commit, the error, the file it refused and the traceback."""
     import trial
     with tempfile.TemporaryDirectory() as tmp:
         run = pathlib.Path(tmp) / "prime" / "runs" / "2026-12-18-1916"
@@ -755,8 +801,8 @@ def test_report_failure_is_kept_for_the_trigger():
         (run / "interpretation.json").write_text(json.dumps({"headline": "h"}))
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             assert trial.make_report(run) is False
-        rec = json.loads((run / "failure.json").read_text())
-        assert rec["op"] == "report" and "interpretation.json" in rec["error"] and "Traceback" in rec["traceback"] and '"headline"' in rec["rejected_output"]
+        text = (run / "failure.md").read_text()
+        assert "`report`" in text and "interpretation.json" in text and "Traceback" in text and '"headline"' in text
 
 
 def test_solve_scorer_reads_the_envelope():

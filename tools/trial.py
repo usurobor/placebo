@@ -19,9 +19,9 @@ Task kinds, with the field of the solver's JSON reply that is scored (the rules 
   judge                       `answer` goes to a second step, ops/judge, which returns PASS or FAIL
 A failed step is recorded and scored wrong (for a number task, no number).
 
-A step that failed for good in a way that points at the code (tools/trigger.py says when: a script raised, or both replies were rejected for the same
-reason) also leaves `failure.json` in the run folder, and the run ends with exit code 3 after writing everything it can. The workflow then runs
-tools/trigger.py on that file. A script that fails while the report is written, such as report.py, is recorded the same way.
+A step whose script raised (the record has a `traceback`) also leaves `failure.md` in the run folder (tools/step.py failure_text), and the run ends with
+exit code 3 after writing everything it can. The workflow then gives that file to ops/reproduce. A script that fails while the report is written,
+such as report.py, is recorded the same way. A step whose replies were rejected twice only fails: the run is kept and the workflow ends red.
 
 After the calls the report is written, then one more step, ops/interpret, reads the plan, the predictions and the computed results and
 returns a JSON interpretation (headline, answer, points, predictions against what happened, doubts). A script checks every figure in it
@@ -33,7 +33,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).absolute().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import step, report, trigger
+import step, report
 
 DRY = [3, 5, 2, 6, 4, 1, 7, 0]          # the fixed list a dry run draws its counts from
 
@@ -145,12 +145,12 @@ def read_if(path):
     return path.read_text().strip() if path.exists() else ""
 
 def note_failure(out, rec):
-    """Keep the first failure that should trigger a change, as failure.json in the run folder."""
-    if trigger.why(rec) and not (out / "failure.json").exists():
-        (out / "failure.json").write_text(json.dumps({k: v for k, v in rec.items() if k != "rendered"}) + "\n")
+    """Keep the first failure of a script that raised, as failure.md in the run folder."""
+    if rec.get("traceback") and not (out / "failure.md").exists():
+        (out / "failure.md").write_text(step.failure_text(rec))
 
 def make_report(out):
-    """Run tools/report.py on the run folder. When it raises, the failure is kept for the trigger (with the interpretation it refused) and False is returned."""
+    """Run tools/report.py on the run folder. When it raises, the failure is kept (with the interpretation it refused) and False is returned."""
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], capture_output=True, text=True)
     sys.stdout.write(r.stdout)
     if r.returncode:
@@ -280,7 +280,7 @@ def main(argv=None):
         make_report(out)
     if a.dry_run:
         print("dry run written to", out)
-    return 3 if (out / "failure.json").exists() else 0
+    return 3 if (out / "failure.md").exists() else 0
 
 if __name__ == "__main__":
     sys.exit(main())
