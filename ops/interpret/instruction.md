@@ -18,6 +18,9 @@ The fields:
 
 - `headline`: one sentence stating the result in everyday words. It is the report's title.
 - `answer`: two to four plain sentences: what happened, and what it means for someone who uses a model. Put the main figures in it.
+- `effect`: `clear` when your answer says some version clearly differs from the baseline (its gap is larger than chance), `none` when it says there is no clear difference. A script compares it with the rule-based result and rejects a reply that disagrees.
 - `means`: a short list of points (usually two to four). Each has `text` and `numbers`, the list of every figure that `text` states.
 - `predictions`: when a predictions file is given, one entry for each numbered row of it, in order, with no row left out: `n` (the row's number), `predicted` (what the row said, shortened, in plain words), `measured` (what the run showed for that row, with figures from the results data) and `verdict`: `held`, `missed`, `partly` or `not tested`. The run may have used only some of the versions or questions the predictions speak about. For a row the run cannot test, still write the entry: `measured` starts with "Not tested in this run:" and says why in plain words, with no figures, and `verdict` is `not tested`. Never copy a figure from the predictions into `measured`: that field holds only figures from the results data (the counts of calls and copies are in it). When there is no predictions file, an empty list.
-- `doubts`: plain sentences giving reasons to distrust the result that the settings' own `limits` do not already give. An empty list is allowed when you have none.
+- `doubts`: plain sentences giving reasons to distrust the result that the settings' own `limits` do not already give, the most important first. Do not repeat a limit or another doubt. A figure in a doubt is copied from the results data, or from PLAN.md or PREDICTIONS.md exactly as written there; a script checks both. An empty list is allowed when you have none.
+
+The report shows `answer` once, at the top. Do not restate it in `means`, and do not mention the rule-based verdict: the report prints that itself.

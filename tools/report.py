@@ -43,15 +43,15 @@ def mean_ci(a, seed):
 def diff_ci(a, b, seed):
     return boot(lambda r: mean(r.choices(a, k=len(a))) - mean(r.choices(b, k=len(b))), seed) if a and b else (float("nan"),) * 2
 
-def chart(path, rows, lo, hi, truth, unit):
-    """Dot with 95% interval per arm, on one shared axis. rows: (label, mean, ci_lo, ci_hi)."""
+def chart(path, rows, lo, hi, truth, unit, what="Mean answer with 95% interval"):
+    """Dot with its range per arm, on one shared axis. rows: (label, mean, ci_lo, ci_hi)."""
     W, left, right, top, rh = 760, 270, 60, 44, 34
     H = top + rh * len(rows) + 34
     x = lambda v: left + (W - left - right) * (v - lo) / (hi - lo)
     e = html.escape
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">',
          f'<rect width="{W}" height="{H}" fill="{SURFACE}"/>',
-         f'<text x="{left}" y="16" fill="{MUTED}">Mean answer with 95% interval{e(unit)}</text>']
+         f'<text x="{left}" y="16" fill="{MUTED}">{e(what)}{e(unit)}</text>']
     step = (hi - lo) / 4 if lo < 0 else (hi - lo) / 5 if (hi - lo) % 5 == 0 or hi - lo <= 1 else 1
     t = lo
     while t <= hi + 1e-9:
@@ -76,7 +76,7 @@ def prediction_rows(text):
     """The numbers of the rows of a PREDICTIONS.md: lines that start `1.` or `1)`, and table rows whose first cell is a number."""
     return [int(m.group(1) or m.group(2)) for l in (text or "").splitlines() for m in [re.match(r"\s*(?:(\d+)[.)]\s|\|\s*(\d+)\s*\|)", l)] if m]
 
-KEYS = "t trial_dir cfg run recs arms lab solver models repeats panels P rw compare lines mains mainrows word best failed nonum base".split()
+KEYS = "t trial_dir cfg run recs arms lab solver models repeats panels P rw compare lines mains mainrows word best failed nonum base mlines part".split()
 
 def compute(run):
     """Everything the report says, worked out from the run's records; writes nothing."""
@@ -136,7 +136,7 @@ def compute(run):
         return d, lo, hi, clear, closer
 
     # The answer, by rule.
-    mains, lines, mainrows = [], [], []
+    mains, lines, mainrows, mlines = [], [], [], []
     for m in t.get("main", []):
         p = P[m["task"] if m["task"] in P else "right-answers"]
         d, lo, hi, clear, closer = compare(p, m["arm"], m["against"])
@@ -146,6 +146,9 @@ def compute(run):
         truth = f" The truth is about {p['truth']:g}." if p["truth"] is not None else ""
         if p.get("pooled"):
             truth = " A perfect forecast gives 0."
+        mlines.append(f"- {p['label']}: \"{lab(m['arm'])}\" {p['mean'][m['arm']]:.1f} against \"{lab(m['against'])}\" {p['mean'][m['against']]:.1f}, difference {d:+.1f} (likely range {lo:+.1f} to {hi:+.1f}): "
+                      + {"none": "no clear difference.", "closer": "clearly closer to the truth." if p["truth"] is not None else "clearly better.",
+                         "further": "clearly further from the truth." if p["truth"] is not None else "clearly worse."}[kind])
         lines.append(f"- **{p['label']}** With \"{lab(m['arm'])}\": {p['mean'][m['arm']]:.1f} on average. With \"{lab(m['against'])}\": "
                      f"{p['mean'][m['against']]:.1f}.{truth} Difference {d:+.1f} (95% interval {lo:+.1f} to {hi:+.1f}): "
                      + {"none": "no clear difference.", "closer": "clearly closer to the truth." if p["truth"] is not None else "clearly better.",
@@ -170,10 +173,27 @@ def compute(run):
         firsts = {min(arms, key=lambda a: abs(p["mean"][a] - p["truth"])) for p in truthed}
         best = firsts.pop() if len(firsts) == 1 else None
 
+    part = left_out(t, trial_dir, arms)
     failed = sum("error" in r for r in recs)
     nonum = sum(sum(p["missing"].values()) for p in panels)
     base = "none" if "none" in arms else next(iter(arms))
     return {k: v for k, v in locals().items() if k in KEYS}
+
+def left_out(t, trial_dir, arms):
+    """One plain sentence on the planned versions and questions this run did not use, or "". Labels come from the trial's own trial.yaml when it has them."""
+    dropped = t.get("dropped", [])
+    if not dropped:
+        return ""
+    orig = yaml.safe_load((trial_dir / "trial.yaml").read_text()) if (trial_dir / "trial.yaml").exists() else {}
+    name = lambda v, k: v.get("label", k) if isinstance(v, dict) else k
+    tasks = {x["id"]: x.get("label", x["id"]) for x in orig.get("tasks", [])} | dict(orig.get("pools", {}))
+    ids = {x["id"] for x in t["tasks"]} | set(t.get("pools", {}))
+    a = list(dict.fromkeys(x for m in dropped for x in (m["arm"], m["against"]) if x not in arms))
+    q = list(dict.fromkeys(m["task"] for m in dropped if m["task"] not in ids))
+    join = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+    what = [x for x in (f"the version{'s' * (len(a) > 1)} " + join([f'"{name(orig.get("arms", {}).get(k), k)}"' for k in a]) if a else "",
+                        f"the question{'s' * (len(q) > 1)} " + join([f'"{tasks.get(k, k)}"' for k in q]) if q else "") if x]
+    return f"This run used only part of the planned versions and questions: it left out {' and '.join(what)}, so the comparisons planned between them are missing."
 
 def clean(x):
     """JSON-able: nan becomes None."""
@@ -200,22 +220,53 @@ def results(D):
     out["labels"] = [lab(a) for a in arms] + [p["label"] for p in panels]
     return out
 
+def rule_effect(res):
+    """What the rule-based numbers say: "clear" when a comparison named before the run is clear, or, when none was made, when any version
+    differs clearly from the baseline; else "none". The interpretation's `effect` must agree."""
+    if res["main"]:
+        return "clear" if any(m["verdict"] != "none" for m in res["main"]) else "none"
+    return "clear" if any(v.get("against_baseline", {}).get("clear") for q in res["questions"] for v in q["versions"]) else "none"
+
+def check_interpretation(i, where):
+    """Raise, naming the file and the field, when the interpretation lacks what the renderer reads. It was checked against the schema on the way in,
+    so this catches a hand-edited or outdated file."""
+    def need_(cond, field):
+        if not cond:
+            raise ValueError(f"{where}: field `{field}` is missing or has the wrong form")
+    text = lambda x: isinstance(x, str) and x.strip()
+    need_(isinstance(i, dict), "(the whole file)")
+    for f in ("headline", "answer"):
+        need_(text(i.get(f)), f)
+    need_(isinstance(i.get("means"), list) and i["means"], "means")
+    for k, x in enumerate(i["means"]):
+        need_(isinstance(x, dict) and text(x.get("text")), f"means[{k}].text")
+    need_(isinstance(i.get("predictions"), list), "predictions")
+    for k, x in enumerate(i["predictions"]):
+        for f in ("predicted", "measured", "verdict"):
+            need_(isinstance(x, dict) and text(x.get(f)), f"predictions[{k}].{f}")
+        need_(type(x.get("n")) is int, f"predictions[{k}].n")
+    need_(isinstance(i.get("doubts"), list) and all(text(x) for x in i["doubts"]), "doubts")
+
 def main():
     run = pathlib.Path(sys.argv[1])
     D = compute(run)
-    write(D, json.loads((run / "interpretation.json").read_text()) if (run / "interpretation.json").exists() else None)
+    f = run / "interpretation.json"
+    interp = json.loads(f.read_text()) if f.exists() else None
+    if interp is not None:
+        check_interpretation(interp, f)
+    write(D, interp)
 
 def write(D, interpretation=None):
-    t, trial_dir, cfg, run, recs, arms, lab, solver, models, repeats, panels, P, rw, compare, lines, mains, mainrows, word, best, failed, nonum, base = (D[k] for k in KEYS)
+    t, trial_dir, cfg, run, recs, arms, lab, solver, models, repeats, panels, P, rw, compare, lines, mains, mainrows, word, best, failed, nonum, base, mlines, part = (D[k] for k in KEYS)
     for p in panels:
-        chart(run / f"{p['id']}.svg", [(lab(a), p["mean"][a], *p["ci"][a]) for a in arms], p["lo"], p["hi"], p["truth"], p["unit"])
+        chart(run / f"{p['id']}.svg", [(lab(a), p["mean"][a], *p["ci"][a]) for a in arms], p["lo"], p["hi"], p["truth"], p["unit"],
+              *(["Mean answer, with the range it likely falls in"] if interpretation else []))
     best_line = ["", f"Closest to the truth on every question: **{lab(best)}**."] if best else []
     sub = f"<sub>Trial `{trial_dir.name}`, run {run.name} ET. This report is generated from the run's records by `tools/report.py`; no model wrote it.</sub>"
     if interpretation:
         main_id = mainrows[0]["panel"] if mainrows else panels[0]["id"]
         L = [f"# {interpretation['headline']}", "",
-             f"<sub>Trial `{trial_dir.name}`, run {run.name} ET. A model wrote the headline, the answer, \"What it means\", the predictions table and the doubts under Limits, "
-             "from the records and the numbers below, and a script checked every figure in them against those records. The rest is generated from the records by `tools/report.py`.</sub>", "",
+             f"<sub>Trial `{trial_dir.name}`, run {run.name} ET. A model wrote the text and a script checked its figures; the tables come from the records.</sub>", "",
              f"**The question.** {t.get('question', trial_dir.name)}", "", f"**Answer:** {interpretation['answer']}", "", f"![{P[main_id]['label']}]({main_id}.svg)", "",
              "## What was done", ""]
     else:
@@ -238,13 +289,15 @@ def write(D, interpretation=None):
     L += [f"| {lab(a)} | {arms[a].get('text') or '(nothing)'} |" for a in arms]
     L += ["", "## Results", ""]
     if interpretation:
-        L += [f"By the rule named before the run: **{word}**", "", *lines, *best_line, ""]
+        L += ([f"The rule named before the run says: **{word}**", "", *mlines] if mlines else
+              [f"The rule named before the run had no comparison to judge here; each version is set against {lab(base)} below."])
+        L += ["", "Likely range: where the average would probably fall with other copies of the same model.", ""]
     for p in panels:
         truth = f" Truth: about {p['truth']:g}." if p["truth"] is not None else ""
         if p.get("pooled"):
             truth = " 0 is a perfect forecast; above 0 the forecast is too high."
-        L += [f"### {p['label']}", "", f"![{p['label']}]({p['id']}.svg)", "",
-              f"| Version | Mean | 95% interval | Against {lab(base)} |", "|---|---|---|---|"]
+        L += [f"### {p['label']}", "", *([] if interpretation and p["id"] == main_id else [f"![{p['label']}]({p['id']}.svg)", ""]),
+              f"| Version | Mean | {'Likely range' if interpretation else '95% interval'} | Against {lab(base)} |", "|---|---|---|---|"]
         for a in arms:
             lo, hi = p["ci"][a]
             if a == base:
@@ -253,20 +306,30 @@ def write(D, interpretation=None):
                 d, dlo, dhi, clear, _ = compare(p, a, base)
                 vs = f"{d:+.1f} ({dlo:+.1f} to {dhi:+.1f})" + ("" if clear else ", no clear difference")
             L.append(f"| {lab(a)} | {p['mean'][a]:.1f} | {lo:.1f} to {hi:.1f} | {vs} |")
-        L += ["", f"Each dot is the mean of {repeats} copies{' per task' if p['id'] == 'right-answers' else ' per question' if p.get('pooled') else ''}.{truth}", ""]
+        L += ["", f"{'Each mean is over' if interpretation else 'Each dot is the mean of'} {repeats} copies{' per task' if p['id'] == 'right-answers' else ' per question' if p.get('pooled') else ''}.{truth}", ""]
     if interpretation:
         L += ["## What it means", ""] + [f"- {x['text']}" for x in interpretation["means"]] + [""]
         if interpretation["predictions"]:
             esc = lambda x: str(x).replace("|", "\\|").replace("\n", " ")
             L += ["## Predictions", "", "Written before the run, in [PREDICTIONS.md](../../PREDICTIONS.md).", "", "| # | Predicted | Measured | Verdict |", "|---|---|---|---|"]
             L += [f"| {x['n']} | {esc(x['predicted'])} | {esc(x['measured'])} | {x['verdict']} |" for x in sorted(interpretation["predictions"], key=lambda x: x["n"])] + [""]
-    L += ["## Limits", ""] + [f"- {x}" for x in t.get("limits", [])]
     if interpretation:
-        L += [f"- {x}" for x in interpretation["doubts"]]
-    if (run / "interpretation-failed.txt").exists():
-        L += [f"- A model was asked to interpret this run and the step failed ({(run / 'interpretation-failed.txt').read_text().strip()}); this report has no interpretation."]
-    L += [f"- {failed} calls failed and {nonum} replies gave no number in range; " + ("these are left out of the means." if failed + nonum else "nothing was left out.")]
-    L += ["- An interval says how far the mean would move with other copies of the same model. It says nothing about other models or questions.", ""]
+        left = [f"{failed} calls failed and {nonum} replies gave no number in range; they are left out of the means."] if failed + nonum else []
+        if (run / "interpretation-failed.txt").exists():
+            left += [f"A model was asked to interpret this run and the step failed ({(run / 'interpretation-failed.txt').read_text().strip()}); this report has no interpretation."]
+        items, seen = [], set()
+        for x in [*left, *([part] if part else []), *interpretation["doubts"], *t.get("limits", []),
+                  "The likely ranges cover other copies of this one model only; other models and other questions may differ."]:
+            if re.sub(r"\W+", " ", x).strip().lower() not in seen:
+                seen.add(re.sub(r"\W+", " ", x).strip().lower())
+                items.append(x)
+        L += ["## Limits", ""] + [f"- {x}" for x in items] + [""]
+    else:
+        L += ["## Limits", ""] + [f"- {x}" for x in t.get("limits", [])]
+        if (run / "interpretation-failed.txt").exists():
+            L += [f"- A model was asked to interpret this run and the step failed ({(run / 'interpretation-failed.txt').read_text().strip()}); this report has no interpretation."]
+        L += [f"- {failed} calls failed and {nonum} replies gave no number in range; " + ("these are left out of the means." if failed + nonum else "nothing was left out.")]
+        L += ["- An interval says how far the mean would move with other copies of the same model. It says nothing about other models or questions.", ""]
 
     L += ["## Details", ""]
     for p in [x for x in panels if x.get("pooled")]:

@@ -98,7 +98,7 @@ def dry_run_patch():
         i = next(counters[DRYING["op"]])
         task = DRYING["task"]
         if DRYING["op"] == "interpret":
-            out = {"headline": "A dry-run headline.", "answer": "A dry-run answer.", "means": [{"text": "A dry-run point.", "numbers": []}],
+            out = {"headline": "A dry-run headline.", "answer": "A dry-run answer.", "effect": DRYING["effect"], "means": [{"text": "A dry-run point.", "numbers": []}],
                    "predictions": [{"n": n, "predicted": "A dry-run prediction.", "measured": "A dry-run measurement.", "verdict": "partly"}
                                    for n in report.prediction_rows(DRYING["predictions"])], "doubts": ["A dry-run doubt."]}
         elif DRYING["op"] == "judge":
@@ -152,8 +152,8 @@ def interpret(trial_dir, out, dry):
             ("trial.yaml, as run", read_if(out / "trial.yaml")), ("Computed results, as data (JSON)", json.dumps(res, indent=1))) if text)
         if dry:
             dry_run_patch()
-            DRYING.update(task=None, op="interpret", predictions=preds)
-        rec = step.run(step.load(ROOT / "ops" / "interpret"), extra, {"results": res, "predictions": preds})
+            DRYING.update(task=None, op="interpret", predictions=preds, effect=report.rule_effect(res))
+        rec = step.run(step.load(ROOT / "ops" / "interpret"), extra, {"results": res, "predictions": preds, "plan": read_if(trial_dir / "PLAN.md")})
         for name, text in rec["rendered"]["files"].items():
             (out / name).write_text(text)
         (out / "interpret.jsonl").write_text(json.dumps({k: v for k, v in rec.items() if k != "rendered"}) + "\n")

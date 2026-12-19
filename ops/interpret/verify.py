@@ -34,6 +34,9 @@ def verify(out, ctx):
         for shown, v in figures(str(text), hide):
             if v not in ok:
                 raise ValueError(f"the figure {shown} in {where} is not in the computed results")
+    rule = report.rule_effect(res)
+    if out["effect"] != rule:
+        raise ValueError(f"`effect` is `{out['effect']}`, but the rule-based result is `{rule}`: the answer and the rule-based verdict must agree on whether any version clearly differs from the baseline")
     check("the headline", out["headline"])
     check("the answer", out["answer"])
     for i, p in enumerate(out["means"], 1):
@@ -46,4 +49,9 @@ def verify(out, ctx):
         raise ValueError(f"`predictions` must have one entry for each numbered row of PREDICTIONS.md, rows {rows}, got {got}")
     for p in out["predictions"]:
         check(f"`measured` of prediction {p['n']}", p["measured"])
+    quoted = {v for t in (ctx.get("plan", ""), ctx.get("predictions", "")) for _, v in figures(t)}     # a doubt may quote a figure that is in these files
+    for i, d in enumerate(out["doubts"], 1):
+        for shown, v in figures(d, hide):
+            if v not in ok and v not in quoted:
+                raise ValueError(f"the figure {shown} in doubt {i} is in neither the computed results nor PLAN.md or PREDICTIONS.md")
     return {"figures_checked": True, "prediction_rows": rows}

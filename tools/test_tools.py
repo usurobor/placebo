@@ -76,7 +76,14 @@ def test_trial_dry_run_filters():
     calls, md = dry(ROOT / "trials" / "prime", "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3")
     assert len(calls) == 6 and {c["arm"] for c in calls} == {"none", "prime-judgment"} and {c["task"] for c in calls} == {"wrong"}
     assert all(c["value"] in trial.DRY for c in calls)
-    assert "prime" in md and "`prime` against `placebo` on `wrong` (arm `prime` was not run; arm `placebo` was not run)" in md
+    assert 'This run used only part of the planned versions and questions: it left out the versions "prime" and "placebo" and the question "right",' in md and "dropped" not in md
+    import report
+    t = yaml.safe_load((ROOT / "trials" / "prime" / "trial.yaml").read_text())
+    t["dropped"] = trial.narrow(t, ["none", "prime-judgment"], ["wrong"])
+    assert report.left_out(t, ROOT / "trials" / "prime", t["arms"]) == ("This run used only part of the planned versions and questions: it left out the versions \"Three logicians and Tversky\" and "
+        "\"Four unrelated scientists\" and the question \"How many of 10 will it get right?\", so the comparisons planned between them are missing.")
+    calls2, md2 = dry(ROOT / "trials" / "prime", "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3", "--no-interpret")
+    assert "`prime` against `placebo` on `wrong` (arm `prime` was not run; arm `placebo` was not run)" in md2
     t = yaml.safe_load((ROOT / "trials" / "prime" / "trial.yaml").read_text())
     dropped = trial.narrow(t, ["none", "placebo", "prime"], ["wrong"])
     assert t["main"] == [{"task": "wrong", "arm": "prime", "against": "placebo"}] and [m["task"] for m in dropped] == ["right"]
@@ -119,6 +126,15 @@ def check_report_form(name, out):
     results = md.split("\n## Results\n")[1].split("\n## ")[0]
     questions = re.split(r"^### ", results, flags=re.M)[1:]
     assert questions, f"{name}: no question under Results"
+    if merged:       # one statement of the answer, each chart once, nothing about filters under Results, no Limits bullet twice
+        refs = re.findall(r"\]\(([^)\s]+\.svg)\)", md)
+        assert len(refs) == len(set(refs)), f"{name}: a chart is referenced twice: {sorted(r for r in set(refs) if refs.count(r) > 1)}"
+        assert all((out / r).exists() for r in refs) and sorted(p.name for p in out.glob("*.svg")) == sorted(refs), f"{name}: the .svg files are not the ones the report shows"
+        assert "dropped" not in results and "not made here" not in results and "Closest to the truth" not in md, f"{name}: filter wording or the closest line under Results"
+        assert "95%" not in md.replace("\n## Details", "\n").split("## Details")[0], f"{name}: '95%' in the report"
+        bullets = [re.sub(r"\W+", " ", l[2:]).strip().lower() for l in md.split("\n## Limits\n")[1].split("\n## ")[0].splitlines() if l.startswith("- ")]
+        assert bullets and len(bullets) == len(set(bullets)), f"{name}: a Limits bullet is repeated"
+        return
     shown = []
     for q in questions:
         m = re.search(r"^!\[[^\]]*\]\(([^)\s]+\.svg)\)$", q, re.M)
@@ -197,6 +213,73 @@ def test_replay_13_interpret_missing_prediction_row_fails():
     out = json.loads(fixture("interpret-good.json"))
     out["predictions"] = []
     assert verified("interpret", out, results=res, predictions="")[0]["prediction_rows"] == []     # no PREDICTIONS.md: none expected
+
+
+def test_replay_14_interpret_effect_against_the_rule_fails_saying_so():
+    """The answer claims a clear difference where the rule-based numbers show none, or the reverse: the reply is rejected and says why."""
+    res, preds = prime_results()
+    out = json.loads(fixture("interpret-good.json"))
+    assert out["effect"] == "clear" and report_effect(res) == "clear"
+    out["effect"] = "none"
+    try:
+        verified("interpret", out, results=res, predictions=preds)
+        raise AssertionError("an answer that contradicts the rule-based result was accepted")
+    except ValueError as e:
+        assert "rule-based" in str(e) and "`none`" in str(e)
+    flat = json.loads(json.dumps(res))
+    for q in flat["questions"]:
+        for v in q["versions"]:
+            if "against_baseline" in v:
+                v["against_baseline"]["clear"] = False
+    out["effect"] = "clear"
+    try:
+        verified("interpret", out, results=flat, predictions=preds)
+        raise AssertionError("a claimed difference was accepted where the rule-based result shows none")
+    except ValueError as e:
+        assert "rule-based result is `none`" in str(e)
+
+
+def report_effect(res):
+    import report
+    return report.rule_effect(res)
+
+
+def test_replay_15_interpret_doubt_figures_are_checked():
+    """A figure in a doubt must be in the computed results, or in PLAN.md or PREDICTIONS.md; an invented one is rejected."""
+    res, preds = prime_results()
+    plan = (ROOT / "trials" / "prime" / "PLAN.md").read_text()
+    out = json.loads(fixture("interpret-good.json"))
+    out["doubts"] = ["The plan expected the baseline near 3.5."]                 # 3.5 is in PREDICTIONS.md
+    verified("interpret", out, results=res, predictions=preds, plan=plan)
+    out["doubts"] = ["The plan expected the baseline near 7.77."]
+    try:
+        verified("interpret", out, results=res, predictions=preds, plan=plan)
+        raise AssertionError("a figure in a doubt that is in no file was accepted")
+    except ValueError as e:
+        assert "7.77" in str(e) and "doubt 1" in str(e)
+    out["doubts"] = ["An earlier run gave 1.75."]                                    # 1.75 is in PLAN.md only
+    verified("interpret", out, results=res, predictions=preds, plan=plan)
+    try:
+        verified("interpret", out, results=res, predictions=preds, plan="")
+        raise AssertionError("a figure from a file that was not given was accepted")
+    except ValueError as e:
+        assert "1.75" in str(e)
+
+
+def test_report_fails_loudly_on_a_bad_interpretation_file():
+    """interpretation.json that lacks a field the renderer reads stops report.py, naming the file and the field; no RESULTS.md is written."""
+    good = json.loads(fixture("interpret-good.json"))
+    for field, bad in (("doubts", None), ("answer", ""), ("means", []), ("predictions", [{"n": 1}])):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = pathlib.Path(tmp) / "prime" / "runs" / "2026-12-18-1916"
+            shutil.copytree(ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916", run)
+            (run / "RESULTS.md").unlink()
+            data = {k: v for k, v in good.items() if k != field}
+            if bad is not None:
+                data[field] = bad
+            (run / "interpretation.json").write_text(json.dumps(data))
+            r = subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(run)], capture_output=True, text=True)
+            assert r.returncode and "interpretation.json" in r.stderr and f"`{field}" in r.stderr and not (run / "RESULTS.md").exists(), (field, r.stderr[-300:])
 
 
 def test_interpret_step_failure_keeps_the_run():
