@@ -6,6 +6,7 @@
 3. scorer: the runner's own scoring functions give a perfect answer the top score and an empty answer the bottom.
 """
 import contextlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile
+import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -56,25 +57,91 @@ def test_scorer():
     assert score.score(key, {})["recall"] == 0.0
 
 
-def test_trial_dry_run_and_refusals():
-    """tools/trial.py maps the loop over arms, tasks and repeats with no model; it names what it cannot express."""
+def dry(trial_dir, *args):
+    """Dry-run a trial into a temporary folder; returns the calls and the run folder's files."""
     import trial
     with tempfile.TemporaryDirectory() as tmp:
-        out = pathlib.Path(tmp) / "prime" / "runs" / "dry"
-        saved = step.call_model, step.validate
-        try:
-            trial.main([str(ROOT / "trials" / "prime"), "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3", "--dry-run", "--out", str(out)])
-        finally:
-            step.call_model, step.validate = saved
-        calls = [json.loads(l) for l in (out / "calls.jsonl").read_text().splitlines()]
-        assert len(calls) == 6 and {c["arm"] for c in calls} == {"none", "prime-judgment"} and {c["task"] for c in calls} == {"wrong"}
-        assert all(c["value"] in trial.DRY for c in calls) and (out / "RESULTS.md").exists() and (out / "steps.jsonl").exists()
-    for name, word in (("forecast-sweep", "integer"), ("run-it", "answer"), ("forecast-articulate", "CHANCE")):
-        try:
-            trial.main([str(ROOT / "trials" / name), "--dry-run", "--out", "/nonexistent/x"])
-            raise AssertionError(f"{name} was accepted")
-        except SystemExit as e:
-            assert word in str(e.code), e.code
+        out = pathlib.Path(tmp) / "x" / "runs" / "dry"
+        trial.main([str(trial_dir), "--dry-run", "--out", str(out), *args])
+        assert (out / "RESULTS.md").exists() and (out / "steps.jsonl").exists()
+        return [json.loads(l) for l in (out / "calls.jsonl").read_text().splitlines()], (out / "RESULTS.md").read_text()
+
+
+def test_trial_dry_run_filters():
+    """tools/trial.py maps the loop over arms, tasks and repeats with no model; the filters keep what they can and say what they drop."""
+    import trial
+    calls, md = dry(ROOT / "trials" / "prime", "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3")
+    assert len(calls) == 6 and {c["arm"] for c in calls} == {"none", "prime-judgment"} and {c["task"] for c in calls} == {"wrong"}
+    assert all(c["value"] in trial.DRY for c in calls)
+    assert "prime" in md and "`prime` against `placebo` on `wrong` (arm `prime` was not run; arm `placebo` was not run)" in md
+    t = yaml.safe_load((ROOT / "trials" / "prime" / "trial.yaml").read_text())
+    dropped = trial.narrow(t, ["none", "placebo", "prime"], ["wrong"])
+    assert t["main"] == [{"task": "wrong", "arm": "prime", "against": "placebo"}] and [m["task"] for m in dropped] == ["right"]
+    t = yaml.safe_load((ROOT / "trials" / "forecast-record" / "trial.yaml").read_text())       # a pool id names a comparison
+    trial.narrow(t, ["none", "record-other"], None)
+    assert len(t["main"]) == 2
+
+
+def test_dry_run_writes_nothing_under_trials():
+    import trial
+    before = sorted(str(p) for p in (ROOT / "trials").rglob("*") if "__pycache__" not in p.parts)
+    trial.main([str(ROOT / "trials" / "prime"), "--dry-run", "--repeats", "1"])
+    assert before == sorted(str(p) for p in (ROOT / "trials").rglob("*") if "__pycache__" not in p.parts)
+
+
+def test_every_trial_yaml_dry_runs():
+    """Every trial.yaml under trials/ runs to the end in a dry run, and report.py writes RESULTS.md from its records."""
+    folders = sorted(p.parent for p in (ROOT / "trials").glob("*/trial.yaml"))
+    assert len(folders) >= 6
+    for d in folders:
+        calls, md = dry(d, "--repeats", "2")
+        assert calls and not [c for c in calls if "error" in c], f"{d.name}: failed calls"
+        assert md.startswith("# "), d.name
+
+
+def test_scorer_by_task_kind():
+    """For each task kind a perfect reply scores top and an empty or malformed one scores bottom."""
+    import trial
+    number = {"id": "n", "number": {"label": "CHANCE", "min": 0, "max": 100}}
+    assert trial.score(number, {"value": 100}) == {"value": 100} and trial.score(number, {"value": 0}) == {"value": 0}
+    assert [trial.score(number, x)["value"] for x in ({}, {"value": 101}, {"value": "7"}, {"value": 7.5}, {"value": True}, [], {"answer": "7"})] == [None] * 7
+    answer = {"id": "a", "answer": "s 9", "also": ["9 s"]}
+    assert [trial.score(answer, {"answer": x})["right"] for x in ("s 9", "S, 9.", "9 s")] == [True] * 3
+    assert [trial.score(answer, x)["right"] for x in ({}, {"answer": ""}, {"answer": "s 8"}, {"value": 9}, "s 9")] == [False] * 5
+    integer = {"id": "i", "integer": 1115}
+    assert [trial.score(integer, {"answer": x})["outcome"] for x in ("1115", "1,115", "UNKNOWN", "1116", "", "about 12")] == \
+        ["correct", "correct", "unknown", "wrong", "no-answer", "no-answer"]
+    assert [trial.score(integer, x)["right"] for x in ({"answer": "1116"}, {}, [])] == [False, True, True]       # only wrong is a failure
+    assert trial.score({"id": "j", "judge": "q"}, {"answer": "text"}) == {"answer": "text"} and trial.score({"id": "j", "judge": "q"}, {}) == {"answer": ""}
+    assert trial.failed(number) == {"value": None} and trial.failed(integer)["right"] is False and trial.failed(answer) == {"right": False}
+    judge = step.load(ROOT / "ops" / "judge")["verify"]
+    assert [judge(x, {}) for x in ({"verdict": "PASS"}, {"verdict": "FAIL"}, {}, {"verdict": "pass"}, [])] == [{"right": True}] + [{"right": False}] * 4
+
+
+def test_judged_task_dry_run_records_the_verdict():
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp) / "j"
+        d.mkdir()
+        (d / "trial.yaml").write_text(yaml.safe_dump({"question": "q", "solver": {"model": "haiku"}, "repeats": 1, "arms": {"none": "", "x": "hi"},
+                                                      "tasks": [{"id": "t", "prompt": "Explain.", "judge": "Does it explain?"}]}))
+        calls, md = dry(d, "--repeats", "2")
+        assert len(calls) == 4 and all(c["judge"]["verdict"] in ("PASS", "FAIL") for c in calls)
+        assert all(c["right"] == (c["judge"]["verdict"] == "PASS") for c in calls) and {c["right"] for c in calls} == {True, False}
+
+
+def test_tool_solver_keeps_its_settings():
+    """The trial's model, tools, max_turns and system reach the step; a solver with tools works in an empty folder."""
+    import trial
+    seen = []
+    saved = step.call_model
+    step.call_model = lambda cfg, text: seen.append(dict(cfg)) or {"reply": '{"answer": "16"}', "turns": 1, "cost_usd": 0.0, "models": []}
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            trial.main([str(ROOT / "trials" / "run-it"), "--tasks", "t01", "--arms", "none", "--repeats", "1", "--out", tmp + "/r/runs/x"])
+    finally:
+        step.call_model = saved
+    assert seen[0]["tools"] == ["Bash"] and seen[0]["max_turns"] == 5 and seen[0]["model"] == "haiku" and seen[0]["system"] is None
+    assert not seen[0].get("cwd")
 
 
 def test_trailers():
@@ -270,12 +337,8 @@ def test_change_edit_must_match_once():
 
 def test_solve_scorer_reads_the_envelope():
     task = {"id": "wrong", "number": {"label": "COUNT", "min": 0, "max": 10, "truth": 0.4}}
-    assert verified("solve", {"count": 3, "reason": "r"}, task=task)[0] == {"value": 3}
-    try:
-        verified("solve", {"count": 11, "reason": "r"}, task=task)
-        raise AssertionError("a count outside the range was accepted")
-    except ValueError:
-        pass
+    assert verified("solve", {"value": 3, "reason": "r"}, task=task)[0] == {"value": 3}
+    assert verified("solve", {"value": 11, "reason": "r"}, task=task)[0] == {"value": None}      # outside the range: no number
 
 
 def test_replay_10_audit_md_regenerates_from_stored_json():

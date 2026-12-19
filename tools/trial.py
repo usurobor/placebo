@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Run one trial: map the loop (tools/step.py with ops/solve) over its tasks, arms and repeats, then write the report.
+"""Run one trial: map the loop (tools/step.py with ops/solve, and ops/judge for judged tasks) over its tasks, arms and repeats, then write the report.
 
   python3 tools/trial.py trials/<name> [--repeats N] [--model M] [--arms a,b] [--tasks x,y] [--dry-run] [--out DIR]
 
 Reads trials/<name>/trial.yaml (the fields are described in tools/report.py). Each task, arm and repeat is one fresh step: the
 arm's text, the task and the suffix go to the model after the instruction of ops/solve, and the reply must be one JSON value.
+The solver's settings (model, tools, max_turns, system) are the trial's own; a solver with tools works in an empty folder.
 Writes <runs/ET time>/: calls.jsonl (the shape report.py reads), steps.jsonl (each step's whole record) and trial.yaml (the trial as run,
-after --arms and --tasks), then hands the folder to report.py. A comparison under `main` is kept only if its task and both arms are kept.
---dry-run answers from a fixed list and calls no model and no `cue`, to test the runner. Needs the `claude` CLI signed in, or CLAUDE_CODE_OAUTH_TOKEN set.
+after --arms and --tasks, with the comparisons under `main` that the filters dropped listed under `dropped`), then hands the folder to report.py.
+A comparison under `main` is kept when its task (or pool) and both arms are kept.
+--dry-run answers from a fixed list, calls no model and no `cue`, and writes to a temporary folder (printed), never under trials/.
+Needs the `claude` CLI signed in, or CLAUDE_CODE_OAUTH_TOKEN set.
 
-ops/solve returns `count`, a whole number from 0 to 10, read back from a `COUNT:` task. Tasks it cannot express are refused before any call:
-a task scored by `answer`, `integer` or `judge`, a number task with another label or range, and a solver with tools.
+Task kinds, with the field of the solver's JSON reply that is scored (the rules are those of the old tools/run.py at b49e18e):
+  number   {label, min, max}  `value`; the whole number in range, else no number
+  answer   (+ `also`)         `answer`; equals the key or one of `also`, after lower-casing and dropping punctuation
+  integer                     `answer`; outcome correct, wrong, unknown or no-answer. Only wrong is a failure
+  judge                       `answer` goes to a second step, ops/judge, which returns PASS or FAIL
+A failed step is recorded and scored wrong (for a number task, no number).
 """
-import argparse, concurrent.futures as cf, datetime, itertools, json, pathlib, random, re, subprocess, sys, threading, zoneinfo
+import argparse, concurrent.futures as cf, datetime, itertools, json, pathlib, random, re, subprocess, sys, tempfile, zoneinfo
 import yaml
 
 ROOT = pathlib.Path(__file__).absolute().parents[1]
@@ -20,6 +27,34 @@ sys.path.insert(0, str(ROOT / "tools"))
 import step
 
 DRY = [3, 5, 2, 6, 4, 1, 7, 0]          # the fixed list a dry run draws its counts from
+
+def norm(s):
+    s = re.sub(r"[^a-z0-9 ]+", " ", str(s).lower())
+    return re.sub(r"\s+", " ", s).strip()
+
+def final_answer(reply):
+    """The text after the last 'ANSWER:' if there is one, else the last non-empty line."""
+    m = re.findall(r"answer\s*:\s*(.+)", reply, flags=re.I)
+    if m:
+        return m[-1]
+    lines = [l for l in reply.splitlines() if l.strip()]
+    return lines[-1] if lines else ""
+
+def right_mechanical(task, reply):
+    return norm(final_answer(reply)) in {norm(k) for k in [task["answer"], *task.get("also", [])]}
+
+def integer_outcome(task, reply):
+    """correct, wrong, unknown (the solver declined to answer) or no-answer (no ANSWER line). Only wrong is a failure."""
+    m = re.findall(r"answer\**\s*:\**\s*(.+)", reply, flags=re.I)
+    if not m:
+        return "no-answer"
+    a = m[-1].strip().strip("*`. ")
+    if "unknown" in a.lower():
+        return "unknown"
+    digits = re.sub(r"[,\s_]", "", a)
+    if not re.fullmatch(r"-?\d+", digits):
+        return "no-answer"
+    return "correct" if int(digits) == int(task["integer"]) else "wrong"
 
 def read_number(task, reply):
     """The whole number after the last '<label>:' in the reply, if it is in range. Otherwise None."""
@@ -30,36 +65,67 @@ def read_number(task, reply):
     v = int(m[-1])
     return v if n.get("min", v) <= v <= n.get("max", v) else None
 
-def unsupported(t):
-    """What in this trial ops/solve cannot express, as a list of plain sentences."""
-    out = []
-    if t.get("solver", {}).get("tools"):
-        out.append(f"the solver has tools ({', '.join(t['solver']['tools'])}); ops/solve gives the model none")
-    for x in t["tasks"]:
-        kind = next((k for k in ("answer", "integer", "judge") if k in x), None)
-        n = x.get("number")
-        if kind:
-            out.append(f"task {x['id']} is scored by `{kind}`; ops/solve returns a count, not an answer to compare or a judged reply")
-        elif not n:
-            out.append(f"task {x['id']} has none of `answer`, `judge`, `integer`, `number`")
-        elif n.get("label") != "COUNT" or n.get("min", 0) != 0 or n.get("max", 10) != 10:
-            out.append(f"task {x['id']} reads `{n.get('label')}` from {n.get('min', 0)} to {n.get('max', 10)}; ops/solve returns `COUNT` from 0 to 10")
-    return out
+def score(task, out):
+    """What the solver's JSON says, scored by the task's kind. A judged task is scored by a second step, so only its answer is kept here."""
+    out = out if isinstance(out, dict) else {}
+    if "number" in task:
+        v = out.get("value")
+        return {"value": read_number(task, f"{task['number']['label']}: {v}") if type(v) is int else None}
+    ans = out.get("answer")
+    ans = ans if isinstance(ans, str) else ""
+    if "judge" in task:
+        return {"answer": ans}
+    if "integer" in task:
+        o = integer_outcome(task, f"ANSWER: {ans}")
+        return {"outcome": o, "right": o != "wrong"}
+    return {"right": right_mechanical(task, f"ANSWER: {ans}")}
+
+def failed(task):
+    """What a task records when its step failed."""
+    return {"value": None} if "number" in task else {"outcome": "error", "right": False} if "integer" in task else {"right": False}
+
+DRYING = {}                              # in a dry run: the task and the operation of the step now running (one thread)
 
 def dry_run_patch():
-    """Replace the model call and the `cue` check with a fixed list of replies."""
-    counter, lock = itertools.count(), threading.Lock()
+    """Replace the model call and the `cue` check with replies from a fixed list, shaped as each task kind expects."""
+    counters = {"solve": itertools.count(), "judge": itertools.count()}
     def call(cfg, text):
-        with lock:
-            i = next(counter)
-        reply = json.dumps({"count": DRY[i % len(DRY)], "reason": "Some will fail. It depends."})
-        return {"reply": reply, "turns": 1, "cost_usd": 0.0, "models": ["dry"]}
+        i = next(counters[DRYING["op"]])
+        task = DRYING["task"]
+        if DRYING["op"] == "judge":
+            out = {"verdict": "PASS" if i % 2 == 0 else "FAIL", "reason": "A dry-run verdict."}
+        elif "number" in task:
+            n = task["number"]
+            out = {"value": min(max(DRY[i % len(DRY)], n.get("min", 0)), n.get("max", 10)), "reason": "Some will fail. It depends."}
+        elif "integer" in task:
+            out = {"answer": [str(task["integer"]), str(task["integer"] + 1), "UNKNOWN", "about twelve"][i % 4]}
+        elif "answer" in task:
+            out = {"answer": task["answer"] if i % 2 == 0 else "no idea"}
+        else:
+            out = {"answer": "A reply for the judge."}
+        return {"reply": json.dumps(out), "turns": 1, "cost_usd": 0.0, "models": ["dry"]}
     def validate(op, text):
         out = json.loads(text)
-        if not isinstance(out.get("count"), int) or not isinstance(out.get("reason"), str):
+        ok = out.get("verdict") in ("PASS", "FAIL") if op["dir"].name == "judge" else type(out.get("value")) is int or isinstance(out.get("answer"), str)
+        if not ok:
             raise ValueError("dry-run check rejected the reply")
         return out
     step.call_model, step.validate = call, validate
+
+def narrow(t, arms, tasks):
+    """Keep the named arms and tasks. Returns the comparisons under `main` that this drops, each with the reason."""
+    if arms:
+        t["arms"] = {k: t["arms"][k] for k in t["arms"] if k in arms}
+    if tasks:
+        t["tasks"] = [x for x in t["tasks"] if x["id"] in tasks]
+    t["pools"] = {k: v for k, v in t.get("pools", {}).items() if any(x.get("pool") == k for x in t["tasks"])}
+    ran = {x["id"] for x in t["tasks"]} | set(t["pools"])
+    kept, dropped = [], []
+    for m in t.get("main", []):
+        why = [f"task `{m['task']}` was not run"] * (m["task"] not in ran) + [f"arm `{a}` was not run" for a in (m["arm"], m["against"]) if a not in t["arms"]]
+        (dropped.append({**m, "why": "; ".join(why)}) if why else kept.append(m))
+    t["main"] = kept
+    return dropped
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
@@ -68,35 +134,38 @@ def main(argv=None):
     a = ap.parse_args(argv)
     d = pathlib.Path(a.trial)
     t = yaml.safe_load((d / "trial.yaml").read_text())
-    if a.arms:
-        keep = a.arms.split(",")
-        if [k for k in keep if k not in t["arms"]]:
-            sys.exit(f"no such arm: {[k for k in keep if k not in t['arms']]}")
-        t["arms"] = {k: t["arms"][k] for k in t["arms"] if k in keep}
-    if a.tasks:
-        keep = a.tasks.split(",")
-        if [k for k in keep if k not in [x["id"] for x in t["tasks"]]]:
-            sys.exit(f"no such task: {[k for k in keep if k not in [x['id'] for x in t['tasks']]]}")
-        t["tasks"] = [x for x in t["tasks"] if x["id"] in keep]
-    t["main"] = [m for m in t.get("main", []) if m["task"] in [x["id"] for x in t["tasks"]] and m["arm"] in t["arms"] and m["against"] in t["arms"]]
+    for flag, have, what in ((a.arms, t["arms"], "arm"), (a.tasks, [x["id"] for x in t["tasks"]], "task")):
+        if flag and [k for k in flag.split(",") if k not in have]:
+            sys.exit(f"no such {what}: {[k for k in flag.split(',') if k not in have]}")
+    dropped = narrow(t, a.arms and a.arms.split(","), a.tasks and a.tasks.split(","))
+    if dropped:
+        t["dropped"] = dropped
     if "none" not in t["arms"]:
         sys.exit("trial.yaml: arms must include `none`, the baseline every arm is compared with")
-    bad = unsupported(t)
-    if bad:
-        sys.exit(f"tools/trial.py cannot run {d}:\n  - " + "\n  - ".join(bad))
+    for x in t["tasks"]:
+        if not any(k in x for k in ("number", "answer", "integer", "judge")):
+            sys.exit(f"task {x['id']} has none of `answer`, `judge`, `integer`, `number`")
 
     solver = t.get("solver", {})
+    tools = solver.get("tools", [])
     repeats, model = a.repeats or t.get("repeats", 1), a.model or solver.get("model", "haiku")
     t["solver"] = {**solver, "model": model}
     op = step.load(ROOT / "ops" / "solve")
-    op["cfg"].update(model=model, system=solver.get("system", op["cfg"].get("system")))
-    if a.dry_run:
-        dry_run_patch()
+    op["cfg"].update(model=model, tools=tools, max_turns=solver.get("max_turns", 5 if tools else 1), system=solver.get("system"))
+    jop = step.load(ROOT / "ops" / "judge")
+    jop["cfg"]["model"] = t.get("judge", {}).get("model", "haiku")
     stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
-    out = pathlib.Path(a.out) if a.out else d / "runs" / stamp
+    out = pathlib.Path(a.out) if a.out else (pathlib.Path(tempfile.mkdtemp()) / d.name if a.dry_run else d) / "runs" / stamp
     out.mkdir(parents=True)
     jobs = [(task, arm, rep) for task in t["tasks"] for arm in t["arms"] for rep in range(1, repeats + 1)]
     random.Random(stamp).shuffle(jobs)
+
+    def attempt(operation, text, task, ctx):
+        DRYING.update(task=task, op=operation["dir"].name)
+        try:
+            return step.run(operation, text, ctx)
+        except step.StepError as e:
+            return e.record or {"error": str(e)}
 
     def one(job):
         task, arm, rep = job
@@ -104,27 +173,41 @@ def main(argv=None):
         lead = arm_def.get("text", "") if isinstance(arm_def, dict) else arm_def
         if task.get("vars"):                               # an arm's text may name {fields} that each task fills in
             lead = lead.format(**task["vars"])
-        extra = "\n\n".join(x for x in (lead, task["prompt"], t.get("suffix", "")) if x)
-        try:
-            rec = step.run(op, extra, {"task": task})
-        except step.StepError as e:
-            rec = e.record or {"error": str(e)}
+        text = "\n\n".join(x for x in (lead, task["prompt"], t.get("suffix", "")) if x)
+        rec = attempt(op, text, task, {"task": task})
         row = rec.get("rendered", {}).get("row", {})
         att = rec.get("attempts", [])
-        call = {"task": task["id"], "arm": arm, "repeat": rep, "prompt": extra, "value": row.get("value"), "reply": row.get("reply"),
+        call = {"task": task["id"], "arm": arm, "repeat": rep, "prompt": text, **(failed(task) if "error" in rec else row),
                 "turns": rec.get("meta", {}).get("turns"), "cost_usd": rec.get("meta", {}).get("cost"), "attempts": len(att),
                 "models": sorted({m for x in att for m in x.get("models", [])})}
+        steps = [{"task": task["id"], "arm": arm, "repeat": rep, **{k: v for k, v in rec.items() if k != "rendered"}}]
         if "error" in rec:
             call["error"] = rec["error"]
-        print(f"{task['id']:>10} {arm:>16} #{rep}  {call['value']}{'  (error)' if 'error' in call else ''}", flush=True)
-        return call, {"task": task["id"], "arm": arm, "repeat": rep, **{k: v for k, v in rec.items() if k != "rendered"}}
+        elif "judge" in task:                              # a judged task: a second step reads the task, the reply and the question
+            jtext = f"Task given to someone:\n{task['prompt']}\n\nTheir reply:\n{call['answer']}\n\nQuestion: {task['judge']}"
+            jrec = attempt(jop, jtext, task, {})
+            jrow = jrec.get("rendered", {}).get("row", {})
+            call["right"] = bool(jrow.get("right"))
+            call["judge"] = {"verdict": jrow.get("verdict"), "cost_usd": jrow.get("cost_usd"), **({"error": jrec["error"]} if "error" in jrec else {})}
+            steps.append({"task": task["id"], "arm": arm, "repeat": rep, **{k: v for k, v in jrec.items() if k != "rendered"}})
+        shown = call.get("value", call.get("outcome", call.get("right")))
+        print(f"{task['id']:>10} {arm:>16} #{rep}  {shown}{'  (error)' if 'error' in call else ''}", flush=True)
+        return call, steps
 
-    with cf.ThreadPoolExecutor(max_workers=1 if a.dry_run else 4) as pool:
-        results = list(pool.map(one, jobs))
+    saved = step.call_model, step.validate
+    try:
+        if a.dry_run:
+            dry_run_patch()
+        with cf.ThreadPoolExecutor(max_workers=1 if a.dry_run else 4) as pool:
+            results = list(pool.map(one, jobs))
+    finally:
+        step.call_model, step.validate = saved
     (out / "calls.jsonl").write_text("".join(json.dumps(c) + "\n" for c, _ in results))
-    (out / "steps.jsonl").write_text("".join(json.dumps(s) + "\n" for _, s in results))
+    (out / "steps.jsonl").write_text("".join(json.dumps(s) + "\n" for _, ss in results for s in ss))
     (out / "trial.yaml").write_text(yaml.safe_dump(t, allow_unicode=True, sort_keys=False))
     subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True)
+    if a.dry_run:
+        print("dry run written to", out)
 
 if __name__ == "__main__":
     main()

@@ -5,7 +5,7 @@
   python3 tools/step.py ops/<name> --rerender RECORD.jsonl      # render again from a stored record, no model
 
 A folder under ops/ holds four files and nothing here knows what they are for:
-  instruction.md  YAML front matter (model, tools, max_turns, system, files), then the text the model is given
+  instruction.md  YAML front matter (model, tools, max_turns, system, cwd: repo, files), then the text the model is given
   schema.cue      `#Output` is the shape the model must return; `#Example` is one valid value, shown to the model
   verify.py       verify(output, ctx) -> checked (JSON-able); raises ValueError to reject the whole output
   render.py       render(output, checked, meta) -> {"files": {path: text}, "message": commit message, ...}
@@ -73,7 +73,7 @@ def claude(text, model, tools=(), max_turns=1, system=None, cwd=None, resume=Non
 def call_model(cfg, text):
     tools = cfg.get("tools", [])
     r = claude(text, cfg.get("model", "sonnet"), tools, cfg.get("max_turns", 1), cfg.get("system"),
-               cwd=ROOT if tools else None, timeout=1800)         # a model with tools works in the repository
+               cwd=ROOT if cfg.get("cwd") == "repo" else None, timeout=1800)     # `cwd: repo` lets the model work in the repository
     if "error" in r:
         raise StepError("model call failed: " + r["error"])
     return {k: r[k] for k in ("reply", "turns", "cost_usd", "models")}

@@ -14,7 +14,8 @@ trial.yaml fields the report uses, beyond those trial.py needs:
   question: one sentence, no project terms
   arms:     {name: {label: "plain words", text: "..."}}      # a bare string is also accepted
   tasks:    each may carry `label`, the question in a few plain words
-  main:     [{task: wrong, arm: prime, against: placebo}]
+  main:     [{task: wrong, arm: prime, against: placebo}]            # `task` is a task id or a pool id
+  dropped:  written by tools/trial.py: the `main` comparisons that --arms or --tasks removed, each with `why`
   limits:   ["One model, one question"]                      # written before the run
 """
 import html, json, math, pathlib, random, sys
@@ -130,7 +131,11 @@ def main():
                      f"{p['mean'][m['against']]:.1f}.{truth} Difference {d:+.1f} (95% interval {lo:+.1f} to {hi:+.1f}): "
                      + {"none": "no clear difference.", "closer": "clearly closer to the truth." if p["truth"] is not None else "clearly better.",
                         "further": "clearly further from the truth." if p["truth"] is not None else "clearly worse."}[kind])
-    if not mains:
+    for m in t.get("dropped", []):
+        lines.append(f"- Named before the run, not made here: `{m['arm']}` against `{m['against']}` on `{m['task']}` ({m['why']}).")
+    if not mains and t.get("dropped"):
+        word = "The comparisons named before the run were dropped by the filters; the results are below."
+    elif not mains:
         word = "No main comparison was named before the run; the results are below."
     elif all(k == "closer" for k in mains):
         word = "Yes."

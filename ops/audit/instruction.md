@@ -1,6 +1,7 @@
 ---
 model: sonnet
 tools: [Read, Glob, Grep]
+cwd: repo
 max_turns: 80
 files: [TRAIL.md]
 ---
