@@ -1,6 +1,6 @@
 # Run-it trial: no pass; the solver already runs code where it needs to
 
-Three screens with no skill, one run per task, Claude Haiku with a shell.
+Four screens with no skill, one run per task, Claude Haiku with a shell.
 Copies carried this session's context (see `PLAN.md`); the leak pushes
 toward running code.
 
