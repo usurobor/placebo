@@ -37,6 +37,7 @@ from ops.core.push.shapes import Push, Pushed, Touch                            
 from ops.core.rules import Rejection, check                                       # noqa: E402
 from ops.core.edits import Edit                                                    # noqa: E402
 from ops.core.model import CallFailed, Model, Reply                                # noqa: E402
+from ops.eng.design import step as design_step                                      # noqa: E402
 from ops.eng.test import step as reproduce                                          # noqa: E402
 from ops.core.shapes import Shape, Wire, wire_of                                   # noqa: E402
 from ops.core.step import Accepted, Done, Failed, Meta, Rejected, Settings, Step, StepRecord, rerender  # noqa: E402
@@ -344,7 +345,7 @@ def test_interpret_fixtures_fit_the_shape() -> None:
 
 def test_examples_are_valid_and_a_missing_field_is_named() -> None:
     """The example shown to the model is a valid reply; the same value with a required field removed is rejected, naming the field."""
-    wires: list[Wire[object]] = [audit.STEP.output, code.STEP.output, reproduce.STEP.output, interpret.STEP.output, judge.step_for("haiku").output, solve.WIRE]   # type: ignore[list-item]
+    wires: list[Wire[object]] = [audit.STEP.output, code.STEP.output, reproduce.STEP.output, design_step.STEP.output, interpret.STEP.output, judge.step_for("haiku").output, solve.WIRE]   # type: ignore[list-item]
     for w in wires:
         good = json.loads(w.adapter.dump_json(w.example))
         assert w.read(json.dumps(good))[0] is not None
@@ -1248,6 +1249,14 @@ def test_next_action_is_a_function_of_the_branch() -> None:
             (base.model_copy(update={"design": DESIGN, "untested": ("triple_of_two",), "spent": spent}), GiveUp(step="test", reason="no failing test names: triple_of_two")),
             (base.model_copy(update={"ahead": False}), GiveUp(step="eng", reason="no request commit and no failing test on this branch"))):
         assert next_action(state) == want, (state, want)
+
+
+def test_design_ids_must_be_unique() -> None:
+    twice = DESIGN.model_copy(update={"behaviours": DESIGN.behaviours + DESIGN.behaviours})
+    assert "repeated: ['triple_of_two']" in rejected(design_step.verify(twice, design_step.DesignCtx("x")))
+    ok = design_step.verify(DESIGN, design_step.DesignCtx("x"))
+    assert isinstance(ok, Accepted) and "design.json" in design_step.render(DESIGN, ok.checked, loop_meta()).files[0].path
+    assert conforming(design_step.render(DESIGN, ok.checked, loop_meta()).message).startswith("chore(eng): design of request x")
 
 
 def test_a_behaviour_with_no_failing_test_is_rejected() -> None:
