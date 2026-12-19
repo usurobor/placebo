@@ -21,7 +21,7 @@ What a trial, a fix and a pattern must satisfy to stay in this repository. Each 
 1. **It reduces the failure against nothing added, and against a placebo of the same shape.**
    Pass: key-errors, 0 of 50 against 10 of 50, and 0 of 30 against 5 of 30 with the placebo.
 2. **It says whether it adds knowledge.** "Or none" adds none. The model's track record adds a fact the model did not hold.
-3. **It works on tasks it was not tuned on.** One partial case: the track record that moved the forecast came from other kinds of task ([forecast-record](trials/forecast-record/REPORT.md)). No fix has been tried on a second set of tasks.
+3. **It works on tasks it was not tuned on.** One partial case: the track record that moved the forecast came from other kinds of task ([forecast-record](trials/forecast-record/REPORT.md)). "Or none" was first found on self-named tasks and then tried on a second set in [quota](trials/quota/REPORT.md): it removed the made-up bugs in code, and the table rows had none to remove.
 4. **It does not cause the opposite failure.** Pass: "or none" in [quota](trials/quota/REPORT.md); with all 5 bugs or rows really there, it found 4.62 against 4.65 for "exactly 5".
 
 ## A pattern

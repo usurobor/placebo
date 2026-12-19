@@ -6,6 +6,8 @@ Run 17 Dec 2026, 17:18 ET: [RESULTS.md](runs/2026-12-17-1718/RESULTS.md), every 
 
 Mean COUNT of 20 copies. Truth is about 0.4 wrong and 9.6 right of 10.
 
+Correction, 19 Dec 2026: a later trial, with its mismatches checked by running them, puts the truth at about 0.16 wrong of 10 ([own-tasks-reask](../own-tasks-reask/REPORT.md)). Every arm here stays far above it, so the comparisons below do not change.
+
 | Arm | `wrong` | `right` |
 |---|---|---|
 | none | 5.00 | 2.15 |
