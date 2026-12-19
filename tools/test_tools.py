@@ -1553,6 +1553,77 @@ def test_tidy_deletes_a_request_branch_whose_tip_is_in_main() -> None:
         assert r.stdout == "deleted request/merged: its tip is in main\n" and git(origin, "branch", "--list", "request/*").stdout.split() == ["request/open"], (r.stdout, r.stderr)
 
 
+def _text(name: str) -> str:
+    return (ROOT / name).read_text()
+
+
+def _section(doc: str, heading: str) -> str:
+    start = doc.index(heading)
+    m = re.search(r"\n#+ ", doc[start + len(heading):])
+    return doc[start:start + len(heading) + m.start()] if m else doc[start:]
+
+
+def test_agents_file_removed() -> None:
+    assert not (ROOT / "AGENTS.md").exists()
+
+
+def test_nothing_links_to_agents_file() -> None:
+    files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+    for f in files:
+        if not f.endswith((".md", ".py")) or f == "AUDIT.md" or f.startswith("trials/") or "runs" in f.split("/")[:-1] or not (ROOT / f).is_file():
+            continue
+        if f == "tools/test_tools.py":
+            continue
+        assert not re.search(r"\]\([^)]*AGENTS\.md[^)]*\)", (ROOT / f).read_text()), f
+    for f in ("ARCHITECTURE.md", "TRAIL.md", "INBOX.md", "ops/audit/instruction.md", "ops/core/commit/shapes.py"):
+        assert "AGENTS.md" not in _text(f), f
+    for line in _text("README.md").splitlines():
+        assert "AGENTS.md" not in line or "Evaluating AGENTS.md" in line, line
+
+
+def test_predictions_are_not_edited_rule() -> None:
+    rule = push_pure.predictions_are_not_edited
+    assert rule in push_pure.PUSH_RULES
+    for ok in ("A trials/prime/PREDICTIONS.md", "A trials/key-errors/PREDICTIONS-v2.md", "M trials/prime/predictions.yaml", "M trials/prime/PLAN.md"):
+        assert rule(pushed("docs", None, ok)) is None, ok
+    for bad in ("M trials/prime/PREDICTIONS.md", "D trials/prime/PREDICTIONS.md", "M trials/key-errors/PREDICTIONS-v2.md", "D trials/key-errors/PREDICTIONS-v2.md"):
+        reason = rule(pushed("docs", None, bad))
+        assert reason is not None and f"abc1234: {bad}" in reason, (bad, reason)
+
+
+def test_audit_starts_from_trail_and_architecture() -> None:
+    text = _text("ops/audit/instruction.md")
+    first = text.split("\n\n")[1]
+    assert "TRAIL.md" in first and "ARCHITECTURE.md" in first
+    assert "AGENTS" not in text
+    listed = next(p for p in text.split("\n\n") if p.startswith("Then audit these files"))
+    assert "ARCHITECTURE.md" in listed
+
+
+def test_trail_opening_says_row_with_fix() -> None:
+    opening = _text("TRAIL.md").split("| Property")[0]
+    assert re.search(r"same commit as the fix", opening), opening
+
+
+def test_decided_row_cites_commit() -> None:
+    row = next(l for l in _text("TRAIL.md").splitlines() if l.startswith("| decided |"))
+    last = row.rstrip().rstrip("|").split("|")[-1]
+    assert re.search(r"\]\(https://github\.com/usurobor/placebo/commit/[0-9a-f]{7,40}\)", last), last
+    assert "AGENTS" not in last
+
+
+def test_architecture_names_predictions_guard() -> None:
+    doc = _text("ARCHITECTURE.md")
+    assert "PREDICTIONS.md" in _section(doc, "## What guards main")
+    assert "AGENTS" not in _section(doc, "## What is not unified")
+
+
+def test_existing_tests_pass_without_agents_file() -> None:
+    test_links()
+    test_mypy_strict()
+    assert not (ROOT / "AGENTS.md").exists()
+
+
 def tests() -> Iterator[tuple[str, Callable[[], None]]]:
     names = sorted(n for n, f in globals().items() if n.startswith("test_") and callable(f))
     for n in ["test_mypy_strict"] + [x for x in names if x != "test_mypy_strict"]:
