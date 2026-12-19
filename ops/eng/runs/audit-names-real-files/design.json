@@ -1,0 +1,50 @@
+{
+ "model": "opus",
+ "design": {
+  "standard_way": "Checking a model's structured reply against the facts it claims (here, that a path names a file of the tree) before accepting it is the usual validation-at-the-boundary pattern, and this repository already does it in `verify` returning `Rejected`; this design uses it. For the halt, the usual way is for a child process to get only the environment it needs, so the hook's own control variable (`PLACEBO_FIXES`) does not leak into the test run it starts; this design does that in the existing `clean_env`.",
+  "behaviours": [
+   {
+    "id": "audit_rejects_finding_file_not_in_tree",
+    "statement": "ops.audit.step.verify, given an AuditOutput with a finding whose `file` is '../../FINDINGS.md' (and likewise one whose `file` is 'NO-SUCH-FILE.md') with a known property, returns Rejected, and the reason contains that exact path string."
+   },
+   {
+    "id": "audit_accepts_finding_file_in_tree",
+    "statement": "ops.audit.step.verify, given the same finding with `file` set to 'FINDINGS.md' (a file of read_tree(ROOT)), returns Accepted; the existing fixtures with `file` 'README.md' keep the verdicts they have now."
+   },
+   {
+    "id": "audit_md_has_no_broken_link",
+    "statement": "The AUDIT.md text that ops.audit.step.render produces for an accepted finding whose `sentence` and `quote` both hold the markdown link '[F](../../FINDINGS.md)' contains no match of test_links' link pattern `\\]\\(([^)\\s]+)\\)` whose target fails to resolve from the repository root; the text still reads the link's words."
+   },
+   {
+    "id": "hook_tests_do_not_see_placebo_fixes",
+    "statement": "ops.core.push.gather.clean_env() leaves out PLACEBO_FIXES (as it leaves out every GIT_ variable), so the tests the pre-push hook runs, and the eng operation it starts, do not inherit it: with PLACEBO_FIXES='0' in the environment, 'PLACEBO_FIXES' is not a key of clean_env()."
+   },
+   {
+    "id": "halt_names_the_test_the_attempts_were_for",
+    "statement": "In a sandbox whose test file holds a test that fails for good (test_triple) and a test sorted before it that fails only when PLACEBO_FIXES is '0' in its environment, `python3 tools/push.py` exits 2 after the attempts, and the last line of its output and the halt commit on the failed/ branch name test_triple, not the other test."
+   }
+  ],
+  "unchanged": false,
+  "smallest": [
+   "In ops/audit/step.py verify: inside the existing loop over findings, return Rejected(f\"file {f.file!r} is not a file of the repository, written from its root\") when tree.text(posixpath.normpath(f.file)) is None or the path starts with '/' or '..' (two to three lines, reusing the guard quote_found already has).",
+   "In ops/audit/step.py render: escape '](' as ']\\(' in the sentence and quote it writes, so text copied from a file elsewhere in the tree cannot become a link that breaks in AUDIT.md at the root (one small helper or an inline .replace, one to two lines).",
+   "In ops/core/push/gather.py clean_env: also drop the key PLACEBO_FIXES (the condition of the existing comprehension, no new lines). This is the cause found: tools/push.py sets PLACEBO_FIXES=0 for its last push, the hook's test run inherited it, and test_bare_push_of_a_red_main_is_refused (which pushes with bare `git push` in a sandbox built from os.environ) then saw no fixes left and failed; tests run in sorted order, so it was the first FAIL line retry.py read for the halt, ahead of test_links."
+  ],
+  "delete": [],
+  "net_lines": 6,
+  "budget_reason": "About 3 lines for the file check in verify, about 2 for the link escape in render, and 0 for widening the condition in clean_env, with one line of slack.",
+  "touches": [
+   "ops/audit/step.py",
+   "ops/core/push/gather.py"
+  ],
+  "out_of_scope": [
+   "Checking `quote_file` the same way: a quote whose file is missing is already marked unverified and left out of AUDIT.md.",
+   "Changing how tools/push.py (ops/core/push/retry.py) picks the test from the last red output; once the environment no longer leaks, its first FAIL line is the test the attempts were made for.",
+   "Changing the sandbox helper in tools/test_tools.py to strip PLACEBO_FIXES itself.",
+   "Resolving links relative to the audited file, or turning finding paths into links in AUDIT.md.",
+   "Recovering or re-running the audit lost on 19 December.",
+   "Adding a TRAIL.md row."
+  ],
+  "on_failure": null
+ }
+}
