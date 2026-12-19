@@ -29,7 +29,7 @@ from ops.audit import step as audit                                             
 from ops.code.step import Branch, failing_test, resolved                       # noqa: E402
 from ops.code import step as code                                                  # noqa: E402
 from ops.core import loop, trail                                                   # noqa: E402
-from ops.core.commit import pure as commit_msg                                   # noqa: E402
+from ops.core.commit import pure as commit_msg, read                                  # noqa: E402
 from ops.core.commit.shapes import Commit, CommitType, Known                    # noqa: E402
 from ops.core.push import pure as push_pure                                      # noqa: E402
 from ops.core.rules import Rejection, check                                       # noqa: E402
@@ -575,17 +575,10 @@ def test_tool_solver_keeps_its_settings() -> None:
     assert seen[0].tools == ("Bash",) and seen[0].max_turns == 5 and seen[0].model == "haiku" and seen[0].system is None and seen[0].cwd == "empty"
 
 
-def test_trailers() -> None:
-    """A `Trail:` line in a commit message must name a property that TRAIL.md lists."""
-    words = trail.words((ROOT / "TRAIL.md").read_text())
-    log = subprocess.run(["git", "-C", str(ROOT), "log", "-30", "--format=%h%x09%(trailers:key=Trail,valueonly,separator=%x2C)"], capture_output=True, text=True).stdout
-    bad = []
-    for line in log.splitlines():
-        sha, _, values = line.partition("\t")
-        for v in filter(None, (x.strip() for x in values.split(","))):
-            if v not in words:
-                bad.append(f"{sha}: Trail: {v}")
-    assert not bad, "not a property in TRAIL.md: " + "; ".join(bad)
+def test_every_commit_after_the_marker_parses() -> None:
+    """The commits since the one that introduced the schema (ops/core/commit/MARKER) fit it, Trail lines included; a clone without the marker checks the commits it has."""
+    log = subprocess.run(["git", "-C", str(ROOT), "log", read.LOG, read.since(ROOT) + "HEAD"], capture_output=True, text=True).stdout
+    assert not (bad := commit_msg.unparsed(log, read.known(ROOT))), "\n".join(bad)
 
 
 def test_trial_files_fit_the_shapes() -> None:
