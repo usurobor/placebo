@@ -2,7 +2,7 @@
 
 The failures this repository holds, each with the trial that shows it, what helped and what did not. [CRITERIA.md](CRITERIA.md) says what a trial, a fix and a pattern must satisfy to be listed here.
 
-The three patterns were measured on Claude Haiku, on fresh copies run through the workflow, with predictions committed first. No pattern has yet been repeated on a second model.
+The two patterns, and the lead after them, were measured on Claude Haiku, on fresh copies run through the workflow, with predictions committed first. No pattern has yet been repeated on a second model.
 
 ## 1. It is too gloomy about tasks it can do
 
@@ -35,7 +35,9 @@ The three patterns were measured on Claude Haiku, on fresh copies run through th
 
 **Helped, on that work.** The way out: 0 made-up items, and with 5 bugs planted it found 4.25 against 4.30, so no stopping short ([quota](trials/quota/REPORT.md)). A placebo sentence asking for care cut padding from 2.70 to 1.60.
 
-## 3. It makes an error it can name
+## A lead, not yet a pattern: it makes an error it can name
+
+It rests on one problem, and a pattern must repeat on more than one task or model ([CRITERIA.md](CRITERIA.md)). It was listed as pattern 3 until an audit on 18 December pointed at the rule.
 
 **Shows it.** Writing a program whose output will be trusted as an answer key, with no way to run it, the model produced a wrong key in 10 of 50 programs. Each wrong key had the same off-by-one ([key-errors](trials/key-errors/REPORT.md)).
 
@@ -63,7 +65,7 @@ Results where the model already succeeded, kept as one line each. All but the la
 - **A question asked after a draft** ([established-question](trials/established-question/REPORT.md)). −0.2 of 4 against a request to revise (−0.6 to 0.0). Nothing moved in any arm, so there was no failure to fix.
 - **The in-session forecasting runs** ([self-prediction](trials/self-prediction/README.md), [s-kinds](trials/s-kinds/REPORT.md), [forecast-retest](trials/forecast-retest/REPORT.md)). The launching session's messages and stored context reached every copy. They led to patterns 1 and 2, which were then measured clean. Two leads from them are not yet rerun: the same three past results moved a forecast to 85% as one sentence and to 27% as a list of attempts ([round 5](trials/s-kinds/ROUND-5.md)); and the forecast did not carry over to similar tasks ([plan](trials/s-kinds/similar/PLAN.md)). The first sits oddly beside pattern 1, where one sentence of track record helped; nothing here explains the difference.
 - **Stopping too early** ([own-cases](trials/own-cases/README.md)). On a packing task, two runs of eight stopped at 13 bins and called it likely optimal. Told "13 bins, and the minimum is 12", the failed run found 12 on every instance. A failure with a one-line fix, from runs that were not clean. It is a lead for a fourth pattern.
-- **Trials that fill no slot.** [own-tasks](trials/own-tasks/REPORT.md) was rerun as own-tasks-reask, and its key audit led to pattern 3. [framework.composable.closed](trials/framework.composable.closed/REPORT.md) checked machinery that has since been removed. [gpt-bank](trials/gpt-bank/SUBSET-21.md) is a task bank. [fresh-reader](trials/fresh-reader/PLAN.md) was the acceptance test of the December cleanup. [envelope](trials/envelope/REPORT.md) asked whether answering as JSON changes the solver's answer: the gap between conditions was +1.60 in free text, +0.70 in JSON asked last and +2.45 through the step, and the differences between formats are inside the noise of 20 copies a cell ([GAPS.md](trials/envelope/runs/2026-12-18-1901/GAPS.md)). [one-loop](trials/one-loop/REPORT-v2.md) version 2 moved the code onto one model call, one trial runner and one request workflow, and three real runs went through it: an audit with 0 findings, a change that added a table row, and the prime trial with a difference of 1.9 between conditions.
+- **Trials that fill no slot.** [own-tasks](trials/own-tasks/REPORT.md) was rerun as own-tasks-reask, and its key audit led to the lead above. [framework.composable.closed](trials/framework.composable.closed/REPORT.md) checked machinery that has since been removed. [gpt-bank](trials/gpt-bank/SUBSET-21.md) is a task bank. [fresh-reader](trials/fresh-reader/PLAN.md) was the acceptance test of the December cleanup. [envelope](trials/envelope/REPORT.md) asked whether answering as JSON changes the solver's answer: the gap between conditions was +1.60 in free text, +0.70 in JSON asked last and +2.45 through the step, and the differences between formats are inside the noise of 20 copies a cell ([GAPS.md](trials/envelope/runs/2026-12-18-1901/GAPS.md)). [one-loop](trials/one-loop/REPORT-v2.md) version 2 moved the code onto one model call, one trial runner and one request workflow, and three real runs went through it: an audit with 0 findings, a change that added a table row, and the prime trial with a difference of 1.9 between conditions.
 
 ## Adding to this file
 

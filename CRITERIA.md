@@ -26,6 +26,7 @@ What a trial, a fix and a pattern must satisfy to stay in this repository. Each 
 
 ## A pattern
 
-1. **The failure repeats** on more than one task or more than one model. Pattern 1 holds across four kinds of task ([forecast-record](trials/forecast-record/REPORT.md)). All three rest on Claude Haiku, and none has been repeated on a second model.
+1. **The failure repeats** on more than one task or more than one model. Pattern 1 holds across four kinds of task ([forecast-record](trials/forecast-record/REPORT.md)). Both patterns rest on Claude Haiku, and neither has been repeated on a second model.
+   Fail: "it makes an error it can name" was listed as a third pattern while it rested on one problem ([key-errors](trials/key-errors/REPORT.md)); an audit caught it, and it is a lead until it repeats.
 2. **Its three slots are filled:** a trial that shows it, what helped, what did not.
    Pass: "too gloomy about tasks it can do" ([shows](trials/forecast-cells/REPORT.md), [helped](trials/forecast-record/REPORT.md), [did not](trials/forecast-articulate/REPORT.md)).

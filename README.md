@@ -10,11 +10,11 @@ By its own ratings the model did not expect those ten to fail. It wrote the list
 
 ## The failures so far
 
-All three were measured on Claude Haiku. Some rest on a single task.
+All were measured on Claude Haiku. The first two repeat on more than one kind of task. The third rests on one problem so far, so it is a lead.
 
 1. **It is too gloomy about tasks it can do.** Shown a task it never gets wrong, it forecasts a wrong answer 79% of the time. Its own track record brings that to 31, but it forecasts 31 for the sizes it sometimes fails as well ([forecast-record](trials/forecast-record/REPORT.md)). Restating the task or writing out the procedure changes nothing ([forecast-articulate](trials/forecast-articulate/REPORT.md)).
 2. **It fills the shape of the request against what it knows.** The case above. Having it write the tasks before it forecasts also helps: 5.0 expected failures of 10 fall to 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
-3. **It makes an error it can name.** It wrote a wrong answer key in 10 of 50 programs. Asked first to name its most likely error, 0 of 50 ([key-errors](trials/key-errors/REPORT.md)).
+3. **A lead: it makes an error it can name.** It wrote a wrong answer key in 10 of 50 programs. Asked first to name its most likely error, 0 of 50 ([key-errors](trials/key-errors/REPORT.md)).
 
 [FINDINGS.md](FINDINGS.md) has every claim with its evidence and limits.
 
