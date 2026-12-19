@@ -2,7 +2,7 @@
 import subprocess
 import tempfile
 from dataclasses import dataclass
-from typing import Callable
+from typing import Callable, assert_never
 
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
@@ -69,4 +69,11 @@ def call(text: str, model: str, tools: tuple[str, ...] = (), max_turns: int = 1,
 
 def call_for(settings: Settings, text: str, repo: str | None) -> Reply | CallFailed:
     """The model call of a step: the step's settings, in the repository when it asks for that."""
-    return call(text, settings.model, settings.tools, settings.max_turns, settings.system, repo if settings.cwd == "repo" else None, timeout=1800)
+    match settings.cwd:
+        case "repo":
+            where = repo
+        case "empty":
+            where = None
+        case _:
+            assert_never(settings.cwd)
+    return call(text, settings.model, settings.tools, settings.max_turns, settings.system, where, timeout=1800)

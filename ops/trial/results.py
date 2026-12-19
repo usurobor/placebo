@@ -3,10 +3,10 @@ The report (report.py) prints these; the interpretation is checked against `Resu
 import math
 import random
 from dataclasses import dataclass
-from typing import Callable, Literal
+from typing import Callable, Literal, assert_never
 
 from ops.core.shapes import Shape
-from ops.trial.settings import Call, NumberTask, Task, Trial
+from ops.trial.settings import Call, IntegerTask, NumberTask, Task, Trial
 
 Number = int | float
 Verdict = Literal["none", "closer", "further"]
@@ -143,7 +143,7 @@ def panels_of(t: Trial, recs: tuple[Call, ...], run: str) -> tuple[Panel, ...]:
     if rw:
         ids = {x.id for x in rw}
         rs = [r for r in recs if r.task in ids]
-        what = f"Share of answers that are not wrong, on {len(rw)} tasks" if any(hasattr(x, "integer") for x in rw) else f"Share of right answers on {len(rw)} tasks"
+        what = f"Share of answers that are not wrong, on {len(rw)} tasks" if any(isinstance(x, IntegerTask) for x in rw) else f"Share of right answers on {len(rw)} tasks"
         out.append(Panel("right-answers", what, 0, 100, None, " (percent)", None, None, _stats(
             arms, run, "right-answers", lambda a: tuple(100.0 * bool(r.right) for r in rs if r.arm == a), lambda a: 0)))
     return tuple(out)
@@ -162,6 +162,18 @@ def left_out(t: Trial, original: Trial | None) -> str:
     what = [x for x in (f"the version{'s' * (len(a) > 1)} " + join([f'"{orig.label_of(k)}"' for k in a]) if a else "",
                         f"the question{'s' * (len(q) > 1)} " + join([f'"{orig.question_label(k)}"' for k in q]) if q else "") if x]
     return f"This run used only part of the planned versions and questions: it left out {' and '.join(what)}, so the comparisons planned between them are missing."
+
+
+def ending(kind: Verdict, has_truth: bool) -> str:
+    match kind:
+        case "none":
+            return "no clear difference."
+        case "closer":
+            return "clearly closer to the truth." if has_truth else "clearly better."
+        case "further":
+            return "clearly further from the truth." if has_truth else "clearly worse."
+        case _:
+            assert_never(kind)
 
 
 def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, original: Trial | None) -> Computed:
@@ -183,8 +195,7 @@ def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, or
         truth = f" The truth is about {p.truth:g}." if p.truth is not None else ""
         if p.pooled:
             truth = " A perfect forecast gives 0."
-        ends = {"none": "no clear difference.", "closer": "clearly closer to the truth." if p.truth is not None else "clearly better.",
-                "further": "clearly further from the truth." if p.truth is not None else "clearly worse."}[kind]
+        ends = ending(kind, p.truth is not None)
         ma, mb = p.stat(m.arm).mean, p.stat(m.against).mean
         mlines.append(f"- {p.label}: \"{c0.label(m.arm)}\" {ma:.1f} against \"{c0.label(m.against)}\" {mb:.1f}, difference {cmp.d:+.1f} (likely range {cmp.lo:+.1f} to {cmp.hi:+.1f}): {ends}")
         lines.append(f"- **{p.label}** With \"{c0.label(m.arm)}\": {ma:.1f} on average. With \"{c0.label(m.against)}\": "

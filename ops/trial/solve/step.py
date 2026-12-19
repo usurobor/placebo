@@ -1,7 +1,7 @@
 """The solve step: one fresh copy answers one task as JSON. The settings are the trial's own, so `step_for` builds the step from them."""
 import json
 from dataclasses import dataclass
-from typing import Self
+from typing import Self, assert_never
 
 from ops.core.shapes import Shape, Wire, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step, instruction
@@ -53,6 +53,8 @@ def verify(out: SolveReply, ctx: SolveCtx) -> Accepted[SolveChecked] | Rejected:
             return Accepted(SolveChecked(score=score(ctx.task, v, None)))
         case SolveText(answer=a):
             return Accepted(SolveChecked(score=score(ctx.task, None, a)))
+        case _ as never:
+            assert_never(never)
 
 
 def render(out: SolveReply, checked: SolveChecked, meta: Meta) -> SolveRow:
