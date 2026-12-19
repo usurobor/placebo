@@ -10,6 +10,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 30   # the trailer check reads recent commit messages
+      - run: git config core.hooksPath hooks      # the pre-push hook guards main; push with tools/push.py
       - run: python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
       - uses: cue-lang/setup-cue@v1.0.1
         with:
