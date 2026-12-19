@@ -1,4 +1,6 @@
 {
+ "type": "docs",
+ "subject": "quote the prompt",
  "reason": "Quote the prompt.",
  "properties": [
   "quoted"

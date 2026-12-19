@@ -5,6 +5,8 @@ from typing import Annotated, Self
 from pydantic import Field
 
 from ops.core import edits
+from ops.core.commit.pure import render as message_of
+from ops.core.commit.shapes import Commit
 from ops.core.edits import FAIL, Edit
 from ops.core.shapes import Shape, Text, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
@@ -56,7 +58,8 @@ def verify(out: ReproduceOutput, ctx: ReproduceCtx) -> Accepted[ReproduceChecked
 
 
 def render(out: ReproduceOutput, checked: ReproduceChecked, meta: Meta) -> Files:
-    return Files(files=checked.files, message=f"Test that fails for a failure: {', '.join(checked.failing)}\n\n{out.reason.strip()}\n")
+    return Files(files=checked.files, message=message_of(Commit(type="test", scope="core", subject="a test that fails for a script that raised",
+                                                            body=f"Fails: {', '.join(checked.failing)}\n\n{out.reason.strip()}")))
 
 
 STEP = Step(

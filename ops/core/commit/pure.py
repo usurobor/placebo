@@ -125,13 +125,21 @@ def parse(text: str, known: Known | None) -> Commit | Rejected:
     return c
 
 
+def lay_out(c: Commit) -> str:
+    first = f"{c.type}{f'({c.scope})' if c.scope else ''}: {c.subject}"
+    return "\n\n".join(p for p in (first, c.body.strip(), "\n".join([f"Trail: {x}" for x in c.trail] + [f"New: {x}" for x in c.new])) if p) + "\n"
+
+
+def problems(c: Commit) -> str:
+    """Why a value cannot be a commit message, or "" (the names it holds are not checked against the repository)."""
+    return "; ".join(f"{r.rule}: {r.reason}" for r in rejections(lay_out(c), None))
+
+
 def render(c: Commit) -> str:
     """The message of a commit. A value that breaks a rule raises: the script that built it is broken."""
-    first = f"{c.type}{f'({c.scope})' if c.scope else ''}: {c.subject}"
-    text = "\n\n".join(p for p in (first, c.body.strip(), "\n".join([f"Trail: {x}" for x in c.trail] + [f"New: {x}" for x in c.new])) if p) + "\n"
-    if bad := rejections(text, None):
-        raise ValueError("a commit message that breaks the schema: " + "; ".join(f"{r.rule}: {r.reason}" for r in bad))
-    return text
+    if bad := problems(c):
+        raise ValueError("a commit message that breaks the schema: " + bad)
+    return lay_out(c)
 
 
 def example() -> str:

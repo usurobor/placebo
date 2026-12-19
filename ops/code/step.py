@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from typing import Self
 
 from ops.core import edits, trail
+from ops.core.commit.pure import problems, render as message_of
+from ops.core.commit.shapes import Commit, CommitType, Subject
 from ops.core.edits import Edit
 from ops.core.shapes import Shape, Text, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
@@ -12,13 +14,15 @@ from ops.core.tree import FileText, Files, TestRunner, Tree
 
 
 class CodeOutput(Shape):
+    type: CommitType
+    subject: Subject
     reason: Text
     properties: tuple[Text, ...]
     edits: tuple[Edit, ...]
 
     @classmethod
     def example(cls) -> Self:
-        return cls(reason="The sentence gives 85% with no link to a report that holds it.", properties=("linked",),
+        return cls(type="docs", subject="link the 85% to the report that holds it", reason="The sentence gives 85% with no link to a report that holds it.", properties=("linked",),
                    edits=(Edit(file="FINDINGS.md", old="85% of runs failed.", new="85% of runs failed ([report](trials/s-kinds/ROUND-5.md))."),))
 
 
@@ -42,12 +46,18 @@ def doc_ok(path: str) -> bool:
     return path.endswith(".md") and path.split("/")[0] != "ops"
 
 
+def commit_of(out: CodeOutput) -> Commit:
+    return Commit(type=out.type, subject=out.subject, body=out.reason.strip(), trail=out.properties)
+
+
 def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
     """Apply `edits` to the tree, then the tests must pass. In fix mode code under tools/ and ops/ may change except tools/test_tools.py and fixtures/;
     otherwise only documents (.md outside ops/). Returns the new text of each file touched."""
     bad = [p for p in out.properties if p not in trail.words(ctx.tree.text("TRAIL.md") or "")]
     if bad:
         return Rejected(f"properties not in TRAIL.md: {bad}")
+    if broken := problems(commit_of(out)):
+        return Rejected(f"the commit message breaks the schema: {broken}")
     new = edits.apply(ctx.tree, out.edits, fix_ok if ctx.fix else doc_ok)
     if isinstance(new, Rejected):
         return new
@@ -60,7 +70,7 @@ def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
 
 
 def render(out: CodeOutput, checked: CodeChecked, meta: Meta) -> Files:
-    return Files(files=checked.files, message=out.reason.strip() + "\n\n" + "".join(f"Trail: {p}\n" for p in out.properties))
+    return Files(files=checked.files, message=message_of(commit_of(out)))
 
 
 STEP = Step(

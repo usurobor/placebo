@@ -31,6 +31,7 @@ from ops.code import step as code                                               
 from ops.core import loop, trail                                                   # noqa: E402
 from ops.core.commit import pure as commit_msg                                   # noqa: E402
 from ops.core.commit.shapes import Commit, CommitType, Known                    # noqa: E402
+from ops.core.push import pure as push_pure                                      # noqa: E402
 from ops.core.rules import Rejection, check                                       # noqa: E402
 from ops.core.edits import Edit                                                    # noqa: E402
 from ops.core.model import CallFailed, Model, Reply                                # noqa: E402
@@ -725,7 +726,7 @@ def test_replay_6_audit_property_missing_or_unknown() -> None:
     assert "not a row of TRAIL.md" in rejected(audit.verify(out, read_tree(ROOT)))
     declared = out.model_copy(update={"findings": (out.findings[0].model_copy(update={"new_property": "vague"}),)})      # declared as a proposal: accepted, and rendered as New:
     v = audit.verify(declared, read_tree(ROOT))
-    assert isinstance(v, Accepted) and "New: vague" in audit.render(declared, v.checked, loop_meta()).message
+    assert isinstance(v, Accepted) and "New: vague" in conforming(audit.render(declared, v.checked, loop_meta()).message)
 
 
 def test_replay_7_audit_quote_not_in_file() -> None:
@@ -758,7 +759,7 @@ def test_replay_8_code_numbers_without_receipt() -> None:
         assert "85" in why or "27" in why
         better = out.model_copy(update={"edits": (Edit(file="FINDINGS.md", old="The first claim.", new="The first claim holds in 3 runs ([report](reports/r.md))."),)})      # 3 is in the linked file
         v = code.verify(better, code_ctx(root))
-        assert isinstance(v, Accepted) and "3 runs" in v.checked.files[0].text and "Trail: linked" in code.render(better, v.checked, loop_meta()).message
+        assert isinstance(v, Accepted) and "3 runs" in v.checked.files[0].text and "Trail: linked" in conforming(code.render(better, v.checked, loop_meta()).message)
 
 
 def test_replay_9_code_quotation_marks_on_unsourced_words() -> None:
@@ -770,7 +771,7 @@ def test_replay_9_code_quotation_marks_on_unsourced_words() -> None:
 
 
 def code_output(*edits: Edit) -> code.CodeOutput:
-    return code.CodeOutput(reason="r", properties=(), edits=tuple(edits))
+    return code.CodeOutput(type="docs", subject="s", reason="r", properties=(), edits=tuple(edits))
 
 
 def test_code_refuses_evidence_paths() -> None:
@@ -860,7 +861,7 @@ def test_reproduce_wants_a_test_that_fails() -> None:
             return reproduce.verify(reproduce.ReproduceOutput(reason="r", edits=edits), ctx)
         v = reproduced(ADD_TEST, Edit(file="tools/fixtures/f.json", old="", new="{}\n"))
         assert isinstance(v, Accepted) and v.checked.failing == ("test_triple",) and {f.path for f in v.checked.files} == {"tools/test_tools.py", "tools/fixtures/f.json"}
-        assert "test_triple" in reproduce.render(reproduce.ReproduceOutput(reason="r", edits=(ADD_TEST,)), v.checked, loop_meta()).message
+        assert "test_triple" in conforming(reproduce.render(reproduce.ReproduceOutput(reason="r", edits=(ADD_TEST,)), v.checked, loop_meta()).message)
         for name, edits, why in (
                 ("a test that passes", [ADD_TEST.model_copy(update={"new": NEW_TEST.replace("== 6", ">= 0")})], "does not fail"),
                 ("a test file that does not run", [Edit(file="tools/test_tools.py", old="def test_other", new="def test_other(:")], "no FAIL line names a test you added"),
@@ -891,11 +892,11 @@ def sandbox(tmp: str, reply: dict[str, object], token: bool = True) -> tuple[pat
     work.mkdir()
     mini_repo(str(work), defect=True)
     (work / ".gitignore").write_text("__pycache__/\n")
-    for f in ("tools/push.py", "hooks/pre-push", "pyproject.toml"):
+    for f in ("tools/push.py", "hooks/pre-push", "hooks/commit-msg", "pyproject.toml"):
         (work / f).parent.mkdir(exist_ok=True)
         shutil.copy(ROOT / f, work / f)
     shutil.copytree(ROOT / "ops", work / "ops", ignore=shutil.ignore_patterns("runs", "fixtures", "__pycache__"))
-    for c in (["init", "-q", "-b", "main"], ["config", "user.name", "t"], ["config", "user.email", "t@t"], ["remote", "add", "origin", str(origin)], ["add", "-A"], ["commit", "-qm", "green"],
+    for c in (["init", "-q", "-b", "main"], ["config", "user.name", "t"], ["config", "user.email", "t@t"], ["remote", "add", "origin", str(origin)], ["add", "-A"], ["commit", "-qm", "chore: green"],
               ["push", "-q", "origin", "main"], ["config", "core.hooksPath", "hooks"]):
         assert git(work, *c, env=env).returncode == 0, c
     return work, origin, env
@@ -904,11 +905,11 @@ def sandbox(tmp: str, reply: dict[str, object], token: bool = True) -> tuple[pat
 def push_red_test(work: pathlib.Path, env: dict[str, str], push: tuple[str, ...] = ("python3", "tools/push.py")) -> subprocess.CompletedProcess[str]:
     """Commit a failing test on top of the green commit, then push."""
     (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
-    git(work, "commit", "-qam", "A test that fails", env=env)
+    git(work, "commit", "-qam", "test: a test that fails", env=env)
     return subprocess.run(push, cwd=work, capture_output=True, text=True, env=env)
 
 
-FIX_REPLY: dict[str, object] = {"reason": "The renderer added 1.", "properties": [], "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 3"}]}
+FIX_REPLY: dict[str, object] = {"type": "fix", "subject": "the renderer no longer adds 1", "reason": "The renderer added 1.", "properties": [], "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 3"}]}
 
 
 def heads(origin: pathlib.Path) -> list[str]:
@@ -919,9 +920,9 @@ def test_push_green_goes_through() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)
         (work / "DOC.md").write_text("B.\n")
-        git(work, "commit", "-qam", "Doc", env=env)
+        git(work, "commit", "-qam", "docs: add a doc", env=env)
         r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
-        assert r.returncode == 0 and heads(origin)[0] == "Doc", r.stderr
+        assert r.returncode == 0 and heads(origin)[0] == "docs: add a doc", r.stderr
 
 
 def test_push_red_is_fixed_and_the_fix_lands_on_top() -> None:
@@ -929,7 +930,7 @@ def test_push_red_is_fixed_and_the_fix_lands_on_top() -> None:
         work, origin, env = sandbox(tmp, FIX_REPLY)
         r = push_red_test(work, env)
         log = heads(origin)
-        assert r.returncode == 0 and len(log) == 3 and log[1] == "A test that fails" and log[0].startswith("Fix the failing test test_triple"), (r.stderr, log)
+        assert r.returncode == 0 and len(log) == 3 and log[1] == "test: a test that fails" and log[0] == "fix: the renderer no longer adds 1", (r.stderr, log)
         assert git(origin, "rev-parse", "main").stdout == git(work, "rev-parse", "HEAD").stdout
         assert "FAIL test_triple" in git(origin, "log", "-1", "--format=%B", "main").stdout and not git(origin, "branch", "--list", "failed/*").stdout
 
@@ -940,7 +941,7 @@ def test_bare_push_of_a_red_main_is_refused() -> None:
         before = git(origin, "rev-parse", "main").stdout
         r = push_red_test(work, env, push=("git", "push", "origin", "main"))
         assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "push refused" in r.stderr
-        assert git(work, "log", "-1", "--format=%s").stdout.startswith("Fix the failing test")        # the fix waits locally; the next push carries it
+        assert git(work, "log", "-1", "--format=%s").stdout.startswith("fix: ")        # the fix waits locally; the next push carries it
         assert git(work, "push", "origin", "main", env=env).returncode == 0 and len(heads(origin)) == 3
 
 
@@ -954,8 +955,8 @@ def test_two_failed_fixes_push_a_failed_branch_and_leave_main() -> None:
         assert r.returncode == 2 and len(branches) == 1 and re.fullmatch(r"failed/\d{4}-\d\d-\d\d-triple", branches[0]) and branches[0] in r.stdout.strip().splitlines()[-1], (r.stdout, r.stderr[-500:])
         assert git(origin, "rev-parse", "main").stdout == before
         log = git(origin, "log", "--format=%s", branches[0]).stdout.splitlines()
-        assert log[-2] == "A test that fails"
-        assert sum(s.startswith("Failed attempt to fix") for s in log) == 2 and "test_triple" in git(origin, "show", f"{branches[0]}:tools/test_tools.py").stdout
+        assert log[-2] == "test: a test that fails"
+        assert sum(s.startswith("chore(hooks): failed attempt to fix") for s in log) == 2 and "test_triple" in git(origin, "show", f"{branches[0]}:tools/test_tools.py").stdout
 
 
 def test_a_failed_branch_is_resolved_when_its_test_is_on_main() -> None:
@@ -980,7 +981,7 @@ def test_tidy_deletes_a_failed_branch_only_once_its_test_is_on_main() -> None:
         git(work, "reset", "-q", "--hard", "origin/main", env=env)
         (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
         (work / "tools" / "calc.py").write_text((work / "tools" / "calc.py").read_text().replace(" + 1", ""))
-        git(work, "commit", "-qam", "The test with its fix", env=env)
+        git(work, "commit", "-qam", "fix: the test with its fix", env=env)
         assert subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env).returncode == 0
         r = tidy_now()
         assert r.stdout == f"deleted {branch}: test_triple is a test on main\n" and not git(origin, "branch", "--list", "failed/*").stdout, (r.stdout, r.stderr)
@@ -993,9 +994,30 @@ def test_push_of_a_commit_that_skips_the_check_is_refused() -> None:
             before = git(origin, "rev-parse", "main").stdout
             (work / "DOC.md").write_text("B.\n")
             git(work, "add", "-A", env=env)
-            git(work, "commit", "-qm", "Doc " + marker, env=env)
+            git(work, "commit", "--no-verify", "-qm", "docs: a doc " + marker, env=env)      # made where the commit-msg hook is off
             r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
-            assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "skip the automatic check" in r.stderr, (marker, r.stderr)
+            assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "skip its workflows" in r.stderr, (marker, r.stderr)
+
+
+def test_push_of_a_range_with_one_bad_commit_is_refused() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        before = git(origin, "rev-parse", "main").stdout
+        for i, msg in enumerate(("docs: first", "wip", "docs: third")):
+            (work / "DOC.md").write_text(f"{i}\n")
+            git(work, "commit", "--no-verify", "-qam", msg, env=env)
+        r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
+        assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "header_form" in r.stderr and r.stderr.count("header_form") == 1, r.stderr
+
+
+def test_commit_msg_hook_rejects_and_accepts_in_a_temporary_repository() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, _, env = sandbox(tmp, FIX_REPLY)
+        (work / "DOC.md").write_text("x\n")
+        git(work, "add", "-A", env=env)
+        bad = git(work, "commit", "-qm", "wip", env=env)
+        assert bad.returncode != 0 and "header_form" in bad.stderr and "A valid message" in bad.stderr and git(work, "log", "-1", "--format=%s").stdout.strip() == "chore: green"
+        assert git(work, "commit", "-qm", "docs: add a doc", env=env).returncode == 0 and git(work, "log", "-1", "--format=%s").stdout.strip() == "docs: add a doc"
 
 
 def test_push_to_another_branch_is_not_checked() -> None:
@@ -1003,7 +1025,7 @@ def test_push_to_another_branch_is_not_checked() -> None:
         work, origin, env = sandbox(tmp, FIX_REPLY)
         git(work, "checkout", "-qb", "feature", env=env)
         (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
-        git(work, "commit", "-qam", "red", env=env)
+        git(work, "commit", "-qam", "test: red", env=env)
         assert git(work, "push", "origin", "feature", env=env).returncode == 0
         assert git(origin, "rev-parse", "feature").returncode == 0 and len(heads(origin)) == 1
 
@@ -1134,6 +1156,36 @@ def test_each_commit_rule_rejects_its_fault_naming_the_line() -> None:
                        "run(core): x": "scope 'core'", "feat: Fix.": "full stop", "feat: x\n\nText.\n\nNote: y": "line 5"}.items():
         r = commit_msg.parse(text, KNOWN)
         assert isinstance(r, Rejected) and line in r.reason, (text, r)
+
+
+def conforming(message: str) -> str:
+    """A message a script built must parse; returns it."""
+    assert isinstance(commit_msg.parse(message, None), Commit), message
+    return message
+
+
+def test_the_messages_of_the_fix_round_conform() -> None:
+    fails = ("FAIL test_a - boom", "FAIL test_b - boom")
+    fixed = conforming(push_pure.fix_message(fails, commit_msg.render(Commit(type="docs", subject="why", body="Because.", trail=("fair",))), ""))
+    assert fixed.startswith("fix: why") and "FAIL test_a" in fixed and fixed.endswith("Trail: fair\n")
+    failed = conforming(push_pure.fix_message(fails, None, "it\nbroke"))
+    assert failed.startswith("chore(hooks): failed attempt") and "FAIL test_b" in failed and "The fix was rejected: it broke" in failed
+
+
+def test_each_push_rule_and_what_the_tests_decide() -> None:
+    from ops.core.push.shapes import Allow, Fix, Green, Push, Red, Refuse
+    red = Red(output="", fails=("FAIL test_a - x",), fixes_left=2, has_model=True, head_is_pushed=True, tree_is_clean=True)
+    broken = {"fix_rounds_are_left": red.model_copy(update={"fixes_left": 0}), "a_model_is_here": red.model_copy(update={"has_model": False}),
+              "head_is_the_pushed_commit_and_the_tree_is_clean": red.model_copy(update={"tree_is_clean": False})}
+    assert set(broken) == {r.__name__ for r in push_pure.FIX_BLOCKERS} and not check(push_pure.FIX_BLOCKERS, red)
+    for name, r in broken.items():
+        assert [x.rule for x in check(push_pure.FIX_BLOCKERS, r)] == [name] and isinstance(push_pure.decide(r), Refuse)
+    assert isinstance(push_pure.decide(Green()), Allow) and push_pure.decide(red) == Fix(red=red)
+    both = push_pure.decide(red.model_copy(update={"fixes_left": 0, "has_model": False}))
+    assert isinstance(both, Refuse) and "the fix rounds are used up; there is no model here" in both.reasons[1]
+    push = Push(sha="a", log="abc1234\x00wip\n\x01", known=KNOWN)
+    assert [x.rule for x in check(push_pure.PUSH_RULES, push)] == ["commits_fit_the_schema"] and not check(push_pure.PUSH_RULES, push.model_copy(update={"log": "abc1234\x00docs: x\n\x01"}))
+    assert push_pure.main_update("refs/heads/main aaa refs/heads/main bbb\n") == ("aaa", "bbb") and push_pure.main_update("refs/heads/x aaa refs/heads/x bbb\n") is None
 
 
 def test_the_runner_returns_every_rejection_at_once() -> None:

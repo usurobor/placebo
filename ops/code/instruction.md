@@ -9,4 +9,4 @@ There are two kinds of request.
 
 A script applies your edits to a copy of the repository and runs `python3 tools/test_tools.py`; the tests must pass. Edits to files under `runs/` folders, to any `PREDICTIONS.md` and to any `REQUEST.md` are rejected.
 
-`reason` is one or two sentences saying what was wrong and why the edit fixes it. `properties` lists the words from the first column of TRAIL.md that the old text broke, copied exactly; leave it empty if none applies.
+`type` is the kind of change (see ops/core/commit/shapes.py: a repair of failing tests is `fix`, a change to a document is `docs`). `subject` says what changed in one line of at most 50 characters, with no full stop. `reason` is one or two sentences saying what was wrong and why the edit fixes it. `properties` lists the words from the first column of TRAIL.md that the old text broke, copied exactly; leave it empty if none applies.

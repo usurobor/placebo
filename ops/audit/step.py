@@ -4,6 +4,8 @@ import re
 from typing import Self
 
 from ops.core import trail
+from ops.core.commit.pure import render as message_of
+from ops.core.commit.shapes import Commit
 from ops.core.shapes import Shape, Text, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
 from ops.core.tree import FileText, Files, Tree
@@ -74,10 +76,9 @@ def render(out: AuditOutput, checked: AuditChecked, meta: Meta) -> Files:
                         f"  - Evidence, in `{f.quote_file}`: \"{f.quote}\"")
     if out.clean:
         body.append("\n## Nothing wrong\n\n" + ", ".join(f"`{x}`" for x in out.clean))
-    msg = f"Audit against TRAIL.md: {len(good)} findings, {len(fs) - len(good)} unverified\n\n"
-    msg += "".join(f"Trail: {f.property}\n" for f in good if not f.new_property)
-    msg += "".join(f"New: {w}\n" for w in news)
-    return Files(files=(FileText(path="AUDIT.md", text=head + "\n".join(body) + "\n"),), message=msg)
+    msg = Commit(type="audit", subject=f"{len(good)} findings, {len(fs) - len(good)} unverified, against TRAIL.md",
+                 trail=tuple(f.property for f in good if not f.new_property), new=tuple(news))
+    return Files(files=(FileText(path="AUDIT.md", text=head + "\n".join(body) + "\n"),), message=message_of(msg))
 
 
 STEP = Step(

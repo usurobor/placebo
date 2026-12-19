@@ -1,0 +1,3 @@
+#!/bin/sh
+# git's commit-msg hook; the work is in ops/core/commit. Switch it on with: git config core.hooksPath hooks
+exec python3 -m ops.core.commit check "$1"

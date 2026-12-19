@@ -1,4 +1,6 @@
 """Effects: the one place a model is called: a fresh headless `claude -p`."""
+import os
+import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -23,6 +25,11 @@ class CallFailed:
     error: str
     turns: int | None = None
     cost_usd: float | None = None
+
+
+def available() -> bool:
+    """A model can be called here: the command is installed and a token is set."""
+    return bool(shutil.which("claude") and os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"))
 
 
 class CliOutput(BaseModel):

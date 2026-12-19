@@ -1,4 +1,6 @@
 {
+ "type": "docs",
+ "subject": "add the two rates",
  "reason": "Add the two rates.",
  "properties": [
   "linked"
