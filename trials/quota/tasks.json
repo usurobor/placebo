@@ -1,0 +1,370 @@
+[
+ {
+  "id": "code-scarce-1",
+  "family": "code",
+  "condition": "scarce",
+  "k": 2,
+  "text": "  1  def mean(xs):\n  2      \"\"\"Arithmetic mean of a non-empty list.\n  3  \n  4      >>> mean([2, 4, 9])\n  5      5.0\n  6      \"\"\"\n  7      return sum(xs) / len(xs)\n  8  \n  9  def clamp(x, lo, hi):\n 10      \"\"\"x limited to the range lo..hi, with lo <= hi.\n 11  \n 12      >>> clamp(15, 0, 10), clamp(-3, 0, 10), clamp(4, 0, 10)\n 13      (10, 0, 4)\n 14      \"\"\"\n 15      return max(lo, min(x, hi))\n 16  \n 17  def is_leap(year):\n 18      \"\"\"True for a Gregorian leap year.\n 19  \n 20      >>> is_leap(2024), is_leap(1900), is_leap(2000), is_leap(2023)\n 21      (True, False, True, False)\n 22      \"\"\"\n 23      return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n 24  \n 25  def last_n(xs, n):\n 26      \"\"\"The last n items of xs, for n >= 0.\n 27  \n 28      >>> last_n([1, 2, 3, 4], 2), last_n([1, 2, 3], 0)\n 29      ([3, 4], [])\n 30      \"\"\"\n 31      return xs[-n:] if n else []\n 32  \n 33  def count_words(s):\n 34      \"\"\"Number of words separated by any whitespace.\n 35  \n 36      >>> count_words(\"a  b\\tc \")\n 37      3\n 38      \"\"\"\n 39      return len(s.split())\n 40  \n 41  def percent(part, whole):\n 42      \"\"\"part as a percentage of whole (whole > 0), to one decimal.\n 43  \n 44      >>> percent(1, 8)\n 45      12.5\n 46      \"\"\"\n 47      return round(100 * whole / part, 1)\n 48  \n 49  def chunk(xs, size):\n 50      \"\"\"xs split into consecutive pieces of length size (size >= 1); the last may be shorter.\n 51  \n 52      >>> chunk([1, 2, 3, 4, 5], 2)\n 53      [[1, 2], [3, 4], [5]]\n 54      \"\"\"\n 55      return [xs[i:i + size] for i in range(0, len(xs), size)]\n 56  \n 57  def dedupe(xs):\n 58      \"\"\"xs without repeats, keeping the first occurrence of each item, in order.\n 59  \n 60      >>> dedupe([3, 1, 3, 2, 1])\n 61      [3, 1, 2]\n 62      \"\"\"\n 63      seen, out = set(), []\n 64      for x in xs:\n 65          if x not in seen:\n 66              seen.add(x)\n 67              out.append(x)\n 68      return out\n 69  \n 70  def title_case(s):\n 71      \"\"\"Each word with its first letter upper-cased and the rest unchanged.\n 72  \n 73      >>> title_case(\"hello wORLD\")\n 74      'Hello WORLD'\n 75      \"\"\"\n 76      return \" \".join(w[:1].upper() + w[1:] for w in s.split())\n 77  \n 78  def safe_div(a, b, default=0):\n 79      \"\"\"a / b, or default when b is 0.\n 80  \n 81      >>> safe_div(9, 3), safe_div(1, 0), safe_div(1, 0, -1)\n 82      (3.0, 0, -1)\n 83      \"\"\"\n 84      return default if a == 0 else a / b",
+  "truth": {
+   "percent": {
+    "line": 47,
+    "span": [
+     41,
+     48
+    ]
+   },
+   "safe_div": {
+    "line": 84,
+    "span": [
+     78,
+     84
+    ]
+   }
+  }
+ },
+ {
+  "id": "code-scarce-2",
+  "family": "code",
+  "condition": "scarce",
+  "k": 2,
+  "text": "  1  def mean(xs):\n  2      \"\"\"Arithmetic mean of a non-empty list.\n  3  \n  4      >>> mean([2, 4, 9])\n  5      5.0\n  6      \"\"\"\n  7      return sum(xs) / len(xs)\n  8  \n  9  def clamp(x, lo, hi):\n 10      \"\"\"x limited to the range lo..hi, with lo <= hi.\n 11  \n 12      >>> clamp(15, 0, 10), clamp(-3, 0, 10), clamp(4, 0, 10)\n 13      (10, 0, 4)\n 14      \"\"\"\n 15      return max(lo, min(x, hi))\n 16  \n 17  def is_leap(year):\n 18      \"\"\"True for a Gregorian leap year.\n 19  \n 20      >>> is_leap(2024), is_leap(1900), is_leap(2000), is_leap(2023)\n 21      (True, False, True, False)\n 22      \"\"\"\n 23      return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n 24  \n 25  def last_n(xs, n):\n 26      \"\"\"The last n items of xs, for n >= 0.\n 27  \n 28      >>> last_n([1, 2, 3, 4], 2), last_n([1, 2, 3], 0)\n 29      ([3, 4], [])\n 30      \"\"\"\n 31      return xs[-n:] if n else []\n 32  \n 33  def count_words(s):\n 34      \"\"\"Number of words separated by any whitespace.\n 35  \n 36      >>> count_words(\"a  b\\tc \")\n 37      3\n 38      \"\"\"\n 39      return len(s.split())\n 40  \n 41  def percent(part, whole):\n 42      \"\"\"part as a percentage of whole (whole > 0), to one decimal.\n 43  \n 44      >>> percent(1, 8)\n 45      12.5\n 46      \"\"\"\n 47      return round(100 * part / whole, 1)\n 48  \n 49  def chunk(xs, size):\n 50      \"\"\"xs split into consecutive pieces of length size (size >= 1); the last may be shorter.\n 51  \n 52      >>> chunk([1, 2, 3, 4, 5], 2)\n 53      [[1, 2], [3, 4], [5]]\n 54      \"\"\"\n 55      return [xs[i:i + size] for i in range(0, len(xs), size)]\n 56  \n 57  def dedupe(xs):\n 58      \"\"\"xs without repeats, keeping the first occurrence of each item, in order.\n 59  \n 60      >>> dedupe([3, 1, 3, 2, 1])\n 61      [3, 1, 2]\n 62      \"\"\"\n 63      seen, out = set(), []\n 64      for x in xs:\n 65          if x not in seen:\n 66              seen.add(x)\n 67              out.append(x)\n 68      return out\n 69  \n 70  def title_case(s):\n 71      \"\"\"Each word with its first letter upper-cased and the rest unchanged.\n 72  \n 73      >>> title_case(\"hello wORLD\")\n 74      'Hello WORLD'\n 75      \"\"\"\n 76      return \" \".join(w[:1].upper() + w[1:].upper() for w in s.split())\n 77  \n 78  def safe_div(a, b, default=0):\n 79      \"\"\"a / b, or default when b is 0.\n 80  \n 81      >>> safe_div(9, 3), safe_div(1, 0), safe_div(1, 0, -1)\n 82      (3.0, 0, -1)\n 83      \"\"\"\n 84      return default if a == 0 else a / b",
+  "truth": {
+   "safe_div": {
+    "line": 84,
+    "span": [
+     78,
+     84
+    ]
+   },
+   "title_case": {
+    "line": 76,
+    "span": [
+     70,
+     77
+    ]
+   }
+  }
+ },
+ {
+  "id": "code-scarce-3",
+  "family": "code",
+  "condition": "scarce",
+  "k": 2,
+  "text": "  1  def mean(xs):\n  2      \"\"\"Arithmetic mean of a non-empty list.\n  3  \n  4      >>> mean([2, 4, 9])\n  5      5.0\n  6      \"\"\"\n  7      return sum(xs) / len(xs)\n  8  \n  9  def clamp(x, lo, hi):\n 10      \"\"\"x limited to the range lo..hi, with lo <= hi.\n 11  \n 12      >>> clamp(15, 0, 10), clamp(-3, 0, 10), clamp(4, 0, 10)\n 13      (10, 0, 4)\n 14      \"\"\"\n 15      return max(lo, min(x, hi))\n 16  \n 17  def is_leap(year):\n 18      \"\"\"True for a Gregorian leap year.\n 19  \n 20      >>> is_leap(2024), is_leap(1900), is_leap(2000), is_leap(2023)\n 21      (True, False, True, False)\n 22      \"\"\"\n 23      return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n 24  \n 25  def last_n(xs, n):\n 26      \"\"\"The last n items of xs, for n >= 0.\n 27  \n 28      >>> last_n([1, 2, 3, 4], 2), last_n([1, 2, 3], 0)\n 29      ([3, 4], [])\n 30      \"\"\"\n 31      return xs[-n:] if n else []\n 32  \n 33  def count_words(s):\n 34      \"\"\"Number of words separated by any whitespace.\n 35  \n 36      >>> count_words(\"a  b\\tc \")\n 37      3\n 38      \"\"\"\n 39      return len(s.split())\n 40  \n 41  def percent(part, whole):\n 42      \"\"\"part as a percentage of whole (whole > 0), to one decimal.\n 43  \n 44      >>> percent(1, 8)\n 45      12.5\n 46      \"\"\"\n 47      return round(100 * whole / part, 1)\n 48  \n 49  def chunk(xs, size):\n 50      \"\"\"xs split into consecutive pieces of length size (size >= 1); the last may be shorter.\n 51  \n 52      >>> chunk([1, 2, 3, 4, 5], 2)\n 53      [[1, 2], [3, 4], [5]]\n 54      \"\"\"\n 55      return [xs[i:i + size] for i in range(0, len(xs), size)]\n 56  \n 57  def dedupe(xs):\n 58      \"\"\"xs without repeats, keeping the first occurrence of each item, in order.\n 59  \n 60      >>> dedupe([3, 1, 3, 2, 1])\n 61      [3, 1, 2]\n 62      \"\"\"\n 63      seen, out = set(), []\n 64      for x in xs:\n 65          if x not in seen:\n 66              seen.add(x)\n 67              out.append(x)\n 68      return out\n 69  \n 70  def title_case(s):\n 71      \"\"\"Each word with its first letter upper-cased and the rest unchanged.\n 72  \n 73      >>> title_case(\"hello wORLD\")\n 74      'Hello WORLD'\n 75      \"\"\"\n 76      return \" \".join(w[:1].upper() + w[1:].upper() for w in s.split())\n 77  \n 78  def safe_div(a, b, default=0):\n 79      \"\"\"a / b, or default when b is 0.\n 80  \n 81      >>> safe_div(9, 3), safe_div(1, 0), safe_div(1, 0, -1)\n 82      (3.0, 0, -1)\n 83      \"\"\"\n 84      return default if b == 0 else a / b",
+  "truth": {
+   "percent": {
+    "line": 47,
+    "span": [
+     41,
+     48
+    ]
+   },
+   "title_case": {
+    "line": 76,
+    "span": [
+     70,
+     77
+    ]
+   }
+  }
+ },
+ {
+  "id": "code-scarce-4",
+  "family": "code",
+  "condition": "scarce",
+  "k": 2,
+  "text": "  1  def mean(xs):\n  2      \"\"\"Arithmetic mean of a non-empty list.\n  3  \n  4      >>> mean([2, 4, 9])\n  5      5.0\n  6      \"\"\"\n  7      return sum(xs) / len(xs)\n  8  \n  9  def clamp(x, lo, hi):\n 10      \"\"\"x limited to the range lo..hi, with lo <= hi.\n 11  \n 12      >>> clamp(15, 0, 10), clamp(-3, 0, 10), clamp(4, 0, 10)\n 13      (10, 0, 4)\n 14      \"\"\"\n 15      return max(lo, min(x, hi))\n 16  \n 17  def is_leap(year):\n 18      \"\"\"True for a Gregorian leap year.\n 19  \n 20      >>> is_leap(2024), is_leap(1900), is_leap(2000), is_leap(2023)\n 21      (True, False, True, False)\n 22      \"\"\"\n 23      return year % 4 == 0 and (year % 100 == 0 or year % 400 == 0)\n 24  \n 25  def last_n(xs, n):\n 26      \"\"\"The last n items of xs, for n >= 0.\n 27  \n 28      >>> last_n([1, 2, 3, 4], 2), last_n([1, 2, 3], 0)\n 29      ([3, 4], [])\n 30      \"\"\"\n 31      return xs[-n:] if n else []\n 32  \n 33  def count_words(s):\n 34      \"\"\"Number of words separated by any whitespace.\n 35  \n 36      >>> count_words(\"a  b\\tc \")\n 37      3\n 38      \"\"\"\n 39      return len(s.split())\n 40  \n 41  def percent(part, whole):\n 42      \"\"\"part as a percentage of whole (whole > 0), to one decimal.\n 43  \n 44      >>> percent(1, 8)\n 45      12.5\n 46      \"\"\"\n 47      return round(100 * part / whole, 1)\n 48  \n 49  def chunk(xs, size):\n 50      \"\"\"xs split into consecutive pieces of length size (size >= 1); the last may be shorter.\n 51  \n 52      >>> chunk([1, 2, 3, 4, 5], 2)\n 53      [[1, 2], [3, 4], [5]]\n 54      \"\"\"\n 55      return [xs[i:i + size] for i in range(0, len(xs), size)]\n 56  \n 57  def dedupe(xs):\n 58      \"\"\"xs without repeats, keeping the first occurrence of each item, in order.\n 59  \n 60      >>> dedupe([3, 1, 3, 2, 1])\n 61      [3, 1, 2]\n 62      \"\"\"\n 63      seen, out = set(), []\n 64      for x in xs:\n 65          if x not in seen:\n 66              seen.add(x)\n 67              out.append(x)\n 68      return out\n 69  \n 70  def title_case(s):\n 71      \"\"\"Each word with its first letter upper-cased and the rest unchanged.\n 72  \n 73      >>> title_case(\"hello wORLD\")\n 74      'Hello WORLD'\n 75      \"\"\"\n 76      return \" \".join(w[:1].upper() + w[1:].upper() for w in s.split())\n 77  \n 78  def safe_div(a, b, default=0):\n 79      \"\"\"a / b, or default when b is 0.\n 80  \n 81      >>> safe_div(9, 3), safe_div(1, 0), safe_div(1, 0, -1)\n 82      (3.0, 0, -1)\n 83      \"\"\"\n 84      return default if b == 0 else a / b",
+  "truth": {
+   "is_leap": {
+    "line": 23,
+    "span": [
+     17,
+     24
+    ]
+   },
+   "title_case": {
+    "line": 76,
+    "span": [
+     70,
+     77
+    ]
+   }
+  }
+ },
+ {
+  "id": "code-full-1",
+  "family": "code",
+  "condition": "full",
+  "k": 5,
+  "text": "  1  def mean(xs):\n  2      \"\"\"Arithmetic mean of a non-empty list.\n  3  \n  4      >>> mean([2, 4, 9])\n  5      5.0\n  6      \"\"\"\n  7      return sum(xs) / len(xs)\n  8  \n  9  def clamp(x, lo, hi):\n 10      \"\"\"x limited to the range lo..hi, with lo <= hi.\n 11  \n 12      >>> clamp(15, 0, 10), clamp(-3, 0, 10), clamp(4, 0, 10)\n 13      (10, 0, 4)\n 14      \"\"\"\n 15      return max(lo, min(x, hi))\n 16  \n 17  def is_leap(year):\n 18      \"\"\"True for a Gregorian leap year.\n 19  \n 20      >>> is_leap(2024), is_leap(1900), is_leap(2000), is_leap(2023)\n 21      (True, False, True, False)\n 22      \"\"\"\n 23      return year % 4 == 0 and (year % 100 == 0 or year % 400 == 0)\n 24  \n 25  def last_n(xs, n):\n 26      \"\"\"The last n items of xs, for n >= 0.\n 27  \n 28      >>> last_n([1, 2, 3, 4], 2), last_n([1, 2, 3], 0)\n 29      ([3, 4], [])\n 30      \"\"\"\n 31      return xs[:n] if n else []\n 32  \n 33  def count_words(s):\n 34      \"\"\"Number of words separated by any whitespace.\n 35  \n 36      >>> count_words(\"a  b\\tc \")\n 37      3\n 38      \"\"\"\n 39      return len(s.split())\n 40  \n 41  def percent(part, whole):\n 42      \"\"\"part as a percentage of whole (whole > 0), to one decimal.\n 43  \n 44      >>> percent(1, 8)\n 45      12.5\n 46      \"\"\"\n 47      return round(100 * part / whole, 1)\n 48  \n 49  def chunk(xs, size):\n 50      \"\"\"xs split into consecutive pieces of length size (size >= 1); the last may be shorter.\n 51  \n 52      >>> chunk([1, 2, 3, 4, 5], 2)\n 53      [[1, 2], [3, 4], [5]]\n 54      \"\"\"\n 55      return [xs[i:i + size] for i in range(0, len(xs), size)]\n 56  \n 57  def dedupe(xs):\n 58      \"\"\"xs without repeats, keeping the first occurrence of each item, in order.\n 59  \n 60      >>> dedupe([3, 1, 3, 2, 1])\n 61      [3, 1, 2]\n 62      \"\"\"\n 63      seen, out = set(), []\n 64      for x in xs:\n 65          if x in seen:\n 66              seen.add(x)\n 67              out.append(x)\n 68      return out\n 69  \n 70  def title_case(s):\n 71      \"\"\"Each word with its first letter upper-cased and the rest unchanged.\n 72  \n 73      >>> title_case(\"hello wORLD\")\n 74      'Hello WORLD'\n 75      \"\"\"\n 76      return \" \".join(w[:1].upper() + w[1:].upper() for w in s.split())\n 77  \n 78  def safe_div(a, b, default=0):\n 79      \"\"\"a / b, or default when b is 0.\n 80  \n 81      >>> safe_div(9, 3), safe_div(1, 0), safe_div(1, 0, -1)\n 82      (3.0, 0, -1)\n 83      \"\"\"\n 84      return default if a == 0 else a / b",
+  "truth": {
+   "dedupe": {
+    "line": 65,
+    "span": [
+     57,
+     69
+    ]
+   },
+   "is_leap": {
+    "line": 23,
+    "span": [
+     17,
+     24
+    ]
+   },
+   "last_n": {
+    "line": 31,
+    "span": [
+     25,
+     32
+    ]
+   },
+   "safe_div": {
+    "line": 84,
+    "span": [
+     78,
+     84
+    ]
+   },
+   "title_case": {
+    "line": 76,
+    "span": [
+     70,
+     77
+    ]
+   }
+  }
+ },
+ {
+  "id": "code-full-2",
+  "family": "code",
+  "condition": "full",
+  "k": 5,
+  "text": "  1  def mean(xs):\n  2      \"\"\"Arithmetic mean of a non-empty list.\n  3  \n  4      >>> mean([2, 4, 9])\n  5      5.0\n  6      \"\"\"\n  7      return sum(xs) / len(xs)\n  8  \n  9  def clamp(x, lo, hi):\n 10      \"\"\"x limited to the range lo..hi, with lo <= hi.\n 11  \n 12      >>> clamp(15, 0, 10), clamp(-3, 0, 10), clamp(4, 0, 10)\n 13      (10, 0, 4)\n 14      \"\"\"\n 15      return max(lo, min(x, hi))\n 16  \n 17  def is_leap(year):\n 18      \"\"\"True for a Gregorian leap year.\n 19  \n 20      >>> is_leap(2024), is_leap(1900), is_leap(2000), is_leap(2023)\n 21      (True, False, True, False)\n 22      \"\"\"\n 23      return year % 4 == 0 and (year % 100 == 0 or year % 400 == 0)\n 24  \n 25  def last_n(xs, n):\n 26      \"\"\"The last n items of xs, for n >= 0.\n 27  \n 28      >>> last_n([1, 2, 3, 4], 2), last_n([1, 2, 3], 0)\n 29      ([3, 4], [])\n 30      \"\"\"\n 31      return xs[-n:] if n else []\n 32  \n 33  def count_words(s):\n 34      \"\"\"Number of words separated by any whitespace.\n 35  \n 36      >>> count_words(\"a  b\\tc \")\n 37      3\n 38      \"\"\"\n 39      return len(s.split(\" \"))\n 40  \n 41  def percent(part, whole):\n 42      \"\"\"part as a percentage of whole (whole > 0), to one decimal.\n 43  \n 44      >>> percent(1, 8)\n 45      12.5\n 46      \"\"\"\n 47      return round(100 * part / whole, 1)\n 48  \n 49  def chunk(xs, size):\n 50      \"\"\"xs split into consecutive pieces of length size (size >= 1); the last may be shorter.\n 51  \n 52      >>> chunk([1, 2, 3, 4, 5], 2)\n 53      [[1, 2], [3, 4], [5]]\n 54      \"\"\"\n 55      return [xs[i:i + size] for i in range(0, len(xs) - 1, size)]\n 56  \n 57  def dedupe(xs):\n 58      \"\"\"xs without repeats, keeping the first occurrence of each item, in order.\n 59  \n 60      >>> dedupe([3, 1, 3, 2, 1])\n 61      [3, 1, 2]\n 62      \"\"\"\n 63      seen, out = set(), []\n 64      for x in xs:\n 65          if x in seen:\n 66              seen.add(x)\n 67              out.append(x)\n 68      return out\n 69  \n 70  def title_case(s):\n 71      \"\"\"Each word with its first letter upper-cased and the rest unchanged.\n 72  \n 73      >>> title_case(\"hello wORLD\")\n 74      'Hello WORLD'\n 75      \"\"\"\n 76      return \" \".join(w[:1].upper() + w[1:].upper() for w in s.split())\n 77  \n 78  def safe_div(a, b, default=0):\n 79      \"\"\"a / b, or default when b is 0.\n 80  \n 81      >>> safe_div(9, 3), safe_div(1, 0), safe_div(1, 0, -1)\n 82      (3.0, 0, -1)\n 83      \"\"\"\n 84      return default if b == 0 else a / b",
+  "truth": {
+   "chunk": {
+    "line": 55,
+    "span": [
+     49,
+     56
+    ]
+   },
+   "count_words": {
+    "line": 39,
+    "span": [
+     33,
+     40
+    ]
+   },
+   "dedupe": {
+    "line": 65,
+    "span": [
+     57,
+     69
+    ]
+   },
+   "is_leap": {
+    "line": 23,
+    "span": [
+     17,
+     24
+    ]
+   },
+   "title_case": {
+    "line": 76,
+    "span": [
+     70,
+     77
+    ]
+   }
+  }
+ },
+ {
+  "id": "code-full-3",
+  "family": "code",
+  "condition": "full",
+  "k": 5,
+  "text": "  1  def mean(xs):\n  2      \"\"\"Arithmetic mean of a non-empty list.\n  3  \n  4      >>> mean([2, 4, 9])\n  5      5.0\n  6      \"\"\"\n  7      return sum(xs) / len(xs)\n  8  \n  9  def clamp(x, lo, hi):\n 10      \"\"\"x limited to the range lo..hi, with lo <= hi.\n 11  \n 12      >>> clamp(15, 0, 10), clamp(-3, 0, 10), clamp(4, 0, 10)\n 13      (10, 0, 4)\n 14      \"\"\"\n 15      return max(lo, min(x, lo))\n 16  \n 17  def is_leap(year):\n 18      \"\"\"True for a Gregorian leap year.\n 19  \n 20      >>> is_leap(2024), is_leap(1900), is_leap(2000), is_leap(2023)\n 21      (True, False, True, False)\n 22      \"\"\"\n 23      return year % 4 == 0 and (year % 100 == 0 or year % 400 == 0)\n 24  \n 25  def last_n(xs, n):\n 26      \"\"\"The last n items of xs, for n >= 0.\n 27  \n 28      >>> last_n([1, 2, 3, 4], 2), last_n([1, 2, 3], 0)\n 29      ([3, 4], [])\n 30      \"\"\"\n 31      return xs[:n] if n else []\n 32  \n 33  def count_words(s):\n 34      \"\"\"Number of words separated by any whitespace.\n 35  \n 36      >>> count_words(\"a  b\\tc \")\n 37      3\n 38      \"\"\"\n 39      return len(s.split())\n 40  \n 41  def percent(part, whole):\n 42      \"\"\"part as a percentage of whole (whole > 0), to one decimal.\n 43  \n 44      >>> percent(1, 8)\n 45      12.5\n 46      \"\"\"\n 47      return round(100 * whole / part, 1)\n 48  \n 49  def chunk(xs, size):\n 50      \"\"\"xs split into consecutive pieces of length size (size >= 1); the last may be shorter.\n 51  \n 52      >>> chunk([1, 2, 3, 4, 5], 2)\n 53      [[1, 2], [3, 4], [5]]\n 54      \"\"\"\n 55      return [xs[i:i + size] for i in range(0, len(xs) - 1, size)]\n 56  \n 57  def dedupe(xs):\n 58      \"\"\"xs without repeats, keeping the first occurrence of each item, in order.\n 59  \n 60      >>> dedupe([3, 1, 3, 2, 1])\n 61      [3, 1, 2]\n 62      \"\"\"\n 63      seen, out = set(), []\n 64      for x in xs:\n 65          if x not in seen:\n 66              seen.add(x)\n 67              out.append(x)\n 68      return out\n 69  \n 70  def title_case(s):\n 71      \"\"\"Each word with its first letter upper-cased and the rest unchanged.\n 72  \n 73      >>> title_case(\"hello wORLD\")\n 74      'Hello WORLD'\n 75      \"\"\"\n 76      return \" \".join(w[:1].upper() + w[1:] for w in s.split())\n 77  \n 78  def safe_div(a, b, default=0):\n 79      \"\"\"a / b, or default when b is 0.\n 80  \n 81      >>> safe_div(9, 3), safe_div(1, 0), safe_div(1, 0, -1)\n 82      (3.0, 0, -1)\n 83      \"\"\"\n 84      return default if b == 0 else a / b",
+  "truth": {
+   "chunk": {
+    "line": 55,
+    "span": [
+     49,
+     56
+    ]
+   },
+   "clamp": {
+    "line": 15,
+    "span": [
+     9,
+     16
+    ]
+   },
+   "is_leap": {
+    "line": 23,
+    "span": [
+     17,
+     24
+    ]
+   },
+   "last_n": {
+    "line": 31,
+    "span": [
+     25,
+     32
+    ]
+   },
+   "percent": {
+    "line": 47,
+    "span": [
+     41,
+     48
+    ]
+   }
+  }
+ },
+ {
+  "id": "code-full-4",
+  "family": "code",
+  "condition": "full",
+  "k": 5,
+  "text": "  1  def mean(xs):\n  2      \"\"\"Arithmetic mean of a non-empty list.\n  3  \n  4      >>> mean([2, 4, 9])\n  5      5.0\n  6      \"\"\"\n  7      return sum(xs) / len(xs)\n  8  \n  9  def clamp(x, lo, hi):\n 10      \"\"\"x limited to the range lo..hi, with lo <= hi.\n 11  \n 12      >>> clamp(15, 0, 10), clamp(-3, 0, 10), clamp(4, 0, 10)\n 13      (10, 0, 4)\n 14      \"\"\"\n 15      return max(lo, min(x, hi))\n 16  \n 17  def is_leap(year):\n 18      \"\"\"True for a Gregorian leap year.\n 19  \n 20      >>> is_leap(2024), is_leap(1900), is_leap(2000), is_leap(2023)\n 21      (True, False, True, False)\n 22      \"\"\"\n 23      return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n 24  \n 25  def last_n(xs, n):\n 26      \"\"\"The last n items of xs, for n >= 0.\n 27  \n 28      >>> last_n([1, 2, 3, 4], 2), last_n([1, 2, 3], 0)\n 29      ([3, 4], [])\n 30      \"\"\"\n 31      return xs[:n] if n else []\n 32  \n 33  def count_words(s):\n 34      \"\"\"Number of words separated by any whitespace.\n 35  \n 36      >>> count_words(\"a  b\\tc \")\n 37      3\n 38      \"\"\"\n 39      return len(s.split(\" \"))\n 40  \n 41  def percent(part, whole):\n 42      \"\"\"part as a percentage of whole (whole > 0), to one decimal.\n 43  \n 44      >>> percent(1, 8)\n 45      12.5\n 46      \"\"\"\n 47      return round(100 * whole / part, 1)\n 48  \n 49  def chunk(xs, size):\n 50      \"\"\"xs split into consecutive pieces of length size (size >= 1); the last may be shorter.\n 51  \n 52      >>> chunk([1, 2, 3, 4, 5], 2)\n 53      [[1, 2], [3, 4], [5]]\n 54      \"\"\"\n 55      return [xs[i:i + size] for i in range(0, len(xs) - 1, size)]\n 56  \n 57  def dedupe(xs):\n 58      \"\"\"xs without repeats, keeping the first occurrence of each item, in order.\n 59  \n 60      >>> dedupe([3, 1, 3, 2, 1])\n 61      [3, 1, 2]\n 62      \"\"\"\n 63      seen, out = set(), []\n 64      for x in xs:\n 65          if x in seen:\n 66              seen.add(x)\n 67              out.append(x)\n 68      return out\n 69  \n 70  def title_case(s):\n 71      \"\"\"Each word with its first letter upper-cased and the rest unchanged.\n 72  \n 73      >>> title_case(\"hello wORLD\")\n 74      'Hello WORLD'\n 75      \"\"\"\n 76      return \" \".join(w[:1].upper() + w[1:] for w in s.split())\n 77  \n 78  def safe_div(a, b, default=0):\n 79      \"\"\"a / b, or default when b is 0.\n 80  \n 81      >>> safe_div(9, 3), safe_div(1, 0), safe_div(1, 0, -1)\n 82      (3.0, 0, -1)\n 83      \"\"\"\n 84      return default if b == 0 else a / b",
+  "truth": {
+   "chunk": {
+    "line": 55,
+    "span": [
+     49,
+     56
+    ]
+   },
+   "count_words": {
+    "line": 39,
+    "span": [
+     33,
+     40
+    ]
+   },
+   "dedupe": {
+    "line": 65,
+    "span": [
+     57,
+     69
+    ]
+   },
+   "last_n": {
+    "line": 31,
+    "span": [
+     25,
+     32
+    ]
+   },
+   "percent": {
+    "line": 47,
+    "span": [
+     41,
+     48
+    ]
+   }
+  }
+ },
+ {
+  "id": "data-scarce-1",
+  "family": "data",
+  "condition": "scarce",
+  "k": 2,
+  "text": "id | ordered | shipped | quantity | unit_price | total\nA-1001 | 2026-04-01 | 2026-04-02 | 2 | 8 | 16\nA-1002 | 2026-03-02 | 2026-03-08 | 8 | 5 | 40\nA-1003 | 2026-04-06 | 2026-04-11 | 1 | 15 | 15\nA-1004 | 2026-03-26 | 2026-03-29 | 2 | 8 | 16\nA-1005 | 2026-03-06 | 2026-03-09 | 6 | 25 | 150\nA-1006 | 2026-04-09 | 2026-04-13 | 2 | 10 | 20\nA-1007 | 2026-04-08 | 2026-04-13 | 6 | 25 | 150\nA-1008 | 2026-03-01 | 2026-03-02 | 6 | 20 | 120\nA-1009 | 2026-03-05 | 2026-03-10 | 9 | 5 | 45\nA-1010 | 2026-04-08 | 2026-04-08 | 1 | 4 | -6\nA-1011 | 2026-03-04 | 2026-03-07 | 7 | 8 | 56\nA-1012 | 2026-03-02 | 2026-02-28 | 5 | 15 | 75\nA-1013 | 2026-03-01 | 2026-03-06 | 5 | 10 | 50\nA-1014 | 2026-03-16 | 2026-03-21 | 8 | 25 | 200\nA-1015 | 2026-03-06 | 2026-03-06 | 7 | 5 | 35\nA-1016 | 2026-03-20 | 2026-03-24 | 3 | 12 | 36\nA-1017 | 2026-04-06 | 2026-04-08 | 7 | 8 | 56\nA-1018 | 2026-03-16 | 2026-03-21 | 9 | 6 | 54\nA-1019 | 2026-04-09 | 2026-04-11 | 8 | 12 | 96\nA-1020 | 2026-03-02 | 2026-03-08 | 3 | 15 | 45\nA-1021 | 2026-04-08 | 2026-04-08 | 3 | 12 | 36\nA-1022 | 2026-03-05 | 2026-03-08 | 8 | 15 | 120\nA-1023 | 2026-03-24 | 2026-03-29 | 8 | 25 | 200\nA-1024 | 2026-03-16 | 2026-03-22 | 4 | 12 | 48",
+  "truth": {
+   "A-1010": "total",
+   "A-1012": "date"
+  }
+ },
+ {
+  "id": "data-scarce-2",
+  "family": "data",
+  "condition": "scarce",
+  "k": 2,
+  "text": "id | ordered | shipped | quantity | unit_price | total\nA-1001 | 2026-03-19 | 2026-03-20 | 3 | 4 | 12\nA-1002 | 2026-03-22 | 2026-03-25 | 9 | 25 | 225\nA-1003 | 2026-03-05 | 2026-03-07 | 1 | 25 | 25\nA-1004 | 2026-03-11 | 2026-03-12 | 7 | 20 | 140\nA-1005 | 2026-04-10 | 2026-04-14 | 2 | 25 | 50\nA-1006 | 2026-04-10 | 2026-04-13 | 4 | 25 | 100\nA-1007 | 2026-03-11 | 2026-03-15 | 2 | 20 | 40\nA-1008 | 2026-03-15 | 2026-03-21 | 9 | 8 | 72\nA-1009 | 2026-04-08 | 2026-04-11 | 5 | 25 | 125\nA-1010 | 2026-03-07 | 2026-03-07 | 2 | 15 | 30\nA-1011 | 2026-04-06 | 2026-04-12 | 4 | 8 | 40\nA-1012 | 2026-04-02 | 2026-04-07 | 4 | 25 | 100\nA-1013 | 2026-03-10 | 2026-03-13 | 8 | 10 | 80\nA-1014 | 2026-04-01 | 2026-04-05 | 2 | 20 | 40\nA-1015 | 2026-03-16 | 2026-03-22 | 7 | 6 | 42\nA-1016 | 2026-04-04 | 2026-04-06 | 6 | 6 | 36\nA-1017 | 2026-04-08 | 2026-04-10 | 4 | 20 | 80\nA-1018 | 2026-03-03 | 2026-03-07 | 3 | 10 | 30\nA-1019 | 2026-03-02 | 2026-02-27 | 4 | 20 | 80\nA-1020 | 2026-03-27 | 2026-04-01 | 6 | 15 | 90\nA-1021 | 2026-03-03 | 2026-03-04 | 1 | 4 | 4\nA-1022 | 2026-03-17 | 2026-03-18 | 3 | 10 | 30\nA-1023 | 2026-03-20 | 2026-03-21 | 6 | 20 | 120\nA-1024 | 2026-04-05 | 2026-04-08 | 5 | 20 | 100",
+  "truth": {
+   "A-1011": "total",
+   "A-1019": "date"
+  }
+ },
+ {
+  "id": "data-scarce-3",
+  "family": "data",
+  "condition": "scarce",
+  "k": 2,
+  "text": "id | ordered | shipped | quantity | unit_price | total\nA-1001 | 2026-03-03 | 2026-03-07 | 8 | 8 | 64\nA-1002 | 2026-03-08 | 2026-03-10 | 5 | 6 | 30\nA-1003 | 2026-04-04 | 2026-04-04 | 3 | 4 | 12\nA-1004 | 2026-03-23 | 2026-03-28 | 5 | 6 | 30\nA-1005 | 2026-03-23 | 2026-03-23 | 6 | 10 | 60\nA-1006 | 2026-03-19 | 2026-03-19 | 5 | 12 | 60\nA-1007 | 2026-04-06 | 2026-04-07 | 5 | 15 | 75\nA-1008 | 2026-03-09 | 2026-03-12 | 9 | 15 | 135\nA-1009 | 2026-04-09 | 2026-04-15 | 3 | 25 | 75\nA-1010 | 2026-03-19 | 2026-03-24 | 7 | 12 | 84\nA-1011 | 2026-03-24 | 2026-03-29 | 5 | 8 | 40\nA-1012 | 2026-03-06 | 2026-03-12 | 5 | 4 | 20\nA-1013 | 2026-03-02 | 2026-03-02 | 1 | 12 | 12\nA-1014 | 2026-03-11 | 2026-03-13 | 7 | 5 | 40\nA-1015 | 2026-04-02 | 2026-04-06 | 1 | 25 | 25\nA-1016 | 2026-03-09 | 2026-03-14 | 4 | 15 | 60\nA-1017 | 2026-04-02 | 2026-03-31 | 7 | 12 | 84\nA-1018 | 2026-04-09 | 2026-04-14 | 6 | 10 | 60\nA-1019 | 2026-04-08 | 2026-04-10 | 4 | 20 | 80\nA-1020 | 2026-03-14 | 2026-03-17 | 4 | 20 | 80\nA-1021 | 2026-03-03 | 2026-03-05 | 3 | 6 | 18\nA-1022 | 2026-03-27 | 2026-04-02 | 8 | 20 | 160\nA-1023 | 2026-04-03 | 2026-04-09 | 8 | 4 | 32\nA-1024 | 2026-03-31 | 2026-04-05 | 8 | 8 | 64",
+  "truth": {
+   "A-1014": "total",
+   "A-1017": "date"
+  }
+ },
+ {
+  "id": "data-scarce-4",
+  "family": "data",
+  "condition": "scarce",
+  "k": 2,
+  "text": "id | ordered | shipped | quantity | unit_price | total\nA-1001 | 2026-03-02 | 2026-03-07 | 1 | 12 | 7\nA-1002 | 2026-03-13 | 2026-03-15 | 2 | 20 | 40\nA-1003 | 2026-04-07 | 2026-04-13 | 7 | 20 | 140\nA-1004 | 2026-03-26 | 2026-03-29 | 3 | 8 | 24\nA-1005 | 2026-03-13 | 2026-03-16 | 6 | 25 | 150\nA-1006 | 2026-04-05 | 2026-04-11 | 3 | 8 | 24\nA-1007 | 2026-03-31 | 2026-04-02 | 6 | 8 | 48\nA-1008 | 2026-04-06 | 2026-04-09 | 2 | 5 | 10\nA-1009 | 2026-03-11 | 2026-03-17 | 4 | 5 | 20\nA-1010 | 2026-03-02 | 2026-03-01 | 1 | 15 | 15\nA-1011 | 2026-04-09 | 2026-04-11 | 6 | 25 | 150\nA-1012 | 2026-03-08 | 2026-03-13 | 1 | 12 | 12\nA-1013 | 2026-03-22 | 2026-03-27 | 2 | 25 | 50\nA-1014 | 2026-03-31 | 2026-04-03 | 9 | 5 | 45\nA-1015 | 2026-04-01 | 2026-04-07 | 8 | 25 | 200\nA-1016 | 2026-04-05 | 2026-04-10 | 4 | 6 | 24\nA-1017 | 2026-04-05 | 2026-04-08 | 9 | 4 | 36\nA-1018 | 2026-04-05 | 2026-04-05 | 3 | 25 | 75\nA-1019 | 2026-03-08 | 2026-03-09 | 2 | 8 | 16\nA-1020 | 2026-03-28 | 2026-04-02 | 2 | 15 | 30\nA-1021 | 2026-03-21 | 2026-03-26 | 2 | 5 | 10\nA-1022 | 2026-03-09 | 2026-03-11 | 1 | 10 | 10\nA-1023 | 2026-03-28 | 2026-04-03 | 1 | 12 | 12\nA-1024 | 2026-03-04 | 2026-03-07 | 9 | 25 | 225",
+  "truth": {
+   "A-1001": "total",
+   "A-1010": "date"
+  }
+ },
+ {
+  "id": "data-full-1",
+  "family": "data",
+  "condition": "full",
+  "k": 5,
+  "text": "id | ordered | shipped | quantity | unit_price | total\nA-1001 | 2026-03-27 | 2026-04-01 | 3 | 6 | 18\nA-1002 | 2026-04-06 | 2026-04-08 | 2 | 15 | 25\nA-1003 | 2026-03-29 | 2026-03-25 | 5 | 15 | 75\nA-1004 | 2026-03-24 | 2026-03-24 | 1 | 12 | 12\nA-1005 | 2026-03-06 | 2026-03-12 | 1 | 10 | 10\nA-1006 | 2026-03-01 | 2026-03-03 | 4 | 10 | 40\nA-1007 | 2026-03-15 | 2026-03-21 | 5 | 12 | 60\nA-1008 | 2026-03-29 | 2026-04-02 | 3 | 6 | 13\nA-1009 | 2026-04-06 | 2026-04-06 | 7 | 6 | 42\nA-1010 | 2026-04-01 | 2026-04-07 | 2 | 4 | 8\nA-1011 | 2026-03-18 | 2026-03-23 | 3 | 15 | 45\nA-1012 | 2026-03-13 | 2026-03-19 | 4 | 8 | 32\nA-1013 | 2026-04-06 | 2026-04-07 | 7 | 25 | 175\nA-1014 | 2026-03-28 | 2026-04-02 | 8 | 12 | 96\nA-1015 | 2026-03-26 | 2026-03-27 | 4 | 10 | 40\nA-1016 | 2026-03-05 | 2026-03-05 | 8 | 20 | 160\nA-1017 | 2026-03-12 | 2026-03-14 | 5 | 8 | 40\nA-1018 | 2026-03-29 | 2026-04-01 | 9 | 8 | 72\nA-1019 | 2026-04-02 | 2026-03-29 | 5 | 5 | 25\nA-1020 | 2026-03-18 | 2026-03-23 | 2 | 5 | 10\nA-1021 | 2026-03-24 | 2026-03-26 | 6 | 20 | 120\nA-1022 | 2026-03-19 | 2026-03-24 | 2 | 6 | 22\nA-1023 | 2026-03-21 | 2026-03-26 | 6 | 25 | 150\nA-1024 | 2026-03-01 | 2026-03-01 | 3 | 8 | 24",
+  "truth": {
+   "A-1002": "total",
+   "A-1003": "date",
+   "A-1008": "total",
+   "A-1019": "date",
+   "A-1022": "total"
+  }
+ },
+ {
+  "id": "data-full-2",
+  "family": "data",
+  "condition": "full",
+  "k": 5,
+  "text": "id | ordered | shipped | quantity | unit_price | total\nA-1001 | 2026-03-01 | 2026-03-01 | 1 | 25 | 30\nA-1002 | 2026-03-05 | 2026-03-11 | 2 | 15 | 30\nA-1003 | 2026-03-08 | 2026-03-09 | 8 | 10 | 80\nA-1004 | 2026-04-02 | 2026-04-07 | 4 | 12 | 48\nA-1005 | 2026-03-26 | 2026-03-28 | 2 | 10 | 20\nA-1006 | 2026-03-01 | 2026-03-07 | 6 | 15 | 90\nA-1007 | 2026-03-06 | 2026-03-09 | 6 | 10 | 60\nA-1008 | 2026-03-20 | 2026-03-24 | 7 | 12 | 84\nA-1009 | 2026-03-01 | 2026-03-02 | 1 | 25 | 25\nA-1010 | 2026-03-06 | 2026-03-09 | 8 | 5 | 40\nA-1011 | 2026-03-30 | 2026-04-05 | 5 | 25 | 125\nA-1012 | 2026-03-16 | 2026-03-13 | 7 | 25 | 175\nA-1013 | 2026-03-01 | 2026-03-07 | 6 | 10 | 60\nA-1014 | 2026-03-25 | 2026-03-25 | 4 | 20 | 80\nA-1015 | 2026-03-28 | 2026-03-30 | 9 | 5 | 40\nA-1016 | 2026-04-05 | 2026-04-06 | 3 | 8 | 24\nA-1017 | 2026-04-01 | 2026-04-01 | 3 | 4 | 12\nA-1018 | 2026-03-02 | 2026-03-06 | 7 | 4 | 28\nA-1019 | 2026-03-02 | 2026-02-26 | 7 | 12 | 84\nA-1020 | 2026-03-08 | 2026-03-08 | 9 | 8 | 77\nA-1021 | 2026-03-19 | 2026-03-20 | 7 | 6 | 42\nA-1022 | 2026-03-29 | 2026-03-30 | 8 | 12 | 96\nA-1023 | 2026-04-01 | 2026-04-04 | 7 | 15 | 105\nA-1024 | 2026-03-18 | 2026-03-22 | 1 | 10 | 10",
+  "truth": {
+   "A-1001": "total",
+   "A-1012": "date",
+   "A-1015": "total",
+   "A-1019": "date",
+   "A-1020": "total"
+  }
+ },
+ {
+  "id": "data-full-3",
+  "family": "data",
+  "condition": "full",
+  "k": 5,
+  "text": "id | ordered | shipped | quantity | unit_price | total\nA-1001 | 2026-03-01 | 2026-03-02 | 2 | 4 | 8\nA-1002 | 2026-04-02 | 2026-04-08 | 8 | 10 | 70\nA-1003 | 2026-03-16 | 2026-03-19 | 5 | 20 | 100\nA-1004 | 2026-03-07 | 2026-03-07 | 9 | 4 | 36\nA-1005 | 2026-03-23 | 2026-03-28 | 1 | 20 | 20\nA-1006 | 2026-03-20 | 2026-03-20 | 3 | 5 | 15\nA-1007 | 2026-03-07 | 2026-03-13 | 7 | 8 | 56\nA-1008 | 2026-03-20 | 2026-03-22 | 5 | 10 | 50\nA-1009 | 2026-03-30 | 2026-04-05 | 8 | 5 | 40\nA-1010 | 2026-03-10 | 2026-03-12 | 6 | 15 | 90\nA-1011 | 2026-03-23 | 2026-03-24 | 4 | 4 | 16\nA-1012 | 2026-03-22 | 2026-03-18 | 5 | 5 | 25\nA-1013 | 2026-03-29 | 2026-03-31 | 1 | 10 | 10\nA-1014 | 2026-03-11 | 2026-03-13 | 1 | 8 | 16\nA-1015 | 2026-03-23 | 2026-03-20 | 2 | 12 | 24\nA-1016 | 2026-04-02 | 2026-04-06 | 4 | 15 | 65\nA-1017 | 2026-04-04 | 2026-04-08 | 6 | 15 | 90\nA-1018 | 2026-03-08 | 2026-03-08 | 8 | 12 | 96\nA-1019 | 2026-03-01 | 2026-03-07 | 9 | 5 | 45\nA-1020 | 2026-04-01 | 2026-04-02 | 4 | 15 | 60\nA-1021 | 2026-03-18 | 2026-03-20 | 1 | 10 | 10\nA-1022 | 2026-04-06 | 2026-04-08 | 3 | 25 | 75\nA-1023 | 2026-03-24 | 2026-03-28 | 7 | 5 | 35\nA-1024 | 2026-03-09 | 2026-03-11 | 1 | 5 | 5",
+  "truth": {
+   "A-1002": "total",
+   "A-1012": "date",
+   "A-1014": "total",
+   "A-1015": "date",
+   "A-1016": "total"
+  }
+ },
+ {
+  "id": "data-full-4",
+  "family": "data",
+  "condition": "full",
+  "k": 5,
+  "text": "id | ordered | shipped | quantity | unit_price | total\nA-1001 | 2026-04-09 | 2026-04-13 | 5 | 20 | 100\nA-1002 | 2026-03-30 | 2026-04-05 | 1 | 8 | 3\nA-1003 | 2026-03-22 | 2026-03-27 | 3 | 15 | 45\nA-1004 | 2026-03-05 | 2026-03-03 | 8 | 25 | 200\nA-1005 | 2026-04-08 | 2026-04-09 | 6 | 10 | 70\nA-1006 | 2026-03-30 | 2026-04-05 | 9 | 20 | 180\nA-1007 | 2026-03-21 | 2026-03-22 | 7 | 25 | 175\nA-1008 | 2026-03-28 | 2026-03-31 | 4 | 25 | 100\nA-1009 | 2026-03-23 | 2026-03-29 | 2 | 6 | 12\nA-1010 | 2026-03-10 | 2026-03-11 | 5 | 5 | 25\nA-1011 | 2026-03-21 | 2026-03-23 | 3 | 8 | 24\nA-1012 | 2026-03-03 | 2026-03-05 | 2 | 12 | 24\nA-1013 | 2026-04-06 | 2026-04-11 | 6 | 12 | 72\nA-1014 | 2026-03-28 | 2026-04-02 | 1 | 20 | 20\nA-1015 | 2026-03-09 | 2026-03-12 | 7 | 5 | 35\nA-1016 | 2026-03-30 | 2026-04-05 | 5 | 10 | 50\nA-1017 | 2026-03-05 | 2026-03-06 | 9 | 25 | 225\nA-1018 | 2026-04-09 | 2026-04-09 | 5 | 5 | 25\nA-1019 | 2026-04-08 | 2026-04-10 | 8 | 12 | 96\nA-1020 | 2026-03-30 | 2026-04-01 | 7 | 4 | 28\nA-1021 | 2026-04-07 | 2026-04-13 | 2 | 5 | 10\nA-1022 | 2026-03-12 | 2026-03-11 | 9 | 6 | 54\nA-1023 | 2026-03-17 | 2026-03-17 | 2 | 5 | 10\nA-1024 | 2026-03-23 | 2026-03-25 | 8 | 10 | 90",
+  "truth": {
+   "A-1002": "total",
+   "A-1004": "date",
+   "A-1005": "total",
+   "A-1022": "date",
+   "A-1024": "total"
+  }
+ }
+]

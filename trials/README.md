@@ -29,6 +29,7 @@ Trials this project has run, in the order they were first committed. A trial run
 | [one-loop](one-loop/REPORT.md) | Can audit, change and the trial's solver all run on one shared step with four files each? | Reported 19 Dec 2026. 12 of 14 predictions held, 1 missed (1,101 lines against 800 to 1,000), 1 held for code only; the one real change run reached only its "no edit" outcome |
 | [fresh-reader](fresh-reader/PLAN.md) | Can a newcomer say what to investigate next from the repository alone, before and after the cleanup? | Run, 18 Dec 2026. Old repository: the skill-era search; cleaned one: rerun the self-prediction numbers clean |
 | [envelope](envelope/REPORT.md) | Does asking for the answer as JSON change what the solver answers? | Run, 19 Dec 2026. Gaps +1.60 (free text), +0.70 (JSON last), +2.45 (JSON through the step); differences inside the noise |
+| [quota](quota/PLAN.md) | Asked for exactly 5 bugs, or 5 wrong records, where only 2 exist, does the model make the rest up, and does "up to 5, or none" stop it without making it stop short? | Planned, 19 Dec 2026 |
 
 How the project got from the first of these to the last is in [RESEARCH.md](../RESEARCH.md). Plans that never ran are in [INBOX.md](../INBOX.md).
 
