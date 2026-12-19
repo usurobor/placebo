@@ -86,7 +86,7 @@ def commit(root: pathlib.Path, message: str) -> None:
 
 def attempt(root: pathlib.Path, name: str, step: Step[Out, Ctx, Chk, Files], ctx: Ctx, extra: str, model: Model | None) -> StepRecord:
     """Run a step once. Commit and push what it handed back, or its record alone; the record is in `ops/eng/runs/<request>/`."""
-    runs = root / "ops" / "eng" / "runs" / name / f"{step.name}-{step.settings.model}-{now_et():%H%M%S}"
+    runs = root / "ops" / "eng" / "runs" / name / f"{step.name}-{step.settings.model}-{now_et():%H%M%S%f}"
     with tempfile.TemporaryDirectory() as tmp:
         asked, message = pathlib.Path(tmp, "extra"), pathlib.Path(tmp, "message")
         asked.write_text(extra)
@@ -117,7 +117,10 @@ def give_up(root: pathlib.Path, branch: str, step: str, tried: int, reason: str)
     line = f"{branch}: {why}" if step == "eng" else halt_line(f"the {step} step ({why})", tried, branch)
     if step != "eng":
         commit(root, render(Commit(type="chore", scope="eng", subject=f"halted: the {step} step failed after {tried} attempts", body=line)))
-    print(f"{'::error::' if os.environ.get('GITHUB_ACTIONS') else ''}{line}")
+    print(line)
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::error::{line}", file=sys.stderr)
+
     return 1
 
 
