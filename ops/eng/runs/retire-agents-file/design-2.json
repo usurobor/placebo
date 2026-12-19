@@ -1,0 +1,76 @@
+{
+ "model": "opus",
+ "design": {
+  "standard_way": "To retire a file, delete it with git and fix every reference so the repository's own link check passes. A rule that can be enforced belongs in the pre-push hook's rule list (git's standard client-side guard), and prose is kept only for rules no mechanism holds. This design uses both: it adds the PREDICTIONS check as one more function in the existing PUSH_RULES tuple.",
+  "behaviours": [
+   {
+    "id": "agents_file_removed",
+    "statement": "AGENTS.md no longer exists at the repository root."
+   },
+   {
+    "id": "nothing_links_to_agents_file",
+    "statement": "No tracked .md or .py file outside a runs/ folder, AUDIT.md and the trials/ folder holds a markdown link whose target is AGENTS.md. The string 'AGENTS.md' appears in none of ARCHITECTURE.md, TRAIL.md, INBOX.md, ops/audit/instruction.md and ops/core/commit/shapes.py. README.md names it only in the title of the external arxiv paper."
+   },
+   {
+    "id": "predictions_are_not_edited_rule",
+    "statement": "ops/core/push/pure.py has a function predictions_are_not_edited, and it is in PUSH_RULES. For a pushed commit that modifies or deletes a file named PREDICTIONS.md or PREDICTIONS-<suffix>.md (e.g. trials/prime/PREDICTIONS.md, trials/key-errors/PREDICTIONS-v2.md), it returns a reason that contains '<sha>: <status> <path>'. For a commit that only adds such a file, or that changes trials/prime/predictions.yaml or trials/prime/PLAN.md, it returns None."
+   },
+   {
+    "id": "audit_starts_from_trail_and_architecture",
+    "statement": "ops/audit/instruction.md tells the model to start from TRAIL.md and ARCHITECTURE.md. Its list of files to audit includes ARCHITECTURE.md and leaves out AGENTS.md."
+   },
+   {
+    "id": "trail_opening_says_row_with_fix",
+    "statement": "The opening lines of TRAIL.md, before its table, say that a row is added in the same commit as the fix of the failure."
+   },
+   {
+    "id": "decided_row_cites_commit",
+    "statement": "In TRAIL.md, the last cell of the row whose property is 'decided' links to a github.com/usurobor/placebo commit URL. That URL is the commit that added rule 10, found with `git log -S 'make the call' -- AGENTS.md`, not AGENTS.md."
+   },
+   {
+    "id": "architecture_names_predictions_guard",
+    "statement": "The 'What guards main' section of ARCHITECTURE.md says the pre-push hook refuses a change to a PREDICTIONS.md. Its 'What is not unified' section no longer has the Instructions bullet about AGENTS.md."
+   },
+   {
+    "id": "existing_tests_pass",
+    "statement": "python3 tools/test_tools.py passes, including the link test and the existing push-rule tests."
+   }
+  ],
+  "unchanged": false,
+  "smallest": [
+   "Delete AGENTS.md: one edit whose `old` is the file's whole text and whose `new` is empty",
+   "Add predictions_are_not_edited (about 5 lines) to ops/core/push/pure.py, beside run_folders_are_not_edited, and add it to PUSH_RULES",
+   "ops/audit/instruction.md: start from TRAIL.md and ARCHITECTURE.md, and put ARCHITECTURE.md in the audited list in place of AGENTS.md",
+   "ops/core/commit/shapes.py docstring: replace 'AGENTS' with 'ARCHITECTURE' in the list for the docs type",
+   "ARCHITECTURE.md: name the PREDICTIONS guard in the pre-push bullet, mention running python3 tools/test_tools.py beside the lines on pushing and hooks, and drop the Instructions bullet",
+   "TRAIL.md: add one sentence to the opening lines on adding a row with the fix, and make the decided row's receipt the commit that added rule 10",
+   "README.md: the reading-list line names ARCHITECTURE.md and TRAIL.md in place of AGENTS.md",
+   "INBOX.md: point line 89's link at ops/eng/CONVENTIONS.md, and reword line 96's mention to 'the conventions file'"
+  ],
+  "delete": [
+   "AGENTS.md"
+  ],
+  "net_lines": 8,
+  "budget_reason": "The new push rule is about 5 lines plus 2 blank lines, and its entry in PUSH_RULES adds no line. The edits to the audit instruction and the docstring replace words in existing lines (0 lines), and AGENTS.md and the root documents are outside the counted folders.",
+  "touches": [
+   "AGENTS.md",
+   "ARCHITECTURE.md",
+   "README.md",
+   "TRAIL.md",
+   "INBOX.md",
+   "ops/audit/instruction.md",
+   "ops/core/commit/shapes.py",
+   "ops/core/push/pure.py"
+  ],
+  "out_of_scope": [
+   "AUDIT.md and the REPORT files under trials/, which are old reports and keep their mentions",
+   "The README link to the external paper 'Evaluating AGENTS.md'",
+   "Guarding predictions.yaml with a push rule",
+   "Changing ops/core/edits.py, which already refuses edits to PREDICTIONS.md",
+   "Restating rule 10 (deciding and asking) anywhere",
+   "Moving the commit-message rules or the Trail-trailer rule out of ops/core/commit/shapes.py",
+   "Changing the code step's path gate (ops/eng/code/step.py) and the test copy (ops/core/testrun.py); this needs its own request, landed on main first (see on_failure)"
+  ],
+  "on_failure": "I am keeping the design. The code did not fail: the machinery refuses every set of edits that could satisfy this request. First, drive.py runs the code step with fix=True, so ops/eng/code/step.py:68 checks every path with fix_ok, which allows only tools/ and ops/. That is why AGENTS.md was refused as 'not allowed here', and ARCHITECTURE.md, TRAIL.md, README.md and INBOX.md would be refused the same way, although the design's `touches` names them. The existing test test_code_fixes_a_failing_test_and_only_code pins this for a step with no design. Second, ops/core/testrun.py:19 writes an emptied file as an empty file instead of removing it. So a deletion done the documented way (whole text as `old`, empty `new`) still leaves AGENTS.md in the test copy, and test_agents_file_removed fails there, even though operate.py would delete the file for real. The path check runs inside the eng process, from the code that was loaded when the run started, so neither fix can be made from inside this request: no design here can pass, and three more rounds would be wasted. What must happen instead is its own request branch, landed on main before this one is resumed. It should (a) let a code step that has a design edit any path in `touches`, except tools/test_tools.py, a fixtures/ folder, runs/ and PREDICTIONS.md, while keeping fix_ok for a code step with no design, and (b) make runner_in remove a file whose given text is empty, as operate does. That is about 5 lines plus their tests. After it lands, rebase this branch and add a new commit of type `request`; this design then builds as written. The rule that decides this is rule 9 of the retiring file ('the push is the only way to ask'; operations never call each other), so I am not asking the maintainer."
+ }
+}
