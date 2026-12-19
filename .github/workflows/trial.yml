@@ -3,6 +3,9 @@ name: trial
 # - Actions, trial, Run workflow; or from a console: gh workflow run trial.yml -R usurobor/placebo -f trial=prime
 # - or a push that changes trials/RUN, whose last line names the trial: "<name> [repeats] [model] [--arms a,b] [--tasks x,y]"
 #   A trial with a run.py of its own runs that; any other runs through tools/trial.py.
+# A step that fails for good (a script raised, or both replies rejected for the same reason) leaves failure.json in the run folder and tools/trial.py
+# exits 3. The run is committed, then tools/trigger.py runs the change operation once, test first, on that failure. The workflow ends green when the
+# change was applied, red when it was rejected.
 on:
   push:
     branches: [main]
@@ -55,16 +58,17 @@ jobs:
         run: |
           python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
           npm install --global --silent @anthropic-ai/claude-code
-          args=()
+          args=(); rc=0
           [ -n "$REPEATS" ] && args+=(--repeats "$REPEATS")
           [ -n "$MODEL" ] && args+=(--model "$MODEL")
           if [ -f "trials/$TRIAL/run.py" ]; then      # a trial with stages of its own brings its own runner
             own=(); [ -n "$REPEATS" ] && own+=(--namers "$REPEATS"); [ -n "$MODEL" ] && own+=(--model "$MODEL")
-            python3 "trials/$TRIAL/run.py" "${own[@]}"
+            python3 "trials/$TRIAL/run.py" "${own[@]}" || rc=$?
           else
             read -ra more <<< "$EXTRA"
-            python3 tools/trial.py "trials/$TRIAL" "${args[@]}" "${more[@]}"
+            python3 tools/trial.py "trials/$TRIAL" "${args[@]}" "${more[@]}" || rc=$?
           fi
+          [ "$rc" = 0 ] || [ "$rc" = 3 ] || exit "$rc"      # 3: a step failed for good; the next steps commit the run and trigger the change
       - name: Commit the run
         if: always() && steps.pick.outputs.trial != ''
         env:
@@ -77,3 +81,23 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$latest"
           git commit -qm "trial $TRIAL: run $(basename "$latest")" && git pull -q --rebase && git push -q
+      - name: A failed step triggers the change operation
+        if: always() && steps.pick.outputs.trial != ''
+        env:
+          TRIAL: ${{ steps.pick.outputs.trial }}
+        run: |
+          latest=$(ls -d "trials/$TRIAL"/runs/*/ 2>/dev/null | sort | tail -1)
+          [ -n "$latest" ] && [ -f "$latest/failure.json" ] || { echo "No step failed in a way that triggers a change."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull -q --rebase
+          rm -f /tmp/msg; rc=0
+          python3 tools/trigger.py "$latest/failure.json" --message /tmp/msg --marker "$RUNNER_TEMP/change-triggered" || rc=$?
+          git add -A tools ops
+          [ -s /tmp/msg ] || echo "A step failed and the change it triggered was rejected: record only" > /tmp/msg
+          cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"
+          if ! git diff --cached --quiet; then
+            git commit -qF /tmp/msg
+            for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 20; done
+          fi
+          if [ "$rc" != 0 ]; then echo "::error::A step failed and the change it triggered was rejected; see the record under ops/change/runs/"; exit 1; fi

@@ -12,7 +12,7 @@ A folder under ops/ holds four files and nothing here knows what they are for:
 The model's whole reply must be one JSON value. It is checked with `cue vet`; on failure it is called once more with the
 error. The record (input, every raw reply, output, checked, meta) is written as JSON lines beside the rendered files.
 """
-import argparse, datetime, importlib.util, json, pathlib, re, shutil, subprocess, sys, tempfile, zoneinfo
+import argparse, datetime, importlib.util, json, pathlib, re, shutil, subprocess, sys, tempfile, traceback, zoneinfo
 import yaml
 
 ROOT = pathlib.Path(__file__).absolute().parents[1]
@@ -97,8 +97,15 @@ def sha():
     r = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
     return r.stdout.strip()
 
+def raised(rec, e):
+    """A script (the schema check, verify.py or render.py) raised something other than a rejection: the record keeps the traceback."""
+    rec["error"], rec["traceback"] = f"{type(e).__name__}: {e}", traceback.format_exc()
+    return StepError(rec["error"], rec)
+
 def run(op, extra="", ctx=None):
-    """One pass of the loop. Returns the record plus `rendered`; raises StepError (with .record) when it fails."""
+    """One pass of the loop. Returns the record plus `rendered`; raises StepError (with .record) when it fails.
+    A ValueError from the schema check or verify.py is a rejection and gets one retry. Any other exception is a script failing:
+    the step stops and the record holds `traceback`."""
     text = build_input(op, extra)
     rec = {"op": op["dir"].name, "input": text, "attempts": []}
     prompt, out, checked = text, None, None
@@ -116,6 +123,11 @@ def run(op, extra="", ctx=None):
         except ValueError as e:
             r["error"], rec["output"], out = str(e), out, None
             prompt = text + f"\n\n## Your previous reply was rejected\n\n{e}\n\nReturn the corrected JSON value only."
+        except StepError as e:
+            rec["error"] = str(e)
+            raise StepError(str(e), rec)
+        except Exception as e:
+            raise raised(rec, e)
     if out is None:
         rec["error"] = "rejected after one retry: " + rec["attempts"][-1]["error"]
         raise StepError(rec["error"], rec)
@@ -124,7 +136,10 @@ def run(op, extra="", ctx=None):
                    "cost": round(sum(x["cost_usd"] or 0 for x in a), 4), "attempts": len(a),
                    "when": datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%d %b %Y, %H:%M ET")}
     rec["output"], rec["checked"] = out, checked
-    rec["rendered"] = op["render"](out, rec["checked"], rec["meta"])
+    try:
+        rec["rendered"] = op["render"](out, rec["checked"], rec["meta"])
+    except Exception as e:
+        raise raised(rec, e)
     return rec
 
 def rerender(op, rec):

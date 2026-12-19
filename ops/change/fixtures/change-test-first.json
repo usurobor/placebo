@@ -1,0 +1,20 @@
+{
+ "reason": "The renderer added 1.",
+ "properties": [
+  "linked"
+ ],
+ "test_edits": [
+  {
+   "file": "tools/test_tools.py",
+   "old": "\n\nif __name__ == \"__main__\":",
+   "new": "\n\ndef test_triple():\n    assert calc.triple(2) == 6\n\nif __name__ == \"__main__\":"
+  }
+ ],
+ "edits": [
+  {
+   "file": "tools/calc.py",
+   "old": "x * 3 + 1",
+   "new": "x * 3"
+  }
+ ]
+}

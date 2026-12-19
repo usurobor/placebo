@@ -1,6 +1,8 @@
 name: operation
 # Runs an operation that is started by a request: a change to ops/<name>/REQUEST.md runs tools/step.py on ops/<name>
 # and commits what the step hands back (the files, the record under ops/<name>/runs/, and the commit message).
+# A step that fails for good (a script raised, or both replies rejected for the same reason) triggers the change operation once,
+# test first, through tools/trigger.py; the workflow stays green when that change was applied and goes red when it was rejected.
 # Also runs by hand (Actions, operation, Run workflow) with the operation's name.
 on:
   workflow_dispatch:
@@ -53,10 +55,21 @@ jobs:
           status=0
           for op in $OPS; do
             rm -f /tmp/msg
-            python3 tools/step.py "ops/$op" --message /tmp/msg || status=1
+            failed=0
+            python3 tools/step.py "ops/$op" --message /tmp/msg || failed=1
             git add -A
             [ -s /tmp/msg ] || echo "$op failed: record only" > /tmp/msg
             cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"
             git commit -qF /tmp/msg && git pull -q --rebase && git push -q
+            if [ "$failed" = 1 ]; then
+              record="$(ls -d "ops/$op/runs"/*/ | sort | tail -1)record.jsonl"
+              rm -f /tmp/tmsg; rc=0
+              python3 tools/trigger.py "$record" --message /tmp/tmsg --marker "$RUNNER_TEMP/change-triggered" || rc=$?
+              git add -A tools ops
+              [ -s /tmp/tmsg ] || echo "$op failed and the change it triggered was rejected: record only" > /tmp/tmsg
+              cat /tmp/tmsg >> "$GITHUB_STEP_SUMMARY"
+              git diff --cached --quiet || { git commit -qF /tmp/tmsg && git pull -q --rebase && git push -q; }
+              if [ "$rc" = 0 ] && grep -q '^Fix the failure of' /tmp/tmsg; then echo "::notice::$op failed; the change it triggered was applied"; else status=1; fi
+            fi
           done
           exit $status

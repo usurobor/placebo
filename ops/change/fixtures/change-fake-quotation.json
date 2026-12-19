@@ -3,11 +3,12 @@
  "properties": [
   "quoted"
  ],
+ "test_edits": [],
  "edits": [
   {
    "file": "FINDINGS.md",
    "old": "The first claim.",
-   "new": "The prompt said \u201cName up to ten, or none\u201d."
+   "new": "The prompt said “Name up to ten, or none”."
   }
  ]
 }

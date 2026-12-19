@@ -19,6 +19,10 @@ Task kinds, with the field of the solver's JSON reply that is scored (the rules 
   judge                       `answer` goes to a second step, ops/judge, which returns PASS or FAIL
 A failed step is recorded and scored wrong (for a number task, no number).
 
+A step that failed for good in a way that points at the code (tools/trigger.py says when: a script raised, or both replies were rejected for the same
+reason) also leaves `failure.json` in the run folder, and the run ends with exit code 3 after writing everything it can. The workflow then runs
+tools/trigger.py on that file. A script that fails while the report is written, such as report.py, is recorded the same way.
+
 After the calls the report is written, then one more step, ops/interpret, reads the plan, the predictions and the computed results and
 returns a JSON interpretation (headline, answer, points, predictions against what happened, doubts). A script checks every figure in it
 against the results, and report.py writes the report again with it merged in. `--no-interpret` skips the step. If the step fails the run
@@ -29,7 +33,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).absolute().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import step, report
+import step, report, trigger
 
 DRY = [3, 5, 2, 6, 4, 1, 7, 0]          # the fixed list a dry run draws its counts from
 
@@ -140,6 +144,24 @@ def narrow(t, arms, tasks):
 def read_if(path):
     return path.read_text().strip() if path.exists() else ""
 
+def note_failure(out, rec):
+    """Keep the first failure that should trigger a change, as failure.json in the run folder."""
+    if trigger.why(rec) and not (out / "failure.json").exists():
+        (out / "failure.json").write_text(json.dumps({k: v for k, v in rec.items() if k != "rendered"}) + "\n")
+
+def make_report(out):
+    """Run tools/report.py on the run folder. When it raises, the failure is kept for the trigger (with the interpretation it refused) and False is returned."""
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], capture_output=True, text=True)
+    sys.stdout.write(r.stdout)
+    if r.returncode:
+        sys.stderr.write(r.stderr)
+        lines = [l for l in r.stderr.splitlines() if l.strip()]
+        interp = out / "interpretation.json"
+        note_failure(out, {"op": "report", "commit": step.sha(), "error": lines[-1] if lines else f"exit {r.returncode}", "traceback": r.stderr or f"exit {r.returncode}",
+                           "rejected_output": interp.read_text() if interp.exists() else ""})
+        print(f"::error::tools/report.py failed: {lines[-1] if lines else r.returncode}", flush=True)
+    return not r.returncode
+
 def interpret(trial_dir, out, dry):
     """The interpret step. Writes interpretation.json to the run folder, or interpretation-failed.txt with the reason; never raises."""
     saved = step.call_model, step.validate
@@ -162,6 +184,7 @@ def interpret(trial_dir, out, dry):
         reason = " ".join(str(e).split())[:400]
         if isinstance(e, step.StepError) and e.record:
             (out / "interpret.jsonl").write_text(json.dumps({k: v for k, v in e.record.items() if k != "rendered"}) + "\n")
+            note_failure(out, e.record)
         (out / "interpretation-failed.txt").write_text(reason + "\n")
         print(f"::warning::interpret step failed: {reason}", flush=True)
     finally:
@@ -249,12 +272,15 @@ def main(argv=None):
     (out / "calls.jsonl").write_text("".join(json.dumps(c) + "\n" for c, _ in results))
     (out / "steps.jsonl").write_text("".join(json.dumps(s) + "\n" for _, ss in results for s in ss))
     (out / "trial.yaml").write_text(yaml.safe_dump(t, allow_unicode=True, sort_keys=False))
-    subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True)
-    if not a.no_interpret:
+    for _, ss in results:
+        for s in ss:
+            note_failure(out, s)
+    if make_report(out) and not a.no_interpret:
         interpret(d, out, a.dry_run)
-        subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True)
+        make_report(out)
     if a.dry_run:
         print("dry run written to", out)
+    return 3 if (out / "failure.json").exists() else 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
