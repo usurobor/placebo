@@ -7,6 +7,7 @@ import tempfile
 
 from ops.core.model import available
 from ops.core.commit.read import LOG, known, since
+from ops.core.push.pure import pushed_commits
 from ops.core.push.shapes import Green, Push, Red, Tests
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -22,7 +23,8 @@ def clean_env() -> dict[str, str]:
 
 def push_facts(sha: str, old: str) -> Push:
     rev = f"{old}..{sha}" if old.strip("0") else since(ROOT) + sha      # a new main: only the commits the schema covers
-    return Push(sha=sha, log=git("log", LOG, rev).stdout, known=known(ROOT))
+    log = git("log", LOG, rev).stdout
+    return Push(sha=sha, log=log, known=known(ROOT), commits=pushed_commits(log, git("log", "--no-renames", "--name-status", "--format=%x01%h", rev).stdout))
 
 
 def tests_of(sha: str) -> Tests:

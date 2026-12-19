@@ -1,9 +1,10 @@
 """Pure: the rules of a push to main, and what to do about it. A rule is a function over a value; `decide` ends in a `match` over the tests."""
+import re
 from typing import assert_never
 
 from ops.core.commit.pure import parse, render, unparsed
 from ops.core.commit.shapes import Commit
-from ops.core.push.shapes import Action, Allow, Fix, Green, Push, Red, Refuse, Tests
+from ops.core.push.shapes import Action, Allow, Fix, Green, Push, Pushed, Red, Refuse, Tests, Touch
 from ops.core.rules import check
 from ops.core.shapes import changed
 from ops.core.step import Rejected
@@ -32,7 +33,42 @@ def head_is_the_pushed_commit_and_the_tree_is_clean(r: Red) -> str | None:
     return None if r.head_is_pushed and r.tree_is_clean else "the pushed commit is not HEAD, or the tree has uncommitted changes"
 
 
-PUSH_RULES = (commits_fit_the_schema,)
+RUN_FILE = re.compile(r"trials/([^/]+)/runs/[^/]+/calls\.jsonl")
+
+
+def pushed_commits(log: str, files: str) -> tuple[Pushed, ...]:
+    """The commits of a push with the files each changed. `log` is `git log --format=%h%x00%B%x01`; `files` is `git log --no-renames --name-status --format=%x01%h` over the same range."""
+    messages = [(sha, message) for record in log.split("\x01") if (sha := record.strip().partition("\x00")[0]) for message in (record.strip().partition("\x00")[2],)]
+    touched = [(lines[0], tuple(Touch(status=s, path=path) for line in lines[1:] if line.strip() for s, _, path in (line.partition("\t"),)))
+               for record in files.split("\x01") if (lines := record.strip().splitlines())]
+    out = []
+    for sha, message in messages:
+        c = parse(message, None)
+        out.append(Pushed(sha=sha, type=c.type if isinstance(c, Commit) else None, scope=c.scope if isinstance(c, Commit) else None,
+                          touches=next((t for s, t in touched if s == sha), ())))
+    return tuple(out)
+
+
+def run_folders_are_not_edited(p: Push) -> str | None:
+    """A commit may add files under a `runs/` folder; it may not modify or delete a file that exists there: a run folder is evidence. One exception, by path: a run folder's RESULTS.md and
+    its charts (*.svg) are rendered from the records and may change (not be deleted).
+    Run folders were removed from main once, on 2026-12-19, in commit 5dfd3fd518d366a8ce33909db0fb06e84869bff9: sixteen cut-down test runs, kept on branch test/runs-2026-12-18 at commit
+    6cae372e104df1f92a41b92b9934a8057cf8a59f. That commit came before this rule and breaks it by design; the rule looks only at commits pushed after it."""
+    bad = [f"{c.sha}: {t.status} {t.path}" for c in p.commits for t in c.touches
+           if t.status != "A" and "runs" in t.path.split("/")[:-1] and not (t.status == "M" and (t.path.endswith("/RESULTS.md") or t.path.endswith(".svg")))]
+    return "a commit changes or deletes a file under a runs/ folder, which is evidence (only RESULTS.md and charts may change):\n" + "\n".join(bad) if bad else None
+
+
+def a_run_folder_comes_from_a_run_commit(p: Push) -> str | None:
+    """A commit that adds the records of a trial run (`trials/<trial>/runs/<time>/calls.jsonl`) has type `run` and the trial's name as its scope, as the trial workflow writes it.
+    This stops a run folder entering main under another type or another trial's name, by hand or by an agent. It does not stop a person who writes `run(<trial>):` on a commit of their own
+    records: only the workflow's commit is made by the workflow, and git cannot tell the two apart."""
+    bad = [f"{c.sha}: adds {t.path} as {c.type}({c.scope})" for c in p.commits for t in c.touches
+           if t.status == "A" and (m := RUN_FILE.fullmatch(t.path)) and (c.type, c.scope) != ("run", m.group(1))]
+    return "a run folder is added by a commit of type run with the trial's name as scope:\n" + "\n".join(bad) if bad else None
+
+
+PUSH_RULES = (commits_fit_the_schema, run_folders_are_not_edited, a_run_folder_comes_from_a_run_commit)
 FIX_BLOCKERS = (fix_rounds_are_left, a_model_is_here, head_is_the_pushed_commit_and_the_tree_is_clean)
 
 

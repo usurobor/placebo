@@ -31,6 +31,7 @@ from ops.core import loop, trail                                                
 from ops.core.commit import pure as commit_msg, read                                  # noqa: E402
 from ops.core.commit.shapes import Commit, CommitType, Known                    # noqa: E402
 from ops.core.push import pure as push_pure                                      # noqa: E402
+from ops.core.push.shapes import Push, Pushed, Touch                            # noqa: E402
 from ops.core.rules import Rejection, check                                       # noqa: E402
 from ops.core.edits import Edit                                                    # noqa: E402
 from ops.core.model import CallFailed, Model, Reply                                # noqa: E402
@@ -1152,7 +1153,7 @@ def test_the_messages_of_the_fix_round_conform() -> None:
 
 
 def test_each_push_rule_and_what_the_tests_decide() -> None:
-    from ops.core.push.shapes import Allow, Fix, Green, Push, Red, Refuse
+    from ops.core.push.shapes import Allow, Fix, Green, Red, Refuse
     red = Red(output="", fails=("FAIL test_a - x",), fixes_left=2, has_model=True, head_is_pushed=True, tree_is_clean=True)
     broken = {"fix_rounds_are_left": red.model_copy(update={"fixes_left": 0}), "a_model_is_here": red.model_copy(update={"has_model": False}),
               "head_is_the_pushed_commit_and_the_tree_is_clean": red.model_copy(update={"tree_is_clean": False})}
@@ -1162,9 +1163,45 @@ def test_each_push_rule_and_what_the_tests_decide() -> None:
     assert isinstance(push_pure.decide(Green()), Allow) and push_pure.decide(red) == Fix(red=red)
     both = push_pure.decide(red.model_copy(update={"fixes_left": 0, "has_model": False}))
     assert isinstance(both, Refuse) and "the fix rounds are used up; there is no model here" in both.reasons[1]
-    push = Push(sha="a", log="abc1234\x00wip\n\x01", known=KNOWN)
+    push = Push(sha="a", log="abc1234\x00wip\n\x01", known=KNOWN, commits=())
     assert [x.rule for x in check(push_pure.PUSH_RULES, push)] == ["commits_fit_the_schema"] and not check(push_pure.PUSH_RULES, push.model_copy(update={"log": "abc1234\x00docs: x\n\x01"}))
     assert push_pure.main_update("refs/heads/main aaa refs/heads/main bbb\n") == ("aaa", "bbb") and push_pure.main_update("refs/heads/x aaa refs/heads/x bbb\n") is None
+    assert push_pure.main_update("refs/heads/test/smoke aaa refs/heads/test/smoke bbb\nrefs/heads/failed/x ccc refs/heads/failed/x ddd\n") is None      # a test branch is not checked
+
+
+def pushed(type: str | None, scope: str | None, *touches: str) -> Push:
+    """A push of one commit; each touch is `<status> <path>`."""
+    return Push(sha="a", log="", known=KNOWN, commits=(Pushed(sha="abc1234", type=type, scope=scope, touches=tuple(Touch(status=t[0], path=t[2:]) for t in touches)),))
+
+
+def test_a_push_rule_refuses_a_change_to_a_run_folder_except_its_report_and_charts() -> None:
+    rule = push_pure.run_folders_are_not_edited
+    for ok in ("A trials/prime/runs/2026-12-20-0900/calls.jsonl", "M trials/prime/runs/2026-12-20-0900/RESULTS.md", "M trials/prime/runs/2026-12-20-0900/wrong.svg",
+               "M trials/prime/trial.yaml", "D trials/prime/PLAN.md", "A ops/audit/runs/2026-12-20-0900/record.jsonl"):
+        assert rule(pushed("run", "prime", ok)) is None, ok
+    for bad in ("M trials/prime/runs/2026-12-20-0900/calls.jsonl", "D trials/prime/runs/2026-12-20-0900/calls.jsonl", "D trials/prime/runs/2026-12-20-0900/RESULTS.md",
+                "M ops/code/runs/2026-12-20-0900/record.jsonl", "M trials/property-framework/runs/table.csv"):
+        why = rule(pushed("fix", None, "A trials/x/PLAN.md", bad))
+        assert why and bad in why, bad
+
+
+def test_a_push_rule_wants_a_run_commit_for_a_new_run_folder() -> None:
+    rule = push_pure.a_run_folder_comes_from_a_run_commit
+    new = "A trials/prime/runs/2026-12-20-0900/calls.jsonl"
+    assert rule(pushed("run", "prime", new, "A trials/prime/runs/2026-12-20-0900/RESULTS.md")) is None
+    assert rule(pushed("fix", "docs", "A trials/prime/runs/2026-12-20-0900/RESULTS.md", "M trials/prime/runs/2026-12-17-1718/RESULTS.md")) is None      # not a run's records
+    for type, scope in (("fix", None), ("chore", "prime"), ("run", None), ("run", "quota"), (None, None)):
+        why = rule(pushed(type, scope, new))
+        assert why and new[2:] in why, (type, scope)
+    assert rule(pushed("run", "key-errors", "M trials/key-errors/runs/2026-12-20-0900/calls.jsonl")) is None      # that file is changed, not added: the other rule refuses it
+
+
+def test_the_files_of_each_pushed_commit_are_read_from_git_logs() -> None:
+    log = "abc1234\x00run(prime): records of run 2026-12-20-0900\n\x01\ndef5678\x00wip\n\x01\n"
+    files = "\x01abc1234\n\nA\ttrials/prime/runs/x/calls.jsonl\nM\ttrials/prime/runs/x/RESULTS.md\n\x01def5678\n\nD\tREADME.md\n"
+    got = push_pure.pushed_commits(log, files)
+    assert [(c.sha, c.type, c.scope, [(t.status, t.path) for t in c.touches]) for c in got] == [
+        ("abc1234", "run", "prime", [("A", "trials/prime/runs/x/calls.jsonl"), ("M", "trials/prime/runs/x/RESULTS.md")]), ("def5678", None, None, [("D", "README.md")])]
 
 
 def test_the_runner_returns_every_rejection_at_once() -> None:

@@ -3,10 +3,25 @@ from ops.core.commit.shapes import Known
 from ops.core.shapes import Shape
 
 
+class Touch(Shape):
+    """One file a commit changed: git's status letter (A added, M modified, D deleted) and the path."""
+    status: str
+    path: str
+
+
+class Pushed(Shape):
+    """A commit of the push: its type and scope when its message parses (else None), and the files it changed."""
+    sha: str
+    type: str | None
+    scope: str | None
+    touches: tuple[Touch, ...]
+
+
 class Push(Shape):
     sha: str
     log: str            # `git log --format=%h%x00%B%x01` of the commits pushed
     known: Known
+    commits: tuple[Pushed, ...]
 
 
 class Green(Shape):
