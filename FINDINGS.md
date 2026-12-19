@@ -28,6 +28,7 @@ The two patterns, and the lead after them, were measured on Claude Haiku, on fre
 - A way out: permission to name fewer than 10, or none, gives 1.2 tasks, and 8 of 20 copies name none ([own-tasks-free](trials/own-tasks-free/REPORT.md)).
 - Writing the tasks before forecasting lowers the forecast in the same conversation in every arm; with nothing added, 5.0 falls to 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
 - On the abstract question only, one sentence naming four overconfidence researchers: 2.45 against 5.53 with unrelated names, a difference of −3.08 (−3.91 to −2.19) ([prime](trials/prime/REPORT.md)).
+  - **Not repeated at that size.** A full rerun on 19 December, through the rebuilt runner, gave 3.5 with the researchers named against 4.2 with unrelated names, with nothing added at 5.0 ([run of 19 December](trials/prime/runs/2026-12-19-1201/RESULTS.md)). The researchers sentence still gave the lowest guess, by a much smaller margin. Why the two runs differ is not known: the runner now asks for the answer as a filled form, and the gap is larger than twenty copies usually move.
 
 **Did not help.** Unrelated names (5.53, 5.55) and four logicians (5.60) ([prime](trials/prime/REPORT.md)). Writing the programs as well as the tasks: 2.3 stays 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
 
