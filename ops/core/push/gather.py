@@ -19,7 +19,7 @@ def git(*a: str) -> subprocess.CompletedProcess[str]:
 
 
 def clean_env() -> dict[str, str]:
-    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}      # the environment, a dictionary by nature
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "PLACEBO_FIXES"}      # the environment, a dictionary by nature
 
 
 def push_facts(sha: str, old: str) -> Push:
