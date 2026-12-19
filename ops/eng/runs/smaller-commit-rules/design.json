@@ -1,0 +1,55 @@
+{
+ "model": "opus",
+ "design": {
+  "standard_way": "The usual way to check Conventional Commits messages is a linter such as commitlint (JavaScript), or gitlint or commitizen in Python, run from git's commit-msg hook. This design does not use one. Each would add a dependency, and none can carry this repository's own rules: scopes and Trail words read from the repository, the GitHub skip markers, and rule names that the tests pin. Instead the design uses the standard parsing pattern: read the text once into a typed record, then run small checks over that record. Today every rule parses the text again.",
+  "behaviours": [
+   {
+    "id": "same_eleven_rule_names",
+    "statement": "commit_msg.RULES holds functions named exactly skip_marker, header_form, first_line_fits, subject_is_one_sentence, subject_is_not_a_banned_word, second_line_is_blank, scope_exists, trailer_key_is_allowed, trail_is_a_property, trailer_is_in_the_block and fits_the_types. test_each_commit_rule_rejects_its_fault_naming_the_line pins this set."
+   },
+   {
+    "id": "same_messages_accepted",
+    "statement": "Every message that parses today still parses to the same Commit. This covers every CommitType with a bare subject and the four messages in test_every_commit_type_and_some_valid_messages_parse, and render(parse(text)) == text still holds for each of them."
+   },
+   {
+    "id": "same_messages_refused_with_same_reasons",
+    "statement": "For any message, rejections(text, known) returns the same rule names, in the same order, with reason strings identical to today's. This includes the line numbers ('line 1', 'line 3', 'line 5'), \"scope 'core'\" and 'full stop' in the cases of test_each_commit_rule_rejects_its_fault_naming_the_line."
+   },
+   {
+    "id": "all_rejections_at_once",
+    "statement": "parse('wip: x [skip ci]\\n\\nTrail: bad', KNOWN) is Rejected, and its reason has lines for skip_marker, fits_the_types and trail_is_a_property."
+   },
+   {
+    "id": "log_and_hooks_unchanged",
+    "statement": "unparsed(log, known) still names only the commits that do not parse. The commit-msg hook still refuses 'wip' with header_form and 'A valid message' in its stderr. A pushed range with one bad commit still names header_form exactly once. Every commit after the marker still parses."
+   },
+   {
+    "id": "public_names_kept",
+    "statement": "parse, render, problems, example, unparsed, rejections, lay_out and build stay in ops/core/commit/pure.py with their current signatures. Commit, CommitType, Known, Message and Subject stay in ops/core/commit/shapes.py. ops/audit, ops/eng, ops/core/push and tools/test_tools.py import them unchanged."
+   },
+   {
+    "id": "kinds_and_types_hold",
+    "statement": "mypy --strict and test_every_module_is_one_kind still pass. pure.py stays Pure and shapes.py stays Shapes."
+   }
+  ],
+  "unchanged": true,
+  "smallest": [
+   "In ops/core/commit/pure.py, one pure function reads the text once into a Message: its lines, the three groups of the head match (None when the first line is not `type(scope): subject`), the index where the trailer block starts, and the trailers as (line number, key, value).",
+   "In ops/core/commit/shapes.py, Message gets those fields as frozen typed fields beside text and known.",
+   "Each of the eleven rules becomes a one-line expression over those fields, with its reason string unchanged. build uses the same Message instead of parsing again.",
+   "lines_of, subject_of and the separate block and trailers helpers are folded into that one reading function."
+  ],
+  "delete": [
+   "lines_of",
+   "subject_of"
+  ],
+  "net_lines": -10,
+  "out_of_scope": [
+   "Merging the eleven rules into fewer functions. test_each_commit_rule_rejects_its_fault_naming_the_line pins the exact set of rule names in RULES, and the code step may not edit tools/test_tools.py.",
+   "Changing which messages are accepted or refused, or the wording of any reason.",
+   "Shortening the shapes.py docstring. AGENTS.md points to it as the list of commit types.",
+   "Changing ops/core/commit/__main__.py, read.py, ops/core/rules.py or the render subcommand that the workflows call.",
+   "Adopting commitlint, gitlint or commitizen."
+  ]
+ }
+}
