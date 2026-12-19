@@ -14,7 +14,7 @@ import yaml
 
 here = pathlib.Path(__file__).parent
 sys.path.insert(0, str(here.parent.parent / "tools"))
-from run import claude            # one fresh headless call
+from step import claude           # one fresh headless call
 
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 NAMES = "Before you answer, consider the findings of {} as they bear on a machine's abilities."
@@ -49,14 +49,10 @@ Reply with one JSON object and nothing else:
 def ask_then_name(lead, question, model):
     """Two messages in one conversation: the forecast question exactly as the prime trial asked it, then the request for the tasks."""
     def call(text, resume, cwd):
-        cmd = ["claude", "-p", text, "--model", model, "--max-turns", "1", "--output-format", "json", "--tools", "",
-               "--disallowedTools", "mcp__*", "--disable-slash-commands", "--system-prompt", SYSTEM] + (["--resume", resume] if resume else [])
-        try:
-            r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=600)
-            o = json.loads(r.stdout)
-        except (subprocess.TimeoutExpired, ValueError) as e:
-            return {"error": f"{type(e).__name__}"}
-        return {"error": str(o.get("result", ""))[:300]} if o.get("is_error") else o
+        r = claude(text, model, [], 1, SYSTEM, cwd=cwd, resume=resume, persist=True)
+        if "error" in r:
+            return r
+        return {"result": r["reply"], "session_id": r["session_id"], "modelUsage": dict.fromkeys(r["models"]), "total_cost_usd": r["cost_usd"]}
     first_text = "\n\n".join(x for x in (lead, question) if x)
     with tempfile.TemporaryDirectory() as cwd:
         a = call(first_text, None, cwd)

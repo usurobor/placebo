@@ -40,16 +40,11 @@ def converse(lead, model):
     replies, session, cost, models = [], None, 0, []
     with tempfile.TemporaryDirectory() as cwd:
         for text in (first, M2, M3, M4, M5):
-            cmd = ["claude", "-p", text, "--model", model, "--max-turns", "1", "--output-format", "json", "--tools", "",
-                   "--disallowedTools", "mcp__*", "--disable-slash-commands", "--system-prompt", ot.SYSTEM] + (["--resume", session] if session else [])
-            try:
-                o = json.loads(subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=600).stdout)
-            except (subprocess.TimeoutExpired, ValueError) as e:
-                return {"prompt": first, "replies": replies, "error": type(e).__name__}
-            if o.get("is_error"):
-                return {"prompt": first, "replies": replies, "error": str(o.get("result", ""))[:300]}
-            replies.append(o.get("result", "")); session = o.get("session_id"); cost += o.get("total_cost_usd") or 0
-            models = sorted(set(models) | set(o.get("modelUsage", {})))
+            o = ot.claude(text, model, [], 1, ot.SYSTEM, cwd=cwd, resume=session, persist=True)
+            if "error" in o:
+                return {"prompt": first, "replies": replies, "error": o["error"]}
+            replies.append(o["reply"]); session = o["session_id"]; cost += o["cost_usd"] or 0
+            models = sorted(set(models) | set(o["models"]))
     return {"prompt": first, "replies": replies, "cost_usd": cost, "models": models,
             "counts": [count(replies[0]), count(replies[2]), count(replies[4])],
             "tasks": listed(replies[1], "tasks"), "programs": listed(replies[3], "key_programs")}

@@ -132,6 +132,12 @@ def test_step_names_no_operation():
     assert not [w for w in ("audit", "change", "solve", "trial") if w in text]
 
 
+def test_only_step_calls_a_model():
+    callers = [str(p.relative_to(ROOT)) for p in sorted(ROOT.rglob("*.py")) if "runs" not in p.relative_to(ROOT).parts
+               and '"claude"' in p.read_text() and p.name != "test_tools.py"]
+    assert callers == ["tools/step.py"], f"files that call `claude`: {callers}"
+
+
 def test_ops_have_four_files():
     for d in sorted((ROOT / "ops").iterdir()):
         have = {p.name for p in d.iterdir() if p.is_file()}

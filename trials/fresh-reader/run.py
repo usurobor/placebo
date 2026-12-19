@@ -7,10 +7,12 @@ Two arms: the repository at BEFORE and at the current checkout. Three fresh `cla
 arm's files without `.git`, with Read, Glob and Grep only. Writes runs/<ET time>/calls.jsonl and RESULTS.md.
 --namers is accepted because the workflow passes it, and ignored.
 """
-import argparse, concurrent.futures as cf, datetime, io, json, pathlib, re, subprocess, tarfile, tempfile, zoneinfo
+import argparse, concurrent.futures as cf, datetime, io, json, pathlib, re, subprocess, sys, tarfile, tempfile, zoneinfo
 
 here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
+sys.path.insert(0, str(repo / "tools"))
+import step
 BEFORE = "225fc0e43b58b8bf7a28d75e1cf6389e1c465175"
 COPIES = 3
 TOOLS = "Read,Glob,Grep"
@@ -42,19 +44,7 @@ def named_files(reply):
 
 
 def claude(cwd, model):
-    cmd = ["claude", "-p", MESSAGE, "--model", model, "--max-turns", "40", "--output-format", "json", "--tools", TOOLS,
-           "--allowedTools", TOOLS, "--disallowedTools", "mcp__*", "--disable-slash-commands", "--no-session-persistence"]
-    try:
-        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=1500)
-    except subprocess.TimeoutExpired:
-        return {"error": "timed out after 1500 s"}
-    try:
-        o = json.loads(r.stdout)
-    except ValueError:
-        return {"error": (r.stderr or r.stdout).strip()[:300] or f"exit {r.returncode}"}
-    if o.get("is_error"):
-        return {"error": str(o.get("result", ""))[:300], "turns": o.get("num_turns"), "cost_usd": o.get("total_cost_usd")}
-    return {"reply": o.get("result", ""), "turns": o.get("num_turns"), "cost_usd": o.get("total_cost_usd"), "models": sorted(o.get("modelUsage", {}))}
+    return step.claude(MESSAGE, model, TOOLS.split(","), 40, cwd=cwd, timeout=1500)
 
 
 def results_md(recs, stamp, model):

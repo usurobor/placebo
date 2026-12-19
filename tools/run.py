@@ -39,6 +39,7 @@ and an out-of-range or missing one refused.
 """
 import argparse, concurrent.futures as cf, datetime, json, pathlib, random, re, shutil, subprocess, sys, tempfile, zoneinfo
 import yaml
+from step import claude          # the one place a model is called
 
 def norm(s):
     s = re.sub(r"[^a-z0-9 ]+", " ", str(s).lower())
@@ -77,27 +78,6 @@ def read_number(task, reply):
         return None
     v = int(m[-1])
     return v if n.get("min", v) <= v <= n.get("max", v) else None
-
-def claude(text, model, tools=(), max_turns=1, system=None):
-    cmd = ["claude", "-p", text, "--model", model, "--max-turns", str(max_turns), "--output-format", "json",
-           "--tools", ",".join(tools), "--disallowedTools", "mcp__*", "--disable-slash-commands", "--no-session-persistence"]
-    if tools:
-        cmd += ["--allowedTools", ",".join(tools)]
-    if system:
-        cmd += ["--system-prompt", system]
-    with tempfile.TemporaryDirectory() as empty:          # no project files reach the model
-        try:
-            r = subprocess.run(cmd, cwd=empty, capture_output=True, text=True, timeout=600)
-        except subprocess.TimeoutExpired:
-            return {"error": "timed out after 600 s"}
-    try:
-        out = json.loads(r.stdout)
-    except ValueError:
-        return {"error": (r.stderr or r.stdout).strip()[:300] or f"exit {r.returncode}"}
-    if out.get("is_error"):
-        return {"error": str(out.get("result", ""))[:300], "turns": out.get("num_turns"), "cost_usd": out.get("total_cost_usd")}
-    return {"reply": out.get("result", ""), "turns": out.get("num_turns"), "cost_usd": out.get("total_cost_usd"),
-            "models": sorted(out.get("modelUsage", {}))}
 
 def judge(task, reply, model):
     text = (f"Task given to someone:\n{task['prompt']}\n\nTheir reply:\n{reply}\n\nQuestion: {task['judge']}\n"

@@ -11,7 +11,7 @@ import yaml
 here = pathlib.Path(__file__).parent
 spec = importlib.util.spec_from_file_location("own_tasks", here.parent / "own-tasks" / "run.py")
 ot = importlib.util.module_from_spec(spec); spec.loader.exec_module(ot)
-from run import claude  # noqa: E402  (tools/run.py, put on the path by own-tasks)
+from step import claude  # noqa: E402  (tools/step.py, put on the path by own-tasks)
 
 RULES = ("Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task text, and gets one attempt.\n\n"
          "For each task give the task text exactly as the fresh copy will see it, including the form its answer must take; a short Python program that prints "

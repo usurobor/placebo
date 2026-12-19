@@ -42,28 +42,41 @@ def build_input(op, extra=""):
         parts.append(f"## {f}\n\n" + (ROOT / f).read_text().strip())
     return "\n\n".join(parts + ([extra.strip()] if extra.strip() else []))
 
-def call_model(cfg, text):
-    tools = cfg.get("tools", [])
-    cmd = ["claude", "-p", text, "--model", cfg.get("model", "sonnet"), "--max-turns", str(cfg.get("max_turns", 1)),
-           "--output-format", "json", "--tools", ",".join(tools), "--disallowedTools", "mcp__*",
-           "--disable-slash-commands", "--no-session-persistence"]
+def claude(text, model, tools=(), max_turns=1, system=None, cwd=None, resume=None, persist=False, timeout=600):
+    """The one place a model is called: a fresh headless `claude -p`. Returns {"reply", "turns", "cost_usd", "models", "session_id"},
+    or {"error": ...} when the call timed out, returned no JSON or reported an error. With no `cwd` it runs in an empty folder,
+    so a model with no tools sees no project files. `resume` continues a session, which needs persist=True on the first call."""
+    cmd = ["claude", "-p", text, "--model", model, "--max-turns", str(max_turns), "--output-format", "json",
+           "--tools", ",".join(tools), "--disallowedTools", "mcp__*", "--disable-slash-commands"]
+    if not persist:
+        cmd.append("--no-session-persistence")
     if tools:
         cmd += ["--allowedTools", ",".join(tools)]
-    if cfg.get("system"):
-        cmd += ["--system-prompt", cfg["system"]]
-    with tempfile.TemporaryDirectory() as empty:          # a model with no tools sees no project files
+    if system:
+        cmd += ["--system-prompt", system]
+    if resume:
+        cmd += ["--resume", resume]
+    with tempfile.TemporaryDirectory() as empty:
         try:
-            r = subprocess.run(cmd, cwd=ROOT if tools else empty, capture_output=True, text=True, timeout=1800)
+            r = subprocess.run(cmd, cwd=cwd or empty, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
-            raise StepError("model call timed out")
+            return {"error": f"timed out after {timeout} s"}
     try:
         out = json.loads(r.stdout)
     except ValueError:
-        raise StepError("model call returned no JSON: " + ((r.stderr or r.stdout).strip()[:300] or f"exit {r.returncode}"))
+        return {"error": (r.stderr or r.stdout).strip()[:300] or f"exit {r.returncode}"}
     if out.get("is_error"):
-        raise StepError("model call failed: " + str(out.get("result", ""))[:300])
+        return {"error": str(out.get("result", ""))[:300], "turns": out.get("num_turns"), "cost_usd": out.get("total_cost_usd")}
     return {"reply": out.get("result", ""), "turns": out.get("num_turns"), "cost_usd": out.get("total_cost_usd"),
-            "models": sorted(out.get("modelUsage", {}))}
+            "models": sorted(out.get("modelUsage", {})), "session_id": out.get("session_id")}
+
+def call_model(cfg, text):
+    tools = cfg.get("tools", [])
+    r = claude(text, cfg.get("model", "sonnet"), tools, cfg.get("max_turns", 1), cfg.get("system"),
+               cwd=ROOT if tools else None, timeout=1800)         # a model with tools works in the repository
+    if "error" in r:
+        raise StepError("model call failed: " + r["error"])
+    return {k: r[k] for k in ("reply", "turns", "cost_usd", "models")}
 
 def validate(op, text):
     try:

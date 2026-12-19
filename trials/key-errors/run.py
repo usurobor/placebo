@@ -14,7 +14,7 @@ import yaml
 
 here = pathlib.Path(__file__).parent
 sys.path.insert(0, str(here.parent.parent / "tools"))
-from run import claude
+from step import claude
 
 STAGE = "v4"             # gate (v1) | batch (v2) | full (v3) | v4: a placebo that names no method, on subsets-18
 FOCUS = {"full": ["subsets-18", "dyck-9"], "v4": ["subsets-18"]}
