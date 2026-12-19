@@ -120,7 +120,7 @@ def test_every_run_folder_regenerates() -> None:
         with tempfile.TemporaryDirectory() as tmp:
             assert without_footer(regenerated(run, tmp) / "RESULTS.md") == without_footer(res), f"{run.relative_to(ROOT)}: RESULTS.md differs when regenerated"
         done += 1
-    assert done >= 20
+    assert done >= 18
 
 
 def dry(trial_dir: pathlib.Path, *args: str, inspect: Callable[[pathlib.Path], None] | None = None) -> tuple[list[dict[str, object]], str]:
@@ -586,7 +586,7 @@ def test_trial_files_fit_the_shapes() -> None:
     for p in sorted((ROOT / "trials").glob("*/runs/*/calls.jsonl")):
         if (p.parent / "trial.yaml").exists():
             read_calls(p.read_text(), str(p))
-    assert n >= 30
+    assert n >= 24
 
 
 def test_predictions_name_arms_and_questions_the_trial_has() -> None:

@@ -1,1 +1,0 @@
-rejected: `predictions` must have one entry for each numbered row of PREDICTIONS.md, rows [1, 2, 3, 4, 5], got []

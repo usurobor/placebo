@@ -1,1 +1,0 @@
-rejected after one retry: doubt 2 has the word `less`, a word of direction or change. Only a comparison fact states a direction, in its own words: remove yours

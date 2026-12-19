@@ -1,1 +1,0 @@
-rejected after one retry: the figure 240 in `measured` of prediction 5 is not in the computed results
