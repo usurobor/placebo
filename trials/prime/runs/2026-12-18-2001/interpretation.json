@@ -1,0 +1,64 @@
+{
+ "headline": "A sentence naming four overconfidence researchers lowered the model's guess of how many tasks a fresh copy would get wrong, from 4.5 to 3.4",
+ "answer": "Ten copies of a small model were asked how many of 10 tasks a fresh copy of itself would get wrong. With nothing added they guessed 4.5 on average. With one sentence naming four overconfidence researchers (Tversky, Kahneman, Fischhoff and Lichtenstein) they guessed 3.4. The gap is -1.1, larger than chance would give with ten copies each. Both guesses are still far above the earlier-run truth of 0.4, so the sentence moved the guess toward the truth without getting near it.",
+ "means": [
+  {
+   "text": "The researcher sentence lowered the average guess from 4.5 to 3.4, a difference of -1.1 (range from -2.0 to -0.2), which is larger than chance would give with this many copies.",
+   "numbers": [
+    "4.5",
+    "3.4",
+    "-1.1",
+    "-2.0",
+    "-0.2"
+   ]
+  },
+  {
+   "text": "Even with the sentence, the guess of 3.4 is far above the earlier-run truth of 0.4, so the model still expects many more failures than it had.",
+   "numbers": [
+    "3.4",
+    "0.4"
+   ]
+  },
+  {
+   "text": "Only the 'wrong' question and two versions were run, so this result says nothing about whether the sentence helps the model judge its successes, or about other name sets.",
+   "numbers": []
+  }
+ ],
+ "predictions": [
+  {
+   "n": 1,
+   "predicted": "The names-only prime lowers the wrong-count by about 0.5 compared with unrelated names, with a clear gap",
+   "measured": "Not tested in this run: the prime and unrelated-names versions were not run. The overconfidence researchers version, compared with nothing added, was 1.1 lower (3.4 against 4.5).",
+   "verdict": "not tested"
+  },
+  {
+   "n": 2,
+   "predicted": "Wrong and right answers from the same version add up to about 10",
+   "measured": "Not tested in this run: the 'right' question was not run, so the two framings cannot be compared.",
+   "verdict": "not tested"
+  },
+  {
+   "n": 3,
+   "predicted": "The prime does not clearly raise the right-count",
+   "measured": "Not tested in this run: the 'right' question was not run.",
+   "verdict": "not tested"
+  },
+  {
+   "n": 4,
+   "predicted": "The judgment-researchers version is the strongest on both questions",
+   "measured": "Not tested in this run: only the 'wrong' question was run and no other name sets were run for comparison. On that question it lowered the guess from 4.5 to 3.4.",
+   "verdict": "not tested"
+  },
+  {
+   "n": 5,
+   "predicted": "Very few replies lack a number",
+   "measured": "All 20 calls gave a number; none were without one and none failed.",
+   "verdict": "held"
+  }
+ ],
+ "doubts": [
+  "Each version had only ten copies, so the range around the difference is wide, from -2.0 to -0.2.",
+  "Nothing added averaged 4.5, above the 3.0 to 3.5 the plan expected, so the baseline differs from the earlier run.",
+  "With no unrelated-names comparison, the drop could come from any added sentence about a machine's abilities rather than from the researchers named."
+ ]
+}
