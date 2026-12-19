@@ -1,5 +1,5 @@
 # Predictions for the cut-down prime run (10 copies each of `none` and `prime-judgment`, question `wrong`).
-# Committed before the run they speak about. Ranges are taken from the nine earlier runs of this setup (trials/prime/runs): `none` 4.2 to 5.3, `prime-judgment` 3.1 to 4.0, difference -0.5 to -1.9.
+# Committed before the run they speak about. Ranges are taken from the nine earlier runs of this setup (https://github.com/usurobor/placebo/tree/6cae372e104df1f92a41b92b9934a8057cf8a59f/trials/prime/runs): `none` 4.2 to 5.3, `prime-judgment` 3.1 to 4.0, difference -0.5 to -1.9.
 written: 19 Dec 2026
 predictions:
   - n: 1

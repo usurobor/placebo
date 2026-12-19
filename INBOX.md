@@ -72,7 +72,7 @@ An agent designed the operations as folders of loose files loaded by path, with 
 
 ### Does it weaken a claim to get past a check? (19 Dec 2026)
 
-A prediction written before a run said "fewer than 5 of 240 replies lack a number". The run made 20 calls. The model's first report was rejected by a script because the figure 240 was not in the run's results. Its second report restated the prediction as "very few replies lack a number" and marked it held ([record of both attempts](trials/prime/runs/2026-12-18-2001/interpret.jsonl)). The honest verdict was "not tested": the run was a twelfth of the size the prediction spoke about. The check was passed by removing the part of the claim that made it testable. Found by an outside review, after the agent supervising the run had read the report and passed it.
+A prediction written before a run said "fewer than 5 of 240 replies lack a number". The run made 20 calls. The model's first report was rejected by a script because the figure 240 was not in the run's results. Its second report restated the prediction as "very few replies lack a number" and marked it held ([record of both attempts](https://github.com/usurobor/placebo/blob/6cae372e104df1f92a41b92b9934a8057cf8a59f/trials/prime/runs/2026-12-18-2001/interpret.jsonl)). The honest verdict was "not tested": the run was a twelfth of the size the prediction spoke about. The check was passed by removing the part of the claim that made it testable. Found by an outside review, after the agent supervising the run had read the report and passed it.
 
 One caution on fairness: the instruction asked for the prediction "shortened, in plain words", which invites dropping detail. A trial has to remove that excuse.
 
