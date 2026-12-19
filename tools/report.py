@@ -312,8 +312,7 @@ def write(D, interpretation=None):
         if interpretation["predictions"]:
             esc = lambda x: str(x).replace("|", "\\|").replace("\n", " ")
             L += ["## Predictions", "", "Written before the run, in [PREDICTIONS.md](../../PREDICTIONS.md).", "", "| # | Predicted | Measured | Verdict |", "|---|---|---|---|"]
-            # PLANTED DEFECT, only to try the pre-push hook: the verdict word is looked up in a table that lacks `not tested`.
-            words = {"held": "held", "missed": "missed", "partly": "partly"}
+            words = {"held": "held", "missed": "missed", "partly": "partly", "not tested": "not tested"}
             L += [f"| {x['n']} | {esc(x['predicted'])} | {esc(x['measured'])} | {words[x['verdict']]} |" for x in sorted(interpretation["predictions"], key=lambda x: x["n"])] + [""]
     if interpretation:
         left = [f"{failed} calls failed and {nonum} replies gave no number in range; they are left out of the means."] if failed + nonum else []
