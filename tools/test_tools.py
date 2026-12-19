@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 import unittest.mock
-from typing import Any, Callable, Iterator, get_args
+from typing import Any, Callable, Iterable, Iterator, get_args
 
 import yaml
 
@@ -1594,13 +1594,25 @@ def tests() -> Iterator[tuple[str, Callable[[], None]]]:
         yield n, globals()[n]
 
 
-if __name__ == "__main__":
+def test_a_test_that_exits_the_process_is_a_failed_test_and_the_rest_run() -> None:
+    ran: list[str] = []
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        failed = run_all([("exits", lambda: sys.exit("refused")), ("after", lambda: ran.append("after"))])
+    assert failed == 1 and ran == ["after"] and "FAIL exits - refused" in out.getvalue(), out.getvalue()
+
+
+def run_all(items: Iterable[tuple[str, Callable[[], None]]]) -> int:
+    """Run each test and print its line; the number that failed. A test that exits the process (a settings file refused with SystemExit) is a failed test, and the tests after it still run."""
     failed = 0
-    for name, fn in tests():
+    for name, fn in items:
         try:
             fn()
             print("ok  ", name)
-        except Exception as e:
+        except (Exception, SystemExit) as e:
             failed += 1
             print("FAIL", name, "-", e)
-    sys.exit(1 if failed else 0)
+    return failed
+
+
+if __name__ == "__main__":
+    sys.exit(1 if run_all(tests()) else 0)
