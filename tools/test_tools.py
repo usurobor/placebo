@@ -97,7 +97,6 @@ def test_trailers():
 
 import step
 
-FIX = ROOT / "tools" / "fixtures"
 HAVE_CUE = shutil.which("cue") is not None
 
 
@@ -111,7 +110,7 @@ def need_cue(name):
 
 
 def fixture(name):
-    return (FIX / name).read_text()
+    return (ROOT / "ops" / name.split("-")[0] / "fixtures" / name).read_text()
 
 
 @contextlib.contextmanager
@@ -157,9 +156,12 @@ def test_only_step_calls_a_model():
 
 
 def test_ops_have_four_files():
+    """Each operation folder holds instruction.md, schema.cue, verify.py, render.py, optionally REQUEST.md, and the folders fixtures/ and runs/."""
     for d in sorted((ROOT / "ops").iterdir()):
-        have = {p.name for p in d.iterdir() if p.is_file()}
-        assert {"instruction.md", "schema.cue", "verify.py", "render.py"} <= have, f"{d.name}: {have}"
+        files = {p.name for p in d.iterdir() if p.is_file()}
+        assert {"instruction.md", "schema.cue", "verify.py", "render.py"} <= files <= {"instruction.md", "schema.cue", "verify.py", "render.py", "REQUEST.md"}, f"{d.name}: {files}"
+        folders = {p.name for p in d.iterdir() if p.is_dir()} - {"__pycache__"}
+        assert folders <= {"fixtures", "runs"}, f"{d.name}: {folders}"
 
 
 def test_schemas_vet():
