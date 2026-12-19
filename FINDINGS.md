@@ -31,7 +31,9 @@ The three patterns were measured on Claude Haiku, on fresh copies run through th
 
 **Did not help.** Unrelated names (5.53, 5.55) and four logicians (5.60) ([prime](trials/prime/REPORT.md)). Writing the programs as well as the tasks: 2.3 stays 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
 
-**Open.** Whether "or none" lets the model say what it believes or invites short answers. The check is in [INBOX.md](INBOX.md).
+**Repeats on everyday work, where a near-miss can pass for the real thing.** Asked for exactly 5 bugs in a module with 2, 17 of 20 replies listed 5, with 2.70 made-up items per reply; asked for exactly 5 wrong rows in a table with 2, all 40 replies listed the 2 ([quota](trials/quota/REPORT.md)). The model rated every item it invented in a clean function at 30 or less, and every real one at 50 or more.
+
+**Helped, on that work.** The way out: 0 made-up items, and with 5 bugs planted it found 4.25 against 4.30, so no stopping short ([quota](trials/quota/REPORT.md)). A placebo sentence asking for care cut padding from 2.70 to 1.60.
 
 ## 3. It makes an error it can name
 
