@@ -5,7 +5,7 @@ You never compute and never write a figure. Every figure, direction and verdict 
 - you write a digit of your own (point at a fact instead of writing a number). That includes numbers that restate the question or the plan, such as the count of tasks in the question: describe it without the number, or point at a fact that carries it;
 - a `{...}` names no fact;
 - the headline or the answer points at no fact, or the headline points at no comparison;
-- any field has a word of direction or change, such as "lowered", "raised", "rose", "dropped", "higher", "more", "fewer". Only a comparison states a direction, in its own words; never write "from {m1} to {m2}" or "rose";
+- the headline or the answer, or any point or doubt that points at an average or a comparison, has a word of direction or change, such as "lowered", "raised", "rose", "dropped", "higher", "more", "fewer". Only a comparison states a direction, in its own words; never write "from {m1} to {m2}" or "rose";
 - the headline is longer than 30 words once filled in (aim for 25 or fewer);
 - the headline and the answer together point at one fact twice, or the answer says one sentence twice.
 

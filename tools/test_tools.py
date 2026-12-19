@@ -321,7 +321,7 @@ def test_replay_12_interpret_the_five_manipulations_are_impossible_or_rejected()
 
 
 def test_replay_15_interpret_short_forms_leave_no_room_for_a_false_direction_or_a_repeat() -> None:
-    """With averages available as short values a model could write `rose from {m1} to {m2}`, with the means swapped or not. Direction and change words are rejected in every field,
+    """With averages available as short values a model could write `rose from {m1} to {m2}`, with the means swapped or not. Direction and change words are rejected in the headline, in the answer and beside any average or comparison,
     so the comparison fact's own words are the only statement of direction. Also rejected: a fact used twice in the headline and answer together, a sentence twice in the answer,
     a headline of more than 30 words, a form other than `full`."""
     c, facts, ctx = prime_ctx()
@@ -330,6 +330,7 @@ def test_replay_15_interpret_short_forms_leave_no_room_for_a_false_direction_or_
         for field in ("headline", "answer", "means", "doubts"):
             value: object = (text,) if field in ("means", "doubts") else text
             assert "word of direction or change" in rejected(interpret.verify(good.model_copy(update={field: value}), ctx)), (field, text)
+    assert isinstance(interpret.verify(good.model_copy(update={"doubts": ("Less data than one would like, and nothing more to say.",)}), ctx), Accepted)      # no figure in the doubt: no direction can be read into one
     assert "used twice" in rejected(interpret.verify(good.model_copy(update={"answer": "The researchers did it: {d1}."}), ctx))
     assert "used twice" in rejected(interpret.verify(good.model_copy(update={"answer": "The researchers did it: {d1:full}."}), ctx))
     assert "says" in rejected(interpret.verify(good.model_copy(update={"answer": "Nothing changed here. Nothing changed here. {t1}."}), ctx))
