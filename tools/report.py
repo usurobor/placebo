@@ -23,6 +23,12 @@ import yaml
 
 INK, MUTED, GRID, MARK, SURFACE = "#191919", "#666666", "#e6e6e6", "#257de0", "#ffffff"
 
+def need(obj, keys, where):
+    """Stop with a message naming the file and the field when a required field is missing. tools/trial.cue holds the whole shape."""
+    missing = [k for k in keys if not isinstance(obj, dict) or k not in obj]
+    if missing:
+        sys.exit(f"{where}: missing required field {', '.join(missing)} (see tools/trial.cue)")
+
 def mean(xs):
     return sum(xs) / len(xs) if xs else float("nan")
 
@@ -70,8 +76,14 @@ def main():
     run = pathlib.Path(sys.argv[1])
     trial_dir = run.parent.parent
     cfg = run / "trial.yaml"
-    t = yaml.safe_load((cfg if cfg.exists() else trial_dir / "trial.yaml").read_text())
+    where = cfg if cfg.exists() else trial_dir / "trial.yaml"
+    t = yaml.safe_load(where.read_text())
+    need(t, ["arms", "tasks"], where)
+    for x in t["tasks"]:
+        need(x, ["id"], f"{where}, a task")
     recs = [json.loads(l) for l in (run / "calls.jsonl").read_text().splitlines() if l.strip()]
+    for i, r in enumerate(recs, 1):
+        need(r, ["task", "arm", "repeat"], f"{run / 'calls.jsonl'} line {i}")
     arms = {k: (v if isinstance(v, dict) else {"text": v}) for k, v in t["arms"].items()}
     lab = lambda a: arms[a].get("label", a)
     solver = t.get("solver", {})

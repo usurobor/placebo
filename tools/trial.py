@@ -24,7 +24,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).absolute().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import step
+import step, report
 
 DRY = [3, 5, 2, 6, 4, 1, 7, 0]          # the fixed list a dry run draws its counts from
 
@@ -134,6 +134,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     d = pathlib.Path(a.trial)
     t = yaml.safe_load((d / "trial.yaml").read_text())
+    report.need(t, ["arms", "tasks"], d / "trial.yaml")
+    for x in t["tasks"]:
+        report.need(x, ["id", "prompt"], f"{d / 'trial.yaml'}, a task")
     for flag, have, what in ((a.arms, t["arms"], "arm"), (a.tasks, [x["id"] for x in t["tasks"]], "task")):
         if flag and [k for k in flag.split(",") if k not in have]:
             sys.exit(f"no such {what}: {[k for k in flag.split(',') if k not in have]}")

@@ -57,13 +57,15 @@ def test_scorer():
     assert score.score(key, {})["recall"] == 0.0
 
 
-def dry(trial_dir, *args):
-    """Dry-run a trial into a temporary folder; returns the calls and the run folder's files."""
+def dry(trial_dir, *args, inspect=None):
+    """Dry-run a trial into a temporary folder; returns the calls and RESULTS.md. `inspect(folder)` runs on the folder before it is removed."""
     import trial
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "x" / "runs" / "dry"
         trial.main([str(trial_dir), "--dry-run", "--out", str(out), *args])
         assert (out / "RESULTS.md").exists() and (out / "steps.jsonl").exists()
+        if inspect:
+            inspect(out)
         return [json.loads(l) for l in (out / "calls.jsonl").read_text().splitlines()], (out / "RESULTS.md").read_text()
 
 
@@ -94,9 +96,28 @@ def test_every_trial_yaml_dry_runs():
     folders = sorted(p.parent for p in (ROOT / "trials").glob("*/trial.yaml"))
     assert len(folders) >= 6
     for d in folders:
-        calls, md = dry(d, "--repeats", "2")
+        calls, md = dry(d, "--repeats", "2", inspect=lambda out, d=d: check_report_form(d.name, out))
         assert calls and not [c for c in calls if "error" in c], f"{d.name}: failed calls"
         assert md.startswith("# "), d.name
+
+
+def check_report_form(name, out):
+    """The report's form: an answer line, four sections in order, and under Results one chart (an .svg that exists) for each question."""
+    md = (out / "RESULTS.md").read_text()
+    assert re.search(r"^\*\*Answer:", md, re.M), f"{name}: no line starting **Answer:"
+    heads = [l for l in md.splitlines() if l.startswith("## ")]
+    want = ["## What was done", "## Results", "## Limits", "## Details"]
+    assert [h for h in heads if h in want] == want, f"{name}: sections {heads}"
+    results = md.split("\n## Results\n")[1].split("\n## ")[0]
+    questions = re.split(r"^### ", results, flags=re.M)[1:]
+    assert questions, f"{name}: no question under Results"
+    shown = []
+    for q in questions:
+        m = re.search(r"^!\[[^\]]*\]\(([^)\s]+\.svg)\)$", q, re.M)
+        assert m, f"{name}: no image line under Results, '{q.splitlines()[0]}'"
+        assert (out / m.group(1)).exists(), f"{name}: {m.group(1)} is referenced but was not written"
+        shown.append(m.group(1))
+    assert sorted(p.name for p in out.glob("*.svg")) == sorted(shown), f"{name}: the .svg files are not the ones Results shows"
 
 
 def test_scorer_by_task_kind():
@@ -251,6 +272,31 @@ def test_cue_accepts_example_and_rejects_bad():
                     p.write_text(json.dumps(value))
                     r = subprocess.run(["cue", "vet", "-c", "-d", "#Output", str(d / "schema.cue"), str(p)], capture_output=True, text=True)
                     assert (r.returncode != 0) == bool(want), f"{d.name} {label}: {r.stderr}"
+
+
+def vet(definition, path):
+    r = subprocess.run(["cue", "vet", "-c", "-d", definition, str(ROOT / "tools" / "trial.cue"), str(path)], capture_output=True, text=True)
+    return "" if r.returncode == 0 else f"{path.relative_to(ROOT)}: " + "\n".join(r.stderr.splitlines()[:15])
+
+
+def test_trial_files_fit_trial_cue():
+    """Every trials/*/trial.yaml fits #Trial; so do the trial.yaml and each calls.jsonl record of the newest run of each trial whose RESULTS.md says tools/report.py wrote it."""
+    if need_cue("trial.cue"):
+        bad = [vet("#Trial", p) for p in sorted((ROOT / "trials").glob("*/trial.yaml"))]
+        for trial_dir in sorted(p for p in (ROOT / "trials").iterdir() if (p / "runs").is_dir()):
+            runs = sorted(r for r in (trial_dir / "runs").iterdir() if (r / "RESULTS.md").exists())
+            if runs and "`tools/report.py`" in (runs[-1] / "RESULTS.md").read_text():
+                bad += [vet("#Trial", runs[-1] / "trial.yaml"), vet("#Call", runs[-1] / "calls.jsonl")]
+        assert not [b for b in bad if b], "\n".join(b for b in bad if b)
+
+
+def test_missing_required_field_names_file_and_field():
+    import report
+    try:
+        report.need({"tasks": []}, ["arms", "tasks"], "trials/x/trial.yaml")
+        raise AssertionError("a missing field was accepted")
+    except SystemExit as e:
+        assert "trials/x/trial.yaml" in str(e) and "arms" in str(e)
 
 
 def test_replay_6_audit_property_missing_or_unknown():
