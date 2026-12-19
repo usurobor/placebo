@@ -722,6 +722,54 @@ def test_replay_7_audit_quote_not_in_file() -> None:
     assert rendered.message.count("Trail: ") == 1
 
 
+def a_finding(file: str) -> audit.Finding:
+    return audit.Finding(file=file, property="linked", sentence="See [F](../../FINDINGS.md).", quote="[F](../../FINDINGS.md)", quote_file="FINDINGS.md")
+
+
+def test_audit_rejects_finding_file_not_in_tree() -> None:
+    for path in ("../../FINDINGS.md", "NO-SUCH-FILE.md"):
+        out = audit.AuditOutput(findings=(a_finding(path),), clean=())
+        assert path in rejected(audit.verify(out, read_tree(ROOT))), path
+
+
+def test_audit_accepts_finding_file_in_tree() -> None:
+    tree = read_tree(ROOT)
+    good = audit.AuditOutput(findings=(a_finding("FINDINGS.md"),), clean=())
+    assert isinstance(audit.verify(good, tree), Accepted)
+    assert isinstance(audit.verify(audit.AuditOutput.example(), tree), Accepted)
+    assert isinstance(audit.verify(audit.AuditOutput(findings=(a_finding("NO-SUCH-FILE.md"),), clean=()), tree), Rejected)
+
+
+def test_audit_md_has_no_broken_link() -> None:
+    f = audit.CheckedFinding(**a_finding("FINDINGS.md").model_dump(), found=True)
+    out = audit.AuditOutput(findings=(f,), clean=())
+    text = audit.render(out, audit.AuditChecked(findings=(f,)), loop_meta()).files[0].text
+    assert "[F]" in text
+    bad = [t for t in re.findall(r"\]\(([^)\s]+)\)", text) if not re.match(r"[a-z]+:", t) and not t.startswith("#") and not (ROOT / t.split("#")[0]).exists()]
+    assert not bad, bad
+
+
+def test_hook_tests_do_not_see_placebo_fixes() -> None:
+    from ops.core.push import gather
+    with unittest.mock.patch.dict(os.environ, {"PLACEBO_FIXES": "0", "GIT_DIR": "x"}):
+        env = gather.clean_env()
+    assert "PLACEBO_FIXES" not in env and "GIT_DIR" not in env
+
+
+def test_halt_names_the_test_the_attempts_were_for() -> None:
+    early = "def test_aaa_needs_fixes_left():\n    import os\n    assert os.environ.get('PLACEBO_FIXES') != '0'\n\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]})
+        (work / "tools" / "test_tools.py").write_text(FAILING_TESTS.replace("def test_double", early + "def test_double", 1))
+        git(work, "commit", "-qam", "test: tests that fail", env=env)
+        r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
+        assert r.returncode == 2, (r.stdout, r.stderr[-500:])
+        branch = git(origin, "branch", "--list", "failed/*").stdout.split()[0]
+        halt = git(origin, "log", "-1", "--format=%B", branch).stdout
+        last = r.stdout.strip().splitlines()[-1]
+        assert "test_triple" in last and "test_aaa" not in last and "test_triple" in halt and "test_aaa" not in halt and branch.endswith("-triple"), (last, halt)
+
+
 def fake_repo(tmp: str) -> pathlib.Path:
     root = pathlib.Path(tmp)
     (root / "reports").mkdir()
