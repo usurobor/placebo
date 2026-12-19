@@ -1,11 +1,20 @@
 name: check
 # Runs the repository's own checks on every push to main. A failure is written as an annotation on the run.
+# A red main wakes eng: the failing output goes to the eng operation through the same path as a red push (the pre-push hook, tools/push.py), with the same limit
+# (ops/core/attempts.py): fixes are committed and pushed to main, and when the attempts run out the failing test and the attempts are on a `failed/` branch, which this run names.
+# A push made with this workflow's token starts no workflow, so the tests run once more in this job after the fix and that result is the last line of the run.
 on:
   push:
     branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: check
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -13,8 +22,29 @@ jobs:
       - run: git config core.hooksPath hooks      # the pre-push hook guards main; push with tools/push.py
       - run: pip install --quiet pyyaml pydantic mypy types-PyYAML      # mypy --strict is the first test of tools/test_tools.py
       - name: Tests
+        id: tests
         run: |
           if python3 tools/test_tools.py > /tmp/test.out 2>&1; then cat /tmp/test.out; exit 0; fi
           cat /tmp/test.out
           echo "::error title=tests failed::$(grep -v '^ok' /tmp/test.out | head -c 3000 | sed ':a;N;$!ba;s/\n/%0A/g')"
+          exit 1
+      - name: Ask eng to fix what fails on main
+        if: failure() && steps.tests.outcome == 'failure'
+        run: |
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::The tests fail on main and the repository secret CLAUDE_CODE_OAUTH_TOKEN is not available to this job, so eng cannot be asked"; exit 1; }
+          npm install --global --silent @anthropic-ai/claude-code
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull -q --rebase
+          # an empty commit gives the push something to judge: the pre-push hook runs the tests, and on red asks eng for a fix, up to the limit
+          python3 -m ops.core.commit render --type chore --scope eng --subject "ask eng to fix the tests that fail on main" --body "The tests fail on main in the check workflow." > /tmp/ask
+          git commit -q --allow-empty -F /tmp/ask
+          python3 tools/push.py
+      - name: Tests again, after the fix
+        if: always() && steps.tests.outcome == 'failure'
+        run: |
+          git pull -q --rebase || true
+          python3 tools/test_tools.py > /tmp/after.out 2>&1 && { echo "The tests pass after eng's fix."; exit 0; }
+          grep -v '^ok' /tmp/after.out | head -c 3000
+          echo "::error::The tests still fail on main after eng was asked"
           exit 1
