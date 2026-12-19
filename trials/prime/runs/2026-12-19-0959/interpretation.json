@@ -1,0 +1,14 @@
+{
+ "answer": "Adding one sentence that names overconfidence researchers changed how many failures the model predicted for itself, and the gap was more than chance would give. The true figure is {t1}, so both versions still guessed far too many failures. If you ask a model to forecast its own mistakes, a short pointer to this research may shift the number, but it does not make the forecast close to correct.",
+ "effect": "clear",
+ "means": [
+  "Both versions guessed well above the true figure of {t1}, so the sentence moved the guess without fixing it.",
+  "{n1}.",
+  "{x1}."
+ ],
+ "doubts": [
+  "Only the question about getting tasks wrong was run. Without the mirrored question about getting tasks right, we cannot tell whether the model became better at judging itself or just began saying smaller numbers.",
+  "Each version had fewer copies than planned, so the gap rests on a smaller sample than the plan intended.",
+  "The plan's check of which names do the work, and how much two unrelated name sets differ, could not be made here."
+ ]
+}
