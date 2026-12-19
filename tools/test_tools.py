@@ -54,7 +54,7 @@ from ops.trial.settings import Comparison as SettingsComparison, AnswerTask, Cal
 from ops.trial.solve import step as solve                                          # noqa: E402
 
 PRIME = ROOT / "trials" / "prime"
-RUN_1916 = PRIME / "runs" / "2026-12-18-1916"
+RUN_1916 = ROOT / "ops" / "trial" / "fixtures" / "prime" / "runs" / "2026-12-18-1916"      # a copy of a stored cut-down run; the original is on branch test/runs-2026-12-18
 
 
 def test_mypy_strict() -> None:
@@ -224,7 +224,7 @@ def test_report_without_interpretation_json_regenerates_unchanged() -> None:
         first = (copy / "RESULTS.md").read_bytes()
         subprocess.run([sys.executable, "-m", "ops.trial.report", str(copy)], check=True, capture_output=True, cwd=ROOT)
         assert (copy / "RESULTS.md").read_bytes() == first and not (copy / "interpretation.json").exists()
-        assert first == (RUN_1916 / "RESULTS.md").read_bytes()
+        assert without_footer(copy / "RESULTS.md") == without_footer(RUN_1916 / "RESULTS.md")      # the fixture holds the run only, not the trial's hand-written files that the footer lists
 
 
 def fixture(name: str) -> str:
