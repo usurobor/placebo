@@ -1,5 +1,4 @@
 {
- "headline": "A sentence naming overconfidence researchers changed the model's guess: {d1}",
  "answer": "Fresh copies of a small model were asked to forecast their own mistakes. The average guess was {m1}. The truth is {t1}.",
  "effect": "clear",
  "means": [

@@ -1,4 +1,4 @@
-"""Shapes: the facts computed from a run, what the interpret step returns (a template over the facts), the earlier stored form, and the prose the report prints."""
+"""Shapes: the facts computed from a run, what the interpret step returns (a template over the facts), the earlier stored forms, and the prose the report prints."""
 from typing import Annotated, Literal, Self
 
 from pydantic import Field
@@ -67,8 +67,8 @@ Fact = Average | Comparison | Truth | Counts | LeftOut | PredictionFact
 
 
 class InterpretOutput(Shape):
-    """What the model returns: text with `{m1}`-style placeholders that name facts. It writes no figure of its own."""
-    headline: Text
+    """What the model returns, and what interpretation.json holds from 2026-12-19: text with `{m1}`-style placeholders that name facts. It writes no figure of its own and no title:
+    the title is computed from the facts (`title` in facts.py)."""
     answer: Text
     effect: Literal["clear", "none"]
     means: Annotated[tuple[Text, ...], Field(min_length=1)]
@@ -76,15 +76,15 @@ class InterpretOutput(Shape):
 
     @classmethod
     def example(cls) -> Self:
-        return cls(headline="A sentence naming overconfidence researchers changed the guess: {d1}",
-                   answer="Fresh copies of a small model were asked to forecast their own mistakes. The average guess was {m1}. The trial gives the truth: {t1}.",
+        return cls(answer="Fresh copies of a small model were asked to forecast their own mistakes. The truth is {t1}. Naming researchers of overconfidence may help a model say less about its own mistakes.",
                    effect="clear", means=("The average guess was {m2}.", "{d1:full}."), doubts=("The test used one model and one question.",))
 
 
-class Interpreted(InterpretOutput):
-    """What interpretation.json holds from 2026-12-19: the reply as checked, with the format of its placeholders. Without `format` the file is an InterpretOutput, whose
-    placeholders print each fact in full; format 2 prints the short form, and `{id:full}` the full one."""
-    format: Literal[2]
+class Headlined(InterpretOutput):
+    """The stored form of runs up to 2026-12-19-0830, which had a model-written headline. Without `format`, placeholders print each fact in full; format 2 prints the short form, and `{id:full}` the full one.
+    Read, never written."""
+    headline: Text
+    format: Literal[2] | None = None
 
 
 class Point(Shape):
@@ -111,7 +111,7 @@ class EarlierInterpretation(Shape):
     doubts: tuple[Text, ...]
 
 
-Stored = Interpreted | InterpretOutput | EarlierInterpretation
+Stored = InterpretOutput | Headlined | EarlierInterpretation
 
 
 class PredictionRow(Shape):

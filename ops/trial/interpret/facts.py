@@ -2,7 +2,7 @@
 import re
 from typing import Literal, assert_never
 
-from ops.trial.interpret.shapes import (Average, Comparison, Counts, EarlierInterpretation, Fact, Interpreted, InterpretOutput, LeftOut, PredictionFact, PredictionRow,
+from ops.trial.interpret.shapes import (Average, Comparison, Counts, EarlierInterpretation, Fact, Headlined, InterpretOutput, LeftOut, PredictionFact, PredictionRow,
                                          PredictionVerdict, Prose, Stored, Truth)
 from ops.trial.results import Computed
 from ops.trial.settings import DifferenceAbout, MeanAbout, NoNumberAbout, PredictionEntry, Range
@@ -82,7 +82,19 @@ def several_questions(facts: tuple[Fact, ...]) -> bool:
 def facts_shown(facts: tuple[Fact, ...]) -> str:
     """The facts as the model is shown them: each id with what `{id}` prints, and for a comparison what `{id:full}` prints."""
     many = several_questions(facts)
-    return "\n".join(f"- {f.id}: {short(f, many)}" + (f"\n  ({len(short(f, many).split())} words in a headline)\n  {{{f.id}:full}}: {full(f, many)}" if isinstance(f, Comparison) else "") for f in facts)
+    return "\n".join(f"- {f.id}: {short(f, many)}" + (f"\n  {{{f.id}:full}}: {full(f, many)}" if isinstance(f, Comparison) else "") for f in facts)
+
+
+def title(c: Computed, facts: tuple[Fact, ...]) -> str:
+    """The report's title, from the facts alone: the first comparison named before the run (else the first), as version, size and direction, both averages and what the rule says about chance;
+    with no comparison, the question and its average. The question's label is left out of a comparison's title: the report prints it just below."""
+    comps = [f for f in facts if isinstance(f, Comparison)]
+    named = [f for f in comps for m in c.trial.main[:1] if (f.arm, f.against) == (m.arm, m.against) and f.question in (m.task, "right-answers")]
+    if not (pick := next(iter(named or comps), None)):
+        avg = next(f for f in facts if isinstance(f, Average))
+        return f"{avg.asked}: average {avg.mean:.1f}"
+    how = f"{g} than with {pick.baseline_short}" if (g := size(pick)) else f"about the same as with {pick.baseline_short}"
+    return f"{pick.short[0].upper() + pick.short[1:]}: {how} ({pick.mean:.1f} against {pick.other:.1f}), {'more than chance' if pick.clear else 'could be chance'}"
 
 
 def said_range(r: Range) -> str:
@@ -192,17 +204,13 @@ def written_rows(text: str) -> tuple[tuple[int, str], ...]:
 
 def prose_of(stored: Stored, c: Computed, entries: tuple[PredictionEntry, ...], rows: tuple[tuple[int, str], ...]) -> Prose:
     """What the report prints. A template is filled from the facts and its predictions are the computed ones, or the rows as written when the trial has none as data."""
-    match stored:
-        case EarlierInterpretation():
-            return Prose(headline=stored.headline, answer=stored.answer, means=tuple(p.text for p in stored.means), doubts=stored.doubts, computed=False, earlier=True,
-                         predictions=tuple(PredictionRow(n=p.n, predicted=p.predicted, measured=p.measured, verdict=p.verdict) for p in sorted(stored.predictions, key=lambda p: p.n)))
-        case InterpretOutput():       # also an Interpreted, which is one
-            fmt: Literal[1, 2] = stored.format if isinstance(stored, Interpreted) else 1
-            facts = facts_of(c, entries)
-            judged_rows = tuple(PredictionRow(n=f.n, predicted=f.text, measured=f.measured[0].upper() + f.measured[1:] + ".", verdict=f.verdict)
-                                for f in sorted((f for f in facts if isinstance(f, PredictionFact)), key=lambda f: f.n))
-            written = tuple(PredictionRow(n=n, predicted=t, measured=None, verdict=None) for n, t in rows)
-            return Prose(headline=fill(stored.headline, facts, fmt), answer=fill(stored.answer, facts, fmt),
-                         means=tuple(fill(m, facts, fmt) for m in stored.means), doubts=tuple(fill(d, facts, fmt) for d in stored.doubts), predictions=judged_rows or written, computed=bool(judged_rows), earlier=False)
-        case _:
-            assert_never(stored)
+    if isinstance(stored, EarlierInterpretation):
+        return Prose(headline=stored.headline, answer=stored.answer, means=tuple(p.text for p in stored.means), doubts=stored.doubts, computed=False, earlier=True,
+                     predictions=tuple(PredictionRow(n=p.n, predicted=p.predicted, measured=p.measured, verdict=p.verdict) for p in sorted(stored.predictions, key=lambda p: p.n)))
+    facts = facts_of(c, entries)
+    fmt: Literal[1, 2] = 1 if isinstance(stored, Headlined) and stored.format is None else 2
+    judged_rows = tuple(PredictionRow(n=f.n, predicted=f.text, measured=f.measured[0].upper() + f.measured[1:] + ".", verdict=f.verdict)
+                        for f in sorted((f for f in facts if isinstance(f, PredictionFact)), key=lambda f: f.n))
+    written = tuple(PredictionRow(n=n, predicted=t, measured=None, verdict=None) for n, t in rows)
+    return Prose(headline=fill(stored.headline, facts, fmt) if isinstance(stored, Headlined) else title(c, facts), answer=fill(stored.answer, facts, fmt),
+                 means=tuple(fill(m, facts, fmt) for m in stored.means), doubts=tuple(fill(d, facts, fmt) for d in stored.doubts), predictions=judged_rows or written, computed=bool(judged_rows), earlier=False)

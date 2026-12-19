@@ -12,9 +12,7 @@ DRY = [3, 5, 2, 6, 4, 1, 7, 0]          # the fixed list a dry run draws its cou
 def dry_interpret(facts: tuple[Fact, ...], effect: str) -> str:
     """A template that points at the first comparison (or, with none, the first fact) and writes no figure."""
     pick = next((f.id for f in facts if isinstance(f, Comparison)), facts[0].id)
-    other = next(f.id for f in facts if f.id != pick)       # the headline and the answer point at different facts
-    return InterpretOutput(headline=f"A dry-run headline: {{{pick}}}", answer=f"A dry-run answer: {{{other}}}.", effect="clear" if effect == "clear" else "none",
-                           means=(f"A dry-run point: {{{pick}}}.",), doubts=("A dry-run doubt.",)).model_dump_json()
+    return InterpretOutput(answer="A dry-run answer.", effect="clear" if effect == "clear" else "none", means=(f"A dry-run point: {{{pick}}}.",), doubts=("A dry-run doubt.",)).model_dump_json()
 
 
 def dry_judge(i: int) -> str:
