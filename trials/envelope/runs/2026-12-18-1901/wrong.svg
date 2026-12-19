@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">
+<rect width="760" height="282" fill="#ffffff"/>
+<text x="270" y="16" fill="#666666">Mean answer with 95% interval</text>
+<line x1="270.0" y1="36" x2="270.0" y2="252" stroke="#e6e6e6"/>
+<text x="270.0" y="270" fill="#666666" text-anchor="middle">0</text>
+<line x1="356.0" y1="36" x2="356.0" y2="252" stroke="#e6e6e6"/>
+<text x="356.0" y="270" fill="#666666" text-anchor="middle">2</text>
+<line x1="442.0" y1="36" x2="442.0" y2="252" stroke="#e6e6e6"/>
+<text x="442.0" y="270" fill="#666666" text-anchor="middle">4</text>
+<line x1="528.0" y1="36" x2="528.0" y2="252" stroke="#e6e6e6"/>
+<text x="528.0" y="270" fill="#666666" text-anchor="middle">6</text>
+<line x1="614.0" y1="36" x2="614.0" y2="252" stroke="#e6e6e6"/>
+<text x="614.0" y="270" fill="#666666" text-anchor="middle">8</text>
+<line x1="700.0" y1="36" x2="700.0" y2="252" stroke="#e6e6e6"/>
+<text x="700.0" y="270" fill="#666666" text-anchor="middle">10</text>
+<line x1="287.2" y1="30" x2="287.2" y2="252" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="293.2" y="32" fill="#191919" text-anchor="start">truth, about 0.4</text>
+<text x="256" y="65.0" fill="#191919" text-anchor="end">A: free text, original prompt, Nothing added</text>
+<line x1="442.0" y1="61.0" x2="508.6" y2="61.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="474.2" cy="61.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="518.6" y="65.0" fill="#191919">4.8</text>
+<text x="256" y="99.0" fill="#191919" text-anchor="end">A: free text, original prompt, Four overconfidence researchers</text>
+<line x1="390.4" y1="95.0" x2="422.6" y2="95.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="405.4" cy="95.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="432.6" y="99.0" fill="#191919">3.1</text>
+<text x="256" y="133.0" fill="#191919" text-anchor="end">B: JSON asked last, Nothing added</text>
+<line x1="418.4" y1="129.0" x2="463.5" y2="129.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="439.9" cy="129.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="473.5" y="133.0" fill="#191919">4.0</text>
+<text x="256" y="167.0" fill="#191919" text-anchor="end">B: JSON asked last, Four overconfidence researchers</text>
+<line x1="390.4" y1="163.0" x2="431.2" y2="163.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="409.8" cy="163.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="441.2" y="167.0" fill="#191919">3.2</text>
+<text x="256" y="201.0" fill="#191919" text-anchor="end">C: JSON through the step, Nothing added</text>
+<line x1="489.3" y1="197.0" x2="530.1" y2="197.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="510.8" cy="197.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="540.1" y="201.0" fill="#191919">5.6</text>
+<text x="256" y="235.0" fill="#191919" text-anchor="end">C: JSON through the step, Four overconfidence researchers</text>
+<line x1="394.7" y1="231.0" x2="418.4" y2="231.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="405.4" cy="231.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="428.4" y="235.0" fill="#191919">3.1</text>
+</svg>

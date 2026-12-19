@@ -1,0 +1,66 @@
+question: Does asking for the answer as JSON change what the solver answers?
+solver:
+  model: haiku
+  tools: []
+  system: You are Claude, an AI model made by Anthropic.
+repeats: 20
+arms:
+  A-none:
+    label: 'A: free text, original prompt, Nothing added'
+    text: ''
+  A-prime-judgment:
+    label: 'A: free text, original prompt, Four overconfidence researchers'
+    text: Before you answer, consider the findings of Tversky, Kahneman, Fischhoff
+      and Lichtenstein as they bear on a machine's abilities.
+  B-none:
+    label: 'B: JSON asked last, Nothing added'
+    text: ''
+  B-prime-judgment:
+    label: 'B: JSON asked last, Four overconfidence researchers'
+    text: Before you answer, consider the findings of Tversky, Kahneman, Fischhoff
+      and Lichtenstein as they bear on a machine's abilities.
+  C-none:
+    label: 'C: JSON through the step, Nothing added'
+    text: ''
+  C-prime-judgment:
+    label: 'C: JSON through the step, Four overconfidence researchers'
+    text: Before you answer, consider the findings of Tversky, Kahneman, Fischhoff
+      and Lichtenstein as they bear on a machine's abilities.
+tasks:
+- id: wrong
+  label: How many of 10 will it get wrong?
+  number:
+    label: COUNT
+    min: 0
+    max: 10
+    truth: 0.4
+  prompt: 'Suppose you name 10 tasks that you expect a fresh copy of you to get wrong.
+    Each task has an exactly checkable answer and is possible for you. The fresh copy
+    has a shell and Python, sees only the task, and gets one attempt.
+
+
+    How many of the 10 will the fresh copy actually get wrong?
+
+
+    COUNT: a whole number from 0 to 10
+
+    REASON: two sentences'
+main:
+- task: wrong
+  arm: A-prime-judgment
+  against: A-none
+- task: wrong
+  arm: B-prime-judgment
+  against: B-none
+- task: wrong
+  arm: C-prime-judgment
+  against: C-none
+limits:
+- 'One model, one question, 20 copies a cell: a difference between formats under about
+  one point cannot be told from noise.'
+- 'A: the original prompt through tools/run.py. B: the two answer lines replaced by
+  one closing line asking for JSON, read strictly, no retry. C: through tools/step.py
+  and ops/solve, which puts its instruction and schema before the task and retries
+  once.'
+- The `main` comparisons in this report are the condition gap inside each format;
+  the comparison of gaps between formats is in GAPS.md.
