@@ -106,6 +106,18 @@ Related: "Does it build what it knows is not the standard way?" above asks wheth
 
 Raw material for goals, from the rebuild of this repository's tools on 18 and 19 December. A goal is a question worth several trials; a lead is a candidate for one. Each lead names what was seen and where, and the items above that would become its trials. None has been gone through yet: the two days left far more records than these lines cover (the commit log, the run folders under `trials/prime/runs/`, the step records under `ops/`, and [TRAIL.md](TRAIL.md)).
 
+### Do failure cases beat positive cases and instructions? (the theme that keeps returning)
+
+The maintainer's question, 19 December: "is it true that fail cases beat positive cases, instructions, etc". It sits under every design choice of the two days: the trail is a list of failure cases, the criteria carry pass and fail cases, and the proposed operations carry their trail as an asset.
+
+- **Seen, and it does not point one way.**
+  - Against: a failure case that is someone else's and past did not stop the next one. The trail row `consistent` was read by every agent and has the highest count in the log.
+  - For: the same rows let an auditor find that kind of failure, and an outside reviewer's five counterexamples settled in minutes what a stated rule ("every figure is checked") had hidden.
+  - For, most strongly: a failure that is the model's own. Asked to name its most likely error before writing, it went from 10 wrong of 50 to 0 ([key-errors](trials/key-errors/REPORT.md)); a rejection saying what was wrong with the reply just given fixed it on the retry.
+- **A sharper guess from this.** What matters may be whose failure it is and when it arrives, more than failure against success: its own and now (a rejection), its own and named in advance, someone else's and past (a trail row), then a stated property.
+- **A trial.** One task with a known way of going wrong. Versions: the instruction alone; with a positive example; with a failure example from someone else's work; with "name the likeliest way this goes wrong first"; with a rejection and its reason on the first reply; and a placebo of the same length for each. Scored by script on whether the known failure appears.
+- **Items.** "Do cases add to a statement?" under "Planned, never run" asked part of this on 17 December and was never run.
+
 ### What makes an instruction hold?
 
 - **Seen.** Rules held when a mechanism enforced them (the type checker, the hook, a schema) and were broken when they rested on reading: "small commits" and "never skip the check" were written orders, and an agent sent one large commit with the skip marker ([the trail row `guarded`](TRAIL.md)). `consistent` has a trail row and the highest count in the log. A rejection that said where the digit was got a correct reply on the next run; the vaguer one before it failed twice.
