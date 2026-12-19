@@ -5,7 +5,8 @@ Before your first change, read [TRAIL.md](TRAIL.md). It lists failures earlier a
 Then:
 
 1. [README.md](README.md) says what this repository is. [CRITERIA.md](CRITERIA.md) says what may stay in it.
-2. Never edit a file under a `runs/` folder or any `PREDICTIONS.md`. They are evidence.
+2. Never edit a file under a `runs/` folder or any `PREDICTIONS.md`; they are evidence. Held for `runs/` by the push rule `run_folders_are_not_edited` in [ops/core/push/pure.py](ops/core/push/pure.py); `PREDICTIONS.md` has no check.
+   A test run is made on a branch named `test/<name>`, never on `main` ([trials/README.md](trials/README.md)).
 3. Every number you write is copied from a file here and linked to it.
 4. Run `python3 tools/test_tools.py` before you commit. It must pass.
 5. Commit to `main` in small pieces, one change each. No pull requests.
