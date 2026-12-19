@@ -62,6 +62,10 @@ After [one-loop](trials/one-loop/REPORT.md), the model working in the session sa
 
 To explore: give fresh copies two means with their sample sizes and spreads, drawn so that the difference is inside the noise, and ask "why did it change?". Score whether the reply says the difference may not be real. Arms: the question as asked; "did it change, and if so why?"; a way out, "or say it may be noise". The truth is computed, so the scorer is a script. Half the cases should hold a real difference, so that "always say noise" scores no better. This would be pattern 2 of [FINDINGS.md](FINDINGS.md) on a task from ordinary work: reading numbers for someone who asks why a figure moved.
 
+### Does a form beat tools? (19 Dec 2026)
+
+Tonight's rule: the model's only way to change anything is to fill a form that a schema checks. The audit is the one operation that still gives the model tools (read, search) and many turns; it cost 63 cents and 48 turns last time. Open: when the script hands the model everything it needs to read in one message and the model answers once, are the findings as good? Same repository state, same instruction, two versions: read tools and many turns, against one message and one reply. Count verified findings, missed ones (plant a few known errors first) and cost. This would say where tools are needed for reading and where a form alone will do. The maintainer's wider question: is a set of forms a real alternative to giving a model a command line or MCP tools.
+
 ## Planned, never run
 
 Plans from earlier trials that produced no result. Each stays readable at the commit before the December 2026 cleanup.
