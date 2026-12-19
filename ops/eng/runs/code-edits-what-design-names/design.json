@@ -1,0 +1,41 @@
+{
+ "model": "opus",
+ "design": {
+  "standard_way": "The usual way is an allowlist: a predicate built from the declared scope (here the design's touches and delete paths), combined with a fixed denylist that always applies. Python does this with a closure that returns `Callable[[str], bool]`, which is the shape `edits.apply` already takes as `ok`. This design uses it.",
+  "behaviours": [
+   {
+    "id": "design_touches_allow_a_document",
+    "statement": "Set up a repository whose tests pass with the edit. Under code.CodeCtx(tree, True, tests, design), where design.touches includes DOC.md, code.verify accepts an edit to DOC.md. Today the same edit is rejected with 'not allowed here'."
+   },
+   {
+    "id": "design_forbids_tests_fixtures_evidence_github",
+    "statement": "Take a design whose touches name DOC.md, tools/test_tools.py, tools/fixtures/f.json, trials/x/runs/a.md, trials/x/PREDICTIONS-v2.md and .github/workflows/w.yml. Under CodeCtx(tree, True, tests, design), an edit to DOC.md is accepted. An edit to any one of the other five is rejected, and the reason contains 'not allowed here'."
+   },
+   {
+    "id": "design_delete_path_counts_as_named",
+    "statement": "Take a design whose touches do not include DOC.md but whose delete lists DOC.md. Under CodeCtx(tree, True, tests, design), an edit to DOC.md that replaces its whole text with '' is not rejected. The reason, if any, contains neither 'outside' nor 'not allowed here'."
+   }
+  ],
+  "unchanged": false,
+  "smallest": [
+   "In ops/eng/code/step.py, a function design_ok(design) returning a predicate. A path passes when it is within design.touches or within a delete entry that contains '/'. It fails when it is tools/test_tools.py, has a 'fixtures', 'runs' or '.github' part, or has a last part starting with 'PREDICTIONS'.",
+   "In verify, pass design_ok(ctx.design) to edits.apply when there is a design, otherwise fix_ok or doc_ok as now. The 'outside' check counts delete paths as named. The docstring says so.",
+   "fix_ok, doc_ok and the mode with no design (ops/eng/__main__.py, the hook's fix) stay as they are. test_code_fixes_a_failing_test_and_only_code keeps holding."
+  ],
+  "delete": [],
+  "net_lines": 12,
+  "budget_reason": "design_ok is about 8 lines. Changing the ok choice and the outside check in verify adds about 2. Updating the docstring adds about 2.",
+  "touches": [
+   "ops/eng/code/step.py"
+  ],
+  "out_of_scope": [
+   "Changing fix_ok, doc_ok or the fix mode used by the hook and the check workflow.",
+   "Removing the REQUEST.md and PREDICTIONS.md refusal in ops/core/edits.py, which still applies on top of the design's rule.",
+   "Letting the code step create new files: edits.apply is still called without create.",
+   "Removing an emptied file from git: the commit side of deletion is unchanged.",
+   "The rule in ops/eng/test/step.py for which paths the test step may edit.",
+   "Re-running the halted request to retire AGENTS.md."
+  ],
+  "on_failure": null
+ }
+}
