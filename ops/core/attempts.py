@@ -1,5 +1,5 @@
 """Pure: the one limit on every automatic repair or build loop (the hook's fix of a red push, the fix of a red main, eng's rounds on a design), and the line every halt says.
-After this many failed attempts the work stops, and its state is a branch that stands until someone clears it."""
+An attempt is one paid model call. After this many failed attempts the work stops, and its state is a branch that stands until someone clears it."""
 ATTEMPTS = 3
 
 

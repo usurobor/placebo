@@ -26,7 +26,7 @@ class Rejected:
 
 @dataclass(frozen=True)
 class Settings:
-    model: str
+    model: str = "sonnet"
     tools: tuple[str, ...] = ()
     max_turns: int = 1
     cwd: Literal["repo", "empty"] = "empty"      # `repo`: the model works in the repository; `empty`: in an empty folder, so it sees no project files
