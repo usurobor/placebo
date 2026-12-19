@@ -1,6 +1,6 @@
 # Audit
 
-Run 18 Dec 2026, 21:50 ET on commit `4994b7d` by one fresh copy of `sonnet` with read-only tools, from the instructions in `ops/audit/instruction.md`. Turns: 51. Cost: $0.6189. Findings: 3 verified, 0 unverified (quote not found in its file, left out below). Numbers checked: 62.
+Run 18 Dec 2026, 21:50 ET on commit `4994b7d` by one fresh copy of `sonnet` with read-only tools, from the instructions in `ops/audit/instruction.md`. Turns: 51. Cost: $0.6189. Findings: 3 verified, 0 unverified (quote not found in its file, left out below).
 
 Each run replaces this file; earlier audits are in its history. This file is written by a script from the stored JSON.
 

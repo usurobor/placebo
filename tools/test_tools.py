@@ -859,9 +859,11 @@ def test_replay_10_audit_md_regenerates_from_stored_json() -> None:
     if not records:
         print("skipped: no stored audit record yet")
         return
-    rec = StepRecord.model_validate_json(records[-1].read_text().splitlines()[0])
-    again = rerender(audit.STEP, rec).files[0].text
-    assert again == (ROOT / "AUDIT.md").read_text(), "AUDIT.md differs from the one regenerated from the latest stored record"
+    stored = json.loads(records[-1].read_text().splitlines()[0])
+    assert isinstance(stored["output"], dict)
+    stored["output"].pop("numbers_checked", None)      # earlier audits stored a count the model made up; the shape no longer has it
+    again = rerender(audit.STEP, StepRecord.model_validate_json(json.dumps(stored))).files[0].text
+    assert again == re.sub(r" Numbers checked: \d+\.", "", (ROOT / "AUDIT.md").read_text()), "AUDIT.md differs from the one regenerated from the latest stored record"
 
 
 def test_stored_records_fit_the_record_shape() -> None:

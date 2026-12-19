@@ -1,9 +1,7 @@
 """Pure: the audit step: a model with read-only tools checks the repository against TRAIL.md and returns findings; a finding stands only when its quote is in the file it names."""
 import posixpath
 import re
-from typing import Annotated, Self
-
-from pydantic import Field
+from typing import Self
 
 from ops.core import trail
 from ops.core.shapes import Shape, Text, wire_of
@@ -23,13 +21,12 @@ class Finding(Shape):
 class AuditOutput(Shape):
     findings: tuple[Finding, ...]
     clean: tuple[str, ...]
-    numbers_checked: Annotated[int, Field(ge=0)]
 
     @classmethod
     def example(cls) -> Self:
         return cls(findings=(Finding(file="README.md", property="linked", sentence="The figure 85% is linked to reports that do not contain it.",
                                      quote="85% of runs", quote_file="FINDINGS.md"),),
-                   clean=("GLOSSARY.md",), numbers_checked=12)
+                   clean=("GLOSSARY.md",))
 
 
 class CheckedFinding(Finding):
@@ -67,8 +64,7 @@ def render(out: AuditOutput, checked: AuditChecked, meta: Meta) -> Files:
     news = sorted({f.new_property for f in good if f.new_property})
     head = (f"# Audit\n\nRun {meta.when} on commit `{meta.commit}` by one fresh copy of `{meta.model}` with read-only tools, "
             f"from the instructions in `ops/audit/instruction.md`. Turns: {meta.turns}. Cost: ${meta.cost}. "
-            f"Findings: {len(good)} verified, {len(fs) - len(good)} unverified (quote not found in its file, left out below). "
-            f"Numbers checked: {out.numbers_checked}.\n\n"
+            f"Findings: {len(good)} verified, {len(fs) - len(good)} unverified (quote not found in its file, left out below).\n\n"
             "Each run replaces this file; earlier audits are in its history. This file is written by a script from the stored JSON.\n")
     body = []
     for file in dict.fromkeys(f.file for f in good):

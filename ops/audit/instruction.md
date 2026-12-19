@@ -22,4 +22,4 @@ Each finding has:
 - `quote`: words copied exactly from the file that shows the problem. A script checks that the quote occurs in `quote_file`; a finding whose quote is not found is dropped.
 - `quote_file`: the file the quote comes from (the evidence may be in a different file from the problem).
 
-`clean` lists the files in which you found nothing wrong. `numbers_checked` is how many numbers you checked.
+`clean` lists the files in which you found nothing wrong.
