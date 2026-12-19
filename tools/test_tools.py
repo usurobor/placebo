@@ -1599,7 +1599,7 @@ def _section(doc: str, heading: str) -> str:
 
 
 def test_agents_file_removed() -> None:
-    assert not (ROOT / "AGENTS.md").exists()
+    assert not (ROOT / "AGENTS.md").exists(), "AGENTS.md is still at the repository root"
 
 
 def test_nothing_links_to_agents_file() -> None:
@@ -1607,7 +1607,7 @@ def test_nothing_links_to_agents_file() -> None:
     for f in files:
         if not f.endswith((".md", ".py")) or f == "AUDIT.md" or f.startswith("trials/") or "runs" in f.split("/")[:-1] or not (ROOT / f).is_file():
             continue
-        if f == "tools/test_tools.py":
+        if f in ("tools/test_tools.py",):
             continue
         assert not re.search(r"\]\([^)]*AGENTS\.md[^)]*\)", (ROOT / f).read_text()), f
     for f in ("ARCHITECTURE.md", "TRAIL.md", "INBOX.md", "ops/audit/instruction.md", "ops/core/commit/shapes.py"):
@@ -1619,7 +1619,7 @@ def test_nothing_links_to_agents_file() -> None:
 def test_predictions_are_not_edited_rule() -> None:
     rule = push_pure.predictions_are_not_edited
     assert rule in push_pure.PUSH_RULES
-    for ok in ("A trials/prime/PREDICTIONS.md", "A trials/key-errors/PREDICTIONS-v2.md", "M trials/prime/predictions.yaml", "M trials/prime/PLAN.md"):
+    for ok in ("A trials/prime/PREDICTIONS.md", "A trials/key-errors/PREDICTIONS-v2.md", "M trials/prime/predictions.yaml", "M trials/prime/PLAN.md", "A trials/prime/PREDICTIONS-v3.md"):
         assert rule(pushed("docs", None, ok)) is None, ok
     for bad in ("M trials/prime/PREDICTIONS.md", "D trials/prime/PREDICTIONS.md", "M trials/key-errors/PREDICTIONS-v2.md", "D trials/key-errors/PREDICTIONS-v2.md"):
         reason = rule(pushed("docs", None, bad))
@@ -1630,33 +1630,52 @@ def test_audit_starts_from_trail_and_architecture() -> None:
     text = _text("ops/audit/instruction.md")
     first = text.split("\n\n")[1]
     assert "TRAIL.md" in first and "ARCHITECTURE.md" in first
-    assert "AGENTS" not in text
+    assert "AGENTS" not in text, "the audit instruction still names AGENTS"
     listed = next(p for p in text.split("\n\n") if p.startswith("Then audit these files"))
     assert "ARCHITECTURE.md" in listed
 
 
 def test_trail_opening_says_row_with_fix() -> None:
     opening = _text("TRAIL.md").split("| Property")[0]
-    assert re.search(r"same commit as the fix", opening), opening
+    assert re.search(r"same\s+commit\s+as\s+the\s+fix", opening), opening
 
 
 def test_decided_row_cites_commit() -> None:
     row = next(l for l in _text("TRAIL.md").splitlines() if l.startswith("| decided |"))
     last = row.rstrip().rstrip("|").split("|")[-1]
     assert re.search(r"\]\(https://github\.com/usurobor/placebo/commit/[0-9a-f]{7,40}\)", last), last
-    assert "AGENTS" not in last
+    assert "AGENTS" not in last, "the decided row still cites AGENTS"
 
 
 def test_architecture_names_predictions_guard() -> None:
     doc = _text("ARCHITECTURE.md")
     assert "PREDICTIONS.md" in _section(doc, "## What guards main")
-    assert "AGENTS" not in _section(doc, "## What is not unified")
+    assert "AGENTS" not in _section(doc, "## What is not unified"), "the Instructions bullet is still there"
 
 
 def test_existing_tests_pass_without_agents_file() -> None:
     test_links()
     test_mypy_strict()
-    assert not (ROOT / "AGENTS.md").exists()
+    assert not (ROOT / "AGENTS.md").exists(), "AGENTS.md is still there"
+
+
+def test_test_copy_deletes_emptied_file() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        (root / "tools").mkdir()
+        (root / "tools" / "test_tools.py").write_text(
+            "import pathlib, sys\n"
+            "if pathlib.Path('DOC.md').exists():\n"
+            "    print('FAIL test_doc - DOC.md is there: ' + repr(pathlib.Path('DOC.md').read_text()))\n"
+            "    sys.exit(1)\n"
+            "print('ok   test_doc')\n")
+        (root / "DOC.md").write_text("A sentence.\n")
+        run = runner_in(root)
+        gone = run((FileText(path="DOC.md", text=""),))
+        assert gone.code == 0 and "ok   test_doc" in gone.text, gone.text
+        kept = run((FileText(path="DOC.md", text="Another sentence.\n"),))
+        assert kept.code == 1 and "Another sentence." in kept.text, kept.text
+        assert (root / "DOC.md").read_text() == "A sentence.\n"
 
 
 def tests() -> Iterator[tuple[str, Callable[[], None]]]:
