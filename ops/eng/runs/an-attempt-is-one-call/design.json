@@ -1,0 +1,40 @@
+{
+ "model": "opus",
+ "design": {
+  "standard_way": "The usual way to cap paid retries is a single retry budget counted in calls, where each call is one attempt and the error is fed into the next request (as tenacity or a backoff library counts attempts, and as an agent loop feeds back the last error). This design uses that approach. The hook's fix of a red push runs `python3 -m ops.eng --fix` with `rounds=1`, so each pushed attempt is one model call. The reason that attempt was rejected is read from its stored record and added to the next attempt's input. Eng's code rounds already work this way: `code_step()` runs one call per round, carries each rejection back through `retry_input`, and `rounds_used` counts calls. That loop is left as it is, and existing tests pin `code_step().settings.rounds == attempts.ATTEMPTS` and the halt line 'rejected after 3 rounds'.",
+  "behaviours": [
+   {
+    "id": "three_attempts_make_three_calls",
+    "statement": "In each of the three loops, a model whose reply is always rejected (the sandbox's fix with the wrong edit `x * 4`) makes exactly three model calls before the loop gives up. (1) Pushing a red test with `python3 tools/push.py` exits 2 with a `failed/` branch. (2) The check workflow's way: main is already red on origin and an empty `chore(eng)` commit is pushed with `python3 tools/push.py`; this exits 2 with a `failed/` branch. (3) Eng on a request branch: three code calls, then the redesign. Calls are counted as the model is called, for example with a fake `claude` that logs each call, or as the total number of `attempts` in the code step's `record.jsonl` files. Steps outside these loops keep their inner retry: `Settings().rounds` is still 2, and the `STEP` of the audit, solve, judge, interpret, design and test steps keeps `settings.rounds == 2`."
+   },
+   {
+    "id": "rejection_is_carried_into_the_next_attempt",
+    "statement": "In the hook's fix loop with a model whose fix is always rejected, the input of the second and the third model calls contains the reason the previous call's reply was rejected, including the rejected edit's new text `x * 4` and the words 'tests fail after the edits'. The input of the first call does not contain 'tests fail after the edits'."
+   }
+  ],
+  "unchanged": false,
+  "smallest": [
+   "ops/eng/__main__.py: the `--fix` path runs the code STEP with `settings.rounds=1` (via `dataclasses.replace`), so one hook attempt is one model call",
+   "ops/core/push/act.py `fix`: if the commit being pushed (HEAD) added a `record.jsonl` under `ops/eng/code/runs/` whose `error` is set, append that error to request.md under a heading such as '## The previous attempt was rejected'. The first attempt has no such record and gets nothing extra",
+   "ops/core/attempts.py: the docstring says an attempt is one paid model call",
+   "No change to ops/eng/drive.py, ops/core/loop.py or ops/core/step.py: eng's code rounds are already one call each with the reason carried, and every other step keeps the default `rounds=2`"
+  ],
+  "delete": [],
+  "net_lines": 12,
+  "budget_reason": "About 2 lines in ops/eng/__main__.py (the `dataclasses` import and the `replace` with `rounds=1`), about 6 in ops/core/push/act.py (the `StepRecord` import, finding the record HEAD added, reading its error, appending the section to request.md), up to 3 if the code step puts the section's text in a pure helper in ops/core/push/pure.py, and about 1 for the docstring in attempts.py: 12 at most.",
+  "touches": [
+   "ops/eng/__main__.py",
+   "ops/core/push/act.py",
+   "ops/core/push/pure.py",
+   "ops/core/attempts.py"
+  ],
+  "out_of_scope": [
+   "Restructuring eng's code rounds into one `operate` run per call: the loop already makes one call per round, counts calls in `rounds_used`, and carries each rejection back; `test_the_limit_on_attempts_has_one_home` pins `code_step().settings.rounds == attempts.ATTEMPTS`, and `test_three_red_rounds_ask_for_a_redesign_and_three_more_halt_the_branch` pins 'rejected after 3 rounds'",
+   "Changing the inner retry (`rounds=2`) of the audit, the trial's solve, judge and interpret, and eng's design and test steps",
+   "The design step's fallback from opus to sonnet, which is a second call after a call failed rather than after a rejected reply",
+   "Changing `ATTEMPTS`, the halt line, the `failed/` branch naming or the check workflow file",
+   "Counting or limiting cost in dollars"
+  ],
+  "on_failure": null
+ }
+}
