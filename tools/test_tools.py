@@ -165,6 +165,19 @@ def test_replay_11_interpret_good_reply_passes():
     assert checked["prediction_rows"] == [1, 2, 3, 4, 5] and json.loads(rendered["files"]["interpretation.json"]) == out
 
 
+def test_interpret_fixture_fits_schema():
+    if need_cue("interpret fixtures"):
+        op = step.load(ROOT / "ops" / "interpret")
+        step.validate(op, fixture("interpret-good.json"))
+        for name in ("interpret-missing-prediction.json", "interpret-bad-figure.json"):
+            step.validate(op, fixture(name))          # these break the figure and row checks, not the schema
+        try:
+            step.validate(op, json.dumps({**json.loads(fixture("interpret-good.json")), "extra": 1}))
+            raise AssertionError("a field outside the schema was accepted")
+        except ValueError:
+            pass
+
+
 def test_replay_12_interpret_figure_not_in_results_fails_naming_it():
     res, preds = prime_results()
     try:
