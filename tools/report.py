@@ -18,7 +18,7 @@ trial.yaml fields the report uses, beyond those trial.py needs:
   dropped:  written by tools/trial.py: the `main` comparisons that --arms or --tasks removed, each with `why`
   limits:   ["One model, one question"]                      # written before the run
 """
-import html, json, math, pathlib, random, sys
+import html, json, math, pathlib, random, re, sys
 import yaml
 
 INK, MUTED, GRID, MARK, SURFACE = "#191919", "#666666", "#e6e6e6", "#257de0", "#ffffff"
@@ -72,8 +72,15 @@ def chart(path, rows, lo, hi, truth, unit):
     s.append("</svg>")
     path.write_text("\n".join(s) + "\n")
 
-def main():
-    run = pathlib.Path(sys.argv[1])
+def prediction_rows(text):
+    """The numbers of the rows of a PREDICTIONS.md: lines that start `1.` or `1)`, and table rows whose first cell is a number."""
+    return [int(m.group(1) or m.group(2)) for l in (text or "").splitlines() for m in [re.match(r"\s*(?:(\d+)[.)]\s|\|\s*(\d+)\s*\|)", l)] if m]
+
+KEYS = "t trial_dir cfg run recs arms lab solver models repeats panels P rw compare lines mains mainrows word best failed nonum base".split()
+
+def compute(run):
+    """Everything the report says, worked out from the run's records; writes nothing."""
+    run = pathlib.Path(run)
     trial_dir = run.parent.parent
     cfg = run / "trial.yaml"
     where = cfg if cfg.exists() else trial_dir / "trial.yaml"
@@ -120,7 +127,6 @@ def main():
     for p in panels:
         p["mean"] = {a: mean(v) for a, v in p["vals"].items()}
         p["ci"] = {a: mean_ci(v, f"{run.name}{p['id']}{a}") for a, v in p["vals"].items()}
-        chart(run / f"{p['id']}.svg", [(lab(a), p["mean"][a], *p["ci"][a]) for a in arms], p["lo"], p["hi"], p["truth"], p["unit"])
 
     def compare(p, a, b):
         d = p["mean"][a] - p["mean"][b]
@@ -130,12 +136,13 @@ def main():
         return d, lo, hi, clear, closer
 
     # The answer, by rule.
-    mains, lines = [], []
+    mains, lines, mainrows = [], [], []
     for m in t.get("main", []):
         p = P[m["task"] if m["task"] in P else "right-answers"]
         d, lo, hi, clear, closer = compare(p, m["arm"], m["against"])
         kind = "none" if not clear else "closer" if closer or (closer is None and d > 0) else "further"
         mains.append(kind)
+        mainrows.append(dict(panel=p["id"], arm=lab(m["arm"]), against=lab(m["against"]), difference=d, low=lo, high=hi, verdict=kind))
         truth = f" The truth is about {p['truth']:g}." if p["truth"] is not None else ""
         if p.get("pooled"):
             truth = " A perfect forecast gives 0."
@@ -165,11 +172,55 @@ def main():
 
     failed = sum("error" in r for r in recs)
     nonum = sum(sum(p["missing"].values()) for p in panels)
-    L = [f"# {t.get('question', trial_dir.name)}", "", f"**Answer: {word}**", "", *lines]
-    if best:
-        L += ["", f"Closest to the truth on every question: **{lab(best)}**."]
-    L += ["", f"<sub>Trial `{trial_dir.name}`, run {run.name} ET. This report is generated from the run's records by `tools/report.py`; no model wrote it.</sub>", "",
-          "## What was done", "",
+    base = "none" if "none" in arms else next(iter(arms))
+    return {k: v for k, v in locals().items() if k in KEYS}
+
+def clean(x):
+    """JSON-able: nan becomes None."""
+    return None if isinstance(x, float) and x != x else x
+
+def results(D):
+    """The run's computed results as plain data: what the report prints, unrounded. The interpretation is checked against it."""
+    t, arms, lab, recs, panels, compare, base = (D[k] for k in ("t", "arms", "lab", "recs", "panels", "compare", "base"))
+    out = {"question": t.get("question"), "interval_level": 95, "repeats": D["repeats"], "calls": len(recs), "calls_failed": D["failed"],
+           "replies_without_a_number": D["nonum"], "rule_answer": D["word"], "compared_with": lab(base), "questions": [], "main": [], "labels": []}
+    for p in panels:
+        row = {"id": p["id"], "label": p["label"], "truth": p["truth"], "lowest_answer": p["lo"], "highest_answer": p["hi"], "versions": []}
+        for a in arms:
+            v = {"label": lab(a), "mean": clean(p["mean"][a]), "interval_low": clean(p["ci"][a][0]), "interval_high": clean(p["ci"][a][1]),
+                 "answers": len(p["vals"][a]), "no_number": p["missing"][a]}
+            if p["id"] != "right-answers":
+                v["answer_counts"] = {str(x): p["vals"][a].count(x) for x in sorted(set(p["vals"][a]))}
+            if a != base:
+                d, lo, hi, clear, _ = compare(p, a, base)
+                v["against_baseline"] = {"difference": clean(d), "low": clean(lo), "high": clean(hi), "clear": clear}
+            row["versions"].append(v)
+        out["questions"].append(row)
+    out["main"] = [{k: clean(v) for k, v in m.items()} for m in D["mainrows"]]
+    out["labels"] = [lab(a) for a in arms] + [p["label"] for p in panels]
+    return out
+
+def main():
+    run = pathlib.Path(sys.argv[1])
+    D = compute(run)
+    write(D, json.loads((run / "interpretation.json").read_text()) if (run / "interpretation.json").exists() else None)
+
+def write(D, interpretation=None):
+    t, trial_dir, cfg, run, recs, arms, lab, solver, models, repeats, panels, P, rw, compare, lines, mains, mainrows, word, best, failed, nonum, base = (D[k] for k in KEYS)
+    for p in panels:
+        chart(run / f"{p['id']}.svg", [(lab(a), p["mean"][a], *p["ci"][a]) for a in arms], p["lo"], p["hi"], p["truth"], p["unit"])
+    best_line = ["", f"Closest to the truth on every question: **{lab(best)}**."] if best else []
+    sub = f"<sub>Trial `{trial_dir.name}`, run {run.name} ET. This report is generated from the run's records by `tools/report.py`; no model wrote it.</sub>"
+    if interpretation:
+        main_id = mainrows[0]["panel"] if mainrows else panels[0]["id"]
+        L = [f"# {interpretation['headline']}", "",
+             f"<sub>Trial `{trial_dir.name}`, run {run.name} ET. A model wrote the headline, the answer, \"What it means\", the predictions table and the doubts under Limits, "
+             "from the records and the numbers below, and a script checked every figure in them against those records. The rest is generated from the records by `tools/report.py`.</sub>", "",
+             f"**The question.** {t.get('question', trial_dir.name)}", "", f"**Answer:** {interpretation['answer']}", "", f"![{P[main_id]['label']}]({main_id}.svg)", "",
+             "## What was done", ""]
+    else:
+        L = [f"# {t.get('question', trial_dir.name)}", "", f"**Answer: {word}**", "", *lines, *best_line, "", sub, "", "## What was done", ""]
+    L += [
           f"{repeats} fresh {'copy' if repeats == 1 else 'copies'} of {solver.get('model', 'the model')}{' (' + ', '.join(models) + ')' if models else ''} per version answered "
           f"each question once: {len(recs)} calls, {failed} failed. Each copy started with nothing in its context"
           f"{' and had these tools: ' + ', '.join(solver['tools']) if solver.get('tools') else ' and had no tools'}. "
@@ -186,7 +237,8 @@ def main():
     L += ["| Version | Text placed before the question |", "|---|---|"]
     L += [f"| {lab(a)} | {arms[a].get('text') or '(nothing)'} |" for a in arms]
     L += ["", "## Results", ""]
-    base = "none" if "none" in arms else next(iter(arms))
+    if interpretation:
+        L += [f"By the rule named before the run: **{word}**", "", *lines, *best_line, ""]
     for p in panels:
         truth = f" Truth: about {p['truth']:g}." if p["truth"] is not None else ""
         if p.get("pooled"):
@@ -202,7 +254,17 @@ def main():
                 vs = f"{d:+.1f} ({dlo:+.1f} to {dhi:+.1f})" + ("" if clear else ", no clear difference")
             L.append(f"| {lab(a)} | {p['mean'][a]:.1f} | {lo:.1f} to {hi:.1f} | {vs} |")
         L += ["", f"Each dot is the mean of {repeats} copies{' per task' if p['id'] == 'right-answers' else ' per question' if p.get('pooled') else ''}.{truth}", ""]
+    if interpretation:
+        L += ["## What it means", ""] + [f"- {x['text']}" for x in interpretation["means"]] + [""]
+        if interpretation["predictions"]:
+            esc = lambda x: str(x).replace("|", "\\|").replace("\n", " ")
+            L += ["## Predictions", "", "Written before the run, in [PREDICTIONS.md](../../PREDICTIONS.md).", "", "| # | Predicted | Measured | Verdict |", "|---|---|---|---|"]
+            L += [f"| {x['n']} | {esc(x['predicted'])} | {esc(x['measured'])} | {x['verdict']} |" for x in sorted(interpretation["predictions"], key=lambda x: x["n"])] + [""]
     L += ["## Limits", ""] + [f"- {x}" for x in t.get("limits", [])]
+    if interpretation:
+        L += [f"- {x}" for x in interpretation["doubts"]]
+    if (run / "interpretation-failed.txt").exists():
+        L += [f"- A model was asked to interpret this run and the step failed ({(run / 'interpretation-failed.txt').read_text().strip()}); this report has no interpretation."]
     L += [f"- {failed} calls failed and {nonum} replies gave no number in range; " + ("these are left out of the means." if failed + nonum else "nothing was left out.")]
     L += ["- An interval says how far the mean would move with other copies of the same model. It says nothing about other models or questions.", ""]
 
@@ -242,6 +304,7 @@ def main():
     links = [f"[{n}](../../{n})" for n in ("PLAN.md", "PREDICTIONS.md", "REPORT.md") if (trial_dir / n).exists()]
     L += [f"- Every prompt and reply: [calls.jsonl](calls.jsonl). The trial as run: [trial.yaml]({'trial.yaml' if cfg.exists() else '../../trial.yaml'}).",
           f"- Written by hand for this trial: {', '.join(links) or 'nothing'}.",
+          *([f"- What the model returned, as checked: [interpretation.json](interpretation.json)."] if interpretation else []),
           f"- Cost as the CLI reports it (the API price; a subscription token is not billed this): ${cost:.2f}."]
     (run / "RESULTS.md").write_text("\n".join(L) + "\n")
     print(f"Wrote {run}/RESULTS.md")
