@@ -31,7 +31,7 @@ Written 19 Dec 2026 against [PLAN.md](PLAN.md) and [PREDICTIONS.md](PREDICTIONS.
 - **Verify runs the tests.** `ops/change/verify.py` copies the repository and runs `tools/test_tools.py` in the copy; a `run_tests` flag in its context stops the replay tests from recursing.
 - **An empty change.** `edits` may be empty, so a request with nothing to confirm does not force an invented edit. That is a schema decision outside the plan.
 - **Workflows commit with `git add -A`** and a message file the step writes, so the commit step knows no file names.
-- **The trial needs more than four files.** [`trials/one-loop/run.py`](run.py) maps the step, rewrites the trial's arms and `main` list, and hands `calls.jsonl` to the unchanged [`tools/report.py`](../../ops/trial/report.py). `ops/solve/render.py` returns a `row`, not files.
+- **The trial needs more than four files.** [`trials/one-loop/run.py`](run.py) maps the step, rewrites the trial's arms and `main` list, and hands `calls.jsonl` to the unchanged [`tools/report.py`](../../ops/trial/report/__init__.py). `ops/solve/render.py` returns a `row`, not files.
 - **A test hook, not a mode.** Tests replace `step.call_model`; `step.py` has no test mode.
 
 ## Runs started

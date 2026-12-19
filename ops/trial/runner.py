@@ -1,4 +1,4 @@
-"""The trial operation, as a function: map the loop (ops/trial/solve, and ops/trial/judge for judged tasks) over its tasks, arms and repeats, then write the report.
+"""Effects: the trial operation, as a function: map the loop (ops/trial/solve, and ops/trial/judge for judged tasks) over its tasks, arms and repeats, then write the report.
 
   python3 -m ops.trial trials/<name> [--repeats N] [--model M] [--arms a,b] [--tasks x,y] [--dry-run] [--out DIR] [--no-interpret]
 
@@ -35,7 +35,7 @@ import random
 import subprocess
 import sys
 import tempfile
-from typing import Callable, Literal, assert_never
+from typing import assert_never
 
 import yaml
 
@@ -43,29 +43,14 @@ from ops.core.loop import ROOT, head, now_et, run
 from ops.core.model import Model, Reply
 from ops.core.shapes import changed
 from ops.core.step import Attempt, Done, Failed, Meta, Settings, StepRecord, failure_text
-from ops.trial import report
+from ops.trial.dry import dry_interpret, dry_judge, dry_solve
 from ops.trial.interpret.step import STEP as INTERPRET, InterpretCtx
-from ops.trial.judge.step import JudgeOutput, step_for as judge_step
-from ops.trial.results import prediction_rows, results, rule_effect
-from ops.trial.score import IntegerScore, JudgedScore, NumberScore, RightScore, Score, failed
-from ops.trial.settings import AnswerTask, Call, Dropped, IntegerTask, InterpretOutput, JudgeInfo, JudgeTask, NumberTask, Point, Prediction, Task, Trial, read_trial
-from ops.trial.solve.step import SolveCtx, SolveNumber, SolveText, step_for as solve_step
-
-DRY = [3, 5, 2, 6, 4, 1, 7, 0]          # the fixed list a dry run draws its counts from
-
-
-def narrow(t: Trial, arms: list[str] | None, tasks: list[str] | None) -> tuple[Trial, tuple[Dropped, ...]]:
-    """Keep the named arms and tasks. Returns the narrowed trial and the comparisons under `main` that this drops, each with the reason."""
-    new_arms = tuple(a for a in t.arms if not arms or a.id in arms)
-    new_tasks = tuple(x for x in t.tasks if x.id in tasks) if tasks else t.tasks
-    pools = tuple(p for p in t.pools if any(x.pool == p.id for x in new_tasks))
-    ran = {x.id for x in new_tasks} | {p.id for p in pools}
-    kept, dropped = [], []
-    for m in t.main:
-        why = [f"task `{m.task}` was not run"] * (m.task not in ran) + [f"arm `{a}` was not run" for a in (m.arm, m.against) if a not in {x.id for x in new_arms}]
-        (dropped.append(Dropped(task=m.task, arm=m.arm, against=m.against, why="; ".join(why))) if why else kept.append(m))
-    return changed(t, arms=new_arms, tasks=new_tasks, pools=pools, main=tuple(kept)), tuple(dropped)
-
+from ops.trial.judge.step import step_for as judge_step
+from ops.trial.results import results, rule_effect
+from ops.trial.run_folder import load_run
+from ops.trial.score import failed, shown, with_score
+from ops.trial.settings import Call, JudgeInfo, JudgeTask, Task, narrow, read_trial
+from ops.trial.solve.step import SolveCtx, step_for as solve_step
 
 def read_if(path: pathlib.Path) -> str:
     return path.read_text().strip() if path.exists() else ""
@@ -96,7 +81,7 @@ def make_report(out: pathlib.Path) -> bool:
 def interpret(trial_dir: pathlib.Path, out: pathlib.Path, model: Model | None = None) -> None:
     """The interpret step. Writes interpretation.json to the run folder, or interpretation-failed.txt with the reason; never raises."""
     try:
-        res = results(report.load_run(out))
+        res = results(load_run(out))
         preds, plan = read_if(trial_dir / "PREDICTIONS.md"), read_if(trial_dir / "PLAN.md")
         extra = "\n\n".join(f"## {name}\n\n{text}" for name, text in (
             ("PLAN.md", plan), ("PREDICTIONS.md", preds), ("trial.yaml, as run", read_if(out / "trial.yaml")), ("Computed results, as data (JSON)", res.model_dump_json(indent=1))) if text)
@@ -122,49 +107,6 @@ def interpret(trial_dir: pathlib.Path, out: pathlib.Path, model: Model | None = 
 
 def fixed(text: str) -> Model:
     return lambda settings, prompt, cwd: Reply(text, 1, 0.0, ("dry",))
-
-
-def dry_interpret(predictions: str, effect: Literal["clear", "none"]) -> str:
-    return InterpretOutput(headline="A dry-run headline.", answer="A dry-run answer.", effect=effect, means=(Point(text="A dry-run point.", numbers=()),),
-                           predictions=tuple(Prediction(n=n, predicted="A dry-run prediction.", measured="A dry-run measurement.", verdict="partly") for n in prediction_rows(predictions)),
-                           doubts=("A dry-run doubt.",)).model_dump_json()
-
-
-def dry_judge(i: int) -> str:
-    return JudgeOutput(verdict="PASS" if i % 2 == 0 else "FAIL", reason="A dry-run verdict.").model_dump_json()
-
-
-def dry_solve(task: Task, i: int) -> str:
-    """The reply a dry run gives, shaped as each task kind expects."""
-    match task:
-        case NumberTask(number=n):
-            return SolveNumber(value=min(max(DRY[i % len(DRY)], n.min if n.min is not None else 0), n.max if n.max is not None else 10), reason="Some will fail. It depends.").model_dump_json()
-        case IntegerTask(integer=k):
-            return SolveText(answer=[str(k), str(k + 1), "UNKNOWN", "about twelve"][i % 4]).model_dump_json()
-        case AnswerTask(answer=a):
-            return SolveText(answer=a if i % 2 == 0 else "no idea").model_dump_json()
-        case JudgeTask():
-            return SolveText(answer="A reply for the judge.").model_dump_json()
-        case _:
-            assert_never(task)
-
-
-def shown(c: Call) -> object:
-    return c.value if c.value is not None else c.outcome if c.outcome is not None else c.right
-
-
-def with_score(c: Call, s: Score) -> Call:
-    match s:
-        case NumberScore(value=v):
-            return changed(c, value=v)
-        case RightScore(right=r):
-            return changed(c, right=r)
-        case IntegerScore(outcome=o, right=r):
-            return changed(c, outcome=o, right=r)
-        case JudgedScore(answer=a):
-            return changed(c, answer=a)
-        case _:
-            assert_never(s)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -245,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     if make_report(out) and not a.no_interpret:
         if a.dry_run:
             preds = read_if(d / "PREDICTIONS.md")
-            effect = rule_effect(results(report.load_run(out)))
+            effect = rule_effect(results(load_run(out)))
             interpret(d, out, fixed(dry_interpret(preds, effect)))
         else:
             interpret(d, out)

@@ -1,4 +1,4 @@
-"""The base of every shape here, and how a shape is shown to a model and read back.
+"""Pure: the base of every shape here, and how a shape is shown to a model and read back.
 
 A shape is a frozen pydantic class that refuses fields it does not name. A reply is read with `Wire.read`, which returns the typed value or the
 reason in words; the text shown to the model is the class's JSON Schema and one valid example built from the class, so a shape is written once.

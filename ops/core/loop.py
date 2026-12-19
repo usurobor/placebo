@@ -1,32 +1,27 @@
-"""The loop: build the input, call the model, read the reply as the step's output type, verify it (one retry with the reason if either rejects),
+"""Effects: the loop. Build the input, call the model, read the reply as the step's output type, verify it (one retry with the reason if either rejects),
 render, and hand back what to commit. It names no operation and no step; everything it needs is in the `Step` it is given.
 
 A rejection is a value (`Rejected`) and gets one retry. An exception from a step's own code means that code is broken: the loop stops and the record keeps the traceback.
 """
 import datetime
-import json
 import pathlib
 import subprocess
 import traceback
 import zoneinfo
+from importlib.resources import files
 from typing import assert_never
 
 from ops.core.model import CallFailed, Model, call_for
 from ops.core.shapes import changed
-from ops.core.step import Accepted, Attempt, Chk, Ctx, Done, Failed, Meta, Out, Ren, Rejected, Step, StepRecord
+from ops.core.step import Accepted, Attempt, Chk, Ctx, Done, Failed, Meta, Out, Ren, Rejected, Step, StepRecord, build_input, retry_input
 from ops.core.tree import FileText
 
 ROOT = pathlib.Path(__file__).absolute().parents[2]
 
 
-def build_input(instruction: str, shown: str, files: tuple[FileText, ...], extra: str) -> str:
-    parts = [instruction, shown, "## Your reply\n\nOne JSON value of the shape above, and nothing else: no code fence, no text before or after it."]
-    parts += [f"## {f.path}\n\n{f.text.strip()}" for f in files]
-    return "\n\n".join(parts + ([extra.strip()] if extra.strip() else []))
-
-
-def retry_input(text: str, why: str) -> str:
-    return text + f"\n\n## Your previous reply was rejected\n\n{why}\n\nReturn the corrected JSON value only."
+def instruction(package: str) -> str:
+    """The text of `instruction.md` that sits in a step's package."""
+    return files(package).joinpath("instruction.md").read_text().strip()
 
 
 def head(root: pathlib.Path) -> str:
@@ -41,7 +36,7 @@ def run(step: Step[Out, Ctx, Chk, Ren], ctx: Ctx, extra: str = "", model: Model 
     """One pass of the loop. The files the step shows the model are read here; the model, git and the clock are used here and nowhere else."""
     call: Model = model or (lambda s, t, cwd: call_for(s, t, cwd))
     shown = tuple(FileText(path=f, text=(root / f).read_text()) for f in step.settings.files)
-    text = build_input(step.instruction, step.output.shown(), shown, extra)
+    text = build_input(instruction(step.package), step.output.shown(), shown, extra)
     rec = StepRecord(op=step.name, input=text, attempts=())
     prompt = text
     accepted: tuple[Out, Chk] | None = None
@@ -79,11 +74,3 @@ def run(step: Step[Out, Ctx, Chk, Ren], ctx: Ctx, extra: str = "", model: Model 
     except Exception as e:      # a script of the step raised: it is broken, not rejected
         err = f"{type(e).__name__}: {e}"
         return Failed(changed(rec, error=err, traceback=traceback.format_exc()), err)
-
-
-def rerender(step: Step[Out, Ctx, Chk, Ren], rec: StepRecord) -> Ren:
-    """Render again from a stored record, with no model."""
-    assert rec.meta is not None
-    out, why = step.output.read(json.dumps(rec.output))
-    assert out is not None, why
-    return step.render(out, step.checked.model_validate_json(json.dumps(rec.checked)), rec.meta)

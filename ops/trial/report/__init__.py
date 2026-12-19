@@ -1,26 +1,20 @@
-"""Write a run's report from its records. No model involved.
+"""Pure: print a run's report from its computed results. The plain form has no model text; the form with an interpretation holds the parts a model wrote, and says so.
 
   python3 -m ops.trial.report trials/<name>/runs/<time>
 
-Reads calls.jsonl and trial.yaml in the run folder (the trial's own trial.yaml if the run has no copy).
-Writes RESULTS.md and one chart per question (<task>.svg) beside them. Running it again rewrites both.
+`run_folder.py` reads the run folder (calls.jsonl and trial.yaml in it, the trial's own trial.yaml if the run has no copy) and writes RESULTS.md and one chart per question (<task>.svg) beside them; running it again rewrites both.
 
 Order of the report: the question, the answer, what was done, the results, the limits, then details.
 The answer is worked out by rule from the comparisons trial.yaml names under `main`:
 a comparison counts when its 95% interval excludes 0, and it is "closer" when the arm's mean is nearer the truth.
-The fields of trial.yaml are the classes in ops/trial/settings.py; the figures come from ops/trial/results.py. Here is only the printing: `render` and `chart` are pure,
-`main` reads and writes the files.
+The fields of trial.yaml are the classes in ops/trial/settings.py; the figures come from ops/trial/results.py. Here is only the printing.
 """
 import html
-import pathlib
 import re
-import sys
 from dataclasses import dataclass
 
-from ops.trial.results import Computed, Number, compute, mean
-from ops.trial.settings import IntegerTask, Interpretation, read_calls, read_trial
-from pydantic import ValidationError
-from ops.core.shapes import explain
+from ops.trial.results import Computed, Number, mean
+from ops.trial.settings import IntegerTask, Interpretation
 
 INK, MUTED, GRID, MARK, SURFACE = "#191919", "#666666", "#e6e6e6", "#257de0", "#ffffff"
 
@@ -188,41 +182,3 @@ def render(c: Computed, interpretation: Interpretation | None, files: RunFiles) 
           *(["- What the model returned, as checked: [interpretation.json](interpretation.json)."] if interpretation else []),
           f"- Cost as the CLI reports it (the API price; a subscription token is not billed this): ${cost:.2f}."]
     return "\n".join(L) + "\n"
-
-
-def read_interpretation(path: pathlib.Path) -> Interpretation | None:
-    """interpretation.json if the run has one. A file that lacks a field the report reads stops the run, naming the file and the field."""
-    if not path.exists():
-        return None
-    try:
-        return Interpretation.model_validate_json(path.read_text())
-    except ValidationError as e:
-        raise SystemExit(f"{path}: {explain(e)}")
-
-
-def load_run(run: pathlib.Path) -> Computed:
-    """Read a run folder's records and compute what the report says."""
-    trial_dir = run.parent.parent
-    cfg = run / "trial.yaml"
-    where = cfg if cfg.exists() else trial_dir / "trial.yaml"
-    t = read_trial(where.read_text(), str(where))
-    original = read_trial((trial_dir / "trial.yaml").read_text(), str(trial_dir / "trial.yaml")) if (trial_dir / "trial.yaml").exists() else None
-    return compute(t, read_calls((run / "calls.jsonl").read_text(), str(run / "calls.jsonl")), trial_dir.name, run.name, original)
-
-
-def main(argv: list[str]) -> None:
-    run = pathlib.Path(argv[0])
-    trial_dir = run.parent.parent
-    c = load_run(run)
-    interp = read_interpretation(run / "interpretation.json")
-    failed = run / "interpretation-failed.txt"
-    files = RunFiles((run / "trial.yaml").exists(), tuple(n for n in ("PLAN.md", "PREDICTIONS.md", "REPORT.md") if (trial_dir / n).exists()), failed.read_text() if failed.exists() else None)
-    text = render(c, interp, files)
-    for name, svg in charts(c, interp):
-        (run / name).write_text(svg)
-    (run / "RESULTS.md").write_text(text)
-    print(f"Wrote {run}/RESULTS.md")
-
-
-if __name__ == "__main__":
-    main(sys.argv[1:])

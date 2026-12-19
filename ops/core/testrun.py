@@ -1,21 +1,11 @@
-"""Running the tests on a copy of the repository with some files replaced: the effect a code check is given, so that the check itself stays pure."""
+"""Effects: run the tests on a copy of the repository with some files replaced; the effect a code check is given, so that the check itself stays pure."""
 import pathlib
 import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Callable
 
-from ops.core.shapes import Shape
-from ops.core.tree import FileText
-
-
-class Outcome(Shape):
-    code: int
-    text: str
-
-
-TestRunner = Callable[[tuple[FileText, ...]], Outcome]
+from ops.core.tree import FileText, Outcome, TestRunner
 
 
 def runner_in(root: pathlib.Path) -> TestRunner:

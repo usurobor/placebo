@@ -4,6 +4,7 @@
 The types are checked first (`mypy --strict`, set in pyproject.toml), then each behaviour: links, the report and its regeneration, the scorers, the
 trial runner in a dry run, the operations' checks, the hook and tools/push.py against a bare repository and a fake model.
 """
+import ast
 import contextlib
 import io
 import json
@@ -29,13 +30,14 @@ from ops.core.edits import Edit                                                 
 from ops.core.model import CallFailed, Model, Reply                                # noqa: E402
 from ops.core.reproduce import step as reproduce                                   # noqa: E402
 from ops.core.shapes import Shape, Wire, wire_of                                   # noqa: E402
-from ops.core.step import Accepted, Done, Failed, Meta, Rejected, Settings, Step, StepRecord  # noqa: E402
+from ops.core.step import Accepted, Done, Failed, Meta, Rejected, Settings, Step, StepRecord, rerender  # noqa: E402
+from ops.core.operate import read_tree                                           # noqa: E402
 from ops.core.testrun import runner_in                                             # noqa: E402
-from ops.core.tree import FileText, read_tree                                      # noqa: E402
-from ops.trial import report, results, runner, score                               # noqa: E402
+from ops.core.tree import FileText                                                # noqa: E402
+from ops.trial import dry as dry_replies, results, run_folder, runner, score                              # noqa: E402
 from ops.trial.interpret import step as interpret                                  # noqa: E402
 from ops.trial.judge import step as judge                                          # noqa: E402
-from ops.trial.settings import AnswerTask, InterpretOutput, IntegerTask, JudgeTask, NumberSpec, NumberTask, read_calls, read_trial  # noqa: E402
+from ops.trial.settings import AnswerTask, InterpretOutput, IntegerTask, JudgeTask, NumberSpec, NumberTask, narrow, read_calls, read_trial  # noqa: E402
 from ops.trial.solve import step as solve                                          # noqa: E402
 
 PRIME = ROOT / "trials" / "prime"
@@ -131,19 +133,19 @@ def test_trial_dry_run_filters() -> None:
     """The trial operation maps the loop over arms, tasks and repeats with no model; the filters keep what they can and say what they drop."""
     calls, md = dry(PRIME, "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3")
     assert len(calls) == 6 and {c["arm"] for c in calls} == {"none", "prime-judgment"} and {c["task"] for c in calls} == {"wrong"}
-    assert all(c["value"] in runner.DRY for c in calls)
+    assert all(c["value"] in dry_replies.DRY for c in calls)
     assert 'This run used only part of the planned versions and questions: it left out the versions "prime" and "placebo" and the question "right",' in md and "dropped" not in md
     t = read_trial((PRIME / "trial.yaml").read_text(), "prime")
-    narrowed, dropped = runner.narrow(t, ["none", "prime-judgment"], ["wrong"])
+    narrowed, dropped = narrow(t, ["none", "prime-judgment"], ["wrong"])
     assert results.left_out(narrowed.model_copy(update={"dropped": dropped}), t) == (
         "This run used only part of the planned versions and questions: it left out the versions \"Three logicians and Tversky\" and "
         "\"Four unrelated scientists\" and the question \"How many of 10 will it get right?\", so the comparisons planned between them are missing.")
     _, md2 = dry(PRIME, "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3", "--no-interpret")
     assert "`prime` against `placebo` on `wrong` (arm `prime` was not run; arm `placebo` was not run)" in md2
-    kept, dropped = runner.narrow(t, ["none", "placebo", "prime"], ["wrong"])
+    kept, dropped = narrow(t, ["none", "placebo", "prime"], ["wrong"])
     assert [(m.task, m.arm, m.against) for m in kept.main] == [("wrong", "prime", "placebo")] and [m.task for m in dropped] == ["right"]
     pools = read_trial((ROOT / "trials" / "forecast-record" / "trial.yaml").read_text(), "forecast-record")       # a pool id names a comparison
-    assert len(runner.narrow(pools, ["none", "record-other"], None)[0].main) == 2
+    assert len(narrow(pools, ["none", "record-other"], None)[0].main) == 2
 
 
 def test_dry_run_writes_nothing_under_trials() -> None:
@@ -227,7 +229,7 @@ def fixture(name: str) -> str:
 
 
 def prime_results() -> tuple[results.Results, str]:
-    return results.results(report.load_run(RUN_1916)), (PRIME / "PREDICTIONS.md").read_text()
+    return results.results(run_folder.load_run(RUN_1916)), (PRIME / "PREDICTIONS.md").read_text()
 
 
 def interpreted(out: InterpretOutput, res: results.Results, preds: str, plan: str = "") -> Accepted[interpret.InterpretChecked] | Rejected:
@@ -440,6 +442,42 @@ def test_missing_required_field_names_file_and_field() -> None:
         raise AssertionError("a missing field was accepted")
     except SystemExit as e:
         assert "trials/x/trial.yaml" in str(e) and "`arms`" in str(e) and "`tasks`" in str(e)
+
+
+def module_kinds() -> dict[str, tuple[str, ast.Module]]:
+    """Every module under ops/, tools/push.py and hooks/pre-push: its dotted name, the kind its docstring names in the first line, and its syntax tree."""
+    paths = [p for p in sorted((ROOT / "ops").rglob("*.py")) if "runs" not in p.parts and p.stat().st_size] + [ROOT / "tools" / "push.py", ROOT / "hooks" / "pre-push"]
+    out = {}
+    for p in paths:
+        tree = ast.parse(p.read_text())
+        first = (ast.get_docstring(tree) or "").splitlines()[:1]
+        kind = re.match(r"(Shapes|Pure|Effects)\b", first[0]) if first else None
+        assert kind, f"{p.relative_to(ROOT)}: the first line of the docstring must start with Shapes, Pure or Effects"
+        out[".".join(p.relative_to(ROOT).with_suffix("").parts).removesuffix(".__init__")] = (kind.group(1), tree)
+    return out
+
+
+def test_every_module_is_one_kind() -> None:
+    """A Shapes or Pure module imports no module that does input or output, no Effects module, and calls no `open`, `print`, `.read_text`, `.write_text`; `random` only as a seeded `random.Random(seed)`; a Shapes module holds no function."""
+    mods = module_kinds()
+    effects = {n for n, (k, _) in mods.items() if k == "Effects"}
+    io = {"subprocess", "os", "sys", "pathlib", "shutil", "tempfile", "datetime", "time"}
+    bad = []
+    for name, (kind, tree) in mods.items():
+        if kind == "Effects":
+            continue
+        if kind == "Shapes" and any(isinstance(n, ast.FunctionDef) for n in tree.body):
+            bad.append(f"{name}: a Shapes module holds a function")
+        for n in ast.walk(tree):
+            imported = [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module or "", *(f"{n.module}.{a.name}" for a in n.names)] if isinstance(n, ast.ImportFrom) else []
+            bad += [f"{name}: imports {i}" for i in imported if i.split(".")[0] in io or i in effects]
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "random" and n.attr != "Random":
+                bad.append(f"{name}: random.{n.attr} is not seeded")
+            if isinstance(n, ast.Call):
+                called = n.func.id if isinstance(n.func, ast.Name) else n.func.attr if isinstance(n.func, ast.Attribute) else ""
+                if called in ("open", "print", "read_text", "write_text") or called == "Random" and not n.args:
+                    bad.append(f"{name}: calls {called}")
+    assert not bad, "\n".join(bad)
 
 
 def test_instructions_carry_no_header() -> None:
@@ -750,7 +788,7 @@ class NumChecked(Shape):
 
 
 def num_step(verify: Callable[[Num, None], Accepted[NumChecked] | Rejected], render: Callable[[Num, NumChecked, Meta], str]) -> Step[Num, None, NumChecked, str]:
-    return Step("probe", "Say a number.", Settings(model="x"), wire_of(Num, Num(n=1)), NumChecked, verify, render)
+    return Step("probe", "ops.audit", Settings(model="x"), wire_of(Num, Num(n=1)), NumChecked, verify, render)
 
 
 def says(*replies: str) -> tuple[Model, list[str]]:
@@ -818,7 +856,7 @@ def test_replay_10_audit_md_regenerates_from_stored_json() -> None:
         print("skipped: no stored audit record yet")
         return
     rec = StepRecord.model_validate_json(records[-1].read_text().splitlines()[0])
-    again = loop.rerender(audit.STEP, rec).files[0].text
+    again = rerender(audit.STEP, rec).files[0].text
     assert again == (ROOT / "AUDIT.md").read_text(), "AUDIT.md differs from the one regenerated from the latest stored record"
 
 

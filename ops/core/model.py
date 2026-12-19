@@ -1,4 +1,4 @@
-"""The one place a model is called: a fresh headless `claude -p`."""
+"""Effects: the one place a model is called: a fresh headless `claude -p`."""
 import subprocess
 import tempfile
 from dataclasses import dataclass

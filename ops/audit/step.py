@@ -1,4 +1,4 @@
-"""The audit step: a model with read-only tools checks the repository against TRAIL.md and returns findings; a finding stands only when its quote is in the file it names."""
+"""Pure: the audit step: a model with read-only tools checks the repository against TRAIL.md and returns findings; a finding stands only when its quote is in the file it names."""
 import posixpath
 import re
 from dataclasses import dataclass
@@ -6,10 +6,9 @@ from typing import Annotated, Self
 
 from pydantic import Field
 
-from ops.core.operate import Files
 from ops.core.shapes import Shape, Text, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step, instruction
-from ops.core.tree import FileText, Tree
+from ops.core.step import Accepted, Meta, Rejected, Settings, Step
+from ops.core.tree import FileText, Files, Tree
 
 
 class Finding(Shape):
@@ -92,7 +91,7 @@ def render(out: AuditOutput, checked: AuditChecked, meta: Meta) -> Files:
 
 STEP = Step(
     name="audit",
-    instruction=instruction("ops.audit"),
+    package="ops.audit",
     settings=Settings(model="sonnet", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=110, files=("TRAIL.md",)),
     output=wire_of(AuditOutput, AuditOutput.example(), AuditOutput.model_json_schema),
     checked=AuditChecked, verify=verify, render=render)

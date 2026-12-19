@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Push HEAD to origin, letting the pre-push hook repair a red main: the one command for workflows and agents instead of `git push`.
+"""Effects: push HEAD to origin, letting the pre-push hook repair a red main: the one command for workflows and agents instead of `git push`.
 
 Pushes again after the hook committed a fix (or a failed attempt), twice at most; still red: the failing test and the attempts go to origin as failed/<ET date>-<test>.
 Exit 0: pushed. 2: two fix rounds were not enough, the last line names the branch, main is untouched. Other: refused or failed, with the tests named above.

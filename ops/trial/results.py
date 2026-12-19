@@ -1,4 +1,4 @@
-"""What a run's records say, worked out: the means, the intervals, the comparisons named before the run and the rule-based answer. Pure: records in, values out.
+"""Pure: what a run's records say, worked out: the means, the intervals, the comparisons named before the run and the rule-based answer. Records in, values out.
 The report (report.py) prints these; the interpretation is checked against `Results`, the same numbers as plain data."""
 import math
 import random

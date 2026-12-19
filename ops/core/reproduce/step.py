@@ -1,17 +1,14 @@
-"""The reproduce step: after a script raised, a model writes a failing test for it. The edits may touch only tools/test_tools.py and fixtures/, and the tests must then fail on a test they added or changed."""
+"""Pure: the reproduce step: after a script raised, a model writes a failing test for it. The edits may touch only tools/test_tools.py and fixtures/, and the tests must then fail on a test they added or changed."""
 from dataclasses import dataclass
-from pathlib import PurePosixPath
 from typing import Annotated, Self
 
 from pydantic import Field
 
 from ops.core import edits
 from ops.core.edits import FAIL, Edit
-from ops.core.operate import Files
 from ops.core.shapes import Shape, Text, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step, instruction
-from ops.core.testrun import TestRunner
-from ops.core.tree import FileText, Tree
+from ops.core.step import Accepted, Meta, Rejected, Settings, Step
+from ops.core.tree import FileText, Files, TestRunner, Tree
 
 
 class ReproduceOutput(Shape):
@@ -36,8 +33,8 @@ class ReproduceCtx:
     tests: TestRunner
 
 
-def test_ok(rel: PurePosixPath) -> bool:
-    return rel == PurePosixPath("tools/test_tools.py") or "fixtures" in rel.parts[:-1]
+def test_ok(path: str) -> bool:
+    return path == "tools/test_tools.py" or "fixtures" in path.split("/")[:-1]
 
 
 def verify(out: ReproduceOutput, ctx: ReproduceCtx) -> Accepted[ReproduceChecked] | Rejected:
@@ -64,7 +61,7 @@ def render(out: ReproduceOutput, checked: ReproduceChecked, meta: Meta) -> Files
 
 STEP = Step(
     name="reproduce",
-    instruction=instruction("ops.core.reproduce"),
+    package="ops.core.reproduce",
     settings=Settings(model="sonnet", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=60),
     output=wire_of(ReproduceOutput, ReproduceOutput.example(), ReproduceOutput.model_json_schema),
     checked=ReproduceChecked, verify=verify, render=render)

@@ -1,11 +1,11 @@
-"""The shapes of a trial: its settings file (trial.yaml), one record of a run's calls.jsonl, and the interpretation file a model writes. Read once at the edge, typed from then on."""
+"""Pure: the shapes of a trial: its settings file (trial.yaml), one record of a run's calls.jsonl, and the interpretation file a model writes. Read once at the edge, typed from then on."""
 import json
 from typing import Annotated, Literal, Self
 
 import yaml
 from pydantic import BeforeValidator, Field
 
-from ops.core.shapes import Shape, Text, explain
+from ops.core.shapes import Shape, Text, changed, explain
 from pydantic import ValidationError
 
 Number = int | float
@@ -207,3 +207,16 @@ def read_calls(text: str, where: str) -> tuple[Call, ...]:
             except ValidationError as e:
                 raise SystemExit(f"{where} line {i}: {explain(e)}")
     return tuple(out)
+
+
+def narrow(t: Trial, arms: list[str] | None, tasks: list[str] | None) -> tuple[Trial, tuple[Dropped, ...]]:
+    """Keep the named arms and tasks. Returns the narrowed trial and the comparisons under `main` that this drops, each with the reason."""
+    new_arms = tuple(a for a in t.arms if not arms or a.id in arms)
+    new_tasks = tuple(x for x in t.tasks if x.id in tasks) if tasks else t.tasks
+    pools = tuple(p for p in t.pools if any(x.pool == p.id for x in new_tasks))
+    ran = {x.id for x in new_tasks} | {p.id for p in pools}
+    kept, dropped = [], []
+    for m in t.main:
+        why = [f"task `{m.task}` was not run"] * (m.task not in ran) + [f"arm `{a}` was not run" for a in (m.arm, m.against) if a not in {x.id for x in new_arms}]
+        (dropped.append(Dropped(task=m.task, arm=m.arm, against=m.against, why="; ".join(why))) if why else kept.append(m))
+    return changed(t, arms=new_arms, tasks=new_tasks, pools=pools, main=tuple(kept)), tuple(dropped)

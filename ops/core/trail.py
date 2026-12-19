@@ -1,4 +1,4 @@
-"""The properties named in the first column of TRAIL.md."""
+"""Pure: the properties named in the first column of TRAIL.md."""
 
 
 def words(trail_md: str) -> frozenset[str]:

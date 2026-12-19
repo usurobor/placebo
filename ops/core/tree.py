@@ -1,9 +1,7 @@
-"""The repository's files as a value, so that checks over files stay pure. `read_tree` is the one place that reads them."""
-import pathlib
+"""Shapes: the repository's files as a value, so that checks over files stay pure; what a step hands back to be written; the outcome of a test run."""
+from typing import Callable
 
 from ops.core.shapes import Shape
-
-SKIP = {".git", "__pycache__", ".mypy_cache"}
 
 
 class FileText(Shape):
@@ -23,14 +21,15 @@ class Tree(Shape):
         return Tree(files=tuple(f for f in self.files if f.path not in paths) + changed)
 
 
-def read_tree(root: pathlib.Path) -> Tree:
-    out: list[FileText] = []
-    for p in sorted(root.rglob("*")):
-        rel = p.relative_to(root)
-        if SKIP & set(rel.parts) or not p.is_file() or p.stat().st_size > 2_000_000:
-            continue
-        try:
-            out.append(FileText(path=rel.as_posix(), text=p.read_text()))
-        except UnicodeDecodeError:
-            continue
-    return Tree(files=tuple(out))
+class Files(Shape):
+    """What a file-writing step hands back: the new text of each file, and the commit message."""
+    files: tuple[FileText, ...]
+    message: str
+
+
+class Outcome(Shape):
+    code: int
+    text: str
+
+
+TestRunner = Callable[[tuple[FileText, ...]], Outcome]      # runs the tests on a copy of the repository with these files replaced

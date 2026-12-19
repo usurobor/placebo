@@ -1,12 +1,11 @@
-"""The interpret step: a model with no tools writes the plain-language part of a trial's report; a script checks every figure in it against the computed results."""
+"""Pure: the interpret step: a model with no tools writes the plain-language part of a trial's report; a script checks every figure in it against the computed results."""
 import json
 import re
 from dataclasses import dataclass
 
-from ops.core.operate import Files
 from ops.core.shapes import Shape, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step, instruction
-from ops.core.tree import FileText
+from ops.core.step import Accepted, Meta, Rejected, Settings, Step
+from ops.core.tree import FileText, Files
 from ops.trial.results import Results, prediction_rows, rule_effect
 from ops.trial.settings import InterpretOutput
 
@@ -106,7 +105,7 @@ def render(out: InterpretOutput, checked: InterpretChecked, meta: Meta) -> Files
 
 STEP = Step(
     name="interpret",
-    instruction=instruction("ops.trial.interpret"),
+    package="ops.trial.interpret",
     settings=Settings(model="sonnet"),
     output=wire_of(InterpretOutput, InterpretOutput.example(), InterpretOutput.model_json_schema),
     checked=InterpretChecked, verify=verify, render=render)

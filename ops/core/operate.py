@@ -1,20 +1,29 @@
-"""The outer layer shared by the operations that write files: parse the command line, run the loop once, write the record, the files and the commit message."""
+"""Effects: the outer layer shared by the operations that write files: read the repository, parse the command line, run the loop once, write the record, the files and the commit message."""
 import argparse
 import pathlib
 import sys
 from typing import Sequence, assert_never
 
-from ops.core.loop import ROOT, now_et, rerender, run
+from ops.core.loop import ROOT, now_et, run
 from ops.core.model import Model
 from ops.core.shapes import Shape
-from ops.core.step import Chk, Ctx, Done, Failed, Out, Step, StepRecord, failure_text
-from ops.core.tree import FileText
+from ops.core.step import Chk, Ctx, Done, Failed, Out, Step, StepRecord, failure_text, rerender
+from ops.core.tree import FileText, Files, Tree
+
+SKIP = {".git", "__pycache__", ".mypy_cache"}
 
 
-class Files(Shape):
-    """What a file-writing step hands back: the new text of each file, and the commit message."""
-    files: tuple[FileText, ...]
-    message: str
+def read_tree(root: pathlib.Path) -> Tree:
+    out: list[FileText] = []
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root)
+        if SKIP & set(rel.parts) or not p.is_file() or p.stat().st_size > 2_000_000:
+            continue
+        try:
+            out.append(FileText(path=rel.as_posix(), text=p.read_text()))
+        except UnicodeDecodeError:
+            continue
+    return Tree(files=tuple(out))
 
 
 class Args(Shape):

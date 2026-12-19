@@ -1,9 +1,9 @@
-"""How a solver's reply is scored, by the kind of task. Pure."""
+"""Pure: how a solver's reply is scored, by the kind of task."""
 import re
 from typing import Literal, assert_never
 
-from ops.core.shapes import Shape
-from ops.trial.settings import AnswerTask, IntegerTask, JudgeTask, NumberTask, Task
+from ops.core.shapes import Shape, changed
+from ops.trial.settings import AnswerTask, Call, IntegerTask, JudgeTask, NumberTask, Task
 
 
 class NumberScore(Shape):
@@ -95,3 +95,21 @@ def failed(task: Task) -> Score:
             return RightScore(right=False)
         case _:
             assert_never(task)
+
+
+def shown(c: Call) -> object:
+    return c.value if c.value is not None else c.outcome if c.outcome is not None else c.right
+
+
+def with_score(c: Call, s: Score) -> Call:
+    match s:
+        case NumberScore(value=v):
+            return changed(c, value=v)
+        case RightScore(right=r):
+            return changed(c, right=r)
+        case IntegerScore(outcome=o, right=r):
+            return changed(c, outcome=o, right=r)
+        case JudgedScore(answer=a):
+            return changed(c, answer=a)
+        case _:
+            assert_never(s)

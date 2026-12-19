@@ -1,10 +1,10 @@
-"""The solve step: one fresh copy answers one task as JSON. The settings are the trial's own, so `step_for` builds the step from them."""
+"""Pure: the solve step: one fresh copy answers one task as JSON. The settings are the trial's own, so `step_for` builds the step from them."""
 import json
 from dataclasses import dataclass
 from typing import Self, assert_never
 
 from ops.core.shapes import Shape, Wire, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step, instruction
+from ops.core.step import Accepted, Meta, Rejected, Settings, Step
 from ops.trial.score import Score, score
 from ops.trial.settings import Task
 
@@ -65,4 +65,4 @@ WIRE: Wire[SolveReply] = wire_of(SolveReply, SolveNumber.example())
 
 
 def step_for(settings: Settings) -> Step[SolveReply, SolveCtx, SolveChecked, SolveRow]:
-    return Step("solve", instruction("ops.trial.solve"), settings, WIRE, SolveChecked, verify, render)
+    return Step("solve", "ops.trial.solve", settings, WIRE, SolveChecked, verify, render)

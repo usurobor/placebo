@@ -1,11 +1,12 @@
-"""What a step is: an instruction, settings, an output type, a pure `verify` and a pure `render`. The loop in `loop.py` takes one of these and knows nothing else."""
+"""Pure: what a step is: the package of its instruction, settings, an output type, a pure `verify` and a pure `render`; and the pure parts of running one. The loop in `loop.py` takes a step and knows nothing else."""
+import json
 from dataclasses import dataclass
-from importlib.resources import files
 from typing import Callable, Generic, Literal, TypeVar
 
 from pydantic import JsonValue
 
 from ops.core.shapes import Shape, Wire
+from ops.core.tree import FileText
 
 Out = TypeVar("Out")
 Ctx = TypeVar("Ctx")
@@ -36,17 +37,12 @@ class Settings:
 @dataclass(frozen=True)
 class Step(Generic[Out, Ctx, Chk, Ren]):
     name: str
-    instruction: str
+    package: str                                 # the package that holds the step's `instruction.md`
     settings: Settings
     output: Wire[Out]
     checked: type[Chk]
     verify: Callable[[Out, Ctx], Accepted[Chk] | Rejected]
     render: Callable[[Out, Chk, "Meta"], Ren]
-
-
-def instruction(package: str) -> str:
-    """The text of `instruction.md` that sits in a step's package."""
-    return files(package).joinpath("instruction.md").read_text().strip()
 
 
 class Meta(Shape):
@@ -101,3 +97,21 @@ def failure_text(rec: StepRecord) -> str:
     rejected = rec.attempts[-1].reply if rec.attempts else ""
     return (f"## The failure\n\n- Step: `{rec.op}`\n- Commit: {rec.meta.commit if rec.meta else 'unknown'}\n- Error: {rec.error or ''}\n\n"
             f"## The rejected output\n\n{rejected[:3000]}\n\n## The last 30 lines of the traceback\n\n{tb}\n")
+
+
+def build_input(instruction: str, shown: str, files: tuple[FileText, ...], extra: str) -> str:
+    parts = [instruction, shown, "## Your reply\n\nOne JSON value of the shape above, and nothing else: no code fence, no text before or after it."]
+    parts += [f"## {f.path}\n\n{f.text.strip()}" for f in files]
+    return "\n\n".join(parts + ([extra.strip()] if extra.strip() else []))
+
+
+def retry_input(text: str, why: str) -> str:
+    return text + f"\n\n## Your previous reply was rejected\n\n{why}\n\nReturn the corrected JSON value only."
+
+
+def rerender(step: Step[Out, Ctx, Chk, Ren], rec: StepRecord) -> Ren:
+    """Render again from a stored record, with no model."""
+    assert rec.meta is not None
+    out, why = step.output.read(json.dumps(rec.output))
+    assert out is not None, why
+    return step.render(out, step.checked.model_validate_json(json.dumps(rec.checked)), rec.meta)

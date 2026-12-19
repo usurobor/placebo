@@ -1,8 +1,8 @@
-"""The judge step: one small model reads a task, a reply and a question, and says PASS or FAIL."""
+"""Pure: the judge step: one small model reads a task, a reply and a question, and says PASS or FAIL."""
 from typing import Literal, Self, assert_never
 
 from ops.core.shapes import Shape, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step, instruction
+from ops.core.step import Accepted, Meta, Rejected, Settings, Step
 
 
 class JudgeOutput(Shape):
@@ -40,4 +40,4 @@ def render(out: JudgeOutput, checked: JudgeChecked, meta: Meta) -> JudgeRow:
 
 
 def step_for(model: str) -> Step[JudgeOutput, None, JudgeChecked, JudgeRow]:
-    return Step("judge", instruction("ops.trial.judge"), Settings(model=model), wire_of(JudgeOutput, JudgeOutput.example(), JudgeOutput.model_json_schema), JudgeChecked, verify, render)
+    return Step("judge", "ops.trial.judge", Settings(model=model), wire_of(JudgeOutput, JudgeOutput.example(), JudgeOutput.model_json_schema), JudgeChecked, verify, render)

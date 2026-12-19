@@ -1,15 +1,12 @@
-"""The code step: a model with read-only tools returns edits to documents or, when the request is failing tests, to code. They stand only if the tests pass on a copy with the edits applied."""
+"""Pure: the code step: a model with read-only tools returns edits to documents or, when the request is failing tests, to code. They stand only if the tests pass on a copy with the edits applied."""
 from dataclasses import dataclass
-from pathlib import PurePosixPath
 from typing import Self
 
 from ops.core import edits
 from ops.core.edits import Edit
-from ops.core.operate import Files
 from ops.core.shapes import Shape, Text, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step, instruction
-from ops.core.testrun import TestRunner
-from ops.core.tree import FileText, Tree
+from ops.core.step import Accepted, Meta, Rejected, Settings, Step
+from ops.core.tree import FileText, Files, TestRunner, Tree
 
 
 class CodeOutput(Shape):
@@ -35,13 +32,13 @@ class CodeCtx:
     tests: TestRunner | None        # runs the tests on a copy with files replaced; None: do not run them
 
 
-def fix_ok(rel: PurePosixPath) -> bool:
+def fix_ok(path: str) -> bool:
     """A fix may change code and operations, never the tests, their fixtures or the evidence."""
-    return rel.parts[0] in ("tools", "ops") and rel != PurePosixPath("tools/test_tools.py") and "fixtures" not in rel.parts
+    return path.split("/")[0] in ("tools", "ops") and path != "tools/test_tools.py" and "fixtures" not in path.split("/")
 
 
-def doc_ok(rel: PurePosixPath) -> bool:
-    return rel.suffix == ".md" and rel.parts[0] != "ops"
+def doc_ok(path: str) -> bool:
+    return path.endswith(".md") and path.split("/")[0] != "ops"
 
 
 def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
@@ -67,7 +64,7 @@ def render(out: CodeOutput, checked: CodeChecked, meta: Meta) -> Files:
 
 STEP = Step(
     name="code",
-    instruction=instruction("ops.code"),
+    package="ops.code",
     settings=Settings(model="sonnet", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=60, files=("TRAIL.md", "ops/code/REQUEST.md")),
     output=wire_of(CodeOutput, CodeOutput.example(), CodeOutput.model_json_schema),
     checked=CodeChecked, verify=verify, render=render)
