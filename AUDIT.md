@@ -1,27 +1,48 @@
 # Audit
 
-Run 18 Dec 2026, 21:50 ET on commit `4994b7d` by one fresh copy of `sonnet` with read-only tools, from the instructions in `ops/audit/instruction.md`. Turns: 51. Cost: $0.6189. Findings: 3 verified, 0 unverified (quote not found in its file, left out below).
+Run 19 Dec 2026, 14:22 ET on commit `cf164b4` by one fresh copy of `sonnet` with read-only tools, from the instructions in `ops/audit/instruction.md`. Turns: 48. Cost: $0.6939. Findings: 7 verified, 0 unverified (quote not found in its file, left out below).
 
 Each run replaces this file; earlier audits are in its history. This file is written by a script from the stored JSON.
 
-## `README.md`
+## `RESEARCH.md`
 
-- README says the trial report is made with no model involved, but trials/README.md and report.py say a model writes the headline, answer and meaning sections of the report and a script only checks its figures.
+- Step 9 says FINDINGS.md holds three failures, but FINDINGS.md lists two patterns and a lead that it says is not yet a pattern.
   - Property: **consistent**
-  - Evidence, in `README.md`: "The report is generated from the records by `ops/trial/report.py`, with no model involved."
+  - Evidence, in `RESEARCH.md`: "[FINDINGS.md](FINDINGS.md) holds the three failures."
 
-## `FINDINGS.md`
+## `INBOX.md`
 
-- Pattern 3 is listed as a pattern although it rests on one problem, and CRITERIA.md requires a pattern's failure to repeat on more than one task or more than one model.
+- An inbox item calls the error-it-can-name result "the third pattern in FINDINGS.md", but FINDINGS.md demoted it to a lead after an audit.
+  - Property: **consistent**
+  - Evidence, in `INBOX.md`: "This looks like the third pattern in [FINDINGS.md](FINDINGS.md)"
+- The same code growth is stated as "more than a third" in one item and as about 2,300 to about 3,700 lines (roughly 60%) in another.
+  - Property: **consistent**
+  - Evidence, in `INBOX.md`: "the same work also grew the code by more than a third"
+
+## `BACKLOG.md`
+
+- The backlog item speaks of "the three patterns", but FINDINGS.md and README.md hold two patterns and one lead.
+  - Property: **consistent**
+  - Evidence, in `BACKLOG.md`: "Run the trials that carry the three patterns again through"
+
+## `trials/README.md`
+
+- The README says the push rule refuses any change to a committed run folder, but the rule lets RESULTS.md and *.svg files be modified.
   - Property: **measured**
-  - Evidence, in `FINDINGS.md`: "**Open.** One problem. Whether it holds on other kinds of error."
+  - Evidence, in `trials/README.md`: "a push rule refuses any change to a committed run folder"
 
-## `trials/run-it/REPORT.md`
+## `trials/own-tasks-free/REPORT.md`
 
-- The report opens with three screens, but its own table lists four and it totals 28 runs across them.
-  - Property: **consistent**
-  - Evidence, in `trials/run-it/REPORT.md`: "Three screens with no skill, one run per task, Claude Haiku with a shell."
+- The report refers to "the three forecast errors in FINDINGS", but FINDINGS.md has no such list: it has two patterns and a lead.
+  - Property: **current**
+  - Evidence, in `trials/own-tasks-free/REPORT.md`: "This is the first of the three forecast errors in [FINDINGS](../../FINDINGS.md) seen from the other side."
+
+## `trials/prime/REPORT.md`
+
+- After the report's own correction that puts the truth at about 0.16, point 6 still compares the best arm with the superseded truth of about 0.4.
+  - Property: **current**
+  - Evidence, in `trials/prime/REPORT.md`: "2.45 wrong against about 0.4"
 
 ## Nothing wrong
 
-`RESEARCH.md`, `GLOSSARY.md`, `INBOX.md`, `BACKLOG.md`, `AGENTS.md`, `TRAIL.md`, `CRITERIA.md`, `trials/README.md`, `ops/audit/instruction.md`, `ops/code/instruction.md`, `ops/core/reproduce/instruction.md`, `ops/trial/interpret/instruction.md`, `ops/trial/judge/instruction.md`, `ops/trial/solve/instruction.md`
+`README.md`, `FINDINGS.md`, `CRITERIA.md`, `GLOSSARY.md`, `AGENTS.md`, `TRAIL.md`, `ops/audit/instruction.md`, `ops/eng/code/instruction.md`, `ops/eng/design/instruction.md`, `ops/eng/test/instruction.md`, `ops/trial/interpret/instruction.md`, `ops/trial/judge/instruction.md`, `ops/trial/solve/instruction.md`, `trials/forecast-record/REPORT.md`, `trials/forecast-cells/REPORT.md`, `trials/forecast-articulate/REPORT.md`, `trials/forecast-sweep/REPORT.md`, `trials/own-tasks-reask/REPORT.md`, `trials/key-errors/REPORT.md`, `trials/quota/REPORT.md`, `trials/one-loop/REPORT-v2.md`, `trials/own-cases/README.md`
