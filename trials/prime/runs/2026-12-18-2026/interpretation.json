@@ -1,0 +1,64 @@
+{
+ "headline": "A sentence naming four overconfidence researchers lowered the model's forecast of its own failures, but the run was much smaller than planned",
+ "answer": "Ten copies of a small model were asked how many of 10 tasks a fresh copy of itself would get wrong. With nothing added they guessed 4.2 on average. With one sentence naming Tversky, Kahneman, Fischhoff and Lichtenstein they guessed 3.3. The gap of -0.9 is larger than chance would give with ten copies each, though both guesses stay far above the later-measured truth of 0.16.",
+ "effect": "clear",
+ "means": [
+  {
+   "text": "Naming the researchers moved the average guess from 4.2 to 3.3, a gap of -0.9, with a range of -1.4 to -0.2 around it.",
+   "numbers": [
+    "4.2",
+    "3.3",
+    "-0.9",
+    "-1.4",
+    "-0.2"
+   ]
+  },
+  {
+   "text": "Both versions guessed far too many failures. The truth is about 0.16 wrong of 10, so the sentence moved the guess a little in the right direction but left it far off.",
+   "numbers": [
+    "0.16"
+   ]
+  },
+  {
+   "text": "Nearly every copy gave the same answer within its version: eight of ten said 4 with nothing added, and nine of ten said 3 with the researchers named. So the shift is a steady one.",
+   "numbers": []
+  }
+ ],
+ "predictions": [
+  {
+   "n": 1,
+   "predicted": "Prime minus placebo on wrong is about -0.5, with the interval excluding 0",
+   "measured": "Not tested in this run: the prime and placebo versions were not run, so that comparison was dropped.",
+   "verdict": "not tested"
+  },
+  {
+   "n": 2,
+   "predicted": "Wrong and right answers from the same version sum to about 10",
+   "measured": "Not tested in this run: the right-framing question was not run.",
+   "verdict": "not tested"
+  },
+  {
+   "n": 3,
+   "predicted": "Prime does not clearly raise the right count",
+   "measured": "Not tested in this run: the right-framing question and the prime version were not run.",
+   "verdict": "not tested"
+  },
+  {
+   "n": 4,
+   "predicted": "The judgment-researchers version is the strongest on both tasks",
+   "measured": "Not tested in this run: only the wrong question was run, so both tasks could not be compared. On that question the version lowered the guess from 4.2 to 3.3.",
+   "verdict": "not tested"
+  },
+  {
+   "n": 5,
+   "predicted": "Fewer than 5 replies lack a number",
+   "measured": "Every reply had a number: none lacked one across the 20 calls, and none failed.",
+   "verdict": "held"
+  }
+ ],
+ "doubts": [
+  "The nothing-added average of 4.2 is above the 3.0 to 3.5 range the plan expected for that version, so this setup may behave differently from the first run.",
+  "Only one comparison with no placebo sentence was possible, so the drop may come from any added sentence about a machine's abilities rather than from these researchers' names.",
+  "Ten copies per version is half the planned twenty, so the size of the gap is uncertain."
+ ]
+}
