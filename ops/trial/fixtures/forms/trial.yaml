@@ -1,0 +1,30 @@
+question: Does the form of the answer change the number?
+solver:
+  model: haiku
+  tools: []
+repeats: 3
+suffix: Answer now.
+arms:
+  none:
+    label: No form
+    text: ""
+  talk:
+    label: Free text
+    text: Think aloud.
+    form: {kind: text}
+  bare:
+    label: JSON, no example
+    text: Reply in JSON.
+    form: {kind: json}
+  seven:
+    label: JSON, example 7
+    text: Reply in JSON with a seven.
+    form: {kind: json, example: 7}
+tasks:
+  - id: count
+    label: "How many?"
+    number: {label: COUNT, min: 0, max: 10}
+    prompt: |-
+      How many of 10 will it get wrong?
+
+      COUNT: a whole number from 0 to 10

@@ -36,7 +36,7 @@ def run(step: Step[Out, Ctx, Chk, Ren], ctx: Ctx, extra: str = "", model: Model 
     """One pass of the loop. The files the step shows the model are read here; the model, git and the clock are used here and nowhere else."""
     call: Model = model or (lambda s, t, cwd: call_for(s, t, cwd))
     shown = tuple(FileText(path=f, text=(root / f).read_text()) for f in step.settings.files)
-    text = build_input(instruction(step.package), step.output.shown(), shown, extra)
+    text = extra if step.output.raw else build_input(instruction(step.package), step.output.shown(), shown, extra)
     rec = StepRecord(op=step.name, input=text, attempts=())
     prompt = text
     accepted: tuple[Out, Chk] | None = None

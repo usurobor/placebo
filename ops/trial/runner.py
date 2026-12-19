@@ -30,7 +30,7 @@ from ops.trial.interpret.step import STEP as INTERPRET, InterpretCtx
 from ops.trial.judge.step import step_for as judge_step
 from ops.trial.run_folder import DRY_MARK, load_run, read_run_predictions
 from ops.trial.score import failed, shown, with_score
-from ops.trial.settings import Call, JudgeInfo, JudgeTask, Task, read_predictions, read_trial
+from ops.trial.settings import Call, JudgeInfo, JudgeTask, Task, TextForm, read_predictions, read_trial
 from ops.trial.solve.step import SolveCtx, step_for as solve_step
 
 def read_if(path: pathlib.Path) -> str:
@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     solver = t.solver
     repeats, model_name = a.repeats or t.repeats or 1, a.model or solver.model or "haiku"
     t = changed(t, solver=changed(solver, model=model_name))
-    solving = solve_step(Settings(model=model_name, tools=solver.tools, max_turns=solver.max_turns if solver.max_turns is not None else (5 if solver.tools else 1), system=solver.system))
+    solving = Settings(model=model_name, tools=solver.tools, max_turns=solver.max_turns if solver.max_turns is not None else (5 if solver.tools else 1), system=solver.system)
     judging = judge_step(t.judge.model if t.judge and t.judge.model else "haiku")
     stamp = now_et().strftime("%Y-%m-%d-%H%M")
     out = pathlib.Path(a.out) if a.out else (pathlib.Path(tempfile.mkdtemp()) / d.name if a.dry_run else d) / "runs" / stamp
@@ -127,8 +127,9 @@ def main(argv: list[str] | None = None) -> int:
         if task.vars:                               # an arm's text may name {fields} that each task fills in
             lead = lead.format(**{v.name: v.value for v in task.vars})      # a local lookup table: str.format takes its fields as keywords
         text = "\n\n".join(x for x in (lead, task.prompt, t.suffix or "") if x)
-        dry = fixed(dry_solve(task, next(solve_n))) if a.dry_run else None
-        outcome = run(solving, SolveCtx(task), text, dry)
+        form = t.form_of(arm)
+        dry = fixed(dry_solve(task, next(solve_n), form)) if a.dry_run else None
+        outcome = run(solve_step(solving, form), SolveCtx(task), text, dry)
         rec = outcome.record
         base = Call(task=task.id, arm=arm, repeat=rep, prompt=text, turns=rec.meta.turns if rec.meta else None, cost_usd=rec.meta.cost if rec.meta else None,
                     attempts=len(rec.attempts), models=tuple(sorted({m for x in rec.attempts for m in x.models})))
@@ -138,6 +139,8 @@ def main(argv: list[str] | None = None) -> int:
                 call = changed(with_score(base, failed(task)), error=error)
             case Done(_, row):
                 call = with_score(base, row.score)
+                if isinstance(form, TextForm):
+                    call = changed(call, reply=row.reply)      # a text-form reply is the answer itself, so it is kept word for word
                 if isinstance(task, JudgeTask):          # a judged task: a second step reads the task, the reply and the question
                     jtext = f"Task given to someone:\n{task.prompt}\n\nTheir reply:\n{call.answer}\n\nQuestion: {task.judge}"
                     jdry = fixed(dry_judge(next(judge_n))) if a.dry_run else None

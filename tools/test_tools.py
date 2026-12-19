@@ -54,7 +54,7 @@ from ops.trial import report                                                    
 from ops.trial.interpret.facts import clause, facts_of, figures, facts_shown, labels_of, prose_of, rule_effect, short, title  # noqa: E402
 from ops.trial.interpret.shapes import Average, Comparison, Fact, InterpretOutput, PredictionFact, PredictionRow, PredictionVerdict, Prose  # noqa: E402
 from ops.trial.results import Computed, Verdict                                   # noqa: E402
-from ops.trial.settings import Comparison as SettingsComparison, AnswerTask, Call, DifferenceAbout, MeanAbout, NoNumberAbout, IntegerTask, JudgeTask, NumberSpec, NumberTask, Answers, Outcome, PredictionEntry, Task, read_calls, read_predictions, read_trial  # noqa: E402
+from ops.trial.settings import Comparison as SettingsComparison, JsonForm, TextForm, AnswerTask, Call, DifferenceAbout, MeanAbout, NoNumberAbout, IntegerTask, JudgeTask, NumberSpec, NumberTask, Answers, Outcome, PredictionEntry, Task, read_calls, read_predictions, read_trial  # noqa: E402
 from ops.trial.solve import step as solve                                          # noqa: E402
 
 PRIME = ROOT / "trials" / "prime"
@@ -1599,6 +1599,122 @@ def test_a_test_that_exits_the_process_is_a_failed_test_and_the_rest_run() -> No
     with contextlib.redirect_stdout(io.StringIO()) as out:
         failed = run_all([("exits", lambda: sys.exit("refused")), ("after", lambda: ran.append("after"))])
     assert failed == 1 and ran == ["after"] and "FAIL exits - refused" in out.getvalue(), out.getvalue()
+
+
+FORMS = ROOT / "ops" / "trial" / "fixtures" / "forms"
+REASON = "I expect most of them to be right, but a few depend on details I could miss."
+
+
+def forms_run(folder: pathlib.Path, *args: str) -> tuple[list[dict[str, object]], str, dict[str, list[str]], str]:
+    """A dry run; the calls, RESULTS.md, the solver inputs of steps.jsonl by arm, and the run folder's copy of trial.yaml."""
+    seen: dict[str, Any] = {}
+
+    def grab(out: pathlib.Path) -> None:
+        seen["steps"] = [json.loads(x) for x in (out / "steps.jsonl").read_text().splitlines()]
+        seen["trial"] = (out / "trial.yaml").read_text()
+    calls, md = dry(folder, *args, inspect=grab)
+    inputs: dict[str, list[str]] = {}
+    for s in seen["steps"]:
+        if s["op"] == "solve":
+            inputs.setdefault(s["arm"], []).append(s["input"])
+    return calls, md, inputs, seen["trial"]
+
+
+def test_arm_without_form_asked_as_today() -> None:
+    _, _, inputs, _ = forms_run(PRIME, "--repeats", "1")
+    assert set(inputs) == {"none", "placebo", "placebo-2", "prime", "prime-logic", "prime-judgment"}
+    for arm, texts in inputs.items():
+        for t in texts:
+            assert "JSON Schema of the reply" in t and "One JSON value of the shape above" in t and "One valid reply" in t, arm
+            assert '"value": 4' in t and REASON in t, arm
+
+
+def test_an_arm_with_no_form_gets_the_recorded_input() -> None:
+    """The input built today for arm `none`, task `wrong` is, character for character, that of a real call of the 19 Dec run."""
+    _, _, inputs, _ = forms_run(PRIME, "--repeats", "1")
+    recorded = [json.loads(x) for x in (PRIME / "runs" / "2026-12-19-1201" / "steps.jsonl").read_text().splitlines()]
+    real = {s["input"] for s in recorded if s["op"] == "solve" and s["arm"] == "none" and s["task"] == "wrong"}
+    assert len(real) == 1, "the recorded calls of arm none on task wrong differ"
+    (want,) = real
+    assert want.endswith(read_trial((PRIME / "trial.yaml").read_text(), "x").tasks[0].prompt)
+    assert want in inputs["none"], "no solver input built today for arm none equals the recorded one"
+
+
+def test_arm_form_is_read_from_trial_yaml() -> None:
+    text = (FORMS / "trial.yaml").read_text()
+    t = read_trial(text, "forms/trial.yaml")
+    forms = {a.id: a.form for a in t.arms}
+    assert forms["none"] is None and forms["talk"] == TextForm() and forms["bare"] == JsonForm() and forms["seven"] == JsonForm(example=7)
+    try:
+        read_trial(text.replace("form: {kind: text}", "form: {kind: prose}"), "forms/trial.yaml")
+    except SystemExit as e:
+        assert "forms/trial.yaml" in str(e)
+    else:
+        raise AssertionError("kind: prose accepted")
+    _, _, _, copy = forms_run(FORMS)
+    assert read_trial(copy, "copy").arms == t.arms
+
+
+def test_text_form_input_is_arm_and_task_only() -> None:
+    t = read_trial((FORMS / "trial.yaml").read_text(), "x")
+    _, _, inputs, _ = forms_run(FORMS)
+    want = "\n\n".join(["Think aloud.", t.tasks[0].prompt, "Answer now."])
+    assert inputs["talk"] and all(x == want for x in inputs["talk"]), inputs["talk"][:1]
+    assert "JSON" not in want and "schema" not in want.lower()
+
+
+def text_calls(reply: str) -> list[dict[str, object]]:
+    with unittest.mock.patch.object(runner, "dry_solve", lambda *a, **k: reply):
+        calls, _, _, _ = forms_run(FORMS)
+    got = [c for c in calls if c["arm"] == "talk"]
+    assert got
+    return got
+
+
+def test_text_form_reads_the_labelled_line() -> None:
+    for c in text_calls("thinking\nCOUNT: 7"):
+        assert c.get("value") == 7 and "error" not in c, c
+    for reply in ("thinking, no label", "thinking\nCOUNT: 11"):
+        for c in text_calls(reply):
+            assert c.get("value") is None and "error" not in c, c
+
+
+def test_text_form_reply_kept_word_for_word() -> None:
+    reply = "thinking\nCOUNT: 7"
+    for c in text_calls(reply):
+        assert c.get("reply") == reply, c
+
+
+def test_json_form_without_example() -> None:
+    _, _, inputs, _ = forms_run(FORMS)
+    assert inputs["bare"]
+    for t in inputs["bare"]:
+        assert "JSON Schema of the reply" in t and "One JSON value of the shape above" in t
+        assert "One valid reply" not in t and '"value": 4' not in t and '"value": 7' not in t and REASON not in t
+
+
+def test_json_form_with_given_example() -> None:
+    _, _, inputs, _ = forms_run(FORMS)
+    assert inputs["seven"]
+    for t in inputs["seven"]:
+        assert '"value": 7' in t and REASON in t and '"value": 4' not in t
+
+
+def test_dry_run_covers_each_form() -> None:
+    calls, md, _, _ = forms_run(FORMS)
+    assert {c["arm"] for c in calls} == {"none", "talk", "bare", "seven"} and md.startswith("# ")
+    assert not [c for c in calls if "error" in c], [c for c in calls if "error" in c]
+    assert [c for c in calls if c["arm"] == "talk"] and all(c["value"] in dry_replies.DRY for c in calls if c["arm"] == "talk")
+
+
+def test_arms_mixed_in_time() -> None:
+    import datetime
+    with unittest.mock.patch.object(runner, "now_et", lambda: datetime.datetime(2026, 12, 19, 10, 0)):
+        a, _, _, _ = forms_run(PRIME, "--repeats", "3")
+        b, _, _, _ = forms_run(PRIME, "--repeats", "3")
+    order = [(c["task"], c["arm"], c["repeat"]) for c in a]
+    assert order == [(c["task"], c["arm"], c["repeat"]) for c in b]
+    assert sum(1 for x, y in zip(a, a[1:]) if x["arm"] != y["arm"]) > 12
 
 
 def run_all(items: Iterable[tuple[str, Callable[[], None]]]) -> int:

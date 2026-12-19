@@ -21,11 +21,24 @@ def listed(key: str, value: str) -> BeforeValidator:
     return BeforeValidator(convert)
 
 
+class TextForm(Shape):
+    kind: Literal["text"] = "text"      # the arm's text and the task as written; the reply is read by its labelled line
+
+
+class JsonForm(Shape):
+    kind: Literal["json"] = "json"
+    example: int | None = None          # the number in the example reply; none shows no example
+
+
+Form = Annotated[TextForm | JsonForm, Field(discriminator="kind")]
+
+
 class Arm(Shape):
     id: str
     label: str | None = None
     short: str | None = None           # a short lower-case name for inside a sentence; the label when absent
     text: str | None = None
+    form: Form | None = None           # how the answer is asked for; absent: JSON with the standard example
 
 
 class Pool(Shape):
@@ -141,6 +154,9 @@ class Trial(Shape):
 
     def text_of(self, arm: str) -> str:
         return next((a.text or "" for a in self.arms if a.id == arm), "")
+
+    def form_of(self, arm: str) -> Form | None:
+        return next((a.form for a in self.arms if a.id == arm), None)
 
     def question_label(self, k: str) -> str:
         """The label of a pool or task id, or the id itself."""

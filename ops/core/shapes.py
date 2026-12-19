@@ -41,10 +41,13 @@ def explain(e: ValidationError) -> str:
 class Wire(Generic[T]):
     """How a reply of one type is read from text and described to the model."""
     adapter: "TypeAdapter[T]"
-    example: T
+    example: T | None
     schema: str
+    raw: bool = False      # the reply is the text itself and the model is shown no shape
 
     def read(self, text: str) -> "tuple[T, None] | tuple[None, str]":
+        if self.raw:
+            return cast(T, text), None      # a raw wire's T is str
         try:
             return self.adapter.validate_json(text), None
         except ValidationError as e:
@@ -56,11 +59,15 @@ class Wire(Generic[T]):
 
     def shown(self) -> str:
         """The shape and one valid value, as the model sees them."""
-        return (f"## Shape and one valid example (JSON)\n\nJSON Schema of the reply:\n\n```json\n{self.schema}\n```\n\n"
-                f"One valid reply:\n\n```json\n{self.adapter.dump_json(self.example, indent=1).decode()}\n```")
+        if self.raw:
+            return ""
+        shape = f"JSON Schema of the reply:\n\n```json\n{self.schema}\n```"
+        if self.example is None:
+            return f"## Shape (JSON)\n\n{shape}"
+        return f"## Shape and one valid example (JSON)\n\n{shape}\n\nOne valid reply:\n\n```json\n{self.adapter.dump_json(self.example, indent=1).decode()}\n```"
 
 
-def wire_of(cls: object, example: T, schema: Callable[[], dict[str, Any]] | None = None) -> Wire[T]:
+def wire_of(cls: object, example: T | None, schema: Callable[[], dict[str, Any]] | None = None) -> Wire[T]:
     # `schema` returns pydantic's JSON Schema, a dictionary: the library's own interface
     adapter: TypeAdapter[T] = TypeAdapter(cast(Any, cls))      # a class or a union of classes
     return Wire(adapter, example, json.dumps(schema() if schema else adapter.json_schema(), indent=1))
