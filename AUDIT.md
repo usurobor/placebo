@@ -1,27 +1,27 @@
 # Audit
 
-Run 18 Dec 2026, 19:37 ET on commit `eb21316` by one fresh copy of `sonnet` with read-only tools, from the instructions in `ops/audit/instruction.md`. Turns: 48. Cost: $0.6284. Findings: 3 verified, 0 unverified (quote not found in its file, left out below). Numbers checked: 78.
+Run 18 Dec 2026, 21:50 ET on commit `4994b7d` by one fresh copy of `sonnet` with read-only tools, from the instructions in `ops/audit/instruction.md`. Turns: 51. Cost: $0.6189. Findings: 3 verified, 0 unverified (quote not found in its file, left out below). Numbers checked: 62.
 
 Each run replaces this file; earlier audits are in its history. This file is written by a script from the stored JSON.
 
-## `trials/README.md`
+## `README.md`
 
-- The quota row says the invented items were rated 30 or less, but the quota report counts 35 second descriptions of planted bugs as made up, with a mean rating of 46.
+- README says the trial report is made with no model involved, but trials/README.md and report.py say a model writes the headline, answer and meaning sections of the report and a script only checks its figures.
   - Property: **consistent**
-  - Evidence, in `trials/README.md`: "invented items rated 30 or less"
+  - Evidence, in `README.md`: "The report is generated from the records by `ops/trial/report.py`, with no model involved."
 
-## `trials/prime/REPORT.md`
+## `FINDINGS.md`
 
-- This report FINDINGS.md cites still gives the truth as about 0.4 wrong of 10, though the own-tasks-reask correction lowered it to 0.16 and the report carries no correction note.
-  - Property: **current**
-  - Evidence, in `trials/prime/REPORT.md`: "Truth is about 0.4 wrong and 9.6 right of 10."
+- Pattern 3 is listed as a pattern although it rests on one problem, and CRITERIA.md requires a pattern's failure to repeat on more than one task or more than one model.
+  - Property: **measured**
+  - Evidence, in `FINDINGS.md`: "**Open.** One problem. Whether it holds on other kinds of error."
 
-## `CRITERIA.md`
+## `trials/run-it/REPORT.md`
 
-- CRITERIA.md says no fix has been tried on a second set of tasks, but FINDINGS.md and the quota report show the 'or none' way out tested on code bugs and table rows, a different set of tasks.
+- The report opens with three screens, but its own table lists four and it totals 28 runs across them.
   - Property: **consistent**
-  - Evidence, in `CRITERIA.md`: "No fix has been tried on a second set of tasks."
+  - Evidence, in `trials/run-it/REPORT.md`: "Three screens with no skill, one run per task, Claude Haiku with a shell."
 
 ## Nothing wrong
 
-`README.md`, `FINDINGS.md`, `RESEARCH.md`, `GLOSSARY.md`, `INBOX.md`, `BACKLOG.md`, `AGENTS.md`, `TRAIL.md`, `ops/audit/instruction.md`, `ops/change/instruction.md`, `ops/judge/instruction.md`, `ops/solve/instruction.md`
+`RESEARCH.md`, `GLOSSARY.md`, `INBOX.md`, `BACKLOG.md`, `AGENTS.md`, `TRAIL.md`, `CRITERIA.md`, `trials/README.md`, `ops/audit/instruction.md`, `ops/code/instruction.md`, `ops/core/reproduce/instruction.md`, `ops/trial/interpret/instruction.md`, `ops/trial/judge/instruction.md`, `ops/trial/solve/instruction.md`
