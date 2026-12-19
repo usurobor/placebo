@@ -13,7 +13,7 @@ from ops.core.edits import Edit
 from ops.core.shapes import Shape, Text, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
 from ops.core.tree import FileText, Files, TestRunner, Tree
-from ops.eng.pure import unmet
+from ops.eng.pure import failures, unmet
 from ops.eng.shapes import Design
 
 
@@ -70,7 +70,7 @@ def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
     if ctx.tests is not None:
         result = ctx.tests(changed)
         if result.code:
-            return Rejected("tests fail after the edits:\n" + result.text[-1500:] + own(out))
+            return Rejected("tests fail after the edits:\n" + failures(result.text) + own(out))
     if ctx.design and (why := unmet(ctx.design, ctx.tree, new)):
         return Rejected(why + own(out))
     return Accepted(CodeChecked(files=changed))

@@ -20,7 +20,7 @@ from ops.core.tree import Files, Outcome, Tree
 from ops.eng.code.step import STEP as CODE, CodeCtx
 from ops.eng.design.step import STEP as DESIGN, DesignCtx
 from ops.eng.git import git, run
-from ops.eng.pure import CODE_ROUNDS, next_action, request_text, unmet, untested
+from ops.eng.pure import CODE_ROUNDS, failures, next_action, request_text, unmet, untested
 from ops.eng.shapes import BranchState, DesignRecord, DoCode, DoDesign, DoTest, GiveUp, Land, Spent
 from ops.eng.test.step import STEP as TEST, TestCtx
 
@@ -114,7 +114,7 @@ def drive(root: pathlib.Path = ROOT, model: Model | None = None) -> int:
             case DoCode():
                 code = dataclasses.replace(CODE, settings=dataclasses.replace(CODE.settings, rounds=CODE_ROUNDS))
                 step, rec = "code", attempt(root, name, code, CodeCtx(read_tree(root), True, runner_in(root), state.design),
-                                            request_text(intent, state.design, output if state.red else state.unmet or ""), model)
+                                            request_text(intent, state.design, failures(output) if state.red else state.unmet or ""), model)
                 spent = changed(spent, code=spent.code + max(1, len(rec.attempts)))
             case Land():
                 return land(root, branch)

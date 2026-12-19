@@ -1335,6 +1335,17 @@ def test_code_over_the_budget_or_leaving_a_deletion_is_rejected_with_the_count()
         assert isinstance(judged(DESIGN, fix), Accepted)
 
 
+def test_a_model_is_shown_the_failing_tests_and_not_what_other_tests_printed() -> None:
+    from ops.eng.pure import failures
+    run = "ok   test_a\nnoise of a test\nFAIL test_b - the reason\nmore of the reason\nok   test_c\nFAIL test_d - x\n"
+    assert failures(run) == "FAIL test_b - the reason\nmore of the reason\nFAIL test_d - x"
+    with tempfile.TemporaryDirectory() as tmp:
+        root = mini_repo(tmp, defect=True)
+        (root / "tools" / "test_tools.py").write_text(FAILING_TESTS.replace("    assert calc.triple(2) == 6", "    print('x' * 3000)\n    assert calc.triple(2) == 6"))
+        why = rejected(code.verify(code_output(Edit(file="tools/calc.py", old="x * 3 + 1", new="x * 4")), code.CodeCtx(read_tree(root), True, runner_in(root))))
+        assert "FAIL test_triple" in why and "xxxxx" not in why
+
+
 def test_four_red_rounds_give_up_and_leave_the_branch() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)

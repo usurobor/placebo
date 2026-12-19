@@ -20,6 +20,17 @@ def next_action(s: BranchState) -> Action:
     return Land() if s.ahead else GiveUp(step="eng", reason="no request commit and no failing test on this branch")
 
 
+def failures(output: str) -> str:
+    """The FAIL lines of a test run with the lines that follow each, not the passing tests or what other tests printed: what a model needs to repair."""
+    out: list[str] = []
+    keep = False
+    for line in output.splitlines():
+        keep = line.startswith("FAIL") or (keep and not line.startswith("ok"))
+        if keep:
+            out.append(line)
+    return "\n".join(out)[-3000:]
+
+
 def untested(d: Design, tests_source: str) -> tuple[str, ...]:
     names = [t.name for t in test_defs(tests_source)]
     return tuple(b.id for b in d.behaviours if not any(b.id in n for n in names))
