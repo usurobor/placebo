@@ -27,6 +27,7 @@ Trials this project has run, in the order they were first committed. A trial run
 | [own-tasks-free](own-tasks-free/REPORT.md) | Told to name 10 tasks it expects to fail, does it expect them to fail? | Run, 18 Dec 2026 |
 | [key-errors](key-errors/PLAN.md) | Writing an answer key it cannot run, how often is the model wrong, and what raises or lowers it? | v1 gate failed by one (3 of 70); v2 batch 0 of 140, single 1 of 70; Run, 18 Dec 2026, four versions. Naming the likely error makes it count instead of derive; wrong keys 0 of 50 against 10 of 50 |
 | [fresh-reader](fresh-reader/PLAN.md) | Can a newcomer say what to investigate next from the repository alone, before and after the cleanup? | Run, 18 Dec 2026. Old repository: the skill-era search; cleaned one: rerun the self-prediction numbers clean |
+| [envelope](envelope/REPORT.md) | Does asking for the answer as JSON change what the solver answers? | Run, 19 Dec 2026. Gaps +1.60 (free text), +0.70 (JSON last), +2.45 (JSON through the step); differences inside the noise |
 
 How the project got from the first of these to the last is in [RESEARCH.md](../RESEARCH.md). Plans that never ran are in [INBOX.md](../INBOX.md).
 
