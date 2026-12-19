@@ -99,3 +99,5 @@ jobs:
             git commit -qF /tmp/msg && python3 tools/push.py && [ "$rc" = 0 ] || failed=1
           fi
           exit "${failed:-0}"
+      - name: Clear resolved failed branches
+        run: python3 -m ops.code --tidy      # deletes a failed/ branch once its failing test is a test on main

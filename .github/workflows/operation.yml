@@ -72,3 +72,5 @@ jobs:
             fi
           done
           exit $status
+      - name: Clear resolved failed branches
+        run: python3 -m ops.code --tidy      # deletes a failed/ branch once its failing test is a test on main

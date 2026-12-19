@@ -24,6 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from ops.audit import step as audit                                                # noqa: E402
+from ops.code.branches import Branch, failing_test, resolved                       # noqa: E402
 from ops.code import step as code                                                  # noqa: E402
 from ops.core import loop, trail                                                   # noqa: E402
 from ops.core.edits import Edit                                                    # noqa: E402
@@ -744,6 +745,34 @@ def test_two_failed_fixes_push_a_failed_branch_and_leave_main() -> None:
         log = git(origin, "log", "--format=%s", branches[0]).stdout.splitlines()
         assert log[-2] == "A test that fails"
         assert sum(s.startswith("Failed attempt to fix") for s in log) == 2 and "test_triple" in git(origin, "show", f"{branches[0]}:tools/test_tools.py").stdout
+
+
+def test_a_failed_branch_is_resolved_when_its_test_is_on_main() -> None:
+    """Pure: a branch is resolved when the first FAIL line of its message names a test of main; no FAIL line, never."""
+    message = "Failed attempt to fix the failing test test_a\n\nFAIL test_a - boom\nFAIL test_b - boom\n"
+    assert failing_test(message) == "test_a" and failing_test("A message\n") is None
+    branches = tuple(Branch(name=f"failed/2026-12-19-{n}", test=failing_test(m)) for n, m in (("a", message), ("b", "FAIL test_b - x"), ("c", "no failure line")))
+    assert [b.name for b in resolved(branches, frozenset({"test_a", "test_c"}))] == ["failed/2026-12-19-a"]
+
+
+def test_tidy_deletes_a_failed_branch_only_once_its_test_is_on_main() -> None:
+    """The code operation, woken with --tidy, lists the remote's failed/ branches and deletes the resolved ones, saying so in one line."""
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]})
+        assert push_red_test(work, env).returncode == 2
+        branch = git(origin, "branch", "--list", "failed/*").stdout.split()[0]
+
+        def tidy_now() -> subprocess.CompletedProcess[str]:
+            return subprocess.run(["python3", "-m", "ops.code", "--tidy"], cwd=work, capture_output=True, text=True, env=env)
+        r = tidy_now()
+        assert r.returncode == 0 and r.stdout == "" and git(origin, "branch", "--list", "failed/*").stdout.split() == [branch], r.stderr      # test_triple is not on main yet
+        git(work, "reset", "-q", "--hard", "origin/main", env=env)
+        (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
+        (work / "tools" / "calc.py").write_text((work / "tools" / "calc.py").read_text().replace(" + 1", ""))
+        git(work, "commit", "-qam", "The test with its fix", env=env)
+        assert subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env).returncode == 0
+        r = tidy_now()
+        assert r.stdout == f"deleted {branch}: test_triple is a test on main\n" and not git(origin, "branch", "--list", "failed/*").stdout, (r.stdout, r.stderr)
 
 
 def test_push_of_a_commit_that_skips_the_check_is_refused() -> None:
