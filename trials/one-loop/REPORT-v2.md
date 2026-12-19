@@ -44,6 +44,8 @@ Which outcome this is: the last row of "What each outcome would lead to" in the 
 
 ## Where the structure still bends
 
+*19 Dec 2026, note added later; the text below is as first written.* The first, second and third bullets are fixed. `tools/trial.py` runs every `trial.yaml` in the repository: `ops/solve` takes a `value` (a labelled number, any range) or an `answer` (`answer`, `integer`, `judge` tasks), `ops/judge` is a second step for judged tasks, and a solver with `Bash` works in an empty folder as it did. A filtered trial keeps every `main` comparison whose task and arms remain and lists the others in its report. `--dry-run` writes to a temporary folder. The refusal test is replaced by a dry run of every `trial.yaml`.
+
 - **`tools/trial.py` runs one kind of trial.** It refuses, with a message naming the reason, every trial whose tasks it cannot express: `forecast-sweep` (`integer` tasks), `run-it` (`answer` tasks and a solver with `Bash`), and `forecast-articulate`, `forecast-cells`, `forecast-record` (`CHANCE` from 0 to 100, not `COUNT` from 0 to 10); `test_trial_dry_run_and_refusals` checks three of these. A judge-scored task has no home yet. Only `prime` runs through it.
 - **Filtered trials lose their `main` comparison.** The prime run reports "No main comparison was named before the run" because the comparisons name `prime` and `placebo`, which the filter removed. The difference is in the table, not in the answer line.
 - **The `ops/solve` schema is fixed at a count from 0 to 10.** A new task shape means a new operation or a wider schema.

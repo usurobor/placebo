@@ -21,7 +21,7 @@ All three were measured on Claude Haiku. Some rest on a single task.
 ## Use it
 
 - **Take a fix.** Each line above names something that worked: give the model a way out, have it name its likely error first, show it its own track record, which lowers the gloom and does not tell it which task is hard.
-- **Rerun a trial.** `python3 tools/trial.py trials/<name>` from a console with the `claude` CLI signed in, or add a last line to [trials/RUN](trials/RUN) and push; the [workflow](.github/workflows/trial.yml) runs it and commits the records.
+- **Rerun a trial.** Any trial with a `trial.yaml` runs: `python3 tools/trial.py trials/<name>` from a console with the `claude` CLI signed in, or add a last line to [trials/RUN](trials/RUN) and push; the [workflow](.github/workflows/trial.yml) runs it and commits the records.
 - **Add a failure.** Put it in [INBOX.md](INBOX.md): the request, what the model did, and why you believe it can do better.
 
 ## How a trial runs
