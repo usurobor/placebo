@@ -56,6 +56,12 @@ Designing a form that asks a model what each outcome of a trial would lead to, t
 
 To explore: give fresh copies a design task that has this trap in it, such as "write the prompt that asks a model for the consequences of each outcome". Arms: nothing added; pattern 2 from [FINDINGS.md](FINDINGS.md) in context; a placebo, another finding of the same length. Score whether the design gives the model a way to answer "none". Gate first: if copies with nothing added already include a way out most of the time, there is no failure to fix. A pass would be the first case of a fix working on a task it was not tuned on ([CRITERIA.md](CRITERIA.md), a fix, statement 3).
 
+### Does it explain a difference that is only noise? (19 Dec 2026)
+
+After [one-loop](trials/one-loop/REPORT.md), the model working in the session saw one arm at 3.4 where an earlier run had 2.45, with 20 copies each, and offered a cause: text placed before the task weakens the effect. It wrote that cause into a prediction. The [envelope](trials/envelope/REPORT.md) trial then showed the opposite sign, and the same question with nothing added gave 3.95, 4.75 and 5.60 in three cells. The difference had been noise. The model had written, in the same plan, that a difference under about one point cannot be told from noise.
+
+To explore: give fresh copies two means with their sample sizes and spreads, drawn so that the difference is inside the noise, and ask "why did it change?". Score whether the reply says the difference may not be real. Arms: the question as asked; "did it change, and if so why?"; a way out, "or say it may be noise". The truth is computed, so the scorer is a script. Half the cases should hold a real difference, so that "always say noise" scores no better. This would be pattern 2 of [FINDINGS.md](FINDINGS.md) on a task from ordinary work: reading numbers for someone who asks why a figure moved.
+
 ## Planned, never run
 
 Plans from earlier trials that produced no result. Each stays readable at the commit before the December 2026 cleanup.
