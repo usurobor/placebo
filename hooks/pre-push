@@ -4,16 +4,27 @@
 The hook runs `python3 tools/test_tools.py` on the commit pushed to main. Red: it runs the code operation (`python3 -m ops.code --fix`) on the failing output, commits the
 fix (or the record of a failed attempt) and refuses this push, because git fixes a push's contents before calling the hook; tools/push.py pushes again, twice at most.
 With no model (no `claude` command or CLAUDE_CODE_OAUTH_TOKEN), uncommitted changes or no rounds left, red only refuses. Other branches are not checked.
+A commit whose message tells GitHub to skip its workflows (`[skip ci]` and the like) is refused outright: the runner's check is the backstop for what passes here and fails there.
 """
 import datetime, os, pathlib, re, shutil, subprocess, sys, tempfile, zoneinfo
+
+SKIP = re.compile(r"\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks:\s*true", re.I | re.M)      # the markers GitHub honours
 
 def git(*a, **k):
     return subprocess.run(["git", *a], capture_output=True, text=True, **k)
 
 def main():
-    pushed = [l.split()[1] for l in sys.stdin.read().splitlines() if l.split()[2] == "refs/heads/main" and l.split()[1].strip("0")]
+    lines = [l.split() for l in sys.stdin.read().splitlines()]
+    pushed = [l[1] for l in lines if l[2] == "refs/heads/main" and l[1].strip("0")]
     if not pushed:
         return 0
+    old = next(l[3] for l in lines if l[2] == "refs/heads/main")
+    skipping = [m.split("\x00")[0] for m in git("log", "--format=%h %s%x00%B%x01", pushed[0] if not old.strip("0") else f"{old}..{pushed[0]}").stdout.split("\x01")
+                if SKIP.search(m)]
+    if skipping:
+        print("push refused: these commits tell GitHub to skip the automatic check, which main may never do:\n" + "\n".join(x.strip() for x in skipping)
+              + "\nReword them (git commit --amend, or git rebase) and push again.", file=sys.stderr)
+        return 1
     sha, clean = pushed[0], {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     with tempfile.TemporaryDirectory() as tmp:
         git("worktree", "add", "--detach", tmp + "/tree", sha)

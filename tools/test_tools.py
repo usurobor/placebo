@@ -713,6 +713,18 @@ def test_two_failed_fixes_push_a_failed_branch_and_leave_main() -> None:
         assert sum(s.startswith("Failed attempt to fix") for s in log) == 2 and "test_triple" in git(origin, "show", f"{branches[0]}:tools/test_tools.py").stdout
 
 
+def test_push_of_a_commit_that_skips_the_check_is_refused() -> None:
+    for marker in ("[skip ci]", "[ci skip]", "[no ci]", "[skip actions]", "\n\nskip-checks: true"):
+        with tempfile.TemporaryDirectory() as tmp:
+            work, origin, env = sandbox(tmp, FIX_REPLY)
+            before = git(origin, "rev-parse", "main").stdout
+            (work / "DOC.md").write_text("B.\n")
+            git(work, "add", "-A", env=env)
+            git(work, "commit", "-qm", "Doc " + marker, env=env)
+            r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
+            assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "skip the automatic check" in r.stderr, (marker, r.stderr)
+
+
 def test_push_to_another_branch_is_not_checked() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)
