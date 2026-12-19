@@ -21,9 +21,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tools"))
 
-import score as tools_score                                                       # noqa: E402
 from ops.audit import step as audit                                                # noqa: E402
 from ops.code import step as code                                                  # noqa: E402
 from ops.core import loop, trail                                                   # noqa: E402
@@ -115,9 +113,6 @@ def test_scorer() -> None:
     assert score.read_number(task, "x\nCOUNT: 4\nREASON: y") == 4
     assert score.read_number(task, "no number") is None
     assert score.read_number(task, "COUNT: 11") is None
-    key = {"d": [1, 2]}
-    assert tools_score.score(key, {"d": [1, 2]})["recall"] == 1.0
-    assert tools_score.score(key, {})["recall"] == 0.0
 
 
 def dry(trial_dir: pathlib.Path, *args: str, inspect: Callable[[pathlib.Path], None] | None = None) -> tuple[list[dict[str, object]], str]:

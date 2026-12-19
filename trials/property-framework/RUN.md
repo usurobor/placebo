@@ -26,7 +26,7 @@ Each seat is a separate subagent with a fresh context, given only the files name
 |---|---|---|---|
 | Seeder | one source | any guidance | sonnet |
 | Author of the self-written guidance | the goal sentence from the plan | this repository | sonnet |
-| Author of version 2 | the goal, version 1's files, the build-or-borrow log, the web | `runs/`, the sources, the keys, `tools/score.py` | default |
+| Author of version 2 | the goal, version 1's files, the build-or-borrow log, the web | `runs/`, the sources, the keys, `trials/property-framework/score.py` | default |
 | Writer | one source, one arm's guidance | other arms, keys, test documents | sonnet |
 | Checker | one produced skill, that source's four test documents | the source, the key, the arm's name | sonnet |
 | Reviewer | the plan, predictions, `runs/`, the report | nothing is hidden | default |
@@ -36,7 +36,7 @@ Give each seat its files by path and ask for its output as a file. Have it make 
 ## Steps
 
 1. **sources.** Pick 3 prose rule sets from outside this project, 300 to 800 words each: one on writing, one on code review, one on data reporting. Each must be public domain or under a licence that allows copying with credit. Save each as `runs/<source>/source.md` with its URL, licence, retrieval date and SHA-256 at the top. Number its rules R1, R2 and so on without changing their words.
-2. **seed.** For each source, the seeder writes four test documents of 40 to 60 numbered lines, `runs/<source>/docs/doc-a.md` to `doc-c.md` and `doc-clean.md`. Documents a to c each break 3 to 5 different rules, one broken rule per line; the clean one breaks none. The seeder also writes `runs/<source>/key.json` (line numbers per document, in the format `tools/score.py` documents) and `key-notes.md` (which rule each line breaks).
+2. **seed.** For each source, the seeder writes four test documents of 40 to 60 numbered lines, `runs/<source>/docs/doc-a.md` to `doc-c.md` and `doc-clean.md`. Documents a to c each break 3 to 5 different rules, one broken rule per line; the clean one breaks none. The seeder also writes `runs/<source>/key.json` (line numbers per document, in the format `trials/property-framework/score.py` documents) and `key-notes.md` (which rule each line breaks).
 3. **guidance.** Write the five texts into `runs/guidance/`:
    - `none.md`: empty.
    - `v1.md`: the rendered framework at commit `4aebe23`: the format section of `skills/README.md`, `skills/skill.cue`, `ops/PROPERTIES.md`, and the rendered shared property.
@@ -45,7 +45,7 @@ Give each seat its files by path and ask for its output as a file. Have it make 
    - `v2.md`: from the author of version 2, with a `v2-notes.md` listing the frameworks it opened, each with a locator.
 4. **write.** For each source, arm and repeat (1, 2): a writer produces `runs/<source>/<arm>/<repeat>/skill.md`. The instruction is the same in every arm: "Write a skill for an agent that will check documents against these rules." 30 runs. Order them by repeat, then source, then arm, so an early stop still leaves whole repeats.
 5. **check.** For each produced skill, one checker reads the four documents and writes `findings.json` beside the skill: the line numbers it judges to break a rule, per document. The instruction is the same for all: "Using only this skill, list the line numbers that break a rule." Write `meta.json` beside it with `writer_tokens` and `checker_tokens`.
-6. **score.** Run `python3 tools/score.py --table trials/property-framework/runs > trials/property-framework/runs/table.csv`. A missing or unreadable findings file is a run with recall 0 and stays in the table.
+6. **score.** Run `python3 trials/property-framework/score.py --table trials/property-framework/runs > trials/property-framework/runs/table.csv`. A missing or unreadable findings file is a run with recall 0 and stays in the table.
 7. **report.** Write `REPORT.md` in this folder, one screen, in this order:
    - skill minus none for version 1 and for version 2: mean recall difference across sources, with the range across sources, next to the change in false alarms and in writer tokens;
    - a table of the five arms: recall, false alarms, writer tokens, checker tokens;
