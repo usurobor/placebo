@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 30   # the trailer check reads recent commit messages
+          fetch-depth: 30   # the commit-message check reads recent commits
       - run: git config core.hooksPath hooks      # the pre-push hook guards main; push with tools/push.py
       - run: pip install --quiet pyyaml pydantic mypy types-PyYAML      # mypy --strict is the first test of tools/test_tools.py
       - name: Tests

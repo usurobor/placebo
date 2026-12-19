@@ -78,7 +78,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$latest"
-          git commit -qm "trial $TRIAL: run $(basename "$latest")" && git pull -q --rebase && python3 tools/push.py
+          python3 -m ops.core.commit render --type run --scope "$TRIAL" --subject "records of run $(basename "$latest")" > /tmp/rmsg
+          git commit -qF /tmp/rmsg && git pull -q --rebase && python3 tools/push.py
       - name: A script that raised leads to a failing test
         if: always() && steps.pick.outputs.trial != ''
         env:
@@ -94,7 +95,7 @@ jobs:
             rm -f /tmp/msg; rc=0
             python3 -m ops.core.reproduce --extra "$latest/failure.md" --message /tmp/msg || rc=$?
             git add -A tools ops
-            [ -s /tmp/msg ] || echo "A script raised and no test was written for it: record only" > /tmp/msg
+            [ -s /tmp/msg ] || python3 -m ops.core.commit render --type chore --scope core --subject "no test was written for the failure, record only" > /tmp/msg
             cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"
             git commit -qF /tmp/msg && python3 tools/push.py && [ "$rc" = 0 ] || failed=1
           fi
@@ -108,7 +109,7 @@ jobs:
           git pull -q --rebase      # takes in a repair the hook has landed
           rc=0; python3 -m ops.trial --pending || rc=$?
           git add -A trials
-          if ! git diff --cached --quiet; then git commit -qm "Finish unfinished runs: interpretation and report written from the stored records" && git pull -q --rebase && python3 tools/push.py || rc=1; fi
+          if ! git diff --cached --quiet; then python3 -m ops.core.commit render --type run --subject "finish unfinished runs from their stored records" > /tmp/fmsg && git commit -qF /tmp/fmsg && git pull -q --rebase && python3 tools/push.py || rc=1; fi
           exit $rc
       - name: Clear resolved failed branches
         run: python3 -m ops.code --tidy      # deletes a failed/ branch once its failing test is a test on main

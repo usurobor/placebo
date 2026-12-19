@@ -56,7 +56,7 @@ jobs:
             failed=0
             python3 -m "ops.$op" --message /tmp/msg || failed=1
             git add -A
-            [ -s /tmp/msg ] || echo "$op failed: record only" > /tmp/msg
+            [ -s /tmp/msg ] || python3 -m ops.core.commit render --type chore --scope "$op" --subject "the step failed, record only" > /tmp/msg
             cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"
             git commit -qF /tmp/msg && git pull -q --rebase && python3 tools/push.py
             if [ "$failed" = 1 ]; then
@@ -66,7 +66,7 @@ jobs:
                 rm -f /tmp/tmsg; rc=0
                 python3 -m ops.core.reproduce --extra "$failure" --message /tmp/tmsg || rc=$?
                 git add -A tools ops
-                [ -s /tmp/tmsg ] || echo "$op failed and no test was written for it: record only" > /tmp/tmsg
+                [ -s /tmp/tmsg ] || python3 -m ops.core.commit render --type chore --scope "$op" --subject "no test was written for the failure, record only" > /tmp/tmsg
                 git commit -qF /tmp/tmsg && git pull -q --rebase && python3 tools/push.py && [ "$rc" = 0 ] && status=0
               fi
             fi
@@ -81,7 +81,7 @@ jobs:
           git pull -q --rebase      # takes in a repair the hook has landed
           rc=0; python3 -m ops.trial --pending || rc=$?
           git add -A trials
-          if ! git diff --cached --quiet; then git commit -qm "Finish unfinished runs: interpretation and report written from the stored records" && git pull -q --rebase && python3 tools/push.py || rc=1; fi
+          if ! git diff --cached --quiet; then python3 -m ops.core.commit render --type run --subject "finish unfinished runs from their stored records" > /tmp/fmsg && git commit -qF /tmp/fmsg && git pull -q --rebase && python3 tools/push.py || rc=1; fi
           exit $rc
       - name: Clear resolved failed branches
         run: python3 -m ops.code --tidy      # deletes a failed/ branch once its failing test is a test on main

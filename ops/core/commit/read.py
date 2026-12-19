@@ -14,7 +14,7 @@ def known(root: pathlib.Path) -> Known:
     words = root / "TRAIL.md"
     return Known(properties=trail.words(words.read_text()) if words.exists() else frozenset(),
                  scopes=frozenset(p.parent.name for p in (root / "ops").glob("*/__init__.py")) | frozenset(AREAS),
-                 trials=frozenset(p.parent.name for p in (root / "trials").glob("*/trial.yaml")))
+                 trials=frozenset(p.parent.name for p in (root / "trials").glob("*/trial.yaml")) | frozenset(p.parent.name for p in (root / "trials").glob("*/run.py")))
 
 
 def since(root: pathlib.Path) -> str:
