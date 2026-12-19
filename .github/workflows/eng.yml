@@ -1,0 +1,31 @@
+name: eng
+# Runs the eng operation on a request branch: a push to `request/<name>` whose commits include one of type `request`, or a branch that holds failing tests and no request.
+# `python3 -m ops.eng` designs, writes the tests, writes the code, committing on the branch after each step, then rebases on main and pushes to main with tools/push.py (the pre-push hook judges it).
+# Landed: the branch is deleted. Given up: the branch keeps everything and this run ends red with one line naming the branch and the step.
+on:
+  push:
+    branches: ["request/**"]
+permissions:
+  contents: write
+concurrency:
+  group: eng-${{ github.ref }}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git config core.hooksPath hooks      # the pre-push hook guards main; push with tools/push.py
+      - name: Secret present
+        run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
+      - run: pip install --quiet pyyaml pydantic mypy types-PyYAML      # the hook runs the tests, and the first test is mypy --strict
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - name: Drive the request
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 -m ops.eng

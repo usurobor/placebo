@@ -25,8 +25,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from ops.audit import step as audit                                                # noqa: E402
+from ops.eng.drive import drive                                                    # noqa: E402
 from ops.eng.pure import next_action                                               # noqa: E402
-from ops.eng.shapes import Behaviour, BranchState, Design, DoCode, DoDesign, DoTest, GiveUp, Land, Spent  # noqa: E402
+from ops.eng.shapes import Behaviour, BranchState, Design, DesignRecord, DoCode, DoDesign, DoTest, GiveUp, Land, Spent  # noqa: E402
 from ops.eng.code.step import Branch, failing_test, resolved                   # noqa: E402
 from ops.eng.code import step as code                                              # noqa: E402
 from ops.core import loop, trail                                                   # noqa: E402
@@ -1228,9 +1229,34 @@ def test_a_log_is_checked_commit_by_commit() -> None:
 
 DESIGN = Design(standard_way="Multiplying is the usual way; this design uses it.", behaviours=(Behaviour(id="triple_of_two", statement="triple(2) is 6"),), unchanged=False,
                 smallest=("triple multiplies by three",), delete=(), net_lines=0, out_of_scope=())
+TEST_REPLY: dict[str, object] = {"reason": "triple_of_two", "edits": [{"file": "tools/test_tools.py", "old": '\n\nif __name__ == "__main__":',
+                                                                       "new": '\n\ndef test_triple_of_two():\n    assert calc.triple(2) == 6\n\nif __name__ == "__main__":'}]}
+UNUSED = "\ndef unused():\n    return 0\n"
+
+
+def eng_model(calls: list[str], design: object, test: object, code: object, opus_unavailable: bool = False) -> Model:
+    """A model that answers each eng step with the reply given for it, and notes `step:model` of every call."""
+    def model(s: Settings, text: str, cwd: str | None) -> Reply | CallFailed:
+        step = next(k for k, w in (("design", "You are designing"), ("test", "You are writing failing"), ("code", "You are changing")) if text.startswith(w))
+        calls.append(f"{step}:{s.model}")
+        if opus_unavailable and s.model == "opus":
+            return CallFailed("There's an issue with the selected model (opus). It may not exist or you may not have access to it.")
+        return Reply(json.dumps({"design": design, "test": test, "code": code}[step]), 1, 0.0, ())      # a lookup of three fixed names
+    return model
+
+
 def request_branch(work: pathlib.Path, env: dict[str, str], name: str = "triple") -> None:
     git(work, "checkout", "-qb", f"request/{name}", env=env)
     git(work, "commit", "-q", "--allow-empty", "-m", f"request: change {name}\n\nThe triple function adds 1; it must only multiply.", env=env)
+
+
+def driven(work: pathlib.Path, model: Model) -> tuple[int, str]:
+    with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):      # a step's own report of failing tests must not look like a failing test of this run
+        return drive(work, model), out.getvalue()
+
+
+def design_on_main(origin: pathlib.Path) -> DesignRecord:
+    return DesignRecord.model_validate_json(git(origin, "show", "main:ops/eng/runs/triple/design.json").stdout)
 
 
 def test_next_action_is_a_function_of_the_branch() -> None:
@@ -1249,6 +1275,34 @@ def test_next_action_is_a_function_of_the_branch() -> None:
             (base.model_copy(update={"design": DESIGN, "untested": ("triple_of_two",), "spent": spent}), GiveUp(step="test", reason="no failing test names: triple_of_two")),
             (base.model_copy(update={"ahead": False}), GiveUp(step="eng", reason="no request commit and no failing test on this branch"))):
         assert next_action(state) == want, (state, want)
+
+
+def test_a_request_lands_through_design_test_and_code() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        request_branch(work, env)
+        calls: list[str] = []
+        rc, said = driven(work, eng_model(calls, DESIGN.model_dump(), TEST_REPLY, FIX_REPLY))
+        log = heads(origin)
+        assert rc == 0 and calls == ["design:opus", "test:sonnet", "code:sonnet"], (said, calls)
+        assert log[0] == "fix: the renderer no longer adds 1" and "test(eng): failing tests for what was asked" in log and "chore(eng): design of request triple" in log and "request: change triple" in log
+        assert "x * 3\n" in git(origin, "show", "main:tools/calc.py").stdout and design_on_main(origin).model == "opus"
+        assert not git(origin, "branch", "--list", "request/*").stdout, "the request branch is cleared"
+
+
+def test_a_design_that_changes_no_behaviour_skips_the_test_step() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        (work / "tools" / "calc.py").write_text((work / "tools" / "calc.py").read_text() + UNUSED)
+        git(work, "commit", "-qam", "chore: add a function nothing uses", env=env)
+        assert subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env).returncode == 0
+        request_branch(work, env)
+        design = DESIGN.model_copy(update={"unchanged": True, "delete": ("unused",), "net_lines": -3}).model_dump()
+        reduction = {**FIX_REPLY, "type": "refactor", "subject": "delete the function nothing uses", "edits": [{"file": "tools/calc.py", "old": UNUSED, "new": ""}]}
+        calls: list[str] = []
+        rc, said = driven(work, eng_model(calls, design, TEST_REPLY, reduction))
+        assert rc == 0 and calls == ["design:opus", "code:sonnet"], (said, calls)
+        assert "unused" not in git(origin, "show", "main:tools/calc.py").stdout
 
 
 def test_design_ids_must_be_unique() -> None:
@@ -1279,6 +1333,39 @@ def test_code_over_the_budget_or_leaving_a_deletion_is_rejected_with_the_count()
         assert "still there: ['double']" in rejected(judged(DESIGN.model_copy(update={"delete": ("double",)}), fix))
         assert "nothing was done" in rejected(judged(DESIGN, Edit(file="tools/calc.py", old="x * 3 + 1", new="x * 3 + 1")))
         assert isinstance(judged(DESIGN, fix), Accepted)
+
+
+def test_four_red_rounds_give_up_and_leave_the_branch() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        request_branch(work, env)
+        before = git(origin, "rev-parse", "main").stdout
+        calls: list[str] = []
+        wrong = {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]}
+        rc, said = driven(work, eng_model(calls, DESIGN.model_dump(), TEST_REPLY, wrong))
+        assert rc == 1 and calls.count("code:sonnet") == 4 and said.splitlines()[-1].startswith("request/triple: the code step gave up: "), (said, calls)
+        log = git(origin, "log", "--format=%s", "request/triple").stdout.splitlines()
+        assert "chore(eng): the code step failed, record only" in log and "test(eng): failing tests for what was asked" in log and git(origin, "rev-parse", "main").stdout == before
+
+
+def test_a_branch_with_a_red_test_and_no_request_goes_straight_to_code() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        git(work, "checkout", "-qb", "request/red", env=env)
+        (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
+        git(work, "commit", "-qam", "test: a test that fails", env=env)
+        calls: list[str] = []
+        rc, said = driven(work, eng_model(calls, DESIGN.model_dump(), TEST_REPLY, FIX_REPLY))
+        assert rc == 0 and calls == ["code:sonnet"] and heads(origin)[0] == "fix: the renderer no longer adds 1", (said, calls)
+
+
+def test_the_design_falls_back_to_sonnet_and_says_so() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        request_branch(work, env)
+        calls: list[str] = []
+        rc, said = driven(work, eng_model(calls, DESIGN.model_dump(), TEST_REPLY, FIX_REPLY, opus_unavailable=True))
+        assert rc == 0 and calls[:2] == ["design:opus", "design:sonnet"] and design_on_main(origin).model == "sonnet", (said, calls)
 
 
 def test_tidy_deletes_a_request_branch_whose_tip_is_in_main() -> None:
