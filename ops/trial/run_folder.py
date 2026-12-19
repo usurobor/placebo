@@ -11,6 +11,9 @@ from ops.trial.results import Computed, compute
 from ops.trial.settings import PredictionEntry, read_calls, read_predictions, read_trial
 
 
+DRY_MARK = "DRY-RUN.txt"      # a dry run leaves this file in its folder; the report says so in its title
+
+
 def read_interpretation(path: pathlib.Path) -> Stored | None:
     """interpretation.json if the run has one, in either format. A file that fits neither stops the run, naming the file and the field."""
     if not path.exists():
@@ -43,7 +46,7 @@ def write_report(run: pathlib.Path) -> None:
     written = trial_dir / "PREDICTIONS.md"
     interp = None if stored is None else prose_of(stored, c, read_run_predictions(run), written_rows(written.read_text()) if written.exists() else ())
     failed = run / "interpretation-failed.txt"
-    files = RunFiles((run / "trial.yaml").exists(), tuple(n for n in ("PLAN.md", "PREDICTIONS.md", "REPORT.md") if (trial_dir / n).exists()), failed.read_text() if failed.exists() else None)
+    files = RunFiles((run / "trial.yaml").exists(), tuple(n for n in ("PLAN.md", "PREDICTIONS.md", "REPORT.md") if (trial_dir / n).exists()), failed.read_text() if failed.exists() else None, (run / DRY_MARK).exists())
     text = render(c, interp, files)
     for name, svg in charts(c, interp):
         (run / name).write_text(svg)

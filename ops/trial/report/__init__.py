@@ -59,6 +59,7 @@ class RunFiles:
     own_config: bool                     # the run folder has its own trial.yaml
     handwritten: tuple[str, ...]         # of PLAN.md, PREDICTIONS.md, REPORT.md, those the trial folder has
     interpretation_failed: str | None    # the text of interpretation-failed.txt
+    dry: bool = False                    # the run was a dry run
 
 
 def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
@@ -66,18 +67,20 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
     lab, recs, repeats, rw, base = c.label, c.calls, c.repeats, c.rw, c.base
     solver = t.solver
     failed_note = files.interpretation_failed.strip() if files.interpretation_failed is not None else None
-    sub = f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET. This report is generated from the run's records by `tools/report.py`; no model wrote it.</sub>"
+    mark = "DRY RUN, canned replies: " if files.dry else ""
+    nomodel = " **A dry run: no model was called, and the figures mean nothing.**" if files.dry else ""
+    sub = f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET.{nomodel} This report is generated from the run's records by `tools/report.py`; no model wrote it.</sub>"
     best_line = ["", f"Closest to the truth on every question: **{lab(c.best)}**."] if c.best else []
     main_id = c.mainrows[0].panel if c.mainrows else panels[0].id
     P = {p.id: p for p in panels}      # a local lookup table
     if interpretation:
-        L = [f"# {interpretation.headline}", "",
-             f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET. " + ("A model wrote the text and a script checked its figures" if interpretation.earlier else
+        L = [f"# {mark}{interpretation.headline}", "",
+             f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET.{nomodel} " + ("A model wrote the text and a script checked its figures" if interpretation.earlier else
                                                                           "A model wrote the text as a template and a script filled in every figure") + "; the tables come from the records.</sub>", "",
              f"**The question.** {t.question or c.trial_name}", "", *([interpretation.figures, ""] if interpretation.figures else []), f"**Answer:** {interpretation.answer}", "", f"![{P[main_id].label}]({main_id}.svg)", "",
              "## What was done", ""]
     else:
-        L = [f"# {t.question or c.trial_name}", "", f"**Answer: {c.word}**", "", *c.lines, *best_line, "", sub, "", "## What was done", ""]
+        L = [f"# {mark}{t.question or c.trial_name}", "", f"**Answer: {c.word}**", "", *c.lines, *best_line, "", sub, "", "## What was done", ""]
     models = " (" + ", ".join(c.models) + ")" if c.models else ""
     L += [f"{repeats} fresh {'copy' if repeats == 1 else 'copies'} of {solver.model if solver.model is not None else 'the model'}{models} per version answered "
           f"each question once: {len(recs)} calls, {c.failed} failed. Each copy started with nothing in its context"

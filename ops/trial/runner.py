@@ -1,8 +1,9 @@
 """Effects: the trial operation: map the solve step (and the judge step for judged tasks) over a trial's tasks, arms and repeats, write the run folder, then the report and the interpretation. Usage, task kinds and the report are in trials/README.md.
 
-  python3 -m ops.trial trials/<name> [--repeats N] [--model M] [--arms a,b] [--tasks x,y] [--dry-run] [--out DIR] [--no-interpret]
+  python3 -m ops.trial trials/<name> [--model M] [--dry-run [--repeats N]] [--out DIR] [--no-interpret]
 
-A comparison under `main` is kept when its task (or pool) and both arms are kept; the ones the filters drop are listed under `dropped` in the run's trial.yaml.
+A real run is the trial as its settings state it: every version, every question, the stated number of copies. `--repeats` is for a dry run only.
+A dry run writes to a temporary folder (or `--out`), marks it with DRY-RUN.txt and calls no model.
 A step whose script raised leaves `failure.md` in the run folder, and the run ends with exit code 3 after writing everything it can; the workflow gives that file to ops.core.reproduce.
 A step whose replies were rejected twice only fails. If the interpret step fails, the run gets its plain report and the reason goes to interpretation-failed.txt.
 When the report script itself raises, the run folder is left with no RESULTS.md: "no report" marks unfinished work, which `python3 -m ops.trial --pending` (finish.py) completes.
@@ -27,9 +28,9 @@ from ops.trial.dry import dry_interpret, dry_judge, dry_solve
 from ops.trial.interpret.facts import facts_of, labels_of, rule_effect, facts_shown
 from ops.trial.interpret.step import STEP as INTERPRET, InterpretCtx
 from ops.trial.judge.step import step_for as judge_step
-from ops.trial.run_folder import load_run, read_run_predictions
+from ops.trial.run_folder import DRY_MARK, load_run, read_run_predictions
 from ops.trial.score import failed, shown, with_score
-from ops.trial.settings import Call, JudgeInfo, JudgeTask, Task, narrow, read_predictions, read_trial
+from ops.trial.settings import Call, JudgeInfo, JudgeTask, Task, read_predictions, read_trial
 from ops.trial.solve.step import SolveCtx, step_for as solve_step
 
 def read_if(path: pathlib.Path) -> str:
@@ -95,22 +96,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("trial")
     ap.add_argument("--repeats", type=int)
     ap.add_argument("--model")
-    ap.add_argument("--arms")
-    ap.add_argument("--tasks")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out")
     ap.add_argument("--no-interpret", action="store_true")
     a = ap.parse_args(argv)
     d = pathlib.Path(a.trial)
     trial = read_trial((d / "trial.yaml").read_text(), str(d / "trial.yaml"))
-    for flag, have, what in ((a.arms, trial.arm_ids(), "arm"), (a.tasks, [x.id for x in trial.tasks], "task")):
-        if flag and [k for k in flag.split(",") if k not in have]:
-            sys.exit(f"no such {what}: {[k for k in flag.split(',') if k not in have]}")
+    if a.repeats and not a.dry_run:
+        sys.exit("--repeats is for a dry run; a real run uses the copies the settings state")
     if (d / "predictions.yaml").exists():
         read_predictions((d / "predictions.yaml").read_text(), str(d / "predictions.yaml"))      # a file that does not fit stops the run before any call
-    t, dropped = narrow(trial, a.arms and a.arms.split(","), a.tasks and a.tasks.split(","))
-    if dropped:
-        t = changed(t, dropped=dropped)
+    t = trial
     if "none" not in t.arm_ids():
         sys.exit("trial.yaml: arms must include `none`, the baseline every arm is compared with")
     solver = t.solver
@@ -176,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
             interpret(d, out, fixed(dry_interpret(facts, rule_effect(c, facts))))
         else:
             interpret(d, out)
+    if a.dry_run:
+        (out / DRY_MARK).write_text("A dry run: no model was called and the replies are canned, so the figures mean nothing.\n")
     make_report(out)
     if a.dry_run:
         print("dry run written to", out)

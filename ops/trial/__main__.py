@@ -1,4 +1,4 @@
-"""Effects: python3 -m ops.trial trials/<name> [--repeats N] [--model M] [--arms a,b] [--tasks x,y] [--dry-run] [--out DIR] [--no-interpret]: run one trial (see ops/trial/runner.py).
+"""Effects: python3 -m ops.trial trials/<name> [--model M] [--dry-run [--repeats N]] [--out DIR] [--no-interpret]: run one trial (see ops/trial/runner.py).
 python3 -m ops.trial --pending: finish every run folder that has records and no report (see ops/trial/finish.py)."""
 import sys
 

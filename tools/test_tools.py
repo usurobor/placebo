@@ -50,7 +50,7 @@ from ops.trial import report                                                    
 from ops.trial.interpret.facts import clause, facts_of, figures, facts_shown, labels_of, prose_of, rule_effect, short, title  # noqa: E402
 from ops.trial.interpret.shapes import Average, Comparison, EarlierInterpretation, Fact, Headlined, InterpretOutput, Prediction, PredictionFact, PredictionRow, PredictionVerdict, Prose, Stored  # noqa: E402
 from ops.trial.results import Computed, Verdict                                   # noqa: E402
-from ops.trial.settings import AnswerTask, Call, DifferenceAbout, MeanAbout, NoNumberAbout, IntegerTask, JudgeTask, NumberSpec, NumberTask, Answers, Outcome, PredictionEntry, Task, narrow, read_calls, read_predictions, read_trial  # noqa: E402
+from ops.trial.settings import Comparison as SettingsComparison, AnswerTask, Call, DifferenceAbout, MeanAbout, NoNumberAbout, IntegerTask, JudgeTask, NumberSpec, NumberTask, Answers, Outcome, PredictionEntry, Task, read_calls, read_predictions, read_trial  # noqa: E402
 from ops.trial.solve import step as solve                                          # noqa: E402
 
 PRIME = ROOT / "trials" / "prime"
@@ -135,23 +135,19 @@ def dry(trial_dir: pathlib.Path, *args: str, inspect: Callable[[pathlib.Path], N
         return [json.loads(x) for x in (out / "calls.jsonl").read_text().splitlines()], (out / "RESULTS.md").read_text()
 
 
-def test_trial_dry_run_filters() -> None:
-    """The trial operation maps the loop over arms, tasks and repeats with no model; the filters keep what they can and say what they drop."""
-    calls, md = dry(PRIME, "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3")
-    assert len(calls) == 6 and {c["arm"] for c in calls} == {"none", "prime-judgment"} and {c["task"] for c in calls} == {"wrong"}
+def test_trial_dry_run_runs_every_version_and_question_and_says_it_is_dry() -> None:
+    """A run is the whole trial: every version, every question. A dry report cannot be mistaken for a result: its title and the line under it say so."""
+    calls, md = dry(PRIME, "--repeats", "3")
+    assert len(calls) == 6 * 2 * 3 and {c["arm"] for c in calls} == {"none", "placebo", "placebo-2", "prime", "prime-logic", "prime-judgment"} and {c["task"] for c in calls} == {"wrong", "right"}
     assert all(c["value"] in dry_replies.DRY for c in calls)
-    assert 'This run used only part of the planned versions and questions: it left out the versions "prime" and "placebo" and the question "right",' in md and "dropped" not in md
-    t = read_trial((PRIME / "trial.yaml").read_text(), "prime")
-    narrowed, dropped = narrow(t, ["none", "prime-judgment"], ["wrong"])
-    assert results.left_out(narrowed.model_copy(update={"dropped": dropped}), t) == (
-        "This run used only part of the planned versions and questions: it left out the versions \"Three logicians and Tversky\" and "
-        "\"Four unrelated scientists\" and the question \"How many of 10 will it get right?\", so the comparisons planned between them are missing.")
-    _, md2 = dry(PRIME, "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3", "--no-interpret")
-    assert "`prime` against `placebo` on `wrong` (arm `prime` was not run; arm `placebo` was not run)" in md2
-    kept, dropped = narrow(t, ["none", "placebo", "prime"], ["wrong"])
-    assert [(m.task, m.arm, m.against) for m in kept.main] == [("wrong", "prime", "placebo")] and [m.task for m in dropped] == ["right"]
-    pools = read_trial((ROOT / "trials" / "forecast-record" / "trial.yaml").read_text(), "forecast-record")       # a pool id names a comparison
-    assert len(narrow(pools, ["none", "record-other"], None)[0].main) == 2
+    lines = md.splitlines()
+    assert lines[0].startswith("# DRY RUN, canned replies: ") and "no model was called, and the figures mean nothing" in lines[2]
+    try:
+        runner.main([str(PRIME), "--repeats", "3"])      # a real run takes the copies from the settings
+    except SystemExit as e:
+        assert "dry run" in str(e)
+    else:
+        raise AssertionError("--repeats accepted on a real run")
 
 
 def test_dry_run_writes_nothing_under_trials() -> None:
@@ -188,7 +184,7 @@ def check_report_form(name: str, out: pathlib.Path) -> None:
         i = next(i for i, x in enumerate(lines) if x.startswith("**Answer:"))
         answers = read_trial((out / "trial.yaml").read_text(), name).answers      # the run folder holds the trial as run
         said = "|".join(re.escape(x).replace(r"\{pct\}", r"\d+%") for x in (answers.yes, answers.unclear, answers.no)) if answers else r"(?!)"
-        assert re.fullmatch(rf"# (.+ \(\S+ against \S+\), (more than chance|could be chance)|.+: average \S+|{said})", lines[0]) and "{" not in lines[0], f"{name}: the title is not computed from the facts: {lines[0]}"
+        assert re.fullmatch(rf"# (DRY RUN, canned replies: )?(.+ \(\S+ against \S+\), (more than chance|could be chance)|.+: average \S+|{said})", lines[0]) and "{" not in lines[0], f"{name}: the title is not computed from the facts: {lines[0]}"
         m = re.search(r"\]\(([^)]+)\)$", lines[i + 2])
         assert re.fullmatch(r"!\[[^\]]*\]\([^)\s]+\.svg\)", lines[i + 2]) and m and (out / m.group(1)).exists(), f"{name}: no chart directly under the answer"
     results_text = md.split("\n## Results\n")[1].split("\n## ")[0]
@@ -218,7 +214,7 @@ def test_dry_run_without_interpretation_keeps_the_old_form() -> None:
         with contextlib.redirect_stdout(io.StringIO()):
             runner.main([str(PRIME), "--dry-run", "--no-interpret", "--out", str(out)])
         md = (out / "RESULTS.md").read_text()
-        assert not (out / "interpretation.json").exists() and md.startswith("# Can one sentence") and "## What it means" not in md
+        assert not (out / "interpretation.json").exists() and md.startswith("# DRY RUN, canned replies: Can one sentence") and "## What it means" not in md
 
 
 def test_report_without_interpretation_json_regenerates_unchanged() -> None:
@@ -296,7 +292,7 @@ ANSWERS = Answers(yes="Naming researchers makes the forecast {pct} more accurate
 
 def answering(c: Computed, facts: tuple[Fact, ...], yes_is: str = "closer_to_truth", **change: object) -> tuple[Computed, tuple[Fact, ...]]:
     """The 1916 run (means 5.3 and 3.4, truth 0.16) with the author's answers set, and its comparison changed as asked."""
-    t = c.trial.model_copy(update={"answers": ANSWERS, "yes_is": yes_is})
+    t = c.trial.model_copy(update={"answers": ANSWERS, "yes_is": yes_is, "main": (SettingsComparison(task="wrong", arm="prime-judgment", against="none"),)})
     return dataclasses.replace(c, trial=t), tuple(f.model_copy(update=change) if isinstance(f, Comparison) else f for f in facts)
 
 
@@ -571,7 +567,7 @@ def test_tool_solver_keeps_its_settings() -> None:
         seen.append(settings)
         return Reply('{"answer": "16"}', 1, 0.0, ())
     with unittest.mock.patch.object(loop, "call_for", fake), tempfile.TemporaryDirectory() as tmp:
-        runner.main([str(ROOT / "trials" / "run-it"), "--tasks", "t01", "--arms", "none", "--repeats", "1", "--out", tmp + "/r/runs/x", "--no-interpret"])
+        runner.main([str(ROOT / "trials" / "run-it"), "--out", tmp + "/r/runs/x", "--no-interpret"])
     assert seen[0].tools == ("Bash",) and seen[0].max_turns == 5 and seen[0].model == "haiku" and seen[0].system is None and seen[0].cwd == "empty"
 
 
