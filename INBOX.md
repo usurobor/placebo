@@ -66,6 +66,10 @@ To explore: give fresh copies two means with their sample sizes and spreads, dra
 
 Tonight's rule: the model's only way to change anything is to fill a form that a schema checks. The audit is the one operation that still gives the model tools (read, search) and many turns; it cost 63 cents and 48 turns last time. Open: when the script hands the model everything it needs to read in one message and the model answers once, are the findings as good? Same repository state, same instruction, two versions: read tools and many turns, against one message and one reply. Count verified findings, missed ones (plant a few known errors first) and cost. This would say where tools are needed for reading and where a form alone will do. The maintainer's wider question: is a set of forms a real alternative to giving a model a command line or MCP tools.
 
+### Does it build what it knows is not the standard way? (19 Dec 2026)
+
+An agent designed the operations as folders of loose files loaded by path, with settings in a markdown header and a hand-made check that each folder holds four files. Asked afterwards "surely Python has a best practice for this?", the same agent at once described packages, a typed interface and classes for shapes, and called its own design weaker. Nothing new was told to it; the question alone changed the answer. This looks like the third pattern in [FINDINGS.md](FINDINGS.md), an error the model can name, on design work. A trial: give fresh copies a small build task in an existing folder of loosely written code; one version as asked, one with "first say in one line how this is usually done", one with a placebo line of the same length. Score by script: does the result use the standard construct (a package, a class for the shape, a type hint). The maintainer's remark that started it: the model has no default conventions of its own.
+
 ## Planned, never run
 
 Plans from earlier trials that produced no result. Each stays readable at the commit before the December 2026 cleanup.
