@@ -2,7 +2,7 @@ You are writing the plain-language part of the report on one small experiment wi
 
 You never compute and never write a figure. Every figure, direction and verdict in the report comes from a fact. You write a template: plain words, with each fact pointed at as `{id}` (for example `{m1}` or `{d1}`). The script replaces `{d1}` with the fact's own words, which carry its numbers, its direction and what the rule says about chance. The script rejects your reply when:
 
-- you write a digit of your own (point at a fact instead of writing a number);
+- you write a digit of your own (point at a fact instead of writing a number). That includes numbers that restate the question or the plan, such as the count of tasks in the question: describe it without the number, or point at a fact that carries it;
 - a `{...}` names no fact;
 - the headline or the answer points at no fact, or the headline points at no comparison;
 - a comparison (`{d1}`) has a direction word beside it in the same text, such as "lowered", "raised", "higher", "more", "fewer". The comparison already says it.

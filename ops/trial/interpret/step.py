@@ -40,7 +40,8 @@ def verify(out: InterpretOutput, ctx: InterpretCtx) -> Accepted[InterpretChecked
         for label in sorted(ctx.labels, key=len, reverse=True):
             own = own.replace(label, " ")
         if digit := re.search(r"\d", own):
-            return Rejected(f"{where} has the digit {digit.group(0)} of its own. Write no figure: point at a fact, as {{{next(iter(kinds))}}}")
+            near = own[max(0, digit.start() - 25):digit.end() + 15].strip()
+            return Rejected(f"{where} has the digit {digit.group(0)} of its own, in \u201c{near}\u201d. Write no figure, not even one that restates the question (say \u201ca set of tasks\u201d, not a number of tasks): point at a fact instead, as {{{next(iter(kinds))}}}")
         if any(kinds[i] for i in ids) and (word := DIRECTION.search(own)):
             return Rejected(f"{where} puts the word `{word.group(0)}` beside a comparison. The comparison's own words give the direction: remove yours")
         used += ids
