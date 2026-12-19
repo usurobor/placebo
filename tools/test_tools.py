@@ -45,18 +45,36 @@ def test_report():
 
 
 def test_scorer():
-    import run as runner
-    task = {"answer": "42", "integer": 42}
-    assert runner.right_mechanical(task, "reasoning\nANSWER: 42") is True
-    assert runner.right_mechanical(task, "") is False
-    assert runner.right_mechanical(task, "ANSWER: 41") is False
-    assert runner.integer_outcome(task, "ANSWER: 42") == "correct"
-    assert runner.integer_outcome(task, "ANSWER: 41") == "wrong"
-    assert runner.integer_outcome(task, "") == "no-answer"
+    import trial
+    task = {"number": {"label": "COUNT", "min": 0, "max": 10}}
+    assert trial.read_number(task, "x\nCOUNT: 4\nREASON: y") == 4
+    assert trial.read_number(task, "no number") is None
+    assert trial.read_number(task, "COUNT: 11") is None
     import score
     key = {"d": [1, 2]}
     assert score.score(key, {"d": [1, 2]})["recall"] == 1.0
     assert score.score(key, {})["recall"] == 0.0
+
+
+def test_trial_dry_run_and_refusals():
+    """tools/trial.py maps the loop over arms, tasks and repeats with no model; it names what it cannot express."""
+    import trial
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / "prime" / "runs" / "dry"
+        saved = step.call_model, step.validate
+        try:
+            trial.main([str(ROOT / "trials" / "prime"), "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3", "--dry-run", "--out", str(out)])
+        finally:
+            step.call_model, step.validate = saved
+        calls = [json.loads(l) for l in (out / "calls.jsonl").read_text().splitlines()]
+        assert len(calls) == 6 and {c["arm"] for c in calls} == {"none", "prime-judgment"} and {c["task"] for c in calls} == {"wrong"}
+        assert all(c["value"] in trial.DRY for c in calls) and (out / "RESULTS.md").exists() and (out / "steps.jsonl").exists()
+    for name, word in (("forecast-sweep", "integer"), ("run-it", "answer"), ("forecast-articulate", "CHANCE")):
+        try:
+            trial.main([str(ROOT / "trials" / name), "--dry-run", "--out", "/nonexistent/x"])
+            raise AssertionError(f"{name} was accepted")
+        except SystemExit as e:
+            assert word in str(e.code), e.code
 
 
 def test_trailers():

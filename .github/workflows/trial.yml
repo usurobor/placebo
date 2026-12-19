@@ -1,7 +1,8 @@
 name: trial
 # Runs one trial (trials/<name>/trial.yaml) and commits its run records and RESULTS.md. Runs only when started:
 # - Actions, trial, Run workflow; or from a console: gh workflow run trial.yml -R usurobor/placebo -f trial=prime
-# - or a push that changes trials/RUN, whose last line names the trial: "<name> [repeats] [model]"
+# - or a push that changes trials/RUN, whose last line names the trial: "<name> [repeats] [model] [--arms a,b] [--tasks x,y]"
+#   A trial with a run.py of its own runs that; any other runs through tools/trial.py.
 on:
   push:
     branches: [main]
@@ -16,6 +17,9 @@ on:
         default: ""
       model:
         description: "Solver model (blank: the trial's own)"
+        default: ""
+      extra:
+        description: "Filters for tools/trial.py, e.g. --arms none,prime-judgment --tasks wrong"
         default: ""
 permissions:
   contents: write
@@ -37,15 +41,17 @@ jobs:
       - name: Pick the trial
         id: pick
         run: |
-          if [ "${{ github.event_name }}" = push ]; then read -r trial repeats model < <(grep -v '^#' trials/RUN | grep . | tail -1) || true
-          else trial="${{ inputs.trial }}"; repeats="${{ inputs.repeats }}"; model="${{ inputs.model }}"; fi
+          if [ "${{ github.event_name }}" = push ]; then read -r trial repeats model extra < <(grep -v '^#' trials/RUN | grep . | tail -1) || true
+          else trial="${{ inputs.trial }}"; repeats="${{ inputs.repeats }}"; model="${{ inputs.model }}"; extra="${{ inputs.extra }}"; fi
           case "$trial" in ""|*[!a-zA-Z0-9._-]*) echo "::error::no valid trial name"; exit 1;; esac
-          echo "trial=$trial" >> "$GITHUB_OUTPUT"; echo "repeats=$repeats" >> "$GITHUB_OUTPUT"; echo "model=$model" >> "$GITHUB_OUTPUT"
+          case "$extra" in *[!a-zA-Z0-9._,\ =-]*) echo "::error::extra arguments hold a character that is not allowed"; exit 1;; esac
+          echo "trial=$trial" >> "$GITHUB_OUTPUT"; echo "repeats=$repeats" >> "$GITHUB_OUTPUT"; echo "model=$model" >> "$GITHUB_OUTPUT"; echo "extra=$extra" >> "$GITHUB_OUTPUT"
       - name: Run
         env:
           TRIAL: ${{ steps.pick.outputs.trial }}
           REPEATS: ${{ steps.pick.outputs.repeats }}
           MODEL: ${{ steps.pick.outputs.model }}
+          EXTRA: ${{ steps.pick.outputs.extra }}
         run: |
           python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
           npm install --global --silent @anthropic-ai/claude-code
@@ -56,7 +62,8 @@ jobs:
             own=(); [ -n "$REPEATS" ] && own+=(--namers "$REPEATS"); [ -n "$MODEL" ] && own+=(--model "$MODEL")
             python3 "trials/$TRIAL/run.py" "${own[@]}"
           else
-            python3 tools/run.py "trials/$TRIAL" "${args[@]}"
+            read -ra more <<< "$EXTRA"
+            python3 tools/trial.py "trials/$TRIAL" "${args[@]}" "${more[@]}"
           fi
       - name: Commit the run
         if: always() && steps.pick.outputs.trial != ''

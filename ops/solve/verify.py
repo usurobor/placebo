@@ -1,4 +1,4 @@
-import run as scorer
+import trial as scorer
 
 def verify(out, ctx):
     """Run the existing scorer on the answer: the number must read back from a `COUNT:` line and lie in the task's range."""

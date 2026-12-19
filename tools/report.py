@@ -10,7 +10,7 @@ Order of the report: the question, the answer, what was done, the results, the l
 The answer is worked out by rule from the comparisons trial.yaml names under `main`:
 a comparison counts when its 95% interval excludes 0, and it is "closer" when the arm's mean is nearer the truth.
 
-trial.yaml fields the report uses, beyond those run.py needs:
+trial.yaml fields the report uses, beyond those trial.py needs:
   question: one sentence, no project terms
   arms:     {name: {label: "plain words", text: "..."}}      # a bare string is also accepted
   tasks:    each may carry `label`, the question in a few plain words

@@ -51,10 +51,10 @@ The runs used for these gates are thrown away. The trial then runs nothing-added
 
 ## Running a trial
 
-A trial directory with a `trial.yaml` runs end to end: every task, every arm, every repeat, each a fresh `claude -p` call with no project files and no memory, then scored and reported against `none`. A trial with stages of its own brings a `run.py` in its folder, and the workflow runs that. The format is described at the top of [run.py](../tools/run.py); [prime/trial.yaml](prime/trial.yaml) is the first one run; its [plan](prime/PLAN.md) and [predictions](prime/PREDICTIONS.md) were committed before it.
+A trial directory with a `trial.yaml` runs end to end through [trial.py](../tools/trial.py): every task, every arm, every repeat, each a fresh step of the shared loop with no project files and no memory, then reported against `none`. It runs the tasks that [ops/solve](../ops/solve/instruction.md) can express: a count from 0 to 10, as [prime](prime/trial.yaml) asks. For any other task kind it stops and says which. A trial with stages of its own brings a `run.py` in its folder, and the workflow runs that. The format is described at the top of [report.py](../tools/report.py); [prime/trial.yaml](prime/trial.yaml) is the first one run; its [plan](prime/PLAN.md) and [predictions](prime/PREDICTIONS.md) were committed before it.
 
-- Console: `python3 tools/run.py trials/run-it` (needs the `claude` CLI signed in).
-- GitHub: Actions, trial, Run workflow; or `gh workflow run trial.yml -R usurobor/placebo -f trial=prime`; or push a change to [RUN](RUN), whose last line names the trial.
+- Console: `python3 tools/trial.py trials/prime --arms none,prime-judgment --tasks wrong --repeats 10` (needs the `claude` CLI signed in; `--dry-run` answers from a fixed list and calls no model).
+- GitHub: Actions, trial, Run workflow; or `gh workflow run trial.yml -R usurobor/placebo -f trial=prime`; or push a change to [RUN](RUN), whose last line is `<name> [repeats] [model] [--arms a,b] [--tasks x,y]`.
 
 Each run writes `trials/<name>/runs/<ET time>/` with `calls.jsonl` (every prompt and reply), a copy of `trial.yaml`, `RESULTS.md` and one chart per question, and the workflow commits it. Nothing runs on a schedule.
 

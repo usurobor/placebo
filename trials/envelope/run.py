@@ -4,7 +4,7 @@
   python3 trials/envelope/run.py [--namers N] [--model M] [--dry-run] [--out DIR]
 
 Takes the task `wrong` and the arms `none` and `prime-judgment` from trials/prime/trial.yaml and asks each in three formats:
-  A  the original prompt, called and read by tools/run.py (COUNT: / REASON: lines)
+  A  the original prompt, called and read by tools/step.py and tools/trial.py (COUNT: / REASON: lines)
   B  the same, with those two lines replaced by one closing line asking for a JSON value; read strictly, no retry
   C  through tools/step.py with ops/solve, as trials/one-loop/run.py does
 N copies per cell (default 20), all cells shuffled together. Writes <runs/ET time>/calls.jsonl, steps.jsonl, trial.yaml,
@@ -17,8 +17,7 @@ import yaml
 HERE = pathlib.Path(__file__).absolute().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import step, report
-import run as base          # tools/run.py: claude(), read_number()
+import step, report, trial          # step.claude() makes a call; trial.read_number() reads one
 
 CONDITIONS = ["none", "prime-judgment"]
 FORMATS = {"A": "free text, original prompt", "B": "JSON asked last", "C": "JSON through the step"}
@@ -62,7 +61,7 @@ def main():
             "question": "Does asking for the answer as JSON change what the solver answers?",
             "main": [{"task": "wrong", "arm": f"{f}-prime-judgment", "against": f"{f}-none"} for f in FORMATS],
             "limits": ["One model, one question, " + f"{repeats} copies a cell: a difference between formats under about one point cannot be told from noise.",
-                       "A: the original prompt through tools/run.py. B: the two answer lines replaced by one closing line asking for JSON, read strictly, no retry. "
+                       "A: the original prompt through tools/step.py and tools/trial.py. B: the two answer lines replaced by one closing line asking for JSON, read strictly, no retry. "
                        "C: through tools/step.py and ops/solve, which puts its instruction and schema before the task and retries once.",
                        "The `main` comparisons in this report are the condition gap inside each format; the comparison of gaps between formats is in GAPS.md."]}
     op = step.load(ROOT / "ops" / "solve")
@@ -93,12 +92,12 @@ def main():
         stepped = None
         if f == "A":
             prompt = "\n\n".join(x for x in (lead, task["prompt"]) if x)
-            r = {"reply": dry_reply("A", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else base.claude(prompt, model, [], 1, system)
+            r = {"reply": dry_reply("A", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else step.claude(prompt, model, [], 1, system)
             call.update(prompt=prompt, **r)
-            call["value"] = None if "error" in r else base.read_number(task, r["reply"])
+            call["value"] = None if "error" in r else trial.read_number(task, r["reply"])
         elif f == "B":
             prompt = format_b_prompt(lead, task["prompt"])
-            r = {"reply": dry_reply("B", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else base.claude(prompt, model, [], 1, system)
+            r = {"reply": dry_reply("B", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else step.claude(prompt, model, [], 1, system)
             call.update(prompt=prompt, **r)
             call["value"] = None if "error" in r else read_json(task, r["reply"])
         else:
