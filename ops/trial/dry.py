@@ -1,18 +1,19 @@
 """Pure: the replies a dry run gives instead of a model's, shaped as each step expects."""
-from typing import Literal, assert_never
+from typing import assert_never
 
 from ops.trial.judge.step import JudgeOutput
-from ops.trial.results import prediction_rows
-from ops.trial.settings import AnswerTask, IntegerTask, InterpretOutput, JudgeTask, NumberTask, Point, Prediction, Task
+from ops.trial.interpret.shapes import Comparison, Fact, InterpretOutput
+from ops.trial.settings import AnswerTask, IntegerTask, JudgeTask, NumberTask, Task
 from ops.trial.solve.step import SolveNumber, SolveText
 
 DRY = [3, 5, 2, 6, 4, 1, 7, 0]          # the fixed list a dry run draws its counts from
 
 
-def dry_interpret(predictions: str, effect: Literal["clear", "none"]) -> str:
-    return InterpretOutput(headline="A dry-run headline.", answer="A dry-run answer.", effect=effect, means=(Point(text="A dry-run point.", numbers=()),),
-                           predictions=tuple(Prediction(n=n, predicted="A dry-run prediction.", measured="A dry-run measurement.", verdict="partly") for n in prediction_rows(predictions)),
-                           doubts=("A dry-run doubt.",)).model_dump_json()
+def dry_interpret(facts: tuple[Fact, ...], effect: str) -> str:
+    """A template that points at the first comparison (or, with none, the first fact) and writes no figure."""
+    pick = next((f.id for f in facts if isinstance(f, Comparison)), facts[0].id)
+    return InterpretOutput(headline=f"A dry-run headline: {{{pick}}}", answer=f"A dry-run answer: {{{pick}}}.", effect="clear" if effect == "clear" else "none",
+                           means=(f"A dry-run point: {{{pick}}}.",), doubts=("A dry-run doubt.",)).model_dump_json()
 
 
 def dry_judge(i: int) -> str:

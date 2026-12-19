@@ -6,9 +6,11 @@ a comparison counts when its 95% interval excludes 0, and it is "closer" when th
 import html
 import re
 from dataclasses import dataclass
+from typing import get_args
 
+from ops.trial.interpret.shapes import Prose
 from ops.trial.results import Computed, mean
-from ops.trial.settings import IntegerTask, Interpretation, Number
+from ops.trial.settings import IntegerTask, Number, Outcome
 
 INK, MUTED, GRID, MARK, SURFACE = "#191919", "#666666", "#e6e6e6", "#257de0", "#ffffff"
 
@@ -45,7 +47,7 @@ def chart(rows: list[tuple[str, float, float, float]], lo: Number, hi: Number, t
     return "\n".join(s) + "\n"
 
 
-def charts(c: Computed, interpretation: Interpretation | None) -> tuple[tuple[str, str], ...]:
+def charts(c: Computed, interpretation: Prose | None) -> tuple[tuple[str, str], ...]:
     """(file name, SVG text) for each question."""
     what = ["Mean answer, with the range it likely falls in"] if interpretation else []
     return tuple((f"{p.id}.svg", chart([(c.label(a), p.stat(a).mean, *p.stat(a).ci) for a in c.trial.arm_ids()], p.lo, p.hi, p.truth, p.unit, *what)) for p in c.panels)
@@ -59,7 +61,7 @@ class RunFiles:
     interpretation_failed: str | None    # the text of interpretation-failed.txt
 
 
-def render(c: Computed, interpretation: Interpretation | None, files: RunFiles) -> str:
+def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
     t, panels, arms = c.trial, c.panels, c.trial.arm_ids()
     lab, recs, repeats, rw, base = c.label, c.calls, c.repeats, c.rw, c.base
     solver = t.solver
@@ -70,7 +72,8 @@ def render(c: Computed, interpretation: Interpretation | None, files: RunFiles) 
     P = {p.id: p for p in panels}      # a local lookup table
     if interpretation:
         L = [f"# {interpretation.headline}", "",
-             f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET. A model wrote the text and a script checked its figures; the tables come from the records.</sub>", "",
+             f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET. " + ("A model wrote the text and a script checked its figures" if interpretation.earlier else
+                                                                          "A model wrote the text as a template and a script filled in every figure") + "; the tables come from the records.</sub>", "",
              f"**The question.** {t.question or c.trial_name}", "", f"**Answer:** {interpretation.answer}", "", f"![{P[main_id].label}]({main_id}.svg)", "",
              "## What was done", ""]
     else:
@@ -111,12 +114,18 @@ def render(c: Computed, interpretation: Interpretation | None, files: RunFiles) 
             L.append(f"| {lab(a)} | {p.stat(a).mean:.1f} | {lo:.1f} to {hi:.1f} | {vs} |")
         L += ["", f"{'Each mean is over' if interpretation else 'Each dot is the mean of'} {repeats} copies{' per task' if p.id == 'right-answers' else ' per question' if p.pooled else ''}.{truth}", ""]
     if interpretation:
-        L += ["## What it means", ""] + [f"- {x.text}" for x in interpretation.means] + [""]
+        L += ["## What it means", ""] + [f"- {x}" for x in interpretation.means] + [""]
         if interpretation.predictions:
             def esc(x: str) -> str:
                 return x.replace("|", "\\|").replace("\n", " ")
-            L += ["## Predictions", "", "Written before the run, in [PREDICTIONS.md](../../PREDICTIONS.md).", "", "| # | Predicted | Measured | Verdict |", "|---|---|---|---|"]
-            L += [f"| {x.n} | {esc(x.predicted)} | {esc(x.measured)} | {x.verdict} |" for x in sorted(interpretation.predictions, key=lambda x: x.n)] + [""]
+            rows = interpretation.predictions
+            if any(x.verdict is None for x in rows):
+                L += ["## Predictions", "", "Written before the run, in [PREDICTIONS.md](../../PREDICTIONS.md), as prose, so no script could judge them. As written:", "", "| # | Predicted |", "|---|---|"]
+                L += [f"| {x.n} | {esc(x.predicted)} |" for x in rows] + [""]
+            else:
+                where = "[predictions.yaml](predictions.yaml); a script computed each verdict from the results" if interpretation.computed else "[PREDICTIONS.md](../../PREDICTIONS.md)"
+                L += ["## Predictions", "", f"Written before the run, in {where}.", "", "| # | Predicted | Measured | Verdict |", "|---|---|---|---|"]
+                L += [f"| {x.n} | {esc(x.predicted)} | {esc(x.measured or '')} | {x.verdict} |" for x in rows] + [""]
         left = [f"{c.failed} calls failed and {c.nonum} replies gave no number in range; they are left out of the means."] if c.failed + c.nonum else []
         if failed_note is not None:
             left += [f"A model was asked to interpret this run and the step failed ({failed_note}); this report has no interpretation."]
@@ -151,14 +160,14 @@ def render(c: Computed, interpretation: Interpretation | None, files: RunFiles) 
         L.append("")
     grouped = [x for x in rw if isinstance(x, IntegerTask)]
     if grouped:
-        kinds = ["correct", "unknown", "wrong", "no-answer", "error"]
+        kinds = get_args(Outcome)
         for a in arms:
             L += [f"**Outcomes by task group, {lab(a)}** (only `wrong` is a failure; `unknown` is the solver declining to answer):", "",
                   "| Group | Runs | Correct | Unknown | Wrong | No answer | Call failed | Wrong rate |", "|---|---|---|---|---|---|---|---|"]
             for g in dict.fromkeys(x.group or x.id for x in grouped):
                 ids = {x.id for x in grouped if (x.group or x.id) == g}
                 o = [r.outcome for r in recs if r.task in ids and r.arm == a]
-                n = [o.count(k) for k in kinds]       # type: ignore[arg-type]
+                n = [o.count(k) for k in kinds]
                 L.append(f"| {g} | {len(o)} | " + " | ".join(map(str, n)) + f" | {100 * n[2] / len(o):.0f}% |")
             L.append("")
     if rw and not grouped:

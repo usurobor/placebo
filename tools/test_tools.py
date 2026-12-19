@@ -16,9 +16,10 @@ import subprocess
 import sys
 import tempfile
 import unittest.mock
-from typing import Any, Callable, Iterator
+from typing import Any, Callable, Iterator, get_args
 
 import yaml
+from pydantic import TypeAdapter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -38,7 +39,11 @@ from ops.core.tree import FileText                                              
 from ops.trial import dry as dry_replies, results, run_folder, runner, score                              # noqa: E402
 from ops.trial.interpret import step as interpret                                  # noqa: E402
 from ops.trial.judge import step as judge                                          # noqa: E402
-from ops.trial.settings import AnswerTask, InterpretOutput, IntegerTask, JudgeTask, NumberSpec, NumberTask, narrow, read_calls, read_trial  # noqa: E402
+from ops.trial import report                                                       # noqa: E402
+from ops.trial.interpret.facts import clause, facts_of, labels_of, prose_of, rule_effect  # noqa: E402
+from ops.trial.interpret.shapes import Comparison, EarlierInterpretation, Fact, InterpretOutput, Prediction, PredictionFact, PredictionRow, PredictionVerdict, Prose, Stored  # noqa: E402
+from ops.trial.results import Computed, Verdict                                   # noqa: E402
+from ops.trial.settings import AnswerTask, Call, DifferenceAbout, MeanAbout, NoNumberAbout, IntegerTask, JudgeTask, NumberSpec, NumberTask, Outcome, PredictionEntry, Task, narrow, read_calls, read_predictions, read_trial  # noqa: E402
 from ops.trial.solve import step as solve                                          # noqa: E402
 
 PRIME = ROOT / "trials" / "prime"
@@ -167,14 +172,14 @@ def check_report_form(name: str, out: pathlib.Path) -> None:
     assert re.search(r"^\*\*Answer:", md, re.M), f"{name}: no line starting **Answer:"
     heads = [x for x in md.splitlines() if x.startswith("## ")]
     merged = (out / "interpretation.json").exists()
-    with_predictions = merged and json.loads((out / "interpretation.json").read_text())["predictions"]
+    with_predictions = merged and (out / "predictions.yaml").exists()      # a dry run has no trial folder beside it, so prose rows are not quoted
     want = ["## What was done", "## Results", "## What it means", *(["## Predictions"] if with_predictions else []), "## Limits", "## Details"] if merged \
         else ["## What was done", "## Results", "## Limits", "## Details"]
     assert [h for h in heads if h in want] == want, f"{name}: sections {heads}"
     if merged:
         lines = md.splitlines()
         i = next(i for i, x in enumerate(lines) if x.startswith("**Answer:"))
-        assert lines[0] == "# " + json.loads((out / "interpretation.json").read_text())["headline"], f"{name}: the title is not the headline"
+        assert lines[0].startswith("# A dry-run headline: ") and "{" not in lines[0], f"{name}: the title is not the filled headline"
         m = re.search(r"\]\(([^)]+)\)$", lines[i + 2])
         assert re.fullmatch(r"!\[[^\]]*\]\([^)\s]+\.svg\)", lines[i + 2]) and m and (out / m.group(1)).exists(), f"{name}: no chart directly under the answer"
     results_text = md.split("\n## Results\n")[1].split("\n## ")[0]
@@ -222,12 +227,19 @@ def fixture(name: str) -> str:
     return (ROOT / folder / "fixtures" / name).read_text()
 
 
-def prime_results() -> tuple[results.Results, str]:
-    return results.results(run_folder.load_run(RUN_1916)), (PRIME / "PREDICTIONS.md").read_text()
+def entry(n: int, about: object, low: float | None = None, high: float | None = None, copies: int | None = None) -> PredictionEntry:
+    return PredictionEntry.model_validate({"n": n, "text": f"Prediction {n} as a person wrote it", "about": about, "range": {"low": low, "high": high}, "needs": {"copies": copies}})
 
 
-def interpreted(out: InterpretOutput, res: results.Results, preds: str, plan: str = "") -> Accepted[interpret.InterpretChecked] | Rejected:
-    return interpret.verify(out, interpret.InterpretCtx(res, preds, plan))
+NONE_MEAN = {"measure": "mean", "arm": "none", "task": "wrong"}
+RESEARCHERS_VS_NONE = {"measure": "difference", "arm": "prime-judgment", "against": "none", "task": "wrong"}
+
+
+def prime_ctx(*entries: PredictionEntry) -> tuple[Computed, tuple[Fact, ...], interpret.InterpretCtx]:
+    """The facts of the stored prime run 2026-12-18-1916 (10 copies each of `none` and `prime-judgment`), and the check's context for them."""
+    c = run_folder.load_run(RUN_1916)
+    facts = facts_of(c, entries)
+    return c, facts, interpret.InterpretCtx(facts, labels_of(c), rule_effect(c, facts))
 
 
 def reply_of(name: str, **change: object) -> InterpretOutput:
@@ -239,26 +251,28 @@ def rejected(v: Accepted[Any] | Rejected) -> str:
     return v.reason
 
 
-def test_replay_11_interpret_good_reply_passes() -> None:
-    res, preds = prime_results()
-    out = reply_of("interpret-good.json")
-    v = interpreted(out, res, preds)
-    assert isinstance(v, Accepted) and v.checked.prediction_rows == (1, 2, 3, 4, 5)
-    meta = loop_meta()
-    assert json.loads(interpret.render(out, v.checked, meta).files[0].text) == json.loads(fixture("interpret-good.json"))
-
-
 def loop_meta() -> Meta:
     return Meta(commit="abc1234", model="sonnet", turns=1, cost=0.0, attempts=1, when="01 Jan 2027, 00:00 ET")
 
 
+def test_replay_11_interpret_good_template_passes_and_is_filled() -> None:
+    c, facts, ctx = prime_ctx()
+    out = reply_of("interpret-template.json")
+    v = interpret.verify(out, ctx)
+    assert isinstance(v, Accepted) and v.checked.facts_used == ("d1", "m1", "t1", "m2")
+    assert json.loads(interpret.render(out, v.checked, loop_meta()).files[0].text) == json.loads(fixture("interpret-template.json"))
+    prose = prose_of(out, c, (), ())
+    assert prose.headline == "A sentence naming overconfidence researchers changed the model's guess: " + clause(next(f for f in facts if f.id == "d1"))
+    assert prose.answer.startswith("Fresh copies of a small model were asked to forecast their own mistakes. With \u201cNothing added\u201d the average on ") and "{" not in prose.answer
+
+
 def test_interpret_fixtures_fit_the_shape() -> None:
     wire = interpret.STEP.output
-    for name in ("interpret-good.json", "interpret-missing-prediction.json", "interpret-bad-figure.json"):      # the last two break the figure and row checks, not the shape
-        assert wire.read(fixture(name))[0] is not None, name
-    good = json.loads(fixture("interpret-good.json"))
-    value, why = wire.read(json.dumps({**good, "extra": 1}))
-    assert value is None and "`extra`" in str(why)
+    assert wire.read(fixture("interpret-template.json"))[0] is not None
+    value, why = wire.read(json.dumps({**json.loads(fixture("interpret-template.json")), "predictions": []}))
+    assert value is None and "`predictions`" in str(why)      # a model gives no verdicts
+    assert isinstance(TypeAdapter(Stored).validate_json(fixture("interpret-earlier.json")), EarlierInterpretation)
+    assert isinstance(TypeAdapter(Stored).validate_json(fixture("interpret-template.json")), InterpretOutput)
 
 
 def test_examples_are_valid_and_a_missing_field_is_named() -> None:
@@ -273,39 +287,97 @@ def test_examples_are_valid_and_a_missing_field_is_named() -> None:
         assert w.schema and "additionalProperties" in w.schema
 
 
-def test_replay_12_interpret_figure_not_in_results_fails_naming_it() -> None:
-    res, preds = prime_results()
-    assert "3.9" in rejected(interpreted(reply_of("interpret-bad-figure.json"), res, preds))
+def test_replay_12_interpret_the_five_manipulations_are_impossible_or_rejected() -> None:
+    """What an outside review did to the figure check, run against the template check: swapped means, `raised` for `lowered`, an untested prediction marked held,
+    an invented figure, a figure in the doubts. Each is rejected, or has nowhere to be written, or is overwritten by the fact's own words."""
+    needs_20 = entry(1, NONE_MEAN, 3.0, 5.0, copies=20)
+    c, facts, ctx = prime_ctx(needs_20)
+    good = reply_of("interpret-template.json")
+    d1 = next(f for f in facts if f.id == "d1")
+    assert isinstance(d1, Comparison) and d1.d < 0 and d1.mean < d1.other
+    # 1. swapped means: the model writes no figure, so it cannot put the means the wrong way round; the fact states them in the true order
+    assert "digit" in rejected(interpret.verify(good.model_copy(update={"answer": "The guess went from 3.4 to 5.3. {d1}"}), ctx))
+    shown = prose_of(good, c, (), ()).headline
+    assert f"{abs(d1.d):.1f} lower than" in shown and f"({d1.mean:.1f} against {d1.other:.1f})" in shown
+    # 2. `raised` for `lowered`: a direction word beside a comparison is rejected; where none is written the fact's own `lower` is what prints
+    for word in ("raised", "lowered", "reduced", "higher"):
+        assert "beside a comparison" in rejected(interpret.verify(good.model_copy(update={"headline": f"The sentence {word} the guess: {{d1}}"}), ctx)), word
+    assert " lower than " in prose_of(good.model_copy(update={"means": ("The sentence made a difference: {d1}.",)}), c, (), ()).means[0]
+    # 3. an untested prediction marked held: the model has no field for a verdict; the computed one is `not tested` (the run had 10 copies, the prediction needs 20)
+    assert interpret.STEP.output.read(json.dumps({**json.loads(fixture("interpret-template.json")), "predictions": [{"n": 1, "verdict": "held"}]}))[0] is None
+    p1 = next(f for f in facts if f.id == "p1")
+    assert isinstance(p1, PredictionFact) and p1.verdict == "not tested" and "needs at least 20 copies" in p1.measured
+    assert "not tested" in prose_of(good.model_copy(update={"means": ("{p1}.",)}), c, (needs_20,), ()).means[0]
+    # 4. an invented figure, 5. a figure in the doubts
+    assert "digit 7" in rejected(interpret.verify(good.model_copy(update={"headline": "A drop of 7 {d1}"}), ctx))
+    assert "doubt 1" in rejected(interpret.verify(good.model_copy(update={"doubts": ("Fewer than 5 of 240 replies lack a number.",)}), ctx))
 
 
-def test_replay_13_interpret_missing_prediction_row_fails() -> None:
-    res, preds = prime_results()
-    assert "numbered row" in rejected(interpreted(reply_of("interpret-missing-prediction.json"), res, preds))
-    assert isinstance(interpreted(reply_of("interpret-good.json", predictions=()), res, ""), Accepted)       # no PREDICTIONS.md: none expected
+def test_replay_13_interpret_the_rewrite_of_run_2001_is_rejected() -> None:
+    """Run 2026-12-18-2001 (interpret.jsonl): on the retry the model rewrote `fewer than 5 of 240 replies lack a number` as `very few replies lack a number` and marked it held on 20 calls.
+    As a template it can only point at the counts fact, which says what the run had; the verdict comes from the prediction's `needs`."""
+    c, facts, ctx = prime_ctx(entry(5, {"measure": "no_number"}, high=4, copies=120))
+    p5 = next(f for f in facts if f.id == "p5")
+    assert isinstance(p5, PredictionFact) and p5.verdict == "not tested"
+    assert "digit" in rejected(interpret.verify(reply_of("interpret-template.json", doubts=("Fewer than 5 of 240 replies lack a number.",)), ctx))
+    assert isinstance(interpret.verify(reply_of("interpret-template.json", doubts=("The count is in {n1}.",)), ctx), Accepted)
 
 
-def test_replay_14_interpret_effect_against_the_rule_fails_saying_so() -> None:
-    """The answer claims a clear difference where the rule-based numbers show none, or the reverse: the reply is rejected and says why."""
-    res, preds = prime_results()
-    out = reply_of("interpret-good.json")
-    assert out.effect == "clear" and results.rule_effect(res) == "clear"
-    why = rejected(interpreted(out.model_copy(update={"effect": "none"}), res, preds))
+def test_replay_14_interpret_other_rejections_say_why() -> None:
+    c, facts, ctx = prime_ctx()
+    out = reply_of("interpret-template.json")
+    assert ctx.rule == "clear" and out.effect == "clear"
+    why = rejected(interpret.verify(out.model_copy(update={"effect": "none"}), ctx))
     assert "rule-based" in why and "`none`" in why
-    flat = res.model_copy(update={"main": (), "questions": tuple(q.model_copy(update={"versions": tuple(
-        v.model_copy(update={"against_baseline": v.against_baseline.model_copy(update={"clear": False}) if v.against_baseline else None}) for v in q.versions)}) for q in res.questions)})
-    assert "rule-based result is `none`" in rejected(interpreted(out, flat, preds))
+    assert "names no fact: {x9}" in rejected(interpret.verify(out.model_copy(update={"answer": "See {x9}."}), ctx))
+    assert "uses no fact" in rejected(interpret.verify(out.model_copy(update={"answer": "Plain words only."}), ctx))
+    assert "headline must point at a comparison" in rejected(interpret.verify(out.model_copy(update={"headline": "Plain words only: {m1}"}), ctx))
+    labelled = interpret.InterpretCtx(facts, (*ctx.labels, "Placebo 2"), ctx.rule)
+    assert isinstance(interpret.verify(out.model_copy(update={"doubts": ("Compare with Placebo 2.",)}), labelled), Accepted)       # a label may hold a digit
+    flat = interpret.InterpretCtx(facts, ctx.labels, "none")
+    assert "rule-based result is `none`" in rejected(interpret.verify(out, flat))
 
 
-def test_replay_15_interpret_doubt_figures_are_checked() -> None:
-    """A figure in a doubt must be in the computed results, or in PLAN.md or PREDICTIONS.md; an invented one is rejected."""
-    res, preds = prime_results()
-    plan = (PRIME / "PLAN.md").read_text()
-    assert isinstance(interpreted(reply_of("interpret-good.json", doubts=("The plan expected the baseline near 3.5.",)), res, preds, plan), Accepted)      # 3.5 is in PREDICTIONS.md
-    why = rejected(interpreted(reply_of("interpret-good.json", doubts=("The plan expected the baseline near 7.77.",)), res, preds, plan))
-    assert "7.77" in why and "doubt 1" in why
-    one_seven = reply_of("interpret-good.json", doubts=("An earlier run gave 1.75.",))                      # 1.75 is in PLAN.md only
-    assert isinstance(interpreted(one_seven, res, preds, plan), Accepted)
-    assert "1.75" in rejected(interpreted(one_seven, res, preds, ""))
+def test_prediction_verdicts_are_computed_from_the_facts() -> None:
+    """held and missed from the range, with the fact quoted; not tested when the fact is absent from the run or `needs` is not met."""
+    _, facts, _ = prime_ctx(entry(1, NONE_MEAN, 5.0, 5.5), entry(2, NONE_MEAN, 3.0, 4.0), entry(3, RESEARCHERS_VS_NONE, high=-1.0), entry(4, RESEARCHERS_VS_NONE, low=0.0),
+                            entry(5, {**NONE_MEAN, "arm": "placebo"}, 3.0, 4.0), entry(6, NONE_MEAN, 5.0, 5.5, copies=20), entry(7, {"measure": "no_number"}, high=0))
+    got = {f.n: f for f in facts if isinstance(f, PredictionFact)}
+    assert [got[n].verdict for n in range(1, 8)] == ["held", "missed", "held", "missed", "not tested", "not tested", "held"]
+    assert "was 5.3" in got[1].measured and "predicted between 5 and 5.5" in got[1].measured
+    assert "no such figure" in got[5].measured and "needs at least 20 copies per version and this run had 10" in got[6].measured
+
+
+def test_every_fixed_set_of_choices_is_named_in_what_is_rendered() -> None:
+    """For each Literal or union that reaches rendered text, one loop over all its values: a value added to the type is covered with no new test."""
+    c, facts, _ = prime_ctx()
+    def table(verdict: str, earlier: bool) -> str:
+        prose = Prose(headline="h", answer="a", means=("m",), doubts=(), predictions=(PredictionRow(n=1, predicted="p", measured="m", verdict=verdict),), computed=not earlier, earlier=earlier)
+        return report.render(c, prose, report.RunFiles(False, (), None))
+    for verdict in get_args(PredictionVerdict):
+        assert f"| 1 | p | m | {verdict} |" in table(verdict, False), verdict
+        assert f"prediction 1, \u201ct\u201d: {verdict};" in clause(PredictionFact(id="p1", n=1, text="t", verdict=verdict, measured="x")), verdict
+    for verdict in get_args(Prediction.model_fields["verdict"].annotation):       # the earlier format's verdicts
+        assert f"| 1 | p | m | {verdict} |" in table(verdict, True), verdict
+    integer = IntegerTask(id="i", prompt="p", integer=1, group="g")
+    for i, outcome in enumerate(get_args(Outcome)):                               # the outcomes of a call: one column each, in the order of the type
+        trial = read_trial(yaml.safe_dump({"arms": {"none": "", "x": "hi"}, "tasks": [integer.model_dump(mode="json", exclude_none=True)]}), "sample")
+        calls = tuple(Call(task="i", arm=a, repeat=1, outcome=outcome, right=outcome != "wrong") for a in ("none", "x"))
+        md = report.render(results.compute(trial, calls, "t", "r", None), None, report.RunFiles(False, (), None))
+        assert "| g | 1 | " + " | ".join("1" if j == i else "0" for j in range(len(get_args(Outcome)))) + " |" in md, outcome
+    for kind in get_args(Verdict):                                                # the ending of a comparison
+        text = results.ending(kind, True)
+        assert text and text not in {results.ending(k, True) for k in get_args(Verdict) if k != kind}, kind
+    assert {type(t) for t in SAMPLE_TASKS} == set(get_args(Task)), "a task kind has no sample here"
+    for task in SAMPLE_TASKS:                                                     # every task kind is named in a report
+        trial = read_trial(yaml.safe_dump({"arms": {"none": "", "x": "hi"}, "tasks": [task.model_dump(mode="json", exclude_none=True)]}), "sample")
+        calls = tuple(Call(task=task.id, arm=a, repeat=1, value=3, right=True, outcome="correct", answer="a") for a in ("none", "x"))
+        md = report.render(results.compute(trial, calls, "t", "r", None), None, report.RunFiles(False, (), None))
+        assert task.id in md, type(task).__name__
+
+
+SAMPLE_TASKS: tuple[Task, ...] = (NumberTask(id="sample-number", prompt="p", number=NumberSpec(label="N", min=0, max=9)), AnswerTask(id="sample-answer", prompt="p", answer="a"),
+                                  IntegerTask(id="sample-integer", prompt="p", integer=1), JudgeTask(id="sample-judge", prompt="p", judge="q"))
 
 
 def run_copy(tmp: str, interpretation: str | None = None) -> pathlib.Path:
@@ -323,32 +395,40 @@ def report_of(run: pathlib.Path) -> subprocess.CompletedProcess[str]:
 
 
 def test_report_fails_loudly_on_a_bad_interpretation_file() -> None:
-    """interpretation.json that lacks a field the renderer reads stops the report, naming the file and the field; no RESULTS.md is written."""
-    good = json.loads(fixture("interpret-good.json"))
-    for field, bad in (("doubts", None), ("answer", ""), ("means", []), ("predictions", [{"n": 1}])):
+    """interpretation.json that fits neither format stops the report, naming the file and the field; no RESULTS.md is written."""
+    good = json.loads(fixture("interpret-template.json"))
+    for field, bad in (("doubts", None), ("answer", ""), ("means", [])):
         data = {k: v for k, v in good.items() if k != field}
         if bad is not None:
             data[field] = bad
         with tempfile.TemporaryDirectory() as tmp:
             run = run_copy(tmp, json.dumps(data))
             r = report_of(run)
-            assert r.returncode and "interpretation.json" in r.stderr and f"`{field}" in r.stderr and not (run / "RESULTS.md").exists(), (field, r.stderr[-300:])
+            assert r.returncode and "interpretation.json" in r.stderr and f"{field}`" in r.stderr and not (run / "RESULTS.md").exists(), (field, r.stderr[-300:])
 
 
-def test_report_renders_the_verdict_not_tested() -> None:
-    """A prediction whose verdict is 'not tested' (as in the rejected output of commit 538616a) renders."""
-    good = json.loads(fixture("interpret-good.json"))
-    for p in good["predictions"]:
-        p["verdict"] = json.loads(fixture("interpret-not-tested.json"))["verdict"]
+def test_report_prints_a_template_filled_with_computed_predictions() -> None:
+    """A run with a template interpretation and a predictions.yaml: facts in the sentences, verdicts computed, no placeholder left; with only prose predictions the rows are quoted and no verdict is given."""
     with tempfile.TemporaryDirectory() as tmp:
-        run = run_copy(tmp, json.dumps(good))
-        r = report_of(run)
-        assert r.returncode == 0 and (run / "RESULTS.md").exists(), r.stderr[-300:]
+        run = run_copy(tmp, fixture("interpret-template.json"))
+        (run / "predictions.yaml").write_text(yaml.safe_dump({"written": "19 Dec 2026", "predictions": [
+            {"n": 1, "text": "The none mean is 5 to 5.5", "about": NONE_MEAN, "range": {"low": 5.0, "high": 5.5}},
+            {"n": 2, "text": "Needs 20 copies", "about": NONE_MEAN, "range": {"low": 5.0}, "needs": {"copies": 20}}]}))
+        assert report_of(run).returncode == 0
+        md = (run / "RESULTS.md").read_text()
+        assert "{" not in md.split("## Details")[0] and "1.9 lower than" in md.split("\n")[0]
+        assert "| 1 | The none mean is 5 to 5.5 | With \u201cNothing added\u201d the average on \u201cHow many of 10 will it get wrong?\u201d was 5.3; predicted between 5 and 5.5. | held |" in md
+        assert "| not tested |" in md and "a script computed each verdict" in md
+        (run / "predictions.yaml").unlink()
+        shutil.copy(PRIME / "PREDICTIONS.md", run.parent.parent / "PREDICTIONS.md")
+        assert report_of(run).returncode == 0
+        md = (run / "RESULTS.md").read_text()
+        assert "as prose, so no script could judge them" in md and "| 1 | `prime` minus `placebo` on `wrong`" in md and "| held |" not in md
 
 
 def test_interpret_step_failure_keeps_the_run() -> None:
     """A reply that fails the check leaves a run with its plain report and a stated reason."""
-    for reply in (fixture("interpret-bad-figure.json"), "not json"):
+    for reply in (json.dumps({**json.loads(fixture("interpret-template.json")), "headline": "A drop of 7: {d1}"}), "not json"):
         with tempfile.TemporaryDirectory() as tmp:
             out = run_copy(tmp)
             with contextlib.redirect_stdout(io.StringIO()):
@@ -425,6 +505,20 @@ def test_trial_files_fit_the_shapes() -> None:
         if (p.parent / "trial.yaml").exists():
             read_calls(p.read_text(), str(p))
     assert n >= 30
+
+
+def test_predictions_name_arms_and_questions_the_trial_has() -> None:
+    """Every predictions.yaml fits its shape and names only versions and questions of its own trial.yaml (a misspelt name would read as `not tested`)."""
+    found = sorted((ROOT / "trials").glob("*/predictions.yaml"))
+    assert found
+    for path in found:
+        trial = read_trial((path.parent / "trial.yaml").read_text(), str(path))
+        questions = {t.id for t in trial.tasks} | {p.id for p in trial.pools} | {"right-answers"}
+        for e in read_predictions(path.read_text(), str(path)):
+            about = e.about
+            names = [about.arm, about.against] if isinstance(about, DifferenceAbout) else [about.arm] if isinstance(about, MeanAbout) else []
+            assert set(names) <= set(trial.arm_ids()), (path, e.n, names)
+            assert isinstance(about, NoNumberAbout) or about.task in questions, (path, e.n)
 
 
 def test_missing_required_field_names_file_and_field() -> None:

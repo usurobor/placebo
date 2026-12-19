@@ -1,5 +1,5 @@
 """Pure: what a run's records say, worked out: the means, the intervals, the comparisons named before the run and the rule-based answer. Records in, values out.
-The report (report.py) prints these; the interpretation is checked against `Results`, the same numbers as plain data."""
+The report prints these; the facts the interpretation points at (interpret/facts.py) are made from them."""
 import math
 import random
 from dataclasses import dataclass
@@ -28,12 +28,6 @@ def mean_ci(a: tuple[Number, ...], seed: str) -> tuple[float, float]:
 
 def diff_ci(a: tuple[Number, ...], b: tuple[Number, ...], seed: str) -> tuple[float, float]:
     return boot(lambda r: mean(r.choices(a, k=len(a))) - mean(r.choices(b, k=len(b))), seed) if a and b else (NAN, NAN)
-
-
-def prediction_rows(text: str) -> list[int]:
-    """The numbers of the rows of a PREDICTIONS.md: lines that start `1.` or `1)`, and table rows whose first cell is a number."""
-    import re
-    return [int(m.group(1) or m.group(2)) for line in (text or "").splitlines() for m in [re.match(r"\s*(?:(\d+)[.)]\s|\|\s*(\d+)\s*\|)", line)] if m]
 
 
 @dataclass(frozen=True)
@@ -219,80 +213,3 @@ def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, or
     return Computed(t, trial_name, run_name, recs, panels, c0.rw, tuple(lines), tuple(mlines), tuple(rows), word, best,
                     sum(r.error is not None for r in recs), sum(sum(s.missing for s in p.stats) for p in panels),
                     "none" if "none" in arms else arms[0], left_out(t, original), models, repeats)
-
-
-# ---- the results as plain data, for the interpretation to be checked against --------------------------------------------------
-
-class Against(Shape):
-    difference: float | None
-    low: float | None
-    high: float | None
-    clear: bool
-
-
-class AnswerCount(Shape):
-    answer: str
-    count: int
-
-
-class VersionResult(Shape):
-    label: str
-    mean: float | None
-    interval_low: float | None
-    interval_high: float | None
-    answers: int
-    no_number: int
-    answer_counts: tuple[AnswerCount, ...] | None
-    against_baseline: Against | None
-
-
-class QuestionResult(Shape):
-    id: str
-    label: str
-    truth: Number | None
-    lowest_answer: Number
-    highest_answer: Number
-    versions: tuple[VersionResult, ...]
-
-
-class Results(Shape):
-    question: str | None
-    interval_level: int
-    repeats: int
-    calls: int
-    calls_failed: int
-    replies_without_a_number: int
-    rule_answer: str
-    compared_with: str
-    questions: tuple[QuestionResult, ...]
-    main: tuple[MainResult, ...]
-    labels: tuple[str, ...]
-
-
-def results(c: Computed) -> Results:
-    """The run's computed results as plain data: what the report prints, unrounded."""
-    questions = []
-    for p in c.panels:
-        versions = []
-        for a in c.trial.arm_ids():
-            s = p.stat(a)
-            counts = None if p.id == "right-answers" else tuple(AnswerCount(answer=str(x), count=s.vals.count(x)) for x in sorted(set(s.vals)))
-            against = None
-            if a != c.base:
-                k = c.compare(p, a, c.base)
-                against = Against(difference=clean(k.d), low=clean(k.lo), high=clean(k.hi), clear=k.clear)
-            versions.append(VersionResult(label=c.label(a), mean=clean(s.mean), interval_low=clean(s.ci[0]), interval_high=clean(s.ci[1]),
-                                          answers=len(s.vals), no_number=s.missing, answer_counts=counts, against_baseline=against))
-        questions.append(QuestionResult(id=p.id, label=p.label, truth=p.truth, lowest_answer=p.lo, highest_answer=p.hi, versions=tuple(versions)))
-    return Results(question=c.trial.question, interval_level=95, repeats=c.repeats, calls=len(c.calls), calls_failed=c.failed, replies_without_a_number=c.nonum,
-                   rule_answer=c.word, compared_with=c.label(c.base), questions=tuple(questions),
-                   main=c.mainrows,
-                   labels=tuple(c.label(a) for a in c.trial.arm_ids()) + tuple(p.label for p in c.panels))
-
-
-def rule_effect(res: Results) -> Literal["clear", "none"]:
-    """What the rule-based numbers say: "clear" when a comparison named before the run is clear, or, when none was made, when any version
-    differs clearly from the baseline; else "none". The interpretation's `effect` must agree."""
-    if res.main:
-        return "clear" if any(m.verdict != "none" for m in res.main) else "none"
-    return "clear" if any(v.against_baseline.clear for q in res.questions for v in q.versions if v.against_baseline) else "none"

@@ -1,0 +1,12 @@
+{
+ "headline": "A sentence naming overconfidence researchers changed the model's guess: {d1}",
+ "answer": "Fresh copies of a small model were asked to forecast their own mistakes. {m1}. {d1}. {t1}.",
+ "effect": "clear",
+ "means": [
+  "{m2}.",
+  "{d1}."
+ ],
+ "doubts": [
+  "Each version had only a few copies."
+ ]
+}

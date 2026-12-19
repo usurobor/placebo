@@ -4,7 +4,8 @@
 
 A comparison under `main` is kept when its task (or pool) and both arms are kept; the ones the filters drop are listed under `dropped` in the run's trial.yaml.
 A step whose script raised leaves `failure.md` in the run folder, and the run ends with exit code 3 after writing everything it can; the workflow gives that file to ops.core.reproduce.
-A step whose replies were rejected twice only fails. If the interpret step fails, the run keeps its plain report and the reason goes to interpretation-failed.txt.
+A step whose replies were rejected twice only fails. If the interpret step fails, the run gets its plain report and the reason goes to interpretation-failed.txt.
+When the report script itself raises, the run folder is left with no RESULTS.md: "no report" marks unfinished work, which `python3 -m ops.trial --pending` (finish.py) completes.
 """
 import argparse
 import concurrent.futures as cf
@@ -23,12 +24,12 @@ from ops.core.model import Model, Reply
 from ops.core.shapes import changed
 from ops.core.step import Attempt, Done, Failed, Meta, Settings, StepRecord, failure_text
 from ops.trial.dry import dry_interpret, dry_judge, dry_solve
+from ops.trial.interpret.facts import facts_of, labels_of, rule_effect, sentence
 from ops.trial.interpret.step import STEP as INTERPRET, InterpretCtx
 from ops.trial.judge.step import step_for as judge_step
-from ops.trial.results import results, rule_effect
-from ops.trial.run_folder import load_run
+from ops.trial.run_folder import load_run, read_run_predictions
 from ops.trial.score import failed, shown, with_score
-from ops.trial.settings import Call, JudgeInfo, JudgeTask, Task, narrow, read_trial
+from ops.trial.settings import Call, JudgeInfo, JudgeTask, Task, narrow, read_predictions, read_trial
 from ops.trial.solve.step import SolveCtx, step_for as solve_step
 
 def read_if(path: pathlib.Path) -> str:
@@ -42,7 +43,7 @@ def note_failure(out: pathlib.Path, rec: StepRecord) -> None:
 
 
 def make_report(out: pathlib.Path) -> bool:
-    """Run ops.trial.report on the run folder. When it raises, the failure is kept (with the interpretation it refused) and False is returned."""
+    """Run ops.trial.report on the run folder. When it raises, the failure is kept (with the interpretation it refused), no report is written and False is returned."""
     r = subprocess.run([sys.executable, "-m", "ops.trial.report", str(out)], capture_output=True, text=True, cwd=ROOT)
     sys.stdout.write(r.stdout)
     if r.returncode:
@@ -60,11 +61,13 @@ def make_report(out: pathlib.Path) -> bool:
 def interpret(trial_dir: pathlib.Path, out: pathlib.Path, model: Model | None = None) -> None:
     """The interpret step. Writes interpretation.json to the run folder, or interpretation-failed.txt with the reason; never raises."""
     try:
-        res = results(load_run(out))
-        preds, plan = read_if(trial_dir / "PREDICTIONS.md"), read_if(trial_dir / "PLAN.md")
+        c = load_run(out)
+        facts = facts_of(c, read_run_predictions(out))
+        plan = read_if(trial_dir / "PLAN.md")
+        shown = "\n".join(f"- {f.id}: {sentence(f)}" for f in facts)
         extra = "\n\n".join(f"## {name}\n\n{text}" for name, text in (
-            ("PLAN.md", plan), ("PREDICTIONS.md", preds), ("trial.yaml, as run", read_if(out / "trial.yaml")), ("Computed results, as data (JSON)", res.model_dump_json(indent=1))) if text)
-        outcome = run(INTERPRET, InterpretCtx(res, preds, plan), extra, model)
+            ("PLAN.md", plan), ("trial.yaml, as run", read_if(out / "trial.yaml")), ("Facts: point at them by id, as {id}", shown)) if text)
+        outcome = run(INTERPRET, InterpretCtx(facts, labels_of(c), rule_effect(c, facts)), extra, model)
         (out / "interpret.jsonl").write_text(outcome.record.model_dump_json(exclude_none=True) + "\n")
         match outcome:
             case Done(rec, rendered):
@@ -104,6 +107,8 @@ def main(argv: list[str] | None = None) -> int:
     for flag, have, what in ((a.arms, trial.arm_ids(), "arm"), (a.tasks, [x.id for x in trial.tasks], "task")):
         if flag and [k for k in flag.split(",") if k not in have]:
             sys.exit(f"no such {what}: {[k for k in flag.split(',') if k not in have]}")
+    if (d / "predictions.yaml").exists():
+        read_predictions((d / "predictions.yaml").read_text(), str(d / "predictions.yaml"))      # a file that does not fit stops the run before any call
     t, dropped = narrow(trial, a.arms and a.arms.split(","), a.tasks and a.tasks.split(","))
     if dropped:
         t = changed(t, dropped=dropped)
@@ -160,17 +165,19 @@ def main(argv: list[str] | None = None) -> int:
     (out / "calls.jsonl").write_text("".join(c.model_dump_json(exclude_none=True) + "\n" for c, _ in done))
     (out / "steps.jsonl").write_text("".join(s.model_dump_json(exclude_none=True) + "\n" for _, ss in done for s in ss))
     (out / "trial.yaml").write_text(yaml.safe_dump(t.model_dump(mode="json", exclude_none=True), allow_unicode=True, sort_keys=False))
+    if (d / "predictions.yaml").exists():      # the predictions as they stood at the run, beside the records they are judged against
+        (out / "predictions.yaml").write_text((d / "predictions.yaml").read_text())
     for _, ss in done:
         for s in ss:
             note_failure(out, s)
-    if make_report(out) and not a.no_interpret:
+    if not a.no_interpret:
         if a.dry_run:
-            preds = read_if(d / "PREDICTIONS.md")
-            effect = rule_effect(results(load_run(out)))
-            interpret(d, out, fixed(dry_interpret(preds, effect)))
+            c = load_run(out)
+            facts = facts_of(c, read_run_predictions(out))
+            interpret(d, out, fixed(dry_interpret(facts, rule_effect(c, facts))))
         else:
             interpret(d, out)
-        make_report(out)
+    make_report(out)
     if a.dry_run:
         print("dry run written to", out)
     return 3 if (out / "failure.md").exists() else 0

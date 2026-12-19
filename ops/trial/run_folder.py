@@ -1,22 +1,29 @@
 """Effects: read a run folder, compute what its report says, and write RESULTS.md and the charts beside the records."""
 import pathlib
 
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from ops.core.shapes import explain
+from ops.trial.interpret.facts import prose_of, written_rows
+from ops.trial.interpret.shapes import Stored
 from ops.trial.report import RunFiles, charts, render
 from ops.trial.results import Computed, compute
-from ops.trial.settings import Interpretation, read_calls, read_trial
+from ops.trial.settings import PredictionEntry, read_calls, read_predictions, read_trial
 
 
-def read_interpretation(path: pathlib.Path) -> Interpretation | None:
-    """interpretation.json if the run has one. A file that lacks a field the report reads stops the run, naming the file and the field."""
+def read_interpretation(path: pathlib.Path) -> Stored | None:
+    """interpretation.json if the run has one, in either format. A file that fits neither stops the run, naming the file and the field."""
     if not path.exists():
         return None
     try:
-        return Interpretation.model_validate_json(path.read_text())
+        return TypeAdapter(Stored).validate_json(path.read_text())
     except ValidationError as e:
         raise SystemExit(f"{path}: {explain(e)}")
+
+
+def read_run_predictions(run: pathlib.Path) -> tuple[PredictionEntry, ...]:
+    """The predictions the run was started with: its own copy of predictions.yaml, if the trial had one."""
+    return read_predictions((run / "predictions.yaml").read_text(), str(run / "predictions.yaml")) if (run / "predictions.yaml").exists() else ()
 
 
 def load_run(run: pathlib.Path) -> Computed:
@@ -32,7 +39,9 @@ def load_run(run: pathlib.Path) -> Computed:
 def write_report(run: pathlib.Path) -> None:
     trial_dir = run.parent.parent
     c = load_run(run)
-    interp = read_interpretation(run / "interpretation.json")
+    stored = read_interpretation(run / "interpretation.json")
+    written = trial_dir / "PREDICTIONS.md"
+    interp = None if stored is None else prose_of(stored, c, read_run_predictions(run), written_rows(written.read_text()) if written.exists() else ())
     failed = run / "interpretation-failed.txt"
     files = RunFiles((run / "trial.yaml").exists(), tuple(n for n in ("PLAN.md", "PREDICTIONS.md", "REPORT.md") if (trial_dir / n).exists()), failed.read_text() if failed.exists() else None)
     text = render(c, interp, files)

@@ -3,7 +3,7 @@ import re
 from typing import Literal, assert_never
 
 from ops.core.shapes import Shape, changed
-from ops.trial.settings import AnswerTask, Call, IntegerTask, JudgeTask, NumberSpec, NumberTask, Task
+from ops.trial.settings import AnswerTask, Call, IntegerTask, JudgeTask, NumberSpec, NumberTask, Outcome, Task
 
 
 class NumberScore(Shape):
@@ -15,7 +15,7 @@ class RightScore(Shape):
 
 
 class IntegerScore(Shape):
-    outcome: Literal["correct", "wrong", "unknown", "no-answer", "error"]
+    outcome: Outcome
     right: bool
 
 

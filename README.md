@@ -30,7 +30,7 @@ All were measured on Claude Haiku. The first two repeat on more than one kind of
 2. Every call starts fresh: an empty folder, no project files, no memory.
 3. Every run counts, failed ones included.
 4. The run records are committed with the report.
-5. The report is written by a script, `ops/trial/report/`, from the records. A model supplies the headline, the answer and what the result means, as a filled form, and a script checks its figures against the records before they are printed.
+5. The report is written by a script, `ops/trial/report/`, from the records. A model supplies the headline, the answer and what the result means as a template that points at facts a script computed from the records; the model writes no figure, and the script fills each one in. A prediction kept as data (`predictions.yaml`) gets its verdict from a script too.
 
 When a trial tests a piece of text, it also runs a placebo: text of the same length and shape, without the content. That separates the effect of the content from the effect of adding text at all. [trials/README.md](trials/README.md) has the full rules.
 
