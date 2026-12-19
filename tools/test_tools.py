@@ -276,7 +276,13 @@ def test_cue_accepts_example_and_rejects_bad():
 
 
 def vet(definition, path):
-    r = subprocess.run(["cue", "vet", "-c", "-d", definition, str(ROOT / "tools" / "trial.cue"), str(path)], capture_output=True, text=True)
+    """cue vet one file. A yaml file goes in as JSON, because cue's yaml reader fails on the integers over 64 bits in forecast-sweep."""
+    with tempfile.TemporaryDirectory() as tmp:
+        data = path
+        if path.suffix == ".yaml":
+            data = pathlib.Path(tmp) / "trial.json"
+            data.write_text(json.dumps(yaml.safe_load(path.read_text())))
+        r = subprocess.run(["cue", "vet", "-c", "-d", definition, str(ROOT / "tools" / "trial.cue"), str(data)], capture_output=True, text=True)
     return "" if r.returncode == 0 else f"{path.relative_to(ROOT)}: " + "\n".join(l[:300] for l in r.stderr.splitlines()[:15])
 
 

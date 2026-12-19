@@ -51,7 +51,7 @@ _kinds: {number: #Number, answer?: _|_, also?: _|_, integer?: _|_, judge?: _|_} 
 	repeats?: int & >=1
 	suffix?:  string
 	arms!: {
-		none!: #Arm // trial.py: the baseline every arm is compared with
+		none?: #Arm // trial.py stops without it; report.py compares with the first arm when it is absent (envelope and quota runs)
 		[string]: #Arm
 	}
 	pools?: [string]: string // pool id: the label shown for the pooled tasks
