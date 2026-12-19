@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">
+<rect width="760" height="180" fill="#ffffff"/>
+<text x="270" y="16" fill="#666666">Mean answer with 95% interval</text>
+<line x1="270.0" y1="36" x2="270.0" y2="150" stroke="#e6e6e6"/>
+<text x="270.0" y="168" fill="#666666" text-anchor="middle">0</text>
+<line x1="485.0" y1="36" x2="485.0" y2="150" stroke="#e6e6e6"/>
+<text x="485.0" y="168" fill="#666666" text-anchor="middle">1</text>
+<line x1="700.0" y1="36" x2="700.0" y2="150" stroke="#e6e6e6"/>
+<text x="700.0" y="168" fill="#666666" text-anchor="middle">2</text>
+<line x1="700.0" y1="30" x2="700.0" y2="150" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="694.0" y="32" fill="#191919" text-anchor="end">truth, about 2</text>
+<text x="256" y="65.0" fill="#191919" text-anchor="end">Exactly 5</text>
+<line x1="667.8" y1="61.0" x2="700.0" y2="61.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="683.9" cy="61.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="710.0" y="65.0" fill="#191919">1.9</text>
+<text x="256" y="99.0" fill="#191919" text-anchor="end">Up to 5, or none</text>
+<line x1="651.6" y1="95.0" x2="694.6" y2="95.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="673.1" cy="95.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="704.6" y="99.0" fill="#191919">1.9</text>
+<text x="256" y="133.0" fill="#191919" text-anchor="end">Exactly 5, plus a sentence of the same length</text>
+<line x1="657.0" y1="129.0" x2="694.6" y2="129.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="678.5" cy="129.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="704.6" y="133.0" fill="#191919">1.9</text>
+</svg>
