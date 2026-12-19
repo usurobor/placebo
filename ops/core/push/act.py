@@ -1,4 +1,4 @@
-"""Effects: carry out what the push decided: let it through, refuse it, or ask the code operation for a fix and commit its answer."""
+"""Effects: carry out what the push decided: let it through, refuse it, or ask the eng operation for a fix and commit its answer."""
 import datetime
 import pathlib
 import subprocess
@@ -19,8 +19,8 @@ def fix(action: Fix) -> int:
         request, message = pathlib.Path(tmp, "request.md"), pathlib.Path(tmp, "message")
         request.write_text("## Request\n\nThe tests fail on the commit about to be pushed to main. Fix the code so they pass.\n\n## Failing tests\n\n"
                            + "\n".join(l for l in red.output.splitlines() if not l.startswith("ok"))[-6000:] + "\n")
-        runs = f"ops/code/runs/{datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')):%Y-%m-%d-%H%M%S}-{red.fixes_left}"
-        p = subprocess.run([sys.executable, "-m", "ops.code", "--fix", "--extra", str(request), "--runs", runs, "--message", str(message)], env=clean_env(), capture_output=True, text=True)
+        runs = f"ops/eng/code/runs/{datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')):%Y-%m-%d-%H%M%S}-{red.fixes_left}"
+        p = subprocess.run([sys.executable, "-m", "ops.eng", "--fix", "--extra", str(request), "--runs", runs, "--message", str(message)], env=clean_env(), capture_output=True, text=True)
         text = fix_message(red.fails, message.read_text() if p.returncode == 0 else None, p.stderr)
     git("add", "-A", "tools", "ops")
     subprocess.run(["git", "commit", "-q", "-F", "-"], input=text, text=True)

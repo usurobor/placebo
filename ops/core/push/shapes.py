@@ -50,7 +50,7 @@ class Refuse(Shape):
 
 
 class Fix(Shape):
-    """Ask the code operation to repair the code, commit its answer and refuse this push."""
+    """Ask the eng operation to repair the code, commit its answer and refuse this push."""
     red: Red
 
 

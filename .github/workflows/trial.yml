@@ -4,7 +4,7 @@ name: trial
 # - or a push that changes trials/RUN, whose last line names the trial: "<name> [model]": the whole trial, as its settings state it
 #   On main that is a real run. On a branch named test/** it is a test of the machinery: the same whole trial, its run folder committed to that branch and never to main.
 #   A trial with a run.py of its own runs that; any other runs through `python3 -m ops.trial`.
-# A step whose script raised leaves failure.md in the run folder and `python3 -m ops.trial` exits 3. The run is committed, then ops.core.reproduce writes a failing test
+# A step whose script raised leaves failure.md in the run folder and `python3 -m ops.trial` exits 3. The run is committed, then ops.eng.test writes a failing test
 # for it and tools/push.py pushes it; the pre-push hook fixes the red main. The workflow ends green when that push landed, red when not, and red when the
 # interpret step was rejected twice (the run is kept). A last step, `python3 -m ops.trial --pending`, finishes any run folder that has records and no report, with the repaired code.
 on:
@@ -83,7 +83,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git pull -q --rebase origin "$GITHUB_REF_NAME"
             rm -f /tmp/msg; rc=0
-            python3 -m ops.core.reproduce --extra "$latest/failure.md" --message /tmp/msg || rc=$?
+            python3 -m ops.eng.test --extra "$latest/failure.md" --message /tmp/msg || rc=$?
             git add -A tools ops
             [ -s /tmp/msg ] || python3 -m ops.core.commit render --type chore --scope core --subject "no test was written for the failure, record only" > /tmp/msg
             cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"
@@ -102,4 +102,4 @@ jobs:
           if ! git diff --cached --quiet; then python3 -m ops.core.commit render --type run --subject "finish unfinished runs from their stored records" > /tmp/fmsg && git commit -qF /tmp/fmsg && git pull -q --rebase origin "$GITHUB_REF_NAME" && python3 tools/push.py || rc=1; fi
           exit $rc
       - name: Clear resolved failed branches
-        run: python3 -m ops.code --tidy      # deletes a failed/ branch once its failing test is a test on main
+        run: python3 -m ops.eng --tidy      # deletes a failed/ branch once its failing test is a test on main, and a request/ branch once its tip is in main

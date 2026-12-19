@@ -86,7 +86,7 @@ def decide(tests: Tests) -> Action:
 
 
 def fix_message(fails: tuple[str, ...], answer: str | None, stderr: str) -> str:
-    """The commit of a fix round: the code operation's message with the failing tests in its body, or the record of a failed attempt."""
+    """The commit of a fix round: the eng operation's message with the failing tests in its body, or the record of a failed attempt."""
     listed = "\n".join(fails)[:600]
     c = parse(answer, None) if answer is not None else Rejected(" ".join(stderr.split())[:500] or "no reason given")
     if isinstance(c, Commit):

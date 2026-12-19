@@ -4,7 +4,7 @@
 
 A real run is the trial as its settings state it: every version, every question, the stated number of copies. `--repeats` is for a dry run only.
 A dry run writes to a temporary folder (or `--out`), marks it with DRY-RUN.txt and calls no model.
-A step whose script raised leaves `failure.md` in the run folder, and the run ends with exit code 3 after writing everything it can; the workflow gives that file to ops.core.reproduce.
+A step whose script raised leaves `failure.md` in the run folder, and the run ends with exit code 3 after writing everything it can; the workflow gives that file to ops.eng.test.
 A step whose replies were rejected twice only fails. If the interpret step fails, the run gets its plain report and the reason goes to interpretation-failed.txt.
 When the report script itself raises, the run folder is left with no RESULTS.md: "no report" marks unfinished work, which `python3 -m ops.trial --pending` (finish.py) completes.
 """

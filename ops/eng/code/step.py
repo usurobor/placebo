@@ -1,5 +1,7 @@
-"""Pure: the code step: a model with read-only tools returns edits to documents or, when the request is failing tests, to code. They stand only if the tests pass on a copy with the edits applied.
-Also which `failed/` branches are resolved: one is when the failing test it was opened for is, by name, a test on main."""
+"""Pure: the code step of eng: a model with read-only tools returns edits to documents or, when the request is failing tests, to code. They stand only if the tests pass on a copy with the edits applied
+and, when there is a design, the code meets its budget (`unmet`).
+Also which `failed/` and `request/` branches are resolved: a failed one is when the failing test it was opened for is, by name, a test on main; a request branch, when its tip is in main."""
+import json
 import re
 from dataclasses import dataclass
 from typing import Self
@@ -11,6 +13,8 @@ from ops.core.edits import Edit
 from ops.core.shapes import Shape, Text, wire_of
 from ops.core.step import Accepted, Meta, Rejected, Settings, Step
 from ops.core.tree import FileText, Files, TestRunner, Tree
+from ops.eng.pure import unmet
+from ops.eng.shapes import Design
 
 
 class CodeOutput(Shape):
@@ -35,6 +39,7 @@ class CodeCtx:
     tree: Tree
     fix: bool                       # the request is failing tests: code may change
     tests: TestRunner | None        # runs the tests on a copy with files replaced; None: do not run them
+    design: Design | None = None    # when there is one, the edits must also meet its budget
 
 
 def fix_ok(path: str) -> bool:
@@ -65,8 +70,15 @@ def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
     if ctx.tests is not None:
         result = ctx.tests(changed)
         if result.code:
-            return Rejected("tests fail after the edits:\n" + result.text[-1500:])
+            return Rejected("tests fail after the edits:\n" + result.text[-1500:] + own(out))
+    if ctx.design and (why := unmet(ctx.design, ctx.tree, new)):
+        return Rejected(why + own(out))
     return Accepted(CodeChecked(files=changed))
+
+
+def own(out: CodeOutput) -> str:
+    """The rejected edits, shown back to the model, so that the next round repairs them and does not guess."""
+    return "\n\nYour edits were:\n" + json.dumps([e.model_dump() for e in out.edits], indent=1)
 
 
 def render(out: CodeOutput, checked: CodeChecked, meta: Meta) -> Files:
@@ -75,8 +87,8 @@ def render(out: CodeOutput, checked: CodeChecked, meta: Meta) -> Files:
 
 STEP = Step(
     name="code",
-    package="ops.code",
-    settings=Settings(model="sonnet", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=60, files=("TRAIL.md", "ops/code/REQUEST.md")),
+    package="ops.eng.code",
+    settings=Settings(model="sonnet", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=60, files=("TRAIL.md", "ops/eng/CONVENTIONS.md")),
     output=wire_of(CodeOutput, CodeOutput.example(), CodeOutput.model_json_schema),
     checked=CodeChecked, verify=verify, render=render)
 
@@ -84,6 +96,7 @@ STEP = Step(
 class Branch(Shape):
     name: str
     test: str | None      # the first failing test named in the message of the branch's last commit
+    merged: bool = False  # the branch's tip is in main
 
 
 def failing_test(message: str) -> str | None:
@@ -93,4 +106,4 @@ def failing_test(message: str) -> str | None:
 
 
 def resolved(branches: tuple[Branch, ...], main_tests: frozenset[str]) -> tuple[Branch, ...]:
-    return tuple(b for b in branches if b.test in main_tests)
+    return tuple(b for b in branches if b.merged or b.test in main_tests)

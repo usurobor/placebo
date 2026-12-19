@@ -25,8 +25,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from ops.audit import step as audit                                                # noqa: E402
-from ops.code.step import Branch, failing_test, resolved                       # noqa: E402
-from ops.code import step as code                                                  # noqa: E402
+from ops.eng.pure import next_action                                               # noqa: E402
+from ops.eng.shapes import Behaviour, BranchState, Design, DoCode, DoDesign, DoTest, GiveUp, Land, Spent  # noqa: E402
+from ops.eng.code.step import Branch, failing_test, resolved                   # noqa: E402
+from ops.eng.code import step as code                                              # noqa: E402
 from ops.core import loop, trail                                                   # noqa: E402
 from ops.core.commit import pure as commit_msg, read                                  # noqa: E402
 from ops.core.commit.shapes import Commit, CommitType, Known                    # noqa: E402
@@ -35,7 +37,7 @@ from ops.core.push.shapes import Push, Pushed, Touch                            
 from ops.core.rules import Rejection, check                                       # noqa: E402
 from ops.core.edits import Edit                                                    # noqa: E402
 from ops.core.model import CallFailed, Model, Reply                                # noqa: E402
-from ops.core.reproduce import step as reproduce                                   # noqa: E402
+from ops.eng.test import step as reproduce                                          # noqa: E402
 from ops.core.shapes import Shape, Wire, wire_of                                   # noqa: E402
 from ops.core.step import Accepted, Done, Failed, Meta, Rejected, Settings, Step, StepRecord, rerender  # noqa: E402
 from ops.core.operate import read_tree                                           # noqa: E402
@@ -227,7 +229,7 @@ def test_report_without_interpretation_json_regenerates_unchanged() -> None:
 
 
 def fixture(name: str) -> str:
-    folder = {"audit": "ops/audit", "code": "ops/code", "interpret": "ops/trial/interpret"}[name.split("-")[0]]
+    folder = {"audit": "ops/audit", "code": "ops/eng/code", "interpret": "ops/trial/interpret"}[name.split("-")[0]]
     return (ROOT / folder / "fixtures" / name).read_text()
 
 
@@ -835,13 +837,13 @@ def test_reproduce_wants_a_test_that_fails() -> None:
     """The reproduce step accepts a new test that fails and is named in a FAIL line, and a new fixture file; it rejects a test that passes, a failure of some other test, and any file but the tests and fixtures."""
     with tempfile.TemporaryDirectory() as tmp:
         root = mini_repo(tmp, defect=True)
-        ctx = reproduce.ReproduceCtx(read_tree(root), runner_in(root))
+        ctx = reproduce.TestCtx(read_tree(root), runner_in(root))
 
-        def reproduced(*edits: Edit) -> Accepted[reproduce.ReproduceChecked] | Rejected:
-            return reproduce.verify(reproduce.ReproduceOutput(reason="r", edits=edits), ctx)
+        def reproduced(*edits: Edit) -> Accepted[reproduce.TestChecked] | Rejected:
+            return reproduce.verify(reproduce.TestOutput(reason="r", edits=edits), ctx)
         v = reproduced(ADD_TEST, Edit(file="tools/fixtures/f.json", old="", new="{}\n"))
         assert isinstance(v, Accepted) and v.checked.failing == ("test_triple",) and {f.path for f in v.checked.files} == {"tools/test_tools.py", "tools/fixtures/f.json"}
-        assert "test_triple" in conforming(reproduce.render(reproduce.ReproduceOutput(reason="r", edits=(ADD_TEST,)), v.checked, loop_meta()).message)
+        assert "test_triple" in conforming(reproduce.render(reproduce.TestOutput(reason="r", edits=(ADD_TEST,)), v.checked, loop_meta()).message)
         for name, edits, why in (
                 ("a test that passes", [ADD_TEST.model_copy(update={"new": NEW_TEST.replace("== 6", ">= 0")})], "does not fail"),
                 ("a test file that does not run", [Edit(file="tools/test_tools.py", old="def test_other", new="def test_other(:")], "no FAIL line names a test you added"),
@@ -948,14 +950,14 @@ def test_a_failed_branch_is_resolved_when_its_test_is_on_main() -> None:
 
 
 def test_tidy_deletes_a_failed_branch_only_once_its_test_is_on_main() -> None:
-    """The code operation, woken with --tidy, lists the remote's failed/ branches and deletes the resolved ones, saying so in one line."""
+    """The eng operation, woken with --tidy, lists the remote's failed/ branches and deletes the resolved ones, saying so in one line."""
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]})
         assert push_red_test(work, env).returncode == 2
         branch = git(origin, "branch", "--list", "failed/*").stdout.split()[0]
 
         def tidy_now() -> subprocess.CompletedProcess[str]:
-            return subprocess.run(["python3", "-m", "ops.code", "--tidy"], cwd=work, capture_output=True, text=True, env=env)
+            return subprocess.run(["python3", "-m", "ops.eng", "--tidy"], cwd=work, capture_output=True, text=True, env=env)
         r = tidy_now()
         assert r.returncode == 0 and r.stdout == "" and git(origin, "branch", "--list", "failed/*").stdout.split() == [branch], r.stderr      # test_triple is not on main yet
         git(work, "reset", "-q", "--hard", "origin/main", env=env)
@@ -1112,7 +1114,7 @@ def test_stored_records_fit_the_record_shape() -> None:
     assert n >= 9
 
 
-KNOWN = Known(properties=frozenset({"fair", "linked"}), scopes=frozenset({"audit", "code", "core", "hooks"}), trials=frozenset({"prime"}))
+KNOWN = Known(properties=frozenset({"fair", "linked"}), scopes=frozenset({"audit", "eng", "core", "hooks"}), trials=frozenset({"prime"}))
 
 
 def test_every_commit_type_and_some_valid_messages_parse() -> None:
@@ -1180,7 +1182,7 @@ def test_a_push_rule_refuses_a_change_to_a_run_folder_except_its_report_and_char
                "M trials/prime/trial.yaml", "D trials/prime/PLAN.md", "A ops/audit/runs/2026-12-20-0900/record.jsonl"):
         assert rule(pushed("run", "prime", ok)) is None, ok
     for bad in ("M trials/prime/runs/2026-12-20-0900/calls.jsonl", "D trials/prime/runs/2026-12-20-0900/calls.jsonl", "D trials/prime/runs/2026-12-20-0900/RESULTS.md",
-                "M ops/code/runs/2026-12-20-0900/record.jsonl", "M trials/property-framework/runs/table.csv"):
+                "M ops/eng/code/runs/2026-12-20-0900/record.jsonl", "M trials/property-framework/runs/table.csv"):
         why = rule(pushed("fix", None, "A trials/x/PLAN.md", bad))
         assert why and bad in why, bad
 
@@ -1219,6 +1221,65 @@ def test_the_runner_returns_every_rejection_at_once() -> None:
 def test_a_log_is_checked_commit_by_commit() -> None:
     log = "abc1234\x00feat: fine\n\x01def5678\x00wip\n\x01"
     assert [x.split(":")[0] for x in commit_msg.unparsed(log, KNOWN)] == ["def5678"]
+
+
+# ---- the eng operation: a request on a branch, from design to main ------------------------------------------------------
+
+DESIGN = Design(standard_way="Multiplying is the usual way; this design uses it.", behaviours=(Behaviour(id="triple_of_two", statement="triple(2) is 6"),), unchanged=False,
+                smallest=("triple multiplies by three",), delete=(), net_lines=0, out_of_scope=())
+def request_branch(work: pathlib.Path, env: dict[str, str], name: str = "triple") -> None:
+    git(work, "checkout", "-qb", f"request/{name}", env=env)
+    git(work, "commit", "-q", "--allow-empty", "-m", f"request: change {name}\n\nThe triple function adds 1; it must only multiply.", env=env)
+
+
+def test_next_action_is_a_function_of_the_branch() -> None:
+    base = BranchState(request=None, design=None, untested=(), red=False, unmet=None, ahead=True, spent=Spent())
+    spent = Spent(design=1, test=1, code=4)
+    for state, want in (
+            (base.model_copy(update={"request": "r", "ahead": False}), DoDesign()),
+            (base.model_copy(update={"request": "r", "spent": Spent(design=1)}), GiveUp(step="design", reason="no design was accepted")),
+            (base.model_copy(update={"request": "r", "design": DESIGN, "untested": ("triple_of_two",), "red": True}), DoTest()),
+            (base.model_copy(update={"design": DESIGN.model_copy(update={"unchanged": True}), "untested": ("triple_of_two",), "unmet": "grew"}), DoCode()),
+            (base.model_copy(update={"design": DESIGN, "red": True}), DoCode()),
+            (base.model_copy(update={"design": DESIGN, "unmet": "the code grew"}), DoCode()),
+            (base.model_copy(update={"red": True}), DoCode()),
+            (base.model_copy(update={"design": DESIGN}), Land()),
+            (base.model_copy(update={"red": True, "spent": spent}), GiveUp(step="code", reason="the tests still fail")),
+            (base.model_copy(update={"design": DESIGN, "untested": ("triple_of_two",), "spent": spent}), GiveUp(step="test", reason="no failing test names: triple_of_two")),
+            (base.model_copy(update={"ahead": False}), GiveUp(step="eng", reason="no request commit and no failing test on this branch"))):
+        assert next_action(state) == want, (state, want)
+
+
+def test_a_behaviour_with_no_failing_test_is_rejected() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = mini_repo(tmp, defect=True)
+        ctx = reproduce.TestCtx(read_tree(root), runner_in(root), DESIGN)
+        asked = reproduce.TestOutput(reason="r", edits=(ADD_TEST,))      # a failing test named test_triple: it names no behaviour of the design
+        assert "triple_of_two" in rejected(reproduce.verify(asked, ctx))
+        assert isinstance(reproduce.verify(asked, reproduce.TestCtx(ctx.tree, ctx.tests, DESIGN.model_copy(update={"behaviours": (Behaviour(id="triple", statement="s"),)}))), Accepted)
+
+
+def test_code_over_the_budget_or_leaving_a_deletion_is_rejected_with_the_count() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = mini_repo(tmp, defect=True)
+        fix = Edit(file="tools/calc.py", old="x * 3 + 1", new="x * 3")
+
+        def judged(design: Design, edit: Edit) -> Accepted[code.CodeChecked] | Rejected:
+            return code.verify(code_output(edit), code.CodeCtx(read_tree(root), True, runner_in(root), design))
+        assert "changed by +2 lines; the design allows at most +0" in rejected(judged(DESIGN, fix.model_copy(update={"new": "x * 3\n    # a\n    # b"})))
+        assert "still there: ['double']" in rejected(judged(DESIGN.model_copy(update={"delete": ("double",)}), fix))
+        assert "nothing was done" in rejected(judged(DESIGN, Edit(file="tools/calc.py", old="x * 3 + 1", new="x * 3 + 1")))
+        assert isinstance(judged(DESIGN, fix), Accepted)
+
+
+def test_tidy_deletes_a_request_branch_whose_tip_is_in_main() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        git(work, "push", "-q", "origin", "HEAD:refs/heads/request/merged", env=env)
+        request_branch(work, env, "open")
+        git(work, "push", "-q", "origin", "HEAD", env=env)
+        r = subprocess.run(["python3", "-m", "ops.eng", "--tidy"], cwd=work, capture_output=True, text=True, env=env)
+        assert r.stdout == "deleted request/merged: its tip is in main\n" and git(origin, "branch", "--list", "request/*").stdout.split() == ["request/open"], (r.stdout, r.stderr)
 
 
 def tests() -> Iterator[tuple[str, Callable[[], None]]]:
