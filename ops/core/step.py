@@ -32,6 +32,7 @@ class Settings:
     cwd: Literal["repo", "empty"] = "empty"      # `repo`: the model works in the repository; `empty`: in an empty folder, so it sees no project files
     system: str | None = None
     files: tuple[str, ...] = ()                  # repository files shown to the model after the instruction
+    rounds: int = 2                              # model calls at most: each rejection is sent back with its reason
 
 
 @dataclass(frozen=True)

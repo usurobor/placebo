@@ -63,7 +63,10 @@ def operate(step: Step[Out, Ctx, Chk, Files], ctx: Ctx, args: Args, model: Model
             assert_never(outcome)
     for f in rendered.files:
         (root / f.path).parent.mkdir(parents=True, exist_ok=True)
-        (root / f.path).write_text(f.text)
+        if f.text:
+            (root / f.path).write_text(f.text)
+        else:
+            (root / f.path).unlink(missing_ok=True)      # empty text: the file is deleted
     pathlib.Path(args.message).write_text(rendered.message)
     print("wrote", ", ".join(f.path for f in rendered.files) or "nothing")
     return 0

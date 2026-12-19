@@ -1,7 +1,7 @@
-"""Effects: the loop. Build the input, call the model, read the reply as the step's output type, verify it (one retry with the reason if either rejects),
+"""Effects: the loop. Build the input, call the model, read the reply as the step's output type, verify it (each rejection goes back with its reason, up to the step's rounds),
 render, and hand back what to commit. It names no operation and no step; everything it needs is in the `Step` it is given.
 
-A rejection is a value (`Rejected`) and gets one retry. An exception from a step's own code means that code is broken: the loop stops and the record keeps the traceback.
+A rejection is a value (`Rejected`) and goes back with its reason. An exception from a step's own code means that code is broken: the loop stops and the record keeps the traceback.
 """
 import datetime
 import pathlib
@@ -41,7 +41,7 @@ def run(step: Step[Out, Ctx, Chk, Ren], ctx: Ctx, extra: str = "", model: Model 
     prompt = text
     accepted: tuple[Out, Chk] | None = None
     try:
-        for _ in range(2):
+        for _ in range(step.settings.rounds):
             got = call(step.settings, prompt, str(root))
             if isinstance(got, CallFailed):
                 err = "model call failed: " + got.error
@@ -63,7 +63,7 @@ def run(step: Step[Out, Ctx, Chk, Ren], ctx: Ctx, extra: str = "", model: Model 
             rec = changed(rec, attempts=rec.attempts[:-1] + (last,))
             prompt = retry_input(text, why or "")
         if accepted is None:
-            err = "rejected after one retry: " + (rec.attempts[-1].error or "")
+            err = f"rejected after {step.settings.rounds} rounds: " + (rec.attempts[-1].error or "")
             return Failed(changed(rec, error=err), err)
         out, checked = accepted
         a = rec.attempts
