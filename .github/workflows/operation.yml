@@ -72,5 +72,16 @@ jobs:
             fi
           done
           exit $status
+      - name: Finish unfinished runs
+        if: always()
+        run: |
+          # a run folder with records and no RESULTS.md is unfinished work (the report script raised); the repository holds everything needed to finish it, whoever started it
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull -q --rebase      # takes in a repair the hook has landed
+          rc=0; python3 -m ops.trial --pending || rc=$?
+          git add -A trials
+          if ! git diff --cached --quiet; then git commit -qm "Finish unfinished runs: interpretation and report written from the stored records" && git pull -q --rebase && python3 tools/push.py || rc=1; fi
+          exit $rc
       - name: Clear resolved failed branches
         run: python3 -m ops.code --tidy      # deletes a failed/ branch once its failing test is a test on main

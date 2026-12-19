@@ -39,6 +39,8 @@ from ops.core.tree import FileText                                              
 from ops.trial import dry as dry_replies, results, run_folder, runner, score                              # noqa: E402
 from ops.trial.interpret import step as interpret                                  # noqa: E402
 from ops.trial.judge import step as judge                                          # noqa: E402
+from ops.trial.finish import finish                                              # noqa: E402
+from ops.trial.unfinished import unfinished                                    # noqa: E402
 from ops.trial import report                                                       # noqa: E402
 from ops.trial.interpret.facts import clause, facts_of, labels_of, prose_of, rule_effect  # noqa: E402
 from ops.trial.interpret.shapes import Comparison, EarlierInterpretation, Fact, InterpretOutput, Prediction, PredictionFact, PredictionRow, PredictionVerdict, Prose, Stored  # noqa: E402
@@ -519,6 +521,56 @@ def test_predictions_name_arms_and_questions_the_trial_has() -> None:
             names = [about.arm, about.against] if isinstance(about, DifferenceAbout) else [about.arm] if isinstance(about, MeanAbout) else []
             assert set(names) <= set(trial.arm_ids()), (path, e.n, names)
             assert isinstance(about, NoNumberAbout) or about.task in questions, (path, e.n)
+
+
+def test_a_report_that_raises_leaves_no_report_and_a_failure() -> None:
+    """When the report script raises, the run folder has no RESULTS.md (no fallback) and failure.md says why; `make_report` says so with False."""
+    with tempfile.TemporaryDirectory() as tmp:
+        run = run_copy(tmp, json.dumps({"headline": "x"}))
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            assert runner.make_report(run) is False
+        assert not (run / "RESULTS.md").exists() and "interpretation.json" in (run / "failure.md").read_text()
+
+
+def unfinished_root(tmp: str) -> pathlib.Path:
+    """A repository of its own with four run folders: unfinished (records, no report), finished, one with a recorded failed interpretation, and one with no calls file."""
+    root = pathlib.Path(tmp)
+    runs = root / "trials" / "prime" / "runs"
+    for name in ("2026-12-19-0001", "2026-12-19-0002", "2026-12-19-0003"):
+        shutil.copytree(RUN_1916, runs / name)
+    for name in ("2026-12-19-0001", "2026-12-19-0003"):
+        (runs / name / "RESULTS.md").unlink()
+    (runs / "2026-12-19-0003" / "interpretation-failed.txt").write_text("rejected after one retry\n")
+    (runs / "2026-12-19-0004").mkdir()
+    (runs / "2026-12-19-0004" / "NOTES.md").write_text("not a run\n")
+    shutil.copy(PRIME / "PREDICTIONS.md", runs.parent / "PREDICTIONS.md")
+    return root
+
+
+def test_pending_finds_exactly_the_unfinished_folders_and_finishes_them() -> None:
+    """--pending: the unfinished folders are the ones with records and no report; each is interpreted if that was never tried and reported; a second pass finds none;
+    a folder with a recorded failed interpretation is reported without another model call."""
+    calls: list[str] = []
+
+    def model(settings: Settings, text: str, cwd: str | None) -> Reply:
+        calls.append(text)
+        return Reply(fixture("interpret-template.json"), 1, 0.0, ())
+    with tempfile.TemporaryDirectory() as tmp:
+        root = unfinished_root(tmp)
+        runs = "trials/prime/runs/"
+        assert unfinished(read_tree(root)) == (runs + "2026-12-19-0001", runs + "2026-12-19-0003")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert finish(root, model) == 0
+        assert len(calls) == 1 and "- d1: With" in calls[0] and "## Facts" in calls[0]      # one model call, for the folder never tried
+        lines = [x for x in out.getvalue().splitlines() if x.startswith("trials/")]
+        assert lines == [f"{runs}2026-12-19-0001: interpreted; report written", f"{runs}2026-12-19-0003: interpretation already tried; report written"]
+        assert "1.9 lower than" in (root / runs / "2026-12-19-0001" / "RESULTS.md").read_text().splitlines()[0]
+        assert "the step failed" in (root / runs / "2026-12-19-0003" / "RESULTS.md").read_text() and not (root / runs / "2026-12-19-0003" / "interpretation.json").exists()
+        assert unfinished(read_tree(root)) == ()
+        with contextlib.redirect_stdout(out):
+            assert finish(root, model) == 0
+        assert len(calls) == 1
 
 
 def test_missing_required_field_names_file_and_field() -> None:
