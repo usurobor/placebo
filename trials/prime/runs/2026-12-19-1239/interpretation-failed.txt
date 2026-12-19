@@ -1,0 +1,1 @@
+rejected after one retry: `effect` is `none`, but the rule-based result is `clear`: the answer and the rule-based verdict must agree on whether any version clearly differs from the baseline
