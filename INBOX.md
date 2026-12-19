@@ -104,19 +104,29 @@ Related: "Does it build what it knows is not the standard way?" above asks wheth
 
 ## Goal leads
 
-Raw material for goals, from the rebuild of this repository's tools on 18 and 19 December. A goal is a question worth several trials; a lead is a candidate for one. Each lead names what was seen and where, and the items above that would become its trials. None has been gone through yet: the two days left far more records than these lines cover (the commit log, the run folders under `trials/prime/runs/`, the step records under `ops/`, and [TRAIL.md](TRAIL.md)).
+Raw material for goals, from the rebuild of this repository's tools on 18 and 19 December. A goal is a question worth several trials; a lead is a candidate for one. Each lead names what was seen and where, and the items above that would become its trials. The repository has turned on itself here: the attempt to build it produced failures it can now run as trials, to get better at building itself. None has been gone through yet: the two days left far more records than these lines cover (the commit log, the run folders under `trials/prime/runs/`, the step records under `ops/`, and [TRAIL.md](TRAIL.md)).
 
 ### Do failure cases beat positive cases and instructions? (the theme that keeps returning)
 
 The maintainer's question, 19 December: "is it true that fail cases beat positive cases, instructions, etc". It sits under every design choice of the two days: the trail is a list of failure cases, the criteria carry pass and fail cases, and the proposed operations carry their trail as an asset.
 
 - **Seen, and it does not point one way.**
-  - Against: a failure case that is someone else's and past did not stop the next one. The trail row `consistent` was read by every agent and has the highest count in the log.
+  - Against: the trail row `consistent` was read by every agent and has the highest count in the log.
   - For: the same rows let an auditor find that kind of failure, and an outside reviewer's five counterexamples settled in minutes what a stated rule ("every figure is checked") had hidden.
-  - For, most strongly: a failure that is the model's own. Asked to name its most likely error before writing, it went from 10 wrong of 50 to 0 ([key-errors](trials/key-errors/REPORT.md)); a rejection saying what was wrong with the reply just given fixed it on the retry.
-- **A sharper guess from this.** What matters may be whose failure it is and when it arrives, more than failure against success: its own and now (a rejection), its own and named in advance, someone else's and past (a trail row), then a stated property.
-- **A trial.** One task with a known way of going wrong. Versions: the instruction alone; with a positive example; with a failure example from someone else's work; with "name the likeliest way this goes wrong first"; with a rejection and its reason on the first reply; and a placebo of the same length for each. Scored by script on whether the known failure appears.
+  - For, most strongly: asked to name its most likely error before writing, the model went from 10 wrong of 50 to 0 ([key-errors](trials/key-errors/REPORT.md)); a rejection saying what was wrong with the reply just given fixed it on the retry. The model fixes things once it is told.
+- **Two differences that could explain the split** (the maintainer's, correcting an earlier draft of this lead that called trail rows "someone else's" failures: every row is the model's own, from an earlier run).
+  - **Whether it is told the failures are its own.** The trail is handed over as a list of failures. Nothing says "these are your own earlier runs on this kind of task".
+  - **Whether the failure is about the task in hand.** A rejection and "name your likely error" are specific to the work being done now; a trail row is history from other tasks. Specifics may beat history.
+- **A trial.** One task with a known way of going wrong. Versions: the instruction alone; with a positive example; with a failure case presented as a general list; the same case presented as "your own earlier run on this kind of task"; a failure case from this very task; "name the likeliest way this goes wrong first"; a rejection with its reason on the first reply; and a placebo of the same length for each. Scored by script on whether the known failure appears.
 - **Items.** "Do cases add to a statement?" under "Planned, never run" asked part of this on 17 December and was never run.
+
+### Why do some stated properties hold and others not?
+
+The maintainer's question, 19 December: "If they don't work, why? Is it that some do and some don't?"
+
+- **Seen.** Counted from the `Trail:` lines of the commit log on 19 December: consistent 23, checked 15, complete 11, current 8, passing 5, measured 5, linked 5, plain 3, quoted 2, and 1 each for shaped, pinned, guarded and faithful. Every agent was told to read all of them.
+- **A guess from the counts.** The four that recur most all need a look somewhere other than the sentence being written: `consistent` needs the other files that state the same fact, `checked` needs the source reread, `complete` needs what was left out, `current` needs the later correction. The ones that rarely recur (`plain`, `quoted`) can be judged from the sentence alone. A property may hold when keeping it costs nothing beyond the text in hand, and fail when it costs a search. `passing` stopped recurring once the hook enforced it.
+- **Possible trials.** Tasks where keeping a named property needs no lookup against tasks where it needs one, with and without the property stated. The same property stated, then stated with where to look ("the same figure appears in these two files").
 
 ### What makes an instruction hold?
 
