@@ -312,7 +312,9 @@ def write(D, interpretation=None):
         if interpretation["predictions"]:
             esc = lambda x: str(x).replace("|", "\\|").replace("\n", " ")
             L += ["## Predictions", "", "Written before the run, in [PREDICTIONS.md](../../PREDICTIONS.md).", "", "| # | Predicted | Measured | Verdict |", "|---|---|---|---|"]
-            L += [f"| {x['n']} | {esc(x['predicted'])} | {esc(x['measured'])} | {x['verdict']} |" for x in sorted(interpretation["predictions"], key=lambda x: x["n"])] + [""]
+            # PLANTED DEFECT, only to test that a failed step triggers the change operation: the verdict word is looked up in a table that lacks `not tested`.
+            words = {"held": "held", "missed": "missed", "partly": "partly"}
+            L += [f"| {x['n']} | {esc(x['predicted'])} | {esc(x['measured'])} | {words[x['verdict']]} |" for x in sorted(interpretation["predictions"], key=lambda x: x["n"])] + [""]
     if interpretation:
         left = [f"{failed} calls failed and {nonum} replies gave no number in range; they are left out of the means."] if failed + nonum else []
         if (run / "interpretation-failed.txt").exists():
