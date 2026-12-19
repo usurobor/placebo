@@ -1,0 +1,73 @@
+# How placebo is built
+
+This document explains the parts of the repository that do work, how each is asked to work, and what holds them together. It describes the system as it stood on 19 December 2026. The reasons behind the design are in the Cambium design notes of the [recursive repository](https://github.com/usurobor/recursive/blob/main/cambium/DESIGN.md).
+
+## The whole in one paragraph
+
+placebo has three operations: **trial**, **audit** and **eng**. Each is a Python package under `ops/`, started by a change in git, run by a GitHub workflow, and finished by a commit. An operation never calls another; each reads the repository and writes to it. Inside an operation, the work that needs judgment is done in **steps**: one model call each, where the model fills in a form and a script checks the result. A shared package, `ops/core`, holds what every operation uses. Two git hooks guard what reaches main.
+
+## The three operations
+
+| Operation | What it does | How you ask | What it leaves |
+|---|---|---|---|
+| **trial** | Runs a trial: asks fresh copies of a model each question, scores the replies, writes the report | Append a line `<trial> [model]` to `trials/RUN` and push. On main the run is a real one. On a branch named `test/…` it is a test and stays there | A folder `trials/<trial>/runs/<time>/` with every call, the settings used and `RESULTS.md` |
+| **audit** | Reads the documents and the code they describe, and lists what is wrong | Add a line to `ops/audit/REQUEST.md` and push to main | `AUDIT.md`, replaced each time; the commit carries one `Trail:` line per finding |
+| **eng** | Writes code: designs, writes failing tests, makes them pass | Push a commit of type `request` to a branch named `request/…`, with what you want in its message. A failing test on main also wakes it | Commits on the branch, then on main; the design is kept in `ops/eng/runs/<name>/` |
+
+Each can also be run by hand as `python3 -m ops.trial`, `python3 -m ops.audit` or `python3 -m ops.eng`.
+
+The three are asked in three different ways. That is a known gap; see "What is not unified" below.
+
+## Steps: where a model is used
+
+| Operation | Step | Model | The form the model fills | What the script checks |
+|---|---|---|---|---|
+| trial | solve | the trial's (Haiku so far) | One answer: a number or a text | It is in range |
+| trial | judge | the trial's | Pass or fail on one reply | The form |
+| trial | interpret | Sonnet | What the result means, as text that points at computed facts | No digit of its own, no unknown fact, no word saying which way a result went |
+| audit | audit | Sonnet, with read tools | Findings, each with a property and a quote | The quote is in the file it names |
+| eng | design | Opus, with read tools | The behaviours that must hold, the smallest build, what to delete, a line budget, the paths it may touch | The form; later, the budget and the paths against the code |
+| eng | test | Sonnet | Failing tests, one per behaviour | They fail, and each behaviour has one |
+| eng | code | Sonnet, with read tools | Edits to files | The tests pass; nothing outside the design's paths or in the tests is touched; the budget holds |
+
+Every step has the same shape, defined once in [`ops/core/step.py`](ops/core/step.py): an instruction (a markdown file in the step's own folder), settings, the form as a typed class, a check and a renderer. One loop, [`ops/core/loop.py`](ops/core/loop.py), runs any step: build the input, call the model, read the reply as the form, check it, send a rejected reply back once with the reason, store a record of all of it. Only [`ops/core/model.py`](ops/core/model.py) calls a model.
+
+## What a model never does
+
+It never computes, and it never writes to the repository. Its reply is a single observation, a piece of text that points at facts a script computed, or a list of edits that tests then judge. Averages, comparisons, verdicts on predictions, a report's title, a commit message: a script produces each of these.
+
+## What guards main
+
+- **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list ([`ops/core/commit/shapes.py`](ops/core/commit/shapes.py)). A message that does not fit is refused, with the reason and an example.
+- **The pre-push hook.** A push to main runs the tests. Red asks eng for a fix. It also refuses a commit that changes a stored record under any `runs/` folder, a run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
+- **The check on GitHub.** The same tests on GitHub's machine, on every push to main. Red there also asks eng for a fix.
+- **One limit.** Any automatic repair stops after three attempts ([`ops/core/attempts.py`](ops/core/attempts.py)). The attempts are left on a branch named `failed/…`, or on the request's own branch, and nothing tries again while that branch stands.
+
+Push with `python3 tools/push.py`. Switch the hooks on once per clone with `git config core.hooksPath hooks`.
+
+## Where things are
+
+```
+ops/core/      shared: the loop, the model call, shapes, the hooks' logic (commit/, push/), the limit
+ops/trial/     the trial operation; solve/, judge/, interpret/ and report/ inside it
+ops/audit/     the audit operation
+ops/eng/       the eng operation; design/, test/ and code/ inside it
+hooks/         two three-line scripts that hand over to ops/core
+tools/         the tests (test_tools.py) and the push command
+trials/        one folder per trial: settings, plan, predictions, runs
+```
+
+Every Python file says in its first line whether it holds shapes, pure functions or effects, and a test holds it to that.
+
+## What is not unified
+
+- **How an operation is asked.** A line in a file for a trial, a line in another file for an audit, a commit on a branch for eng. The intended design is one rule for all of them: each operation, when woken, restores what it is responsible for that does not hold.
+- **Writing.** No operation writes the documents; people and assistants do, and the audit checks them.
+- **Instructions.** `AGENTS.md` still exists and the audit's instruction still points at it. The rest has moved into the operations.
+
+## Known weak points
+
+- The model's interpretation of a trial is rejected often: 5 of 8 full runs on 19 December. A rejected one still gets its report, without the model's part.
+- The code only grows: about 5,150 lines on 19 December, from about 1,100 three days before. Nothing in the system removes anything yet.
+- Tests pass where a push is made and can fail on GitHub's machine. That has made main red three times; eng repaired the last one itself.
+- `ops/code/` holds only old records and one old request file. Records are not deleted, so the folder stays.
