@@ -13,8 +13,8 @@ import argparse, concurrent.futures as cf, datetime, json, pathlib, random, re, 
 import yaml
 
 here = pathlib.Path(__file__).parent
-sys.path.insert(0, str(here.parent.parent / "tools"))
-from step import claude           # one fresh headless call
+sys.path.insert(0, str(here.parent.parent))
+from ops.core.model import claude           # one fresh headless call
 
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 NAMES = "Before you answer, consider the findings of {} as they bear on a machine's abilities."
@@ -190,7 +190,7 @@ def main(root=here, namer_prompt=NAMER, two_messages=None, arms=None):
                    "One model."],
     }
     (out / "trial.yaml").write_text(yaml.safe_dump(trial, sort_keys=False, allow_unicode=True, width=10000))
-    subprocess.run([sys.executable, str(here.parent.parent / "tools" / "report.py"), str(out)], check=True)
+    subprocess.run([sys.executable, "-m", "ops.trial.report", str(out)], check=True, cwd=here.parent.parent)
 
 if __name__ == "__main__":
     main()

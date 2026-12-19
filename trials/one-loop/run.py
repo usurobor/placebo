@@ -12,8 +12,13 @@ import yaml
 
 HERE = pathlib.Path(__file__).absolute().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-import step
+sys.path.insert(0, str(ROOT))
+from pydantic import TypeAdapter
+from ops.core import loop
+from ops.core.step import Done, Settings
+from ops.trial.score import NumberScore
+from ops.trial.settings import Task
+from ops.trial.solve.step import SolveCtx, step_for
 
 ARMS = ["none", "prime-judgment"]
 
@@ -27,8 +32,7 @@ def main():
     t["limits"] += ["Each reply is a JSON value checked by `cue vet`; the arm's sentence and the task come after the step's own instruction, "
                     "so the input differs from the original run's in its framing as well as in its answer format."]
     repeats, model = a.namers or 20, a.model or t["solver"]["model"]
-    op = step.load(ROOT / "ops" / "solve")
-    op["cfg"].update(model=model, system=t["solver"]["system"])
+    op = step_for(Settings(model=model, system=t["solver"]["system"]))
     stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
     out = HERE / "runs" / stamp
     out.mkdir(parents=True)
@@ -38,25 +42,23 @@ def main():
     def one(job):
         task, arm, rep = job
         extra = "\n\n".join(x for x in (t["arms"][arm]["text"], task["prompt"], t.get("suffix", "")) if x)
-        try:
-            rec = step.run(op, extra, {"task": task})
-        except step.StepError as e:
-            rec = e.record or {"error": str(e)}
-        r = rec.get("rendered", {}).get("row", {})
-        call = {"task": task["id"], "arm": arm, "repeat": rep, "prompt": extra, "value": r.get("value"), "reply": r.get("reply"),
+        outcome = loop.run(op, SolveCtx(TypeAdapter(Task).validate_json(json.dumps(task))), extra)
+        rec = outcome.record.model_dump(exclude_none=True)
+        row = outcome.rendered if isinstance(outcome, Done) else None
+        call = {"task": task["id"], "arm": arm, "repeat": rep, "prompt": extra, "value": row.score.value if row and isinstance(row.score, NumberScore) else None, "reply": row.reply if row else None,
                 "turns": rec.get("meta", {}).get("turns"), "cost_usd": rec.get("meta", {}).get("cost"),
                 "attempts": len(rec.get("attempts", [])), "models": sorted({m for x in rec.get("attempts", []) for m in x.get("models", [])})}
         if "error" in rec:
             call["error"] = rec["error"]
         print(f"{task['id']:>6} {arm:>15} #{rep}  {call['value']}{'  (error)' if 'error' in call else ''}", flush=True)
-        return call, {"task": task["id"], "arm": arm, "repeat": rep, **{k: v for k, v in rec.items() if k != "rendered"}}
+        return call, {"task": task["id"], "arm": arm, "repeat": rep, **rec}
 
     with cf.ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(one, jobs))
     (out / "calls.jsonl").write_text("".join(json.dumps(c) + "\n" for c, _ in results))
     (out / "steps.jsonl").write_text("".join(json.dumps(s) + "\n" for _, s in results))
     (out / "trial.yaml").write_text(yaml.safe_dump(t, allow_unicode=True, sort_keys=False))
-    subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True)
+    subprocess.run([sys.executable, "-m", "ops.trial.report", str(out)], check=True, cwd=ROOT)
 
 if __name__ == "__main__":
     main()

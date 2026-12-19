@@ -11,8 +11,8 @@ import argparse, concurrent.futures as cf, datetime, io, json, pathlib, re, subp
 
 here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
-sys.path.insert(0, str(repo / "tools"))
-import step
+sys.path.insert(0, str(repo))
+from ops.core import model as step
 BEFORE = "225fc0e43b58b8bf7a28d75e1cf6389e1c465175"
 COPIES = 3
 TOOLS = "Read,Glob,Grep"

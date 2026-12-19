@@ -21,7 +21,7 @@ All three were measured on Claude Haiku. Some rest on a single task.
 ## Use it
 
 - **Take a fix.** Each line above names something that worked: give the model a way out, have it name its likely error first, show it its own track record, which lowers the gloom and does not tell it which task is hard.
-- **Rerun a trial.** Any trial with a `trial.yaml` runs: `python3 tools/trial.py trials/<name>` from a console with the `claude` CLI signed in, or add a last line to [trials/RUN](trials/RUN) and push; the [workflow](.github/workflows/trial.yml) runs it and commits the records.
+- **Rerun a trial.** Any trial with a `trial.yaml` runs: `python3 -m ops.trial trials/<name>` from a console with the `claude` CLI signed in, or add a last line to [trials/RUN](trials/RUN) and push; the [workflow](.github/workflows/trial.yml) runs it and commits the records.
 - **Add a failure.** Put it in [INBOX.md](INBOX.md): the request, what the model did, and why you believe it can do better.
 
 ## How a trial runs
@@ -30,7 +30,7 @@ All three were measured on Claude Haiku. Some rest on a single task.
 2. Every call starts fresh: an empty folder, no project files, no memory.
 3. Every run counts, failed ones included.
 4. The run records are committed with the report.
-5. The report is generated from the records by `tools/report.py`, with no model involved.
+5. The report is generated from the records by `ops/trial/report.py`, with no model involved.
 
 When a trial tests a piece of text, it also runs a placebo: text of the same length and shape, without the content. That separates the effect of the content from the effect of adding text at all. [trials/README.md](trials/README.md) has the full rules.
 

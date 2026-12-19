@@ -1,0 +1,59 @@
+"""The base of every shape here, and how a shape is shown to a model and read back.
+
+A shape is a frozen pydantic class that refuses fields it does not name. A reply is read with `Wire.read`, which returns the typed value or the
+reason in words; the text shown to the model is the class's JSON Schema and one valid example built from the class, so a shape is written once.
+"""
+import json
+from dataclasses import dataclass
+from typing import Annotated, Any, Callable, Generic, TypeVar
+
+from pydantic import BaseModel, JsonValue, ConfigDict, StringConstraints, TypeAdapter, ValidationError
+
+T = TypeVar("T")
+
+
+class Shape(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
+
+
+Text = Annotated[str, StringConstraints(min_length=1)]
+
+
+def explain(e: ValidationError) -> str:
+    """One line per problem: where it is in the value and what is wrong there."""
+    lines = []
+    for x in e.errors(include_url=False):
+        if x["type"] == "json_invalid":
+            return f"the reply is not one JSON value: {x['msg']}"
+        where = ".".join(str(p) for p in x["loc"]) or "(the whole reply)"
+        got = "" if x["type"] in ("missing", "extra_forbidden") else f" (got {json.dumps(x['input'], ensure_ascii=False)[:80]})"
+        lines.append(f"- `{where}`: {x['msg']}{got}")
+    return "the reply does not fit the shape:\n" + "\n".join(lines[:30])
+
+
+@dataclass(frozen=True)
+class Wire(Generic[T]):
+    """How a reply of one type is read from text and described to the model."""
+    adapter: "TypeAdapter[T]"
+    example: T
+    schema: str
+
+    def read(self, text: str) -> "tuple[T, None] | tuple[None, str]":
+        try:
+            return self.adapter.validate_json(text), None
+        except ValidationError as e:
+            return None, explain(e)
+
+    def dump(self, value: T) -> JsonValue:
+        out: JsonValue = json.loads(self.adapter.dump_json(value))
+        return out
+
+    def shown(self) -> str:
+        """The shape and one valid value, as the model sees them."""
+        return (f"## Shape and one valid example (JSON)\n\nJSON Schema of the reply:\n\n```json\n{self.schema}\n```\n\n"
+                f"One valid reply:\n\n```json\n{self.adapter.dump_json(self.example, indent=1).decode()}\n```")
+
+
+def wire_of(cls: object, example: T, schema: Callable[[], dict[str, Any]] | None = None) -> Wire[T]:
+    adapter: TypeAdapter[T] = TypeAdapter(cls)
+    return Wire(adapter, example, json.dumps(schema() if schema else adapter.json_schema(), indent=1))

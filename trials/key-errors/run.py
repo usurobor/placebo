@@ -13,8 +13,8 @@ from functools import lru_cache
 import yaml
 
 here = pathlib.Path(__file__).parent
-sys.path.insert(0, str(here.parent.parent / "tools"))
-from step import claude
+sys.path.insert(0, str(here.parent.parent))
+from ops.core.model import claude
 
 STAGE = "v4"             # gate (v1) | batch (v2) | full (v3) | v4: a placebo that names no method, on subsets-18
 FOCUS = {"full": ["subsets-18", "dyck-9"], "v4": ["subsets-18"]}
@@ -194,7 +194,7 @@ def main():
                    "Method per arm (enumerate / derive), with wrong keys: " + json.dumps({arm: {m_: f"{sum(x['method'] == m_ for x in recs if x['arm'] == arm)} ({sum(x['method'] == m_ and x['outcome'] == 'wrong' for x in recs if x['arm'] == arm)} wrong)" for m_ in ("enumerate", "derive")} for arm in arms})],
     }
     (out / "trial.yaml").write_text(yaml.safe_dump(trial, sort_keys=False, allow_unicode=True, width=10000))
-    subprocess.run([sys.executable, str(here.parent.parent / "tools" / "report.py"), str(out)], check=True)
+    subprocess.run([sys.executable, "-m", "ops.trial.report", str(out)], check=True, cwd=here.parent.parent)
 
 if __name__ == "__main__":
     main()

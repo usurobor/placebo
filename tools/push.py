@@ -6,10 +6,10 @@ Exit 0: pushed. 2: two fix rounds were not enough, the last line names the branc
 """
 import datetime, os, pathlib, re, subprocess, sys, zoneinfo
 
-def git(*a):
+def git(*a: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *a], capture_output=True, text=True)
 
-def main():
+def main() -> int:
     head, tried = git("rev-parse", "HEAD").stdout.strip(), False
     red = pathlib.Path(git("rev-parse", "--git-path", "placebo-red").stdout.strip())
     red.unlink(missing_ok=True)

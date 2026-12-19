@@ -2,8 +2,8 @@ name: trial
 # Runs one trial (trials/<name>/trial.yaml) and commits its run records and RESULTS.md. Runs only when started:
 # - Actions, trial, Run workflow; or from a console: gh workflow run trial.yml -R usurobor/placebo -f trial=prime
 # - or a push that changes trials/RUN, whose last line names the trial: "<name> [repeats] [model] [--arms a,b] [--tasks x,y]"
-#   A trial with a run.py of its own runs that; any other runs through tools/trial.py.
-# A step whose script raised leaves failure.md in the run folder and tools/trial.py exits 3. The run is committed, then ops/reproduce writes a failing test
+#   A trial with a run.py of its own runs that; any other runs through `python3 -m ops.trial`.
+# A step whose script raised leaves failure.md in the run folder and `python3 -m ops.trial` exits 3. The run is committed, then ops.core.reproduce writes a failing test
 # for it and tools/push.py pushes it; the pre-push hook fixes the red main. The workflow ends green when that push landed, red when not, and red when the
 # interpret step was rejected twice (the run is kept).
 on:
@@ -22,7 +22,7 @@ on:
         description: "Solver model (blank: the trial's own)"
         default: ""
       extra:
-        description: "Filters for tools/trial.py, e.g. --arms none,prime-judgment --tasks wrong"
+        description: "Filters for ops.trial, e.g. --arms none,prime-judgment --tasks wrong"
         default: ""
 permissions:
   contents: write
@@ -39,9 +39,6 @@ jobs:
       - run: git config core.hooksPath hooks      # the pre-push hook guards main; push with tools/push.py
       - name: Secret present
         run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
-      - uses: cue-lang/setup-cue@v1.0.1      # the step in tools/step.py validates replies with cue vet
-        with:
-          version: "v0.17.1"
       - name: Pick the trial
         id: pick
         run: |
@@ -57,7 +54,7 @@ jobs:
           MODEL: ${{ steps.pick.outputs.model }}
           EXTRA: ${{ steps.pick.outputs.extra }}
         run: |
-          python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
+          pip install --quiet pyyaml pydantic
           npm install --global --silent @anthropic-ai/claude-code
           args=(); rc=0
           [ -n "$REPEATS" ] && args+=(--repeats "$REPEATS")
@@ -67,9 +64,9 @@ jobs:
             python3 "trials/$TRIAL/run.py" "${own[@]}" || rc=$?
           else
             read -ra more <<< "$EXTRA"
-            python3 tools/trial.py "trials/$TRIAL" "${args[@]}" "${more[@]}" || rc=$?
+            python3 -m ops.trial "trials/$TRIAL" "${args[@]}" "${more[@]}" || rc=$?
           fi
-          [ "$rc" = 0 ] || [ "$rc" = 3 ] || exit "$rc"      # 3: a step failed for good; the next steps commit the run and trigger the change
+          [ "$rc" = 0 ] || [ "$rc" = 3 ] || exit "$rc"      # 3: a step failed for good; the next steps commit the run and trigger the reproduce step
       - name: Commit the run
         if: always() && steps.pick.outputs.trial != ''
         env:
@@ -95,7 +92,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git pull -q --rebase
             rm -f /tmp/msg; rc=0
-            python3 tools/step.py ops/reproduce --extra "$latest/failure.md" --message /tmp/msg || rc=$?
+            python3 -m ops.core.reproduce --extra "$latest/failure.md" --message /tmp/msg || rc=$?
             git add -A tools ops
             [ -s /tmp/msg ] || echo "A script raised and no test was written for it: record only" > /tmp/msg
             cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"

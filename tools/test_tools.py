@@ -1,18 +1,60 @@
 #!/usr/bin/env python3
 """Checks that run on every push: python3 tools/test_tools.py (exit 0 when all pass).
 
-1. links:  every relative link in a .md file outside runs/ folders points to a file that exists.
-2. report: tools/report.py regenerates a committed RESULTS.md (footer line aside).
-3. scorer: the runner's own scoring functions give a perfect answer the top score and an empty answer the bottom.
+The types are checked first (`mypy --strict`, set in pyproject.toml), then each behaviour: links, the report and its regeneration, the scorers, the
+trial runner in a dry run, the operations' checks, the hook and tools/push.py against a bare repository and a fake model.
 """
-import contextlib, io, json, os, pathlib, re, shutil, subprocess, sys, tempfile
+import contextlib
+import io
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest.mock
+from typing import Any, Callable, Iterator
+
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
+import score as tools_score                                                       # noqa: E402
+from ops.audit import step as audit                                                # noqa: E402
+from ops.code import step as code                                                  # noqa: E402
+from ops.core import loop, trail                                                   # noqa: E402
+from ops.core.edits import Edit                                                    # noqa: E402
+from ops.core.model import CallFailed, Model, Reply                                # noqa: E402
+from ops.core.reproduce import step as reproduce                                   # noqa: E402
+from ops.core.shapes import Shape, Wire, wire_of                                   # noqa: E402
+from ops.core.step import Accepted, Done, Failed, Meta, Rejected, Settings, Step, StepRecord  # noqa: E402
+from ops.core.testrun import runner_in                                             # noqa: E402
+from ops.core.tree import FileText, read_tree                                      # noqa: E402
+from ops.trial import report, results, runner, score                               # noqa: E402
+from ops.trial.interpret import step as interpret                                  # noqa: E402
+from ops.trial.judge import step as judge                                          # noqa: E402
+from ops.trial.settings import AnswerTask, InterpretOutput, IntegerTask, JudgeTask, NumberSpec, NumberTask, read_calls, read_trial  # noqa: E402
+from ops.trial.solve import step as solve                                          # noqa: E402
 
-def test_links():
+PRIME = ROOT / "trials" / "prime"
+RUN_1916 = PRIME / "runs" / "2026-12-18-1916"
+
+
+def test_mypy_strict() -> None:
+    """The whole of ops/ and tools/ passes `mypy --strict` (pyproject.toml)."""
+    if shutil.which("mypy") is None and subprocess.run([sys.executable, "-m", "mypy", "--version"], capture_output=True).returncode:
+        assert not os.environ.get("GITHUB_ACTIONS"), "mypy is not installed in GitHub Actions"
+        print("skipped: mypy not installed")
+        return
+    r = subprocess.run([sys.executable, "-m", "mypy"], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout[-3000:]
+
+
+def test_links() -> None:
     bad = []
     for md in sorted(ROOT.rglob("*.md")):
         rel = md.relative_to(ROOT)
@@ -29,110 +71,131 @@ def test_links():
     assert not bad, "broken links:\n  " + "\n  ".join(bad)
 
 
-def test_report():
-    run = ROOT / "trials" / "prime" / "runs" / "2026-12-17-1718"
+def regenerated(run: pathlib.Path, tmp: str, extra: dict[str, str] | None = None) -> pathlib.Path:
+    """A copy of a run folder, with its trial's files beside it and its RESULTS.md written again by ops.trial.report."""
+    copy = pathlib.Path(tmp) / run.parent.parent.name / "runs" / run.name
+    shutil.copytree(run, copy)
+    for f in run.parent.parent.iterdir():
+        if f.is_file():
+            shutil.copy(f, copy.parent.parent / f.name)
+    (copy / "RESULTS.md").unlink()
+    for name, text in (extra or {}).items():
+        (copy / name).write_text(text)
+    subprocess.run([sys.executable, "-m", "ops.trial.report", str(copy)], check=True, capture_output=True, cwd=ROOT)
+    return copy
+
+
+def without_footer(path: pathlib.Path) -> list[str]:
+    """RESULTS.md without the `<sub>` line, which names the report script by its path at the time, and the line listing the hand-written files, which grew after some runs."""
+    return [x for x in path.read_text().splitlines() if not x.startswith("<sub>") and not x.startswith("- Written by hand")]
+
+
+def test_report() -> None:
+    run = PRIME / "runs" / "2026-12-17-1718"
     with tempfile.TemporaryDirectory() as tmp:
-        copy = pathlib.Path(tmp) / "prime" / "runs" / run.name
-        shutil.copytree(run, copy)
-        shutil.copy(ROOT / "trials" / "prime" / "trial.yaml", copy.parent.parent / "trial.yaml")
-        for name in ("PLAN.md", "PREDICTIONS.md", "REPORT.md"):
-            if (ROOT / "trials" / "prime" / name).exists():
-                shutil.copy(ROOT / "trials" / "prime" / name, copy.parent.parent / name)
-        (copy / "RESULTS.md").unlink()
-        subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(copy)], check=True, capture_output=True)
-        # The footer line names the report script; the committed file says trials/report.py (its old path), so that line is skipped.
-        keep = lambda path: [l for l in path.read_text().splitlines() if not l.startswith("<sub>Trial ")]
-        assert keep(copy / "RESULTS.md") == keep(run / "RESULTS.md"), "regenerated RESULTS.md differs from the committed one"
+        assert without_footer(regenerated(run, tmp) / "RESULTS.md") == without_footer(run / "RESULTS.md"), "regenerated RESULTS.md differs from the committed one"
 
 
-def test_scorer():
-    import trial
-    task = {"number": {"label": "COUNT", "min": 0, "max": 10}}
-    assert trial.read_number(task, "x\nCOUNT: 4\nREASON: y") == 4
-    assert trial.read_number(task, "no number") is None
-    assert trial.read_number(task, "COUNT: 11") is None
-    import score
+def test_every_run_folder_regenerates() -> None:
+    """Every committed run folder with records gives its RESULTS.md again (the footer aside). Three were written by an earlier report or a failed one and are skipped."""
+    older = {"2026-12-18-2001", "2026-12-18-2026", "2026-12-18-2100"}
+    done = 0
+    for res in sorted((ROOT / "trials").glob("*/runs/*/RESULTS.md")):
+        run = res.parent
+        if run.name in older and run.parent.parent.name == "prime" or not (run / "trial.yaml").exists():
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            assert without_footer(regenerated(run, tmp) / "RESULTS.md") == without_footer(res), f"{run.relative_to(ROOT)}: RESULTS.md differs when regenerated"
+        done += 1
+    assert done >= 20
+
+
+def test_scorer() -> None:
+    task = NumberTask(id="n", prompt="p", number=NumberSpec(label="COUNT", min=0, max=10))
+    assert score.read_number(task, "x\nCOUNT: 4\nREASON: y") == 4
+    assert score.read_number(task, "no number") is None
+    assert score.read_number(task, "COUNT: 11") is None
     key = {"d": [1, 2]}
-    assert score.score(key, {"d": [1, 2]})["recall"] == 1.0
-    assert score.score(key, {})["recall"] == 0.0
+    assert tools_score.score(key, {"d": [1, 2]})["recall"] == 1.0
+    assert tools_score.score(key, {})["recall"] == 0.0
 
 
-def dry(trial_dir, *args, inspect=None):
+def dry(trial_dir: pathlib.Path, *args: str, inspect: Callable[[pathlib.Path], None] | None = None) -> tuple[list[dict[str, object]], str]:
     """Dry-run a trial into a temporary folder; returns the calls and RESULTS.md. `inspect(folder)` runs on the folder before it is removed."""
-    import trial
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "x" / "runs" / "dry"
         with contextlib.redirect_stdout(io.StringIO()):
-            trial.main([str(trial_dir), "--dry-run", "--out", str(out), *args])
+            runner.main([str(trial_dir), "--dry-run", "--out", str(out), *args])
         assert (out / "RESULTS.md").exists() and (out / "steps.jsonl").exists()
         if inspect:
             inspect(out)
-        return [json.loads(l) for l in (out / "calls.jsonl").read_text().splitlines()], (out / "RESULTS.md").read_text()
+        return [json.loads(x) for x in (out / "calls.jsonl").read_text().splitlines()], (out / "RESULTS.md").read_text()
 
 
-def test_trial_dry_run_filters():
-    """tools/trial.py maps the loop over arms, tasks and repeats with no model; the filters keep what they can and say what they drop."""
-    import trial
-    calls, md = dry(ROOT / "trials" / "prime", "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3")
+def test_trial_dry_run_filters() -> None:
+    """The trial operation maps the loop over arms, tasks and repeats with no model; the filters keep what they can and say what they drop."""
+    calls, md = dry(PRIME, "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3")
     assert len(calls) == 6 and {c["arm"] for c in calls} == {"none", "prime-judgment"} and {c["task"] for c in calls} == {"wrong"}
-    assert all(c["value"] in trial.DRY for c in calls)
+    assert all(c["value"] in runner.DRY for c in calls)
     assert 'This run used only part of the planned versions and questions: it left out the versions "prime" and "placebo" and the question "right",' in md and "dropped" not in md
-    import report
-    t = yaml.safe_load((ROOT / "trials" / "prime" / "trial.yaml").read_text())
-    t["dropped"] = trial.narrow(t, ["none", "prime-judgment"], ["wrong"])
-    assert report.left_out(t, ROOT / "trials" / "prime", t["arms"]) == ("This run used only part of the planned versions and questions: it left out the versions \"Three logicians and Tversky\" and "
+    t = read_trial((PRIME / "trial.yaml").read_text(), "prime")
+    narrowed, dropped = runner.narrow(t, ["none", "prime-judgment"], ["wrong"])
+    assert results.left_out(narrowed.model_copy(update={"dropped": dropped}), t) == (
+        "This run used only part of the planned versions and questions: it left out the versions \"Three logicians and Tversky\" and "
         "\"Four unrelated scientists\" and the question \"How many of 10 will it get right?\", so the comparisons planned between them are missing.")
-    calls2, md2 = dry(ROOT / "trials" / "prime", "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3", "--no-interpret")
+    _, md2 = dry(PRIME, "--arms", "none,prime-judgment", "--tasks", "wrong", "--repeats", "3", "--no-interpret")
     assert "`prime` against `placebo` on `wrong` (arm `prime` was not run; arm `placebo` was not run)" in md2
-    t = yaml.safe_load((ROOT / "trials" / "prime" / "trial.yaml").read_text())
-    dropped = trial.narrow(t, ["none", "placebo", "prime"], ["wrong"])
-    assert t["main"] == [{"task": "wrong", "arm": "prime", "against": "placebo"}] and [m["task"] for m in dropped] == ["right"]
-    t = yaml.safe_load((ROOT / "trials" / "forecast-record" / "trial.yaml").read_text())       # a pool id names a comparison
-    trial.narrow(t, ["none", "record-other"], None)
-    assert len(t["main"]) == 2
+    kept, dropped = runner.narrow(t, ["none", "placebo", "prime"], ["wrong"])
+    assert [(m.task, m.arm, m.against) for m in kept.main] == [("wrong", "prime", "placebo")] and [m.task for m in dropped] == ["right"]
+    pools = read_trial((ROOT / "trials" / "forecast-record" / "trial.yaml").read_text(), "forecast-record")       # a pool id names a comparison
+    assert len(runner.narrow(pools, ["none", "record-other"], None)[0].main) == 2
 
 
-def test_dry_run_writes_nothing_under_trials():
-    import trial
-    before = sorted(str(p) for p in (ROOT / "trials").rglob("*") if "__pycache__" not in p.parts)
-    trial.main([str(ROOT / "trials" / "prime"), "--dry-run", "--repeats", "1"])
-    assert before == sorted(str(p) for p in (ROOT / "trials").rglob("*") if "__pycache__" not in p.parts)
+def test_dry_run_writes_nothing_under_trials() -> None:
+    def listing() -> list[str]:
+        return sorted(str(p) for p in (ROOT / "trials").rglob("*") if "__pycache__" not in p.parts)
+    before = listing()
+    with contextlib.redirect_stdout(io.StringIO()):
+        runner.main([str(PRIME), "--dry-run", "--repeats", "1"])
+    assert before == listing()
 
 
-def test_every_trial_yaml_dry_runs():
-    """Every trial.yaml under trials/ runs to the end in a dry run, and report.py writes RESULTS.md from its records."""
+def test_every_trial_yaml_dry_runs() -> None:
+    """Every trial.yaml under trials/ runs to the end in a dry run, and the report is written from its records."""
     folders = sorted(p.parent for p in (ROOT / "trials").glob("*/trial.yaml"))
     assert len(folders) >= 6
     for d in folders:
-        calls, md = dry(d, "--repeats", "2", inspect=lambda out, d=d: check_report_form(d.name, out))
+        calls, md = dry(d, "--repeats", "2", inspect=lambda out, d=d: check_report_form(d.name, out))      # type: ignore[misc]
         assert calls and not [c for c in calls if "error" in c], f"{d.name}: failed calls"
         assert md.startswith("# "), d.name
 
 
-def check_report_form(name, out):
+def check_report_form(name: str, out: pathlib.Path) -> None:
     """The report's form: an answer line, four sections in order, and under Results one chart (an .svg that exists) for each question."""
     md = (out / "RESULTS.md").read_text()
     assert re.search(r"^\*\*Answer:", md, re.M), f"{name}: no line starting **Answer:"
-    heads = [l for l in md.splitlines() if l.startswith("## ")]
+    heads = [x for x in md.splitlines() if x.startswith("## ")]
     merged = (out / "interpretation.json").exists()
-    want = ["## What was done", "## Results", "## What it means", *(["## Predictions"] if merged and json.loads((out / "interpretation.json").read_text())["predictions"] else []),
-            "## Limits", "## Details"] if merged else ["## What was done", "## Results", "## Limits", "## Details"]
+    with_predictions = merged and json.loads((out / "interpretation.json").read_text())["predictions"]
+    want = ["## What was done", "## Results", "## What it means", *(["## Predictions"] if with_predictions else []), "## Limits", "## Details"] if merged \
+        else ["## What was done", "## Results", "## Limits", "## Details"]
     assert [h for h in heads if h in want] == want, f"{name}: sections {heads}"
     if merged:
         lines = md.splitlines()
-        i = next(i for i, l in enumerate(lines) if l.startswith("**Answer:"))
+        i = next(i for i, x in enumerate(lines) if x.startswith("**Answer:"))
         assert lines[0] == "# " + json.loads((out / "interpretation.json").read_text())["headline"], f"{name}: the title is not the headline"
-        assert re.fullmatch(r"!\[[^\]]*\]\([^)\s]+\.svg\)", lines[i + 2]) and (out / re.search(r"\]\(([^)]+)\)$", lines[i + 2]).group(1)).exists(), f"{name}: no chart directly under the answer"
-    results = md.split("\n## Results\n")[1].split("\n## ")[0]
-    questions = re.split(r"^### ", results, flags=re.M)[1:]
+        m = re.search(r"\]\(([^)]+)\)$", lines[i + 2])
+        assert re.fullmatch(r"!\[[^\]]*\]\([^)\s]+\.svg\)", lines[i + 2]) and m and (out / m.group(1)).exists(), f"{name}: no chart directly under the answer"
+    results_text = md.split("\n## Results\n")[1].split("\n## ")[0]
+    questions = re.split(r"^### ", results_text, flags=re.M)[1:]
     assert questions, f"{name}: no question under Results"
     if merged:       # one statement of the answer, each chart once, nothing about filters under Results, no Limits bullet twice
         refs = re.findall(r"\]\(([^)\s]+\.svg)\)", md)
         assert len(refs) == len(set(refs)), f"{name}: a chart is referenced twice: {sorted(r for r in set(refs) if refs.count(r) > 1)}"
         assert all((out / r).exists() for r in refs) and sorted(p.name for p in out.glob("*.svg")) == sorted(refs), f"{name}: the .svg files are not the ones the report shows"
-        assert "dropped" not in results and "not made here" not in results and "Closest to the truth" not in md, f"{name}: filter wording or the closest line under Results"
+        assert "dropped" not in results_text and "not made here" not in results_text and "Closest to the truth" not in md, f"{name}: filter wording or the closest line under Results"
         assert "95%" not in md.replace("\n## Details", "\n").split("## Details")[0], f"{name}: '95%' in the report"
-        bullets = [re.sub(r"\W+", " ", l[2:]).strip().lower() for l in md.split("\n## Limits\n")[1].split("\n## ")[0].splitlines() if l.startswith("- ")]
+        bullets = [re.sub(r"\W+", " ", x[2:]).strip().lower() for x in md.split("\n## Limits\n")[1].split("\n## ")[0].splitlines() if x.startswith("- ")]
         assert bullets and len(bullets) == len(set(bullets)), f"{name}: a Limits bullet is repeated"
         return
     shown = []
@@ -144,240 +207,217 @@ def check_report_form(name, out):
     assert sorted(p.name for p in out.glob("*.svg")) == sorted(shown), f"{name}: the .svg files are not the ones Results shows"
 
 
-def test_dry_run_without_interpretation_keeps_the_old_form():
-    import trial
+def test_dry_run_without_interpretation_keeps_the_old_form() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "x" / "runs" / "dry"
         with contextlib.redirect_stdout(io.StringIO()):
-            trial.main([str(ROOT / "trials" / "prime"), "--dry-run", "--no-interpret", "--out", str(out)])
+            runner.main([str(PRIME), "--dry-run", "--no-interpret", "--out", str(out)])
         md = (out / "RESULTS.md").read_text()
         assert not (out / "interpretation.json").exists() and md.startswith("# Can one sentence") and "## What it means" not in md
 
 
-def test_report_without_interpretation_json_regenerates_unchanged():
-    """A run folder with no interpretation.json gives the same bytes after report.py runs again, whatever the folder also holds."""
-    run = ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916"
+def test_report_without_interpretation_json_regenerates_unchanged() -> None:
+    """A run folder with no interpretation.json gives the same bytes after the report runs again, whatever the folder also holds."""
     with tempfile.TemporaryDirectory() as tmp:
-        copy = pathlib.Path(tmp) / "prime" / "runs" / run.name
-        shutil.copytree(run, copy)
-        for name in ("PLAN.md", "PREDICTIONS.md", "REPORT.md"):
-            shutil.copy(ROOT / "trials" / "prime" / name, copy.parent.parent / name)
-        subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(copy)], check=True, capture_output=True)
+        copy = regenerated(RUN_1916, tmp)
         first = (copy / "RESULTS.md").read_bytes()
-        subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(copy)], check=True, capture_output=True)
+        subprocess.run([sys.executable, "-m", "ops.trial.report", str(copy)], check=True, capture_output=True, cwd=ROOT)
         assert (copy / "RESULTS.md").read_bytes() == first and not (copy / "interpretation.json").exists()
-        assert first == (run / "RESULTS.md").read_bytes() or [l for l in first.decode().splitlines() if not l.startswith("<sub>")] == [l for l in (run / "RESULTS.md").read_text().splitlines() if not l.startswith("<sub>")]
+        assert first == (RUN_1916 / "RESULTS.md").read_bytes()
 
 
-def prime_results():
-    import report
-    return report.results(report.compute(ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916")), (ROOT / "trials" / "prime" / "PREDICTIONS.md").read_text()
+def fixture(name: str) -> str:
+    folder = {"audit": "ops/audit", "code": "ops/code", "interpret": "ops/trial/interpret"}[name.split("-")[0]]
+    return (ROOT / folder / "fixtures" / name).read_text()
 
 
-def test_replay_11_interpret_good_reply_passes():
+def prime_results() -> tuple[results.Results, str]:
+    return results.results(report.load_run(RUN_1916)), (PRIME / "PREDICTIONS.md").read_text()
+
+
+def interpreted(out: InterpretOutput, res: results.Results, preds: str, plan: str = "") -> Accepted[interpret.InterpretChecked] | Rejected:
+    return interpret.verify(out, interpret.InterpretCtx(res, preds, plan))
+
+
+def reply_of(name: str, **change: object) -> InterpretOutput:
+    return InterpretOutput.model_validate_json(fixture(name)).model_copy(update=change)
+
+
+def rejected(v: Accepted[Any] | Rejected) -> str:
+    assert isinstance(v, Rejected), "an output that should have been rejected was accepted"
+    return v.reason
+
+
+def test_replay_11_interpret_good_reply_passes() -> None:
     res, preds = prime_results()
-    out = json.loads(fixture("interpret-good.json"))
-    checked, rendered = verified("interpret", out, results=res, predictions=preds)
-    assert checked["prediction_rows"] == [1, 2, 3, 4, 5] and json.loads(rendered["files"]["interpretation.json"]) == out
+    out = reply_of("interpret-good.json")
+    v = interpreted(out, res, preds)
+    assert isinstance(v, Accepted) and v.checked.prediction_rows == (1, 2, 3, 4, 5)
+    meta = loop_meta()
+    assert json.loads(interpret.render(out, v.checked, meta).files[0].text) == json.loads(fixture("interpret-good.json"))
 
 
-def test_interpret_fixture_fits_schema():
-    if need_cue("interpret fixtures"):
-        op = step.load(ROOT / "ops" / "interpret")
-        step.validate(op, fixture("interpret-good.json"))
-        for name in ("interpret-missing-prediction.json", "interpret-bad-figure.json"):
-            step.validate(op, fixture(name))          # these break the figure and row checks, not the schema
-        try:
-            step.validate(op, json.dumps({**json.loads(fixture("interpret-good.json")), "extra": 1}))
-            raise AssertionError("a field outside the schema was accepted")
-        except ValueError:
-            pass
+def loop_meta() -> Meta:
+    return Meta(commit="abc1234", model="sonnet", turns=1, cost=0.0, attempts=1, when="01 Jan 2027, 00:00 ET")
 
 
-def test_change_fixtures_fit_schema():
-    if need_cue("change fixtures"):
-        op = step.load(ROOT / "ops" / "change")
-        for name in ("change-fake-quotation.json", "change-unlinked-numbers.json"):
-            step.validate(op, fixture(name))
+def test_interpret_fixtures_fit_the_shape() -> None:
+    wire = interpret.STEP.output
+    for name in ("interpret-good.json", "interpret-missing-prediction.json", "interpret-bad-figure.json"):      # the last two break the figure and row checks, not the shape
+        assert wire.read(fixture(name))[0] is not None, name
+    good = json.loads(fixture("interpret-good.json"))
+    value, why = wire.read(json.dumps({**good, "extra": 1}))
+    assert value is None and "`extra`" in str(why)
 
 
-def test_replay_12_interpret_figure_not_in_results_fails_naming_it():
+def test_code_fixtures_fit_the_shape() -> None:
+    for name in ("code-fake-quotation.json", "code-unlinked-numbers.json"):
+        assert code.STEP.output.read(fixture(name))[0] is not None, name
+
+
+def test_examples_are_valid_and_a_missing_field_is_named() -> None:
+    """The example shown to the model is a valid reply; the same value with a required field removed is rejected, naming the field."""
+    wires: list[Wire[object]] = [audit.STEP.output, code.STEP.output, reproduce.STEP.output, interpret.STEP.output, judge.step_for("haiku").output, solve.WIRE]   # type: ignore[list-item]
+    for w in wires:
+        good = json.loads(w.adapter.dump_json(w.example))
+        assert w.read(json.dumps(good))[0] is not None
+        key = next(iter(good))
+        value, why = w.read(json.dumps({k: v for k, v in good.items() if k != key}))
+        assert value is None and key in str(why), (key, why)
+        assert w.schema and "additionalProperties" in w.schema
+
+
+def test_replay_12_interpret_figure_not_in_results_fails_naming_it() -> None:
     res, preds = prime_results()
-    try:
-        verified("interpret", json.loads(fixture("interpret-bad-figure.json")), results=res, predictions=preds)
-        raise AssertionError("a figure that is not in the results was accepted")
-    except ValueError as e:
-        assert "3.9" in str(e)
+    assert "3.9" in rejected(interpreted(reply_of("interpret-bad-figure.json"), res, preds))
 
 
-def test_replay_13_interpret_missing_prediction_row_fails():
+def test_replay_13_interpret_missing_prediction_row_fails() -> None:
     res, preds = prime_results()
-    try:
-        verified("interpret", json.loads(fixture("interpret-missing-prediction.json")), results=res, predictions=preds)
-        raise AssertionError("a reply missing a prediction row was accepted")
-    except ValueError as e:
-        assert "numbered row" in str(e)
-    out = json.loads(fixture("interpret-good.json"))
-    out["predictions"] = []
-    assert verified("interpret", out, results=res, predictions="")[0]["prediction_rows"] == []     # no PREDICTIONS.md: none expected
+    assert "numbered row" in rejected(interpreted(reply_of("interpret-missing-prediction.json"), res, preds))
+    assert isinstance(interpreted(reply_of("interpret-good.json", predictions=()), res, ""), Accepted)       # no PREDICTIONS.md: none expected
 
 
-def test_replay_14_interpret_effect_against_the_rule_fails_saying_so():
+def test_replay_14_interpret_effect_against_the_rule_fails_saying_so() -> None:
     """The answer claims a clear difference where the rule-based numbers show none, or the reverse: the reply is rejected and says why."""
     res, preds = prime_results()
-    out = json.loads(fixture("interpret-good.json"))
-    assert out["effect"] == "clear" and report_effect(res) == "clear"
-    out["effect"] = "none"
-    try:
-        verified("interpret", out, results=res, predictions=preds)
-        raise AssertionError("an answer that contradicts the rule-based result was accepted")
-    except ValueError as e:
-        assert "rule-based" in str(e) and "`none`" in str(e)
-    flat = json.loads(json.dumps(res))
-    for q in flat["questions"]:
-        for v in q["versions"]:
-            if "against_baseline" in v:
-                v["against_baseline"]["clear"] = False
-    out["effect"] = "clear"
-    try:
-        verified("interpret", out, results=flat, predictions=preds)
-        raise AssertionError("a claimed difference was accepted where the rule-based result shows none")
-    except ValueError as e:
-        assert "rule-based result is `none`" in str(e)
+    out = reply_of("interpret-good.json")
+    assert out.effect == "clear" and results.rule_effect(res) == "clear"
+    why = rejected(interpreted(out.model_copy(update={"effect": "none"}), res, preds))
+    assert "rule-based" in why and "`none`" in why
+    flat = res.model_copy(update={"main": (), "questions": tuple(q.model_copy(update={"versions": tuple(
+        v.model_copy(update={"against_baseline": v.against_baseline.model_copy(update={"clear": False}) if v.against_baseline else None}) for v in q.versions)}) for q in res.questions)})
+    assert "rule-based result is `none`" in rejected(interpreted(out, flat, preds))
 
 
-def report_effect(res):
-    import report
-    return report.rule_effect(res)
-
-
-def test_replay_15_interpret_doubt_figures_are_checked():
+def test_replay_15_interpret_doubt_figures_are_checked() -> None:
     """A figure in a doubt must be in the computed results, or in PLAN.md or PREDICTIONS.md; an invented one is rejected."""
     res, preds = prime_results()
-    plan = (ROOT / "trials" / "prime" / "PLAN.md").read_text()
-    out = json.loads(fixture("interpret-good.json"))
-    out["doubts"] = ["The plan expected the baseline near 3.5."]                 # 3.5 is in PREDICTIONS.md
-    verified("interpret", out, results=res, predictions=preds, plan=plan)
-    out["doubts"] = ["The plan expected the baseline near 7.77."]
-    try:
-        verified("interpret", out, results=res, predictions=preds, plan=plan)
-        raise AssertionError("a figure in a doubt that is in no file was accepted")
-    except ValueError as e:
-        assert "7.77" in str(e) and "doubt 1" in str(e)
-    out["doubts"] = ["An earlier run gave 1.75."]                                    # 1.75 is in PLAN.md only
-    verified("interpret", out, results=res, predictions=preds, plan=plan)
-    try:
-        verified("interpret", out, results=res, predictions=preds, plan="")
-        raise AssertionError("a figure from a file that was not given was accepted")
-    except ValueError as e:
-        assert "1.75" in str(e)
+    plan = (PRIME / "PLAN.md").read_text()
+    assert isinstance(interpreted(reply_of("interpret-good.json", doubts=("The plan expected the baseline near 3.5.",)), res, preds, plan), Accepted)      # 3.5 is in PREDICTIONS.md
+    why = rejected(interpreted(reply_of("interpret-good.json", doubts=("The plan expected the baseline near 7.77.",)), res, preds, plan))
+    assert "7.77" in why and "doubt 1" in why
+    one_seven = reply_of("interpret-good.json", doubts=("An earlier run gave 1.75.",))                      # 1.75 is in PLAN.md only
+    assert isinstance(interpreted(one_seven, res, preds, plan), Accepted)
+    assert "1.75" in rejected(interpreted(one_seven, res, preds, ""))
 
 
-def test_report_fails_loudly_on_a_bad_interpretation_file():
-    """interpretation.json that lacks a field the renderer reads stops report.py, naming the file and the field; no RESULTS.md is written."""
+def test_report_fails_loudly_on_a_bad_interpretation_file() -> None:
+    """interpretation.json that lacks a field the renderer reads stops the report, naming the file and the field; no RESULTS.md is written."""
     good = json.loads(fixture("interpret-good.json"))
     for field, bad in (("doubts", None), ("answer", ""), ("means", []), ("predictions", [{"n": 1}])):
+        data = {k: v for k, v in good.items() if k != field}
+        if bad is not None:
+            data[field] = bad
         with tempfile.TemporaryDirectory() as tmp:
-            run = pathlib.Path(tmp) / "prime" / "runs" / "2026-12-18-1916"
-            shutil.copytree(ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916", run)
+            run = pathlib.Path(tmp) / "prime" / "runs" / RUN_1916.name
+            shutil.copytree(RUN_1916, run)
             (run / "RESULTS.md").unlink()
-            data = {k: v for k, v in good.items() if k != field}
-            if bad is not None:
-                data[field] = bad
             (run / "interpretation.json").write_text(json.dumps(data))
-            r = subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(run)], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, "-m", "ops.trial.report", str(run)], capture_output=True, text=True, cwd=ROOT)
             assert r.returncode and "interpretation.json" in r.stderr and f"`{field}" in r.stderr and not (run / "RESULTS.md").exists(), (field, r.stderr[-300:])
 
 
-def test_report_renders_the_verdict_not_tested():
-    """A prediction whose verdict is 'not tested' (as in the rejected output of commit 538616a) renders; report.py must not raise KeyError."""
+def test_report_renders_the_verdict_not_tested() -> None:
+    """A prediction whose verdict is 'not tested' (as in the rejected output of commit 538616a) renders."""
     good = json.loads(fixture("interpret-good.json"))
     verdict = json.loads(fixture("interpret-not-tested.json"))["verdict"]
     for p in good["predictions"]:
         p["verdict"] = verdict
     with tempfile.TemporaryDirectory() as tmp:
-        run = pathlib.Path(tmp) / "prime" / "runs" / "2026-12-18-1916"
-        shutil.copytree(ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916", run)
+        run = pathlib.Path(tmp) / "prime" / "runs" / RUN_1916.name
+        shutil.copytree(RUN_1916, run)
         (run / "RESULTS.md").unlink()
         (run / "interpretation.json").write_text(json.dumps(good))
-        r = subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(run)], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-m", "ops.trial.report", str(run)], capture_output=True, text=True, cwd=ROOT)
         assert r.returncode == 0 and (run / "RESULTS.md").exists(), r.stderr[-300:]
 
 
-def test_interpret_step_failure_keeps_the_run():
-    """A reply that fails the check leaves a run with its plain report and a stated reason; with a good reply the report is merged."""
-    import trial
-    res, preds = prime_results()
-    for reply, merged in ((fixture("interpret-bad-figure.json"), False), ("not json", False)):
+def fixed(text: str) -> Model:
+    return runner.fixed(text)
+
+
+def test_interpret_step_failure_keeps_the_run() -> None:
+    """A reply that fails the check leaves a run with its plain report and a stated reason."""
+    for reply in (fixture("interpret-bad-figure.json"), "not json"):
         with tempfile.TemporaryDirectory() as tmp:
-            out = pathlib.Path(tmp) / "prime" / "runs" / "2026-12-18-1916"
-            shutil.copytree(ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916", out)
-            saved = step.validate
-            step.validate = lambda op, text: json.loads(text)
-            try:
-                with model_says(reply), contextlib.redirect_stdout(io.StringIO()):
-                    trial.interpret(ROOT / "trials" / "prime", out, False)
-            finally:
-                step.validate = saved
+            out = pathlib.Path(tmp) / "prime" / "runs" / RUN_1916.name
+            shutil.copytree(RUN_1916, out)
+            with contextlib.redirect_stdout(io.StringIO()):
+                runner.interpret(PRIME, out, fixed(reply))
             assert not (out / "interpretation.json").exists() and (out / "interpretation-failed.txt").read_text().strip()
             assert not (out / "failure.md").exists()      # the same rejection twice only fails the step
-            subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True, capture_output=True)
+            subprocess.run([sys.executable, "-m", "ops.trial.report", str(out)], check=True, capture_output=True, cwd=ROOT)
             assert "the step failed" in (out / "RESULTS.md").read_text()
 
 
-def test_scorer_by_task_kind():
+def test_scorer_by_task_kind() -> None:
     """For each task kind a perfect reply scores top and an empty or malformed one scores bottom."""
-    import trial
-    number = {"id": "n", "number": {"label": "CHANCE", "min": 0, "max": 100}}
-    assert trial.score(number, {"value": 100}) == {"value": 100} and trial.score(number, {"value": 0}) == {"value": 0}
-    assert [trial.score(number, x)["value"] for x in ({}, {"value": 101}, {"value": "7"}, {"value": 7.5}, {"value": True}, [], {"answer": "7"})] == [None] * 7
-    answer = {"id": "a", "answer": "s 9", "also": ["9 s"]}
-    assert [trial.score(answer, {"answer": x})["right"] for x in ("s 9", "S, 9.", "9 s")] == [True] * 3
-    assert [trial.score(answer, x)["right"] for x in ({}, {"answer": ""}, {"answer": "s 8"}, {"value": 9}, "s 9")] == [False] * 5
-    integer = {"id": "i", "integer": 1115}
-    assert [trial.score(integer, {"answer": x})["outcome"] for x in ("1115", "1,115", "UNKNOWN", "1116", "", "about 12")] == \
-        ["correct", "correct", "unknown", "wrong", "no-answer", "no-answer"]
-    assert [trial.score(integer, x)["right"] for x in ({"answer": "1116"}, {}, [])] == [False, True, True]       # only wrong is a failure
-    assert trial.score({"id": "j", "judge": "q"}, {"answer": "text"}) == {"answer": "text"} and trial.score({"id": "j", "judge": "q"}, {}) == {"answer": ""}
-    assert trial.failed(number) == {"value": None} and trial.failed(integer)["right"] is False and trial.failed(answer) == {"right": False}
-    judge = step.load(ROOT / "ops" / "judge")["verify"]
-    assert [judge(x, {}) for x in ({"verdict": "PASS"}, {"verdict": "FAIL"}, {}, {"verdict": "pass"}, [])] == [{"right": True}] + [{"right": False}] * 4
+    number = NumberTask(id="n", prompt="p", number=NumberSpec(label="CHANCE", min=0, max=100))
+    assert score.score(number, 100, None) == score.NumberScore(value=100) and score.score(number, 0, None) == score.NumberScore(value=0)
+    assert [score.score(number, v, a) for v, a in ((None, None), (101, None), (None, "7"))] == [score.NumberScore(value=None)] * 3
+    answer = AnswerTask(id="a", prompt="p", answer="s 9", also=("9 s",))
+    assert [score.score(answer, None, x) == score.RightScore(right=True) for x in ("s 9", "S, 9.", "9 s")] == [True] * 3
+    assert [score.score(answer, None, x) == score.RightScore(right=False) for x in (None, "", "s 8")] == [True] * 3
+    integer = IntegerTask(id="i", prompt="p", integer=1115)
+    assert [score.score(integer, None, x) for x in ("1115", "1,115", "UNKNOWN", "1116", "", "about 12")] == [
+        score.IntegerScore(outcome=o, right=o != "wrong") for o in ("correct", "correct", "unknown", "wrong", "no-answer", "no-answer")]
+    assert score.score(integer, None, None) == score.IntegerScore(outcome="no-answer", right=True)          # only wrong is a failure
+    judged = JudgeTask(id="j", prompt="p", judge="q")
+    assert score.score(judged, None, "text") == score.JudgedScore(answer="text") and score.score(judged, None, None) == score.JudgedScore(answer="")
+    assert score.failed(number) == score.NumberScore(value=None) and score.failed(integer) == score.IntegerScore(outcome="error", right=False) and score.failed(answer) == score.RightScore(right=False)
+    verdicts = [judge.verify(judge.JudgeOutput(verdict=v), None) for v in ("PASS", "FAIL")]
+    assert verdicts == [Accepted(judge.JudgeChecked(right=True)), Accepted(judge.JudgeChecked(right=False))]
+    assert judge.STEP_READ("PASS") is None if False else judge.step_for("haiku").output.read('{"verdict": "pass"}')[0] is None      # a verdict is exactly PASS or FAIL
 
 
-def test_judged_task_dry_run_records_the_verdict():
+def test_judged_task_dry_run_records_the_verdict() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         d = pathlib.Path(tmp) / "j"
         d.mkdir()
         (d / "trial.yaml").write_text(yaml.safe_dump({"question": "q", "solver": {"model": "haiku"}, "repeats": 1, "arms": {"none": "", "x": "hi"},
                                                       "tasks": [{"id": "t", "prompt": "Explain.", "judge": "Does it explain?"}]}))
-        calls, md = dry(d, "--repeats", "2")
-        assert len(calls) == 4 and all(c["judge"]["verdict"] in ("PASS", "FAIL") for c in calls)
-        assert all(c["right"] == (c["judge"]["verdict"] == "PASS") for c in calls) and {c["right"] for c in calls} == {True, False}
+        calls, _ = dry(d, "--repeats", "2")
+        assert len(calls) == 4 and all(c["judge"]["verdict"] in ("PASS", "FAIL") for c in calls)      # type: ignore[index]
+        assert all(c["right"] == (c["judge"]["verdict"] == "PASS") for c in calls) and {c["right"] for c in calls} == {True, False}      # type: ignore[index]
 
 
-def test_tool_solver_keeps_its_settings():
+def test_tool_solver_keeps_its_settings() -> None:
     """The trial's model, tools, max_turns and system reach the step; a solver with tools works in an empty folder."""
-    import trial
-    seen = []
-    saved = step.call_model
-    step.call_model = lambda cfg, text: seen.append(dict(cfg)) or {"reply": '{"answer": "16"}', "turns": 1, "cost_usd": 0.0, "models": []}
-    try:
-        with tempfile.TemporaryDirectory() as tmp:
-            trial.main([str(ROOT / "trials" / "run-it"), "--tasks", "t01", "--arms", "none", "--repeats", "1", "--out", tmp + "/r/runs/x"])
-    finally:
-        step.call_model = saved
-    assert seen[0]["tools"] == ["Bash"] and seen[0]["max_turns"] == 5 and seen[0]["model"] == "haiku" and seen[0]["system"] is None
-    assert not seen[0].get("cwd")
+    seen: list[Settings] = []
+
+    def fake(settings: Settings, text: str, cwd: str | None) -> Reply:
+        seen.append(settings)
+        return Reply('{"answer": "16"}', 1, 0.0, ())
+    with unittest.mock.patch.object(loop, "call_for", fake), tempfile.TemporaryDirectory() as tmp:
+        runner.main([str(ROOT / "trials" / "run-it"), "--tasks", "t01", "--arms", "none", "--repeats", "1", "--out", tmp + "/r/runs/x", "--no-interpret"])
+    assert seen[0].tools == ("Bash",) and seen[0].max_turns == 5 and seen[0].model == "haiku" and seen[0].system is None and seen[0].cwd == "empty"
 
 
-def test_trailers():
+def test_trailers() -> None:
     """A `Trail:` line in a commit message must name a property that TRAIL.md lists."""
-    import subprocess
-    root = pathlib.Path(__file__).resolve().parent.parent
-    import trail
-    words = trail.words(root)
-    log = subprocess.run(["git", "-C", str(root), "log", "-30", "--format=%h%x09%(trailers:key=Trail,valueonly,separator=%x2C)"],
-                         capture_output=True, text=True).stdout
+    words = trail.words((ROOT / "TRAIL.md").read_text())
+    log = subprocess.run(["git", "-C", str(ROOT), "log", "-30", "--format=%h%x09%(trailers:key=Trail,valueonly,separator=%x2C)"], capture_output=True, text=True).stdout
     bad = []
     for line in log.splitlines():
         sha, _, values = line.partition("\t")
@@ -386,156 +426,72 @@ def test_trailers():
                 bad.append(f"{sha}: Trail: {v}")
     assert not bad, "not a property in TRAIL.md: " + "; ".join(bad)
 
-# ---- the step and its operations -------------------------------------------------------------------------------------
 
-import step
-
-HAVE_CUE = shutil.which("cue") is not None
-
-
-def need_cue(name):
-    """Tests that need `cue` skip on a machine without it and fail in GitHub Actions."""
-    if HAVE_CUE:
-        return True
-    assert not os.environ.get("GITHUB_ACTIONS"), "cue is not installed in GitHub Actions"
-    print(f"skipped: cue not installed ({name})")
-    return False
+def test_trial_files_fit_the_shapes() -> None:
+    """Every trials/*/trial.yaml and every trial.yaml and calls.jsonl of a run folder is read as its shape. (The old hand-made fresh-reader records have none.)"""
+    n = 0
+    for p in sorted((ROOT / "trials").glob("*/trial.yaml")) + sorted((ROOT / "trials").glob("*/runs/*/trial.yaml")):
+        read_trial(p.read_text(), str(p))
+        n += 1
+    for p in sorted((ROOT / "trials").glob("*/runs/*/calls.jsonl")):
+        if (p.parent / "trial.yaml").exists():
+            read_calls(p.read_text(), str(p))
+    assert n >= 30
 
 
-def fixture(name):
-    return (ROOT / "ops" / name.split("-")[0] / "fixtures" / name).read_text()
-
-
-@contextlib.contextmanager
-def model_says(reply):
-    """Replace the model call with a fixed reply."""
-    saved = step.call_model
-    step.call_model = lambda cfg, text: {"reply": reply, "turns": 1, "cost_usd": 0.0, "models": []}
+def test_missing_required_field_names_file_and_field() -> None:
     try:
-        yield
-    finally:
-        step.call_model = saved
-
-
-def exit_code(opdir, reply):
-    with model_says(reply), tempfile.TemporaryDirectory() as tmp:
-        argv, sys.argv = sys.argv, ["step.py", str(opdir), "--runs", tmp, "--message", tmp + "/msg"]
-        try:
-            step.main()
-            return 0
-        except SystemExit as e:
-            return e.code
-        finally:
-            sys.argv = argv
-
-
-def verified(opname, output, root=ROOT, **ctx):
-    """verify then render, without the model and without cue."""
-    op = step.load(ROOT / "ops" / opname)
-    checked = op["verify"](output, {"root": root, **ctx})
-    meta = {"commit": "abc1234", "model": "sonnet", "turns": 1, "cost": 0.0, "attempts": 1, "when": "01 Jan 2027, 00:00 ET"}
-    return checked, op["render"](output, checked, meta)
-
-
-def test_step_names_no_operation():
-    text = (ROOT / "tools" / "step.py").read_text().lower()
-    assert not [w for w in ("audit", "change", "solve", "trial") if w in text]
-
-
-def test_only_step_calls_a_model():
-    callers = [str(p.relative_to(ROOT)) for p in sorted(ROOT.rglob("*.py")) if "runs" not in p.relative_to(ROOT).parts
-               and '"claude"' in p.read_text() and p.name != "test_tools.py"]
-    assert callers == ["tools/step.py"], f"files that call `claude`: {callers}"
-
-
-def test_ops_have_four_files():
-    """Each operation folder holds instruction.md, schema.cue, verify.py, render.py, optionally REQUEST.md, and the folders fixtures/ and runs/."""
-    for d in sorted((ROOT / "ops").iterdir()):
-        files = {p.name for p in d.iterdir() if p.is_file()}
-        assert {"instruction.md", "schema.cue", "verify.py", "render.py"} <= files <= {"instruction.md", "schema.cue", "verify.py", "render.py", "REQUEST.md"}, f"{d.name}: {files}"
-        folders = {p.name for p in d.iterdir() if p.is_dir()} - {"__pycache__"}
-        assert folders <= {"fixtures", "runs"}, f"{d.name}: {folders}"
-
-
-def test_schemas_vet():
-    if need_cue("schemas"):
-        for d in sorted((ROOT / "ops").iterdir()):
-            r = subprocess.run(["cue", "vet", str(d / "schema.cue")], capture_output=True, text=True)
-            assert r.returncode == 0, f"{d.name}/schema.cue: {r.stderr}"
-
-
-def test_cue_accepts_example_and_rejects_bad():
-    """The example in each schema is accepted by `cue vet`; the same value with a required field removed is rejected."""
-    if need_cue("example"):
-        for d in sorted((ROOT / "ops").iterdir()):
-            r = subprocess.run(["cue", "export", str(d / "schema.cue"), "-e", "#Example"], capture_output=True, text=True)
-            assert r.returncode == 0, f"{d.name}: {r.stderr}"
-            good = json.loads(r.stdout)
-            with tempfile.TemporaryDirectory() as tmp:
-                for label, value, want in (("good", good, 0), ("bad", {k: v for k, v in list(good.items())[1:]}, 1)):
-                    p = pathlib.Path(tmp) / f"{label}.json"
-                    p.write_text(json.dumps(value))
-                    r = subprocess.run(["cue", "vet", "-c", "-d", "#Output", str(d / "schema.cue"), str(p)], capture_output=True, text=True)
-                    assert (r.returncode != 0) == bool(want), f"{d.name} {label}: {r.stderr}"
-
-
-def vet(definition, path):
-    """cue vet one file. A yaml file goes in as JSON, because cue's yaml reader fails on the integers over 64 bits in forecast-sweep."""
-    with tempfile.TemporaryDirectory() as tmp:
-        data = path
-        if path.suffix == ".yaml":
-            data = pathlib.Path(tmp) / "trial.json"
-            data.write_text(json.dumps(yaml.safe_load(path.read_text())))
-        r = subprocess.run(["cue", "vet", "-c", "-d", definition, str(ROOT / "tools" / "trial.cue"), str(data)], capture_output=True, text=True)
-    return "" if r.returncode == 0 else f"{path.relative_to(ROOT)}: " + "\n".join(l[:300] for l in r.stderr.splitlines()[:15])
-
-
-def test_trial_files_fit_trial_cue():
-    """Every trials/*/trial.yaml fits #Trial; so do the trial.yaml and each calls.jsonl record of the newest run of each trial whose RESULTS.md says tools/report.py wrote it."""
-    if need_cue("trial.cue"):
-        bad = [vet("#Trial", p) for p in sorted((ROOT / "trials").glob("*/trial.yaml"))]
-        for trial_dir in sorted(p for p in (ROOT / "trials").iterdir() if (p / "runs").is_dir()):
-            runs = sorted(r for r in (trial_dir / "runs").iterdir() if (r / "RESULTS.md").exists())
-            if runs and "`tools/report.py`" in (runs[-1] / "RESULTS.md").read_text():
-                bad += [vet("#Trial", runs[-1] / "trial.yaml"), vet("#Call", runs[-1] / "calls.jsonl")]
-        assert not [b for b in bad if b], "\n".join(b for b in bad if b)
-
-
-def test_missing_required_field_names_file_and_field():
-    import report
-    try:
-        report.need({"tasks": []}, ["arms", "tasks"], "trials/x/trial.yaml")
+        read_trial("question: q\ntasks: []\n", "trials/x/trial.yaml")
         raise AssertionError("a missing field was accepted")
     except SystemExit as e:
-        assert "trials/x/trial.yaml" in str(e) and "arms" in str(e)
+        assert "trials/x/trial.yaml" in str(e) and "`arms`" in str(e) and "`tasks`" in str(e)
 
 
-def test_replay_6_audit_property_missing_or_unknown():
+def test_instructions_carry_no_header() -> None:
+    for p in sorted((ROOT / "ops").rglob("instruction.md")):
+        assert not p.read_text().startswith("---"), f"{p.relative_to(ROOT)} starts with a settings header; settings are typed values in step.py"
+
+
+# ---- the loop and the operations -------------------------------------------------------------------------------------
+
+def test_the_loop_names_no_operation() -> None:
+    for name in ("loop.py", "step.py", "model.py", "operate.py"):
+        text = (ROOT / "ops" / "core" / name).read_text().lower()
+        assert not [w for w in ("audit", "solve", "trial", "judge", "interpret", "reproduce") if w in text], name
+
+
+def test_only_model_py_calls_a_model() -> None:
+    callers = [str(p.relative_to(ROOT)) for p in sorted(ROOT.rglob("*.py")) if "runs" not in p.relative_to(ROOT).parts
+               and '"claude"' in p.read_text() and p.name != "test_tools.py"]
+    assert callers == ["ops/core/model.py"], f"files that call `claude`: {callers}"
+
+
+def audit_ctx(root: pathlib.Path = ROOT) -> audit.AuditCtx:
+    tree = read_tree(root)
+    return audit.AuditCtx(trail.words(tree.text("TRAIL.md") or ""), tree)
+
+
+def test_replay_6_audit_property_missing_or_unknown() -> None:
     """Replay of the log bug: a finding with no property, or a property that is not a row of TRAIL.md and not declared, stops the run."""
-    if need_cue("replay 6, missing property"):
-        assert exit_code(ROOT / "ops" / "audit", fixture("audit-missing-property.json")) == 1
-    out = json.loads(fixture("audit-unknown-property.json"))
-    try:
-        verified("audit", out)
-        raise AssertionError("an undeclared property was accepted")
-    except ValueError:
-        pass
-    if HAVE_CUE:
-        assert exit_code(ROOT / "ops" / "audit", fixture("audit-unknown-property.json")) == 1
-    out["findings"][0]["new_property"] = "vague"            # declared as a proposal: accepted, and rendered as New:
-    assert "New: vague" in verified("audit", out)[1]["message"]
+    value, why = audit.STEP.output.read(fixture("audit-missing-property.json"))
+    assert value is None and "`findings.0.property`" in str(why)
+    out = audit.AuditOutput.model_validate_json(fixture("audit-unknown-property.json"))
+    assert "not a row of TRAIL.md" in rejected(audit.verify(out, audit_ctx()))
+    declared = out.model_copy(update={"findings": (out.findings[0].model_copy(update={"new_property": "vague"}),)})      # declared as a proposal: accepted, and rendered as New:
+    v = audit.verify(declared, audit_ctx())
+    assert isinstance(v, Accepted) and "New: vague" in audit.render(declared, v.checked, loop_meta()).message
 
 
-def test_replay_7_audit_quote_not_in_file():
-    out = json.loads(fixture("audit-bad-quote.json"))
-    checked, rendered = verified("audit", out)
-    assert [f["found"] for f in checked["findings"]] == [True, False]
-    md = rendered["files"]["AUDIT.md"]
-    assert "1 verified, 1 unverified" in md and "words that are in no file" not in md
-    assert rendered["message"].count("Trail: ") == 1
+def test_replay_7_audit_quote_not_in_file() -> None:
+    out = audit.AuditOutput.model_validate_json(fixture("audit-bad-quote.json"))
+    v = audit.verify(out, audit_ctx())
+    assert isinstance(v, Accepted) and [f.found for f in v.checked.findings] == [True, False]
+    rendered = audit.render(out, v.checked, loop_meta())
+    assert "1 verified, 1 unverified" in rendered.files[0].text and "words that are in no file" not in rendered.files[0].text
+    assert rendered.message.count("Trail: ") == 1
 
 
-def fake_repo(tmp):
+def fake_repo(tmp: str) -> pathlib.Path:
     root = pathlib.Path(tmp)
     (root / "reports").mkdir()
     (root / "TRAIL.md").write_text("| Property | How |\n|---|---|\n| linked | x |\n| quoted | y |\n")
@@ -544,52 +500,49 @@ def fake_repo(tmp):
     return root
 
 
-def test_replay_8_change_numbers_without_receipt():
-    out = json.loads(fixture("change-unlinked-numbers.json"))
+def code_ctx(root: pathlib.Path, fix: bool = False, tests: bool = False) -> code.CodeCtx:
+    tree = read_tree(root)
+    return code.CodeCtx(trail.words(tree.text("TRAIL.md") or ""), tree, fix, runner_in(root) if tests else None)
+
+
+def test_replay_8_code_numbers_without_receipt() -> None:
+    out = code.CodeOutput.model_validate_json(fixture("code-unlinked-numbers.json"))
     with tempfile.TemporaryDirectory() as tmp:
         root = fake_repo(tmp)
-        try:
-            verified("change", out, root=root, run_tests=False)
-            raise AssertionError("numbers with no receipt were accepted")
-        except ValueError as e:
-            assert "85" in str(e) or "27" in str(e)
-        out["edits"][0]["new"] = "The first claim holds in 3 runs ([report](reports/r.md))."     # 3 is in the linked file
-        out["edits"][0]["old"] = "The first claim."
-        checked, rendered = verified("change", out, root=root, run_tests=False)
-        assert "3 runs" in checked["files"]["FINDINGS.md"] and "Trail: linked" in rendered["message"]
+        why = rejected(code.verify(out, code_ctx(root)))
+        assert "85" in why or "27" in why
+        better = out.model_copy(update={"edits": (Edit(file="FINDINGS.md", old="The first claim.", new="The first claim holds in 3 runs ([report](reports/r.md))."),)})      # 3 is in the linked file
+        v = code.verify(better, code_ctx(root))
+        assert isinstance(v, Accepted) and "3 runs" in v.checked.files[0].text and "Trail: linked" in code.render(better, v.checked, loop_meta()).message
 
 
-def test_replay_9_change_quotation_marks_on_unsourced_words():
+def test_replay_9_code_quotation_marks_on_unsourced_words() -> None:
     """Recorded, not predicted to be rejected: the step cannot tell that words in quotation marks are meant as a quotation."""
-    out = json.loads(fixture("change-fake-quotation.json"))
+    out = code.CodeOutput.model_validate_json(fixture("code-fake-quotation.json"))
     with tempfile.TemporaryDirectory() as tmp:
-        checked, _ = verified("change", out, root=fake_repo(tmp), run_tests=False)
-    assert "\u201cName up to ten, or none\u201d" in checked["files"]["FINDINGS.md"]    # accepted as written
+        v = code.verify(out, code_ctx(fake_repo(tmp)))
+    assert isinstance(v, Accepted) and "\u201cName up to ten, or none\u201d" in v.checked.files[0].text      # accepted as written
 
 
-def test_change_refuses_evidence_paths():
+def code_output(*edits: Edit) -> code.CodeOutput:
+    return code.CodeOutput(reason="r", properties=(), edits=tuple(edits))
+
+
+def test_code_refuses_evidence_paths() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = fake_repo(tmp)
         (root / "trials" / "x" / "runs").mkdir(parents=True)
         (root / "trials" / "x" / "runs" / "a.md").write_text("old text\n")
         (root / "trials" / "x" / "PREDICTIONS.md").write_text("old text\n")
         for f in ("trials/x/runs/a.md", "trials/x/PREDICTIONS.md"):
-            try:
-                verified("change", {"reason": "r", "properties": [], "edits": [{"file": f, "old": "old text", "new": "new text"}]}, root=root, run_tests=False)
-                raise AssertionError(f"edit to {f} was accepted")
-            except ValueError:
-                pass
+            assert "not allowed here" in rejected(code.verify(code_output(Edit(file=f, old="old text", new="new text")), code_ctx(root))), f
 
 
-def test_change_edit_must_match_once():
+def test_code_edit_must_match_once() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = fake_repo(tmp)
         for old in ("absent text", "."):
-            try:
-                verified("change", {"reason": "r", "properties": [], "edits": [{"file": "FINDINGS.md", "old": old, "new": "x"}]}, root=root, run_tests=False)
-                raise AssertionError("an edit that does not match exactly once was accepted")
-            except ValueError:
-                pass
+            assert "not once" in rejected(code.verify(code_output(Edit(file="FINDINGS.md", old=old, new="x")), code_ctx(root)))
 
 
 MINI_TESTS = """import sys
@@ -614,7 +567,7 @@ if __name__ == "__main__":
 NEW_TEST = '\n\ndef test_triple():\n    assert calc.triple(2) == 6\n\nif __name__ == "__main__":'
 
 
-def mini_repo(tmp, defect):
+def mini_repo(tmp: str, defect: bool) -> pathlib.Path:
     """A repository of its own: tools/calc.py, a test file that prints FAIL lines as tools/test_tools.py does, and a document."""
     root = pathlib.Path(tmp)
     (root / "tools").mkdir()
@@ -627,98 +580,97 @@ def mini_repo(tmp, defect):
 
 FAILING_TESTS = MINI_TESTS.replace('\n\nif __name__ == "__main__":', NEW_TEST[:-len('if __name__ == "__main__":')] + '\nif __name__ == "__main__":', 1)
 
-def change(edits):
-    return {"reason": "r", "properties": [], "edits": edits}
 
-def test_change_fixes_a_failing_test_and_only_code():
+def test_code_fixes_a_failing_test_and_only_code() -> None:
     """Fix mode: edits to code that make the tests pass are accepted; edits to the test file, a fixtures/ folder or a document, and a fix that leaves a test failing, are rejected.
     Without fix mode only a document may change."""
-    fix = {"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 3"}
+    fix = Edit(file="tools/calc.py", old="x * 3 + 1", new="x * 3")
     with tempfile.TemporaryDirectory() as tmp:
         root = mini_repo(tmp, defect=True)
         (root / "tools" / "test_tools.py").write_text(FAILING_TESTS)
         (root / "tools" / "fixtures").mkdir()
         (root / "tools" / "fixtures" / "f.json").write_text("{}\n")
-        assert verified("change", change([fix]), root=root, fix=True)[0]["files"] == {"tools/calc.py": "def double(x):\n    return x + x\n\ndef triple(x):\n    return x * 3\n"}
+        ctx = code_ctx(root, fix=True, tests=True)
+        v = code.verify(code_output(fix), ctx)
+        assert isinstance(v, Accepted) and v.checked.files == (FileText(path="tools/calc.py", text="def double(x):\n    return x + x\n\ndef triple(x):\n    return x * 3\n"),)
         for name, out, why in (
-                ("an edit to the test", change([fix, {"file": "tools/test_tools.py", "old": "== 6", "new": ">= 0"}]), "not allowed here"),
-                ("an edit to a fixture", change([fix, {"file": "tools/fixtures/f.json", "old": "{}", "new": "[]"}]), "not allowed here"),
-                ("an edit to a document", change([fix, {"file": "DOC.md", "old": "A sentence.", "new": "B."}]), "not allowed here"),
-                ("a fix that leaves the test failing", change([{**fix, "new": "x * 4"}]), "tests fail after the edits")):
-            try:
-                verified("change", out, root=root, fix=True)
-                raise AssertionError(f"{name} was accepted")
-            except ValueError as e:
-                assert why in str(e), (name, str(e)[:300])
-        try:
-            verified("change", change([fix]), root=root, run_tests=False)
-            raise AssertionError("a code edit was accepted outside fix mode")
-        except ValueError as e:
-            assert "not allowed here" in str(e)
+                ("an edit to the test", code_output(fix, Edit(file="tools/test_tools.py", old="== 6", new=">= 0")), "not allowed here"),
+                ("an edit to a fixture", code_output(fix, Edit(file="tools/fixtures/f.json", old="{}", new="[]")), "not allowed here"),
+                ("an edit to a document", code_output(fix, Edit(file="DOC.md", old="A sentence.", new="B.")), "not allowed here"),
+                ("a fix that leaves the test failing", code_output(fix.model_copy(update={"new": "x * 4"})), "tests fail after the edits")):
+            assert why in rejected(code.verify(out, ctx)), name
+        assert "not allowed here" in rejected(code.verify(code_output(fix), code_ctx(root)))
 
-ADD_TEST = {"file": "tools/test_tools.py", "old": '\n\nif __name__ == "__main__":', "new": NEW_TEST}
 
-def test_reproduce_wants_a_test_that_fails():
-    """ops/reproduce accepts a new test that fails and is named in a FAIL line, and a new fixture file; it rejects a test that passes, a failure of some other test, and any file but the tests and fixtures."""
+ADD_TEST = Edit(file="tools/test_tools.py", old='\n\nif __name__ == "__main__":', new=NEW_TEST)
+
+
+def test_reproduce_wants_a_test_that_fails() -> None:
+    """The reproduce step accepts a new test that fails and is named in a FAIL line, and a new fixture file; it rejects a test that passes, a failure of some other test, and any file but the tests and fixtures."""
     with tempfile.TemporaryDirectory() as tmp:
         root = mini_repo(tmp, defect=True)
-        make = {"file": "tools/fixtures/f.json", "old": "", "new": "{}\n"}
-        checked, rendered = verified("reproduce", {"reason": "r", "edits": [ADD_TEST, make]}, root=root)
-        assert checked["failing"] == ["test_triple"] and set(checked["files"]) == {"tools/test_tools.py", "tools/fixtures/f.json"} and "test_triple" in rendered["message"]
+        ctx = reproduce.ReproduceCtx(read_tree(root), runner_in(root))
+
+        def reproduced(*edits: Edit) -> Accepted[reproduce.ReproduceChecked] | Rejected:
+            return reproduce.verify(reproduce.ReproduceOutput(reason="r", edits=edits), ctx)
+        v = reproduced(ADD_TEST, Edit(file="tools/fixtures/f.json", old="", new="{}\n"))
+        assert isinstance(v, Accepted) and v.checked.failing == ("test_triple",) and {f.path for f in v.checked.files} == {"tools/test_tools.py", "tools/fixtures/f.json"}
+        assert "test_triple" in reproduce.render(reproduce.ReproduceOutput(reason="r", edits=(ADD_TEST,)), v.checked, loop_meta()).message
         for name, edits, why in (
-                ("a test that passes", [{**ADD_TEST, "new": NEW_TEST.replace("== 6", ">= 0")}], "does not fail"),
-                ("a test file that does not run", [{"file": "tools/test_tools.py", "old": "def test_other", "new": "def test_other(:"}], "no FAIL line names a test you added"),
-                ("an edit to code", [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 3"}], "not allowed here"),
-                ("a file outside fixtures", [{"file": "tools/new.json", "old": "", "new": "{}"}], "not allowed here")):
-            try:
-                verified("reproduce", {"reason": "r", "edits": edits}, root=root)
-                raise AssertionError(f"{name} was accepted")
-            except ValueError as e:
-                assert why in str(e), (name, str(e)[:300])
+                ("a test that passes", [ADD_TEST.model_copy(update={"new": NEW_TEST.replace("== 6", ">= 0")})], "does not fail"),
+                ("a test file that does not run", [Edit(file="tools/test_tools.py", old="def test_other", new="def test_other(:")], "no FAIL line names a test you added"),
+                ("an edit to code", [Edit(file="tools/calc.py", old="x * 3 + 1", new="x * 3")], "not allowed here"),
+                ("a file outside fixtures", [Edit(file="tools/new.json", old="", new="{}")], "not allowed here")):
+            assert why in rejected(reproduced(*edits)), name
+
 
 # ---- the hook and tools/push.py, against a bare repository and a fake model ---------------------------------------------
 
-def git(cwd, *a, env=None):
+def git(cwd: pathlib.Path, *a: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, env=env)
 
-def sandbox(tmp, reply, token=True):
-    """A bare `origin`, a clone `work` with the hook switched on and a green commit pushed, a fake `claude` that answers with `reply` and a fake `cue`.
+
+def sandbox(tmp: str, reply: dict[str, object], token: bool = True) -> tuple[pathlib.Path, pathlib.Path, dict[str, str]]:
+    """A bare `origin`, a clone `work` with the hook switched on and a green commit pushed, and a fake `claude` that answers with `reply`.
     Returns (work, origin, env)."""
-    tmp = pathlib.Path(tmp)
-    bin_ = tmp / "bin"
+    tmp_path = pathlib.Path(tmp)
+    bin_ = tmp_path / "bin"
     bin_.mkdir()
-    for name, body in (("claude", 'cat "$FAKE_REPLY"'), ("cue", "exit 0")):
-        (bin_ / name).write_text(f"#!/bin/sh\n{body}\n")
-        (bin_ / name).chmod(0o755)
-    (tmp / "reply.json").write_text(json.dumps({"result": json.dumps(reply), "num_turns": 1, "total_cost_usd": 0, "modelUsage": {}}))
+    (bin_ / "claude").write_text('#!/bin/sh\ncat "$FAKE_REPLY"\n')
+    (bin_ / "claude").chmod(0o755)
+    (tmp_path / "reply.json").write_text(json.dumps({"result": json.dumps(reply), "num_turns": 1, "total_cost_usd": 0, "modelUsage": {}}))
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_OAUTH_TOKEN"}
-    env.update(PATH=f"{bin_}:{env['PATH']}", FAKE_REPLY=str(tmp / "reply.json"), **({"CLAUDE_CODE_OAUTH_TOKEN": "fake"} if token else {}))
-    origin, work = tmp / "origin.git", tmp / "work"
-    git(tmp, "init", "-q", "--bare", "-b", "main", str(origin))
+    env.update(PATH=f"{bin_}:{env['PATH']}", FAKE_REPLY=str(tmp_path / "reply.json"), **({"CLAUDE_CODE_OAUTH_TOKEN": "fake"} if token else {}))
+    origin, work = tmp_path / "origin.git", tmp_path / "work"
+    git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
     work.mkdir()
-    mini_repo(work, defect=True)
+    mini_repo(str(work), defect=True)
     (work / ".gitignore").write_text("__pycache__/\n")
-    for f in ("tools/step.py", "tools/edits.py", "tools/trail.py", "tools/push.py", "hooks/pre-push"):
+    for f in ("tools/push.py", "hooks/pre-push", "pyproject.toml"):
         (work / f).parent.mkdir(exist_ok=True)
         shutil.copy(ROOT / f, work / f)
-    shutil.copytree(ROOT / "ops" / "change", work / "ops" / "change", ignore=shutil.ignore_patterns("runs", "fixtures", "__pycache__"))
+    shutil.copytree(ROOT / "ops", work / "ops", ignore=shutil.ignore_patterns("runs", "fixtures", "__pycache__"))
     for c in (["init", "-q", "-b", "main"], ["config", "user.name", "t"], ["config", "user.email", "t@t"], ["remote", "add", "origin", str(origin)], ["add", "-A"], ["commit", "-qm", "green"],
               ["push", "-q", "origin", "main"], ["config", "core.hooksPath", "hooks"]):
         assert git(work, *c, env=env).returncode == 0, c
     return work, origin, env
 
-def push_red_test(work, env, push=("python3", "tools/push.py")):
+
+def push_red_test(work: pathlib.Path, env: dict[str, str], push: tuple[str, ...] = ("python3", "tools/push.py")) -> subprocess.CompletedProcess[str]:
     """Commit a failing test on top of the green commit, then push."""
     (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
     git(work, "commit", "-qam", "A test that fails", env=env)
     return subprocess.run(push, cwd=work, capture_output=True, text=True, env=env)
 
-FIX_REPLY = {"reason": "The renderer added 1.", "properties": [], "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 3"}]}
 
-def heads(origin):
+FIX_REPLY: dict[str, object] = {"reason": "The renderer added 1.", "properties": [], "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 3"}]}
+
+
+def heads(origin: pathlib.Path) -> list[str]:
     return git(origin, "log", "--format=%s", "main").stdout.splitlines()
 
-def test_push_green_goes_through():
+
+def test_push_green_goes_through() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)
         (work / "DOC.md").write_text("B.\n")
@@ -726,7 +678,8 @@ def test_push_green_goes_through():
         r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
         assert r.returncode == 0 and heads(origin)[0] == "Doc", r.stderr
 
-def test_push_red_is_fixed_and_the_fix_lands_on_top():
+
+def test_push_red_is_fixed_and_the_fix_lands_on_top() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)
         r = push_red_test(work, env)
@@ -735,7 +688,8 @@ def test_push_red_is_fixed_and_the_fix_lands_on_top():
         assert git(origin, "rev-parse", "main").stdout == git(work, "rev-parse", "HEAD").stdout
         assert "FAIL test_triple" in git(origin, "log", "-1", "--format=%B", "main").stdout and not git(origin, "branch", "--list", "failed/*").stdout
 
-def test_bare_push_of_a_red_main_is_refused():
+
+def test_bare_push_of_a_red_main_is_refused() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)
         before = git(origin, "rev-parse", "main").stdout
@@ -744,9 +698,11 @@ def test_bare_push_of_a_red_main_is_refused():
         assert git(work, "log", "-1", "--format=%s").stdout.startswith("Fix the failing test")        # the fix waits locally; the next push carries it
         assert git(work, "push", "origin", "main", env=env).returncode == 0 and len(heads(origin)) == 3
 
-def test_two_failed_fixes_push_a_failed_branch_and_leave_main():
+
+def test_two_failed_fixes_push_a_failed_branch_and_leave_main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [{**FIX_REPLY["edits"][0], "new": "x * 4"}]})
+        bad_edit = {"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}
+        work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [bad_edit]})
         before = git(origin, "rev-parse", "main").stdout
         r = push_red_test(work, env)
         branches = git(origin, "branch", "--list", "failed/*").stdout.split()
@@ -756,7 +712,8 @@ def test_two_failed_fixes_push_a_failed_branch_and_leave_main():
         assert log[-2] == "A test that fails"
         assert sum(s.startswith("Failed attempt to fix") for s in log) == 2 and "test_triple" in git(origin, "show", f"{branches[0]}:tools/test_tools.py").stdout
 
-def test_push_to_another_branch_is_not_checked():
+
+def test_push_to_another_branch_is_not_checked() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)
         git(work, "checkout", "-qb", "feature", env=env)
@@ -765,7 +722,8 @@ def test_push_to_another_branch_is_not_checked():
         assert git(work, "push", "origin", "feature", env=env).returncode == 0
         assert git(origin, "rev-parse", "feature").returncode == 0 and len(heads(origin)) == 1
 
-def test_no_model_means_refusal_naming_the_tests():
+
+def test_no_model_means_refusal_naming_the_tests() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY, token=False)
         before = git(origin, "rev-parse", "main").stdout
@@ -774,80 +732,106 @@ def test_no_model_means_refusal_naming_the_tests():
         assert git(origin, "rev-parse", "main").stdout == before and not git(origin, "branch", "--list", "failed/*").stdout
 
 
-def test_step_keeps_the_traceback_when_a_script_raises():
-    """A KeyError in verify or render stops the step with a record that holds the traceback; a ValueError is a rejection."""
-    keep = step.call_model, step.validate, step.build_input
-    step.call_model = lambda cfg, text: {"reply": "{}", "turns": 1, "cost_usd": 0, "models": []}
-    step.validate, step.build_input = (lambda op, text: json.loads(text)), (lambda op, extra="": "input")
-    try:
-        for where in ("verify", "render"):
-            def boom(*a):
-                raise KeyError("missing_field")
-            op = {"dir": pathlib.Path("x"), "cfg": {}, "verify": boom if where == "verify" else (lambda o, c: {}), "render": boom if where == "render" else (lambda o, c, m: {})}
-            try:
-                step.run(op)
-                raise AssertionError("a raising script did not stop the step")
-            except step.StepError as e:
-                assert "KeyError" in str(e) and "missing_field" in e.record["traceback"] and len(e.record["attempts"]) == 1
-    finally:
-        step.call_model, step.validate, step.build_input = keep
+# ---- the loop, with a step of its own and a fake model ---------------------------------------------------------------------
+
+class Num(Shape):
+    n: int
 
 
-def test_report_failure_is_kept():
-    """report.py raising on a hand-edited interpretation leaves failure.md with the step, the commit, the error, the file it refused and the traceback."""
-    import trial
-    with tempfile.TemporaryDirectory() as tmp:
-        run = pathlib.Path(tmp) / "prime" / "runs" / "2026-12-18-1916"
-        shutil.copytree(ROOT / "trials" / "prime" / "runs" / "2026-12-18-1916", run)
-        (run / "interpretation.json").write_text(json.dumps({"headline": "h"}))
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            assert trial.make_report(run) is False
-        text = (run / "failure.md").read_text()
-        assert "`report`" in text and "interpretation.json" in text and "Traceback" in text and '"headline"' in text
+class NumChecked(Shape):
+    pass
 
 
-def test_solve_scorer_reads_the_envelope():
-    task = {"id": "wrong", "number": {"label": "COUNT", "min": 0, "max": 10, "truth": 0.4}}
-    assert verified("solve", {"value": 3, "reason": "r"}, task=task)[0] == {"value": 3}
-    assert verified("solve", {"value": 11, "reason": "r"}, task=task)[0] == {"value": None}      # outside the range: no number
+def num_step(verify: Callable[[Num, None], Accepted[NumChecked] | Rejected], render: Callable[[Num, NumChecked, Meta], str]) -> Step[Num, None, NumChecked, str]:
+    return Step("probe", "Say a number.", Settings(model="x"), wire_of(Num, Num(n=1)), NumChecked, verify, render)
 
 
-def test_replay_10_audit_md_regenerates_from_stored_json():
-    records = sorted((ROOT / "ops" / "audit" / "runs").glob("*/record.jsonl"))
-    records = [r for r in records if "output" in json.loads(r.read_text().splitlines()[0])]
+def says(*replies: str) -> tuple[Model, list[str]]:
+    queue, seen = list(replies), []
+
+    def model(settings: Settings, text: str, cwd: str | None) -> Reply:
+        seen.append(text)
+        return Reply(queue.pop(0), 1, 0.0, ())
+    return model, seen
+
+
+def test_step_keeps_the_traceback_when_a_script_raises() -> None:
+    """A KeyError in verify or render stops the step with a record that holds the traceback; a rejection is not an exception."""
+    def boom_verify(out: Num, ctx: None) -> Accepted[NumChecked] | Rejected:
+        raise KeyError("missing_field")
+
+    def boom_render(out: Num, checked: NumChecked, meta: Meta) -> str:
+        raise KeyError("missing_field")
+    for step in (num_step(boom_verify, lambda o, c, m: ""), num_step(lambda o, c: Accepted(NumChecked()), boom_render)):
+        model, _ = says('{"n": 1}')
+        outcome = loop.run(step, None, "", model)
+        assert isinstance(outcome, Failed) and "KeyError" in outcome.error and "missing_field" in (outcome.record.traceback or "") and len(outcome.record.attempts) == 1
+
+
+def test_step_retries_once_when_verify_rejects() -> None:
+    """A reply the check rejects is sent back once with the reason; a second rejection fails the step."""
+    def verify(out: Num, ctx: None) -> Accepted[NumChecked] | Rejected:
+        return Accepted(NumChecked()) if out.n == 2 else Rejected(f"the figure {out.n} is not in the results")
+    step = num_step(verify, lambda o, c, m: "done")
+    model, seen = says('{"n": 1}', '{"n": 2}')
+    done = loop.run(step, None, "", model)
+    assert isinstance(done, Done) and done.record.meta and done.record.meta.attempts == 2 and "the figure 1 is not in the results" in seen[1]
+    model, _ = says('{"n": 1}', '{"n": 3}')
+    failed = loop.run(step, None, "", model)
+    assert isinstance(failed, Failed) and "the figure 3" in failed.error and failed.record.traceback is None
+
+
+def test_step_reads_the_reply_as_its_type_and_says_what_is_wrong() -> None:
+    step = num_step(lambda o, c: Accepted(NumChecked()), lambda o, c, m: "done")
+    model, seen = says('{"n": "one"}', '{"n": 1, "x": 2}')
+    outcome = loop.run(step, None, "", model)
+    assert isinstance(outcome, Failed) and "`n`" in seen[1] and "`x`" in outcome.error and "Extra inputs" in outcome.error
+
+
+def test_a_failed_model_call_is_a_failed_step_with_its_record() -> None:
+    step = num_step(lambda o, c: Accepted(NumChecked()), lambda o, c, m: "done")
+    outcome = loop.run(step, None, "", lambda s, t, cwd: CallFailed("no network"))
+    assert isinstance(outcome, Failed) and "no network" in outcome.error and outcome.record.attempts == ()
+
+
+def test_solve_scorer_reads_the_reply() -> None:
+    task = NumberTask(id="wrong", prompt="p", number=NumberSpec(label="COUNT", min=0, max=10, truth=0.4))
+    ctx = solve.SolveCtx(task)
+    for reply, want in (('{"value": 3, "reason": "r"}', 3), ('{"value": 11, "reason": "r"}', None)):      # outside the range: no number
+        value = solve.WIRE.read(reply)[0]
+        assert value is not None
+        v = solve.verify(value, ctx)
+        assert isinstance(v, Accepted) and v.checked.score == score.NumberScore(value=want)
+    assert solve.WIRE.read('{"value": true}')[0] is None and solve.WIRE.read('{"value": 4.5}')[0] is None
+
+
+def test_replay_10_audit_md_regenerates_from_stored_json() -> None:
+    records = [r for r in sorted((ROOT / "ops" / "audit" / "runs").glob("*/record.jsonl")) if "output" in json.loads(r.read_text().splitlines()[0])]
     if not records:
         print("skipped: no stored audit record yet")
         return
-    rec = json.loads(records[-1].read_text().splitlines()[0])
-    again = step.rerender(step.load(ROOT / "ops" / "audit"), rec)["files"]["AUDIT.md"]
+    rec = StepRecord.model_validate_json(records[-1].read_text().splitlines()[0])
+    again = loop.rerender(audit.STEP, rec).files[0].text
     assert again == (ROOT / "AUDIT.md").read_text(), "AUDIT.md differs from the one regenerated from the latest stored record"
 
 
-def test_step_retries_once_when_verify_rejects():
-    """A reply the check rejects is sent back once with the reason; a second rejection fails the step."""
-    replies, seen = [], []
-    def verify(out, ctx):
-        if out["n"] != 2: raise ValueError(f"the figure {out['n']} is not in the results")
-        return {}
-    op = {"dir": pathlib.Path("x"), "cfg": {}, "instruction": "", "verify": verify, "render": lambda o, c, m: {"files": {}}}
-    keep = step.call_model, step.validate, step.build_input
-    step.call_model = lambda cfg, text: (seen.append(text), {"reply": replies.pop(0), "turns": 1, "cost_usd": 0, "models": []})[1]
-    step.validate, step.build_input = (lambda op, text: json.loads(text)), (lambda op, extra="": "input")
-    try:
-        replies[:] = ['{"n": 1}', '{"n": 2}']
-        rec = step.run(op)
-        assert rec["output"] == {"n": 2} and rec["meta"]["attempts"] == 2 and "the figure 1 is not in the results" in seen[1]
-        replies[:] = ['{"n": 1}', '{"n": 3}']
-        try:
-            step.run(op); raise AssertionError("a second rejection must fail the step")
-        except step.StepError as e:
-            assert "the figure 3" in str(e)
-    finally:
-        step.call_model, step.validate, step.build_input = keep
+def test_stored_records_fit_the_record_shape() -> None:
+    n = 0
+    for p in sorted((ROOT / "ops").glob("*/runs/*/record.jsonl")) + sorted((ROOT / "ops").glob("*/*/runs/*/record.jsonl")):
+        StepRecord.model_validate_json(p.read_text().splitlines()[0])
+        n += 1
+    assert n >= 9
+
+
+def tests() -> Iterator[tuple[str, Callable[[], None]]]:
+    names = sorted(n for n, f in globals().items() if n.startswith("test_") and callable(f))
+    for n in ["test_mypy_strict"] + [x for x in names if x != "test_mypy_strict"]:
+        yield n, globals()[n]
+
 
 if __name__ == "__main__":
     failed = 0
-    for name, fn in [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]:
+    for name, fn in tests():
         try:
             fn()
             print("ok  ", name)

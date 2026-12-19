@@ -11,7 +11,7 @@ A document missing from the findings counts as no findings. A run with no findin
 """
 import csv, json, pathlib, sys
 
-def score(key, found):
+def score(key: dict[str, list[int]], found: dict[str, list[int]]) -> dict[str, float | int | None]:
     seeded = sum(len(v) for v in key.values())
     hit = sum(len(set(key[d]) & set(found.get(d, []))) for d in key)
     false = sum(len(set(found.get(d, [])) - set(key[d])) for d in key)

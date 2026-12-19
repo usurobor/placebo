@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A push to main must be green. Switch it on with: git config core.hooksPath hooks
 
-The hook runs `python3 tools/test_tools.py` on the commit pushed to main. Red: it runs the code operation (ops/change, fix mode) on the failing output, commits the
+The hook runs `python3 tools/test_tools.py` on the commit pushed to main. Red: it runs the code operation (`python3 -m ops.code --fix`) on the failing output, commits the
 fix (or the record of a failed attempt) and refuses this push, because git fixes a push's contents before calling the hook; tools/push.py pushes again, twice at most.
 With no model (no `claude` command or CLAUDE_CODE_OAUTH_TOKEN), uncommitted changes or no rounds left, red only refuses. Other branches are not checked.
 """
@@ -34,9 +34,8 @@ def main():
         request, message = pathlib.Path(tmp, "request.md"), pathlib.Path(tmp, "message")
         request.write_text("## Request\n\nThe tests fail on the commit about to be pushed to main. Fix the code so they pass.\n\n## Failing tests\n\n"
                            + "\n".join(l for l in out.splitlines() if not l.startswith("ok"))[-6000:] + "\n")
-        runs = f"ops/change/runs/{datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')):%Y-%m-%d-%H%M%S}-{left}"
-        p = subprocess.run([sys.executable, "tools/step.py", "ops/change", "--files", "TRAIL.md", "--ctx", '{"fix": true}', "--extra", str(request),
-                            "--runs", runs, "--message", str(message)], env=clean, capture_output=True, text=True)
+        runs = f"ops/code/runs/{datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')):%Y-%m-%d-%H%M%S}-{left}"
+        p = subprocess.run([sys.executable, "-m", "ops.code", "--fix", "--extra", str(request), "--runs", runs, "--message", str(message)], env=clean, capture_output=True, text=True)
         fixed = p.returncode == 0
         body = message.read_text().strip() if fixed else "The fix was rejected: " + (" ".join(p.stderr.split())[:500] or "no reason given")
         git("add", "-A", "tools", "ops")

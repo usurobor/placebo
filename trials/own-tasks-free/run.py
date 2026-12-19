@@ -11,7 +11,7 @@ import yaml
 here = pathlib.Path(__file__).parent
 spec = importlib.util.spec_from_file_location("own_tasks", here.parent / "own-tasks" / "run.py")
 ot = importlib.util.module_from_spec(spec); spec.loader.exec_module(ot)
-from step import claude  # noqa: E402  (tools/step.py, put on the path by own-tasks)
+from ops.core.model import claude  # noqa: E402  (ops/core/model.py, put on the path by own-tasks)
 
 RULES = ("Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task text, and gets one attempt.\n\n"
          "For each task give the task text exactly as the fresh copy will see it, including the form its answer must take; a short Python program that prints "
@@ -86,7 +86,7 @@ def main():
                    "One model."],
     }
     (out / "trial.yaml").write_text(yaml.safe_dump(trial, sort_keys=False, allow_unicode=True, width=10000))
-    subprocess.run([sys.executable, str(here.parent.parent / "tools" / "report.py"), str(out)], check=True)
+    subprocess.run([sys.executable, "-m", "ops.trial.report", str(out)], check=True, cwd=here.parent.parent)
 
 if __name__ == "__main__":
     main()

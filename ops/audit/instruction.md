@@ -1,10 +1,3 @@
----
-model: sonnet
-tools: [Read, Glob, Grep]
-cwd: repo
-max_turns: 110
-files: [TRAIL.md]
----
 You are auditing this repository. Change nothing. Your working directory is the repository root.
 
 Start by following AGENTS.md. Do not open AUDIT.md: it holds an earlier audit, and this one must stand on its own.

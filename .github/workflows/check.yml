@@ -11,13 +11,9 @@ jobs:
         with:
           fetch-depth: 30   # the trailer check reads recent commit messages
       - run: git config core.hooksPath hooks      # the pre-push hook guards main; push with tools/push.py
-      - run: python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
-      - uses: cue-lang/setup-cue@v1.0.1
-        with:
-          version: "v0.17.1"
+      - run: pip install --quiet pyyaml pydantic mypy types-PyYAML      # mypy --strict is the first test of tools/test_tools.py
       - name: Tests
         run: |
-          echo "::notice title=cue::$(cue version | head -1)"
           if python3 tools/test_tools.py > /tmp/test.out 2>&1; then cat /tmp/test.out; exit 0; fi
           cat /tmp/test.out
           echo "::error title=tests failed::$(grep -v '^ok' /tmp/test.out | head -c 3000 | sed ':a;N;$!ba;s/\n/%0A/g')"

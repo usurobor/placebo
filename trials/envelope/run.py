@@ -16,8 +16,14 @@ import yaml
 
 HERE = pathlib.Path(__file__).absolute().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-import step, report, trial          # step.claude() makes a call; trial.read_number() reads one
+sys.path.insert(0, str(ROOT))
+from pydantic import TypeAdapter
+from ops.core import loop, model as step          # step.claude() makes a call
+from ops.core.model import Reply
+from ops.core.step import Done, Settings
+from ops.trial import results as report, score as trial          # trial.read_number() reads one; report.mean and report.boot
+from ops.trial.settings import NumberTask, Task
+from ops.trial.solve.step import SolveCtx, step_for
 
 CONDITIONS = ["none", "prime-judgment"]
 FORMATS = {"A": "free text, original prompt", "B": "JSON asked last", "C": "JSON through the step"}
@@ -64,8 +70,7 @@ def main():
                        "A: the original prompt through tools/step.py and tools/trial.py. B: the two answer lines replaced by one closing line asking for JSON, read strictly, no retry. "
                        "C: through tools/step.py and ops/solve, which puts its instruction and schema before the task and retries once.",
                        "The `main` comparisons in this report are the condition gap inside each format; the comparison of gaps between formats is in GAPS.md."]}
-    op = step.load(ROOT / "ops" / "solve")
-    op["cfg"].update(model=model, system=system)
+    op = step_for(Settings(model=model, system=system))
     stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
     out = pathlib.Path(a.out) if a.out else HERE / "runs" / stamp
     out.mkdir(parents=True)
@@ -73,16 +78,11 @@ def main():
     random.Random(stamp).shuffle(jobs)
     order = {j: i for i, j in enumerate(jobs)}
 
-    if a.dry_run:                                      # no model, and no cue
-        def fake_call(cfg, text):
-            return {"reply": dry_reply("C", order_now[0]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]}
-        def fake_validate(op_, text):
-            o = json.loads(text)
-            if read_json(task, text) is None:
-                raise ValueError("dry-run check rejected the reply")
-            return o
-        step.call_model, step.validate = fake_call, fake_validate
     order_now = [0]
+    def dry_c(i):          # the step's reply shape is {"value", "reason"}; a reply with no usable number stays unusable
+        r = dry_reply("C", i)
+        return json.dumps({"value": json.loads(r)["count"], "reason": "Some will fail. It depends."}) if r.startswith("{\"count") else r
+    fake = (lambda s, text, cwd: Reply(dry_c(order_now[0]), 1, 0.0, ("dry",))) if a.dry_run else None      # no model in a dry run
 
     def one(job):
         f, c, rep = job
@@ -94,7 +94,7 @@ def main():
             prompt = "\n\n".join(x for x in (lead, task["prompt"]) if x)
             r = {"reply": dry_reply("A", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else step.claude(prompt, model, [], 1, system)
             call.update(prompt=prompt, **r)
-            call["value"] = None if "error" in r else trial.read_number(task, r["reply"])
+            call["value"] = None if "error" in r else trial.read_number(NumberTask.model_validate_json(json.dumps(task)), r["reply"])
         elif f == "B":
             prompt = format_b_prompt(lead, task["prompt"])
             r = {"reply": dry_reply("B", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else step.claude(prompt, model, [], 1, system)
@@ -103,18 +103,16 @@ def main():
         else:
             extra = "\n\n".join(x for x in (lead, task["prompt"]) if x)
             order_now[0] = order[job]
-            try:
-                rec = step.run(op, extra, {"task": task})
-            except step.StepError as e:
-                rec = e.record or {"error": str(e)}
+            outcome = loop.run(op, SolveCtx(TypeAdapter(Task).validate_json(json.dumps(task))), extra, fake)
+            rec = outcome.record.model_dump(exclude_none=True)
             att = rec.get("attempts", [])
             call.update(prompt=rec.get("input", extra), reply=att[-1].get("reply") if att else None,
-                        value=rec.get("rendered", {}).get("row", {}).get("value"), turns=sum(x.get("turns") or 0 for x in att),
+                        value=outcome.rendered.score.value if isinstance(outcome, Done) and hasattr(outcome.rendered.score, "value") else None, turns=sum(x.get("turns") or 0 for x in att),
                         cost_usd=round(sum(x.get("cost_usd") or 0 for x in att), 4), attempts=len(att),
                         models=sorted({m for x in att for m in x.get("models", [])}))
             if "error" in rec:
                 call["error"] = rec["error"]
-            stepped = {"task": "wrong", "arm": arm, "repeat": rep, **{k: v for k, v in rec.items() if k != "rendered"}}
+            stepped = {"task": "wrong", "arm": arm, "repeat": rep, **rec}
         print(f"{arm:>18} #{rep}  {call['value']}{'  (error)' if 'error' in call else ''}", flush=True)
         return call, stepped
 
@@ -125,7 +123,7 @@ def main():
     (out / "calls.jsonl").write_text("".join(json.dumps(c) + "\n" for c in calls))
     (out / "steps.jsonl").write_text("".join(json.dumps(s) + "\n" for _, s in results if s))
     (out / "trial.yaml").write_text(yaml.safe_dump(meta, allow_unicode=True, sort_keys=False))
-    subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True)
+    subprocess.run([sys.executable, "-m", "ops.trial.report", str(out)], check=True, cwd=ROOT)
     (out / "GAPS.md").write_text(gaps_md(calls, repeats, stamp))
     print("Wrote", out / "GAPS.md")
 

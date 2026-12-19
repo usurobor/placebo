@@ -15,8 +15,8 @@ import yaml
 
 HERE = pathlib.Path(__file__).absolute().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-import step
+sys.path.insert(0, str(ROOT))
+from ops.core import model as step
 
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 ARMS = {
@@ -149,7 +149,7 @@ def main():
             "One model."],
     }
     (out / "trial.yaml").write_text(yaml.safe_dump(trial, sort_keys=False, allow_unicode=True, width=10000))
-    subprocess.run([sys.executable, str(ROOT / "tools" / "report.py"), str(out)], check=True)
+    subprocess.run([sys.executable, "-m", "ops.trial.report", str(out)], check=True, cwd=ROOT)
 
 if __name__ == "__main__":
     main()

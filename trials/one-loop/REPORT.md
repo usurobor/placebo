@@ -1,6 +1,6 @@
 # One loop: report
 
-Audit, change and the trial's solver all run on [`tools/step.py`](../../tools/step.py) with four files each; 12 of the 14 predictions held, 1 missed (the line count, 1,101 against 800 to 1,000) and 1 held for code only (the fifth file), so the pattern holds in the code, though the one real change run reached only its "no edit" outcome.
+Audit, change and the trial's solver all run on [`tools/step.py`](../../ops/core/loop.py) with four files each; 12 of the 14 predictions held, 1 missed (the line count, 1,101 against 800 to 1,000) and 1 held for code only (the fifth file), so the pattern holds in the code, though the one real change run reached only its "no edit" outcome.
 
 Written 19 Dec 2026 against [PLAN.md](PLAN.md) and [PREDICTIONS.md](PREDICTIONS.md), which were not edited.
 
@@ -8,8 +8,8 @@ Written 19 Dec 2026 against [PLAN.md](PLAN.md) and [PREDICTIONS.md](PREDICTIONS.
 
 | # | Predicted | Measured | |
 |---|---|---|---|
-| 1 | `step.py` names an operation 0 times | 0 matches for `audit`, `change`, `solve`, `trial` in [`tools/step.py`](../../tools/step.py); enforced by `test_step_names_no_operation` in [`tools/test_tools.py`](../../tools/test_tools.py). The test first failed on `.resolve()`, which contains "solve"; replaced by `.absolute()` | held |
-| 2 | 1 operation needs a file beyond four: the trial | Code: the trial only, its runner [`trials/one-loop/run.py`](run.py) (62 lines, outside `ops/`). Data: [`ops/change/REQUEST.md`](../../ops/change/REQUEST.md) is a fifth file in `ops/change/`, the request the task required. `ops/audit/` and `ops/solve/` hold four files (`ls ops/*`) | held for code; one data file extra |
+| 1 | `step.py` names an operation 0 times | 0 matches for `audit`, `change`, `solve`, `trial` in [`tools/step.py`](../../ops/core/loop.py); enforced by `test_step_names_no_operation` in [`tools/test_tools.py`](../../tools/test_tools.py). The test first failed on `.resolve()`, which contains "solve"; replaced by `.absolute()` | held |
+| 2 | 1 operation needs a file beyond four: the trial | Code: the trial only, its runner [`trials/one-loop/run.py`](run.py) (62 lines, outside `ops/`). Data: [`ops/change/REQUEST.md`](../../ops/code/REQUEST.md) is a fifth file in `ops/change/`, the request the task required. `ops/audit/` and `ops/solve/` hold four files (`ls ops/*`) | held for code; one data file extra |
 | 3 | 800 to 1,000 lines | `cat tools/*.py $(git ls-files 'ops/**') \| wc -l` gives 1101: [`tools/*.py`](../../tools/) 898 (of which [`test_tools.py`](../../tools/test_tools.py) 275, up from 90, and `step.py` 153), `ops/` 203 including 4 lines of stored records and the request. The runner adds 62 outside the count. Before: 589 | missed |
 | 4 | 1 new dependency: `cue`, pinned | `cue` v0.17.1 via `cue-lang/setup-cue@v1.0.1` in [check.yml](../../.github/workflows/check.yml), [audit.yml](https://github.com/usurobor/placebo/blob/b49e18e/.github/workflows/audit.yml), [change.yml](https://github.com/usurobor/placebo/blob/b49e18e/.github/workflows/change.yml), [trial.yml](../../.github/workflows/trial.yml). Nothing else is new (standard library, PyYAML, `claude`) | held |
 | 5 | 0 lines of Python in workflow files | `grep -nE "python3? +-( \|c)\|<<" .github/workflows/*.yml` finds no heredoc or program, only the one-liner `python3 -c "import yaml"` that already sat in check.yml and trial.yml and that I copied into audit.yml and change.yml. The 15-line heredoc of the old audit.yml is gone | held, with that one-liner as a caveat |
@@ -31,7 +31,7 @@ Written 19 Dec 2026 against [PLAN.md](PLAN.md) and [PREDICTIONS.md](PREDICTIONS.
 - **Verify runs the tests.** `ops/change/verify.py` copies the repository and runs `tools/test_tools.py` in the copy; a `run_tests` flag in its context stops the replay tests from recursing.
 - **An empty change.** `edits` may be empty, so a request with nothing to confirm does not force an invented edit. That is a schema decision outside the plan.
 - **Workflows commit with `git add -A`** and a message file the step writes, so the commit step knows no file names.
-- **The trial needs more than four files.** [`trials/one-loop/run.py`](run.py) maps the step, rewrites the trial's arms and `main` list, and hands `calls.jsonl` to the unchanged [`tools/report.py`](../../tools/report.py). `ops/solve/render.py` returns a `row`, not files.
+- **The trial needs more than four files.** [`trials/one-loop/run.py`](run.py) maps the step, rewrites the trial's arms and `main` list, and hands `calls.jsonl` to the unchanged [`tools/report.py`](../../ops/trial/report.py). `ops/solve/render.py` returns a `row`, not files.
 - **A test hook, not a mode.** Tests replace `step.call_model`; `step.py` has no test mode.
 
 ## Runs started
@@ -40,7 +40,7 @@ Written 19 Dec 2026 against [PLAN.md](PLAN.md) and [PREDICTIONS.md](PREDICTIONS.
 |---|---|---|
 | [check 50411285844](https://github.com/usurobor/placebo/actions/runs/50411285844), [check 50411875168](https://github.com/usurobor/placebo/actions/runs/50411875168) | failed on my schema errors (missing-field check; the change example), not on `cue` | none |
 | [audit 50411531780](https://github.com/usurobor/placebo/actions/runs/50411531780) | 2 findings, 0 unverified, both true: [record](../../ops/audit/runs/2026-12-18-1837/record.jsonl) | $0.4309 |
-| [change 50412156368](https://github.com/usurobor/placebo/actions/runs/50412156368) | the request named README.md and FINDINGS.md, where the audit had found nothing; it returned no edits and said why: [record](../../ops/change/runs/2026-12-18-1841/record.jsonl) | $0.0226 |
+| [change 50412156368](https://github.com/usurobor/placebo/actions/runs/50412156368) | the request named README.md and FINDINGS.md, where the audit had found nothing; it returned no edits and said why: [record](../../ops/code/runs/2026-12-18-1841/record.jsonl) | $0.0226 |
 | [audit 50412702455](https://github.com/usurobor/placebo/actions/runs/50412702455) | 0 findings; started only to get a README or FINDINGS problem for the change run, which I did not then spend | $0.4607 |
 | [trial 50413323237](https://github.com/usurobor/placebo/actions/runs/50413323237) | 80 calls, 0 failed: [RESULTS.md](runs/2026-12-18-1849/RESULTS.md) | $0.031 |
 
