@@ -102,6 +102,12 @@ What would make it worth keeping: the skill beats both no skill and the placebo 
 
 Related: "Does it build what it knows is not the standard way?" above asks whether one question does what the skill does.
 
+### Does the form of the answer change the result? (20 Dec 2026)
+
+On 17 December one sentence naming four overconfidence researchers gave 2.45 against 5.53 for a placebo sentence ([prime](trials/prime/REPORT.md)). On 19 December the full trial, run through the rebuilt runner, gave 3.5 against 4.2 ([run](trials/prime/runs/2026-12-19-1201/RESULTS.md)). Between the two the runner changed: the model now returns its answer as a filled form, where before it wrote a line of text. An earlier trial hinted that this matters ([envelope](trials/envelope/REPORT.md)). Until this is settled, every trial run through the runner may be measuring something the form has bent.
+
+A trial: the prime question with all its versions and placebos, asked two ways, as free text and as the form, the same number of copies each, in one run. Predictions first. If the gap between the researchers sentence and its placebo differs by the way of asking, the runner needs a free-text mode or the old result needs a note that it holds only for that way of asking. This goes before any new trial, since it tests the instrument. It needs the free-text version listed in [BACKLOG.md](BACKLOG.md).
+
 ## Goal leads
 
 Raw material for goals, from the rebuild of this repository's tools on 18 and 19 December. A goal is a question worth several trials; a lead is a candidate for one. Each lead names what was seen and where, and the items above that would become its trials. The repository has turned on itself here: the attempt to build it produced failures it can now run as trials, to get better at building itself. None has been gone through yet: the two days left far more records than these lines cover (the commit log, the run folders under `trials/prime/runs/`, the step records under `ops/`, and [TRAIL.md](TRAIL.md)).
