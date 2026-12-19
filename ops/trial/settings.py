@@ -1,9 +1,9 @@
 """The shapes of a trial: its settings file (trial.yaml), one record of a run's calls.jsonl, and the interpretation file a model writes. Read once at the edge, typed from then on."""
 import json
-from typing import Annotated, Literal, Mapping, Self
+from typing import Annotated, Literal, Self
 
 import yaml
-from pydantic import Field, field_validator
+from pydantic import BeforeValidator, Field
 
 from ops.core.shapes import Shape, Text, explain
 from pydantic import ValidationError
@@ -11,9 +11,29 @@ from pydantic import ValidationError
 Number = int | float
 
 
+def listed(key: str, value: str) -> BeforeValidator:
+    """A mapping in a settings file becomes a list of records: the mapping's key goes in the field `key`, and a bare string is the field `value`."""
+    def convert(v: object) -> object:
+        if isinstance(v, dict):      # a dictionary: the file as parsed, at the edge
+            return tuple({key: k, **(x if isinstance(x, dict) else {value: x})} for k, x in v.items())
+        return tuple(v) if isinstance(v, list) else v      # a list: the form a run's copy of trial.yaml is written in
+    return BeforeValidator(convert)
+
+
 class Arm(Shape):
+    id: str
     label: str | None = None
     text: str | None = None
+
+
+class Pool(Shape):
+    id: str
+    label: str
+
+
+class Var(Shape):
+    name: str
+    value: str
 
 
 class NumberSpec(Shape):
@@ -29,7 +49,7 @@ class TaskBase(Shape):
     label: str | None = None
     pool: str | None = None
     group: str | None = None
-    vars: Mapping[str, str] | None = None
+    vars: Annotated[tuple[Var, ...], listed("name", "value")] | None = None
 
 
 class NumberTask(TaskBase):
@@ -78,19 +98,27 @@ class Trial(Shape):
     solver: Solver = Solver()
     repeats: Annotated[int, Field(ge=1)] | None = None
     suffix: str | None = None
-    arms: Mapping[str, Arm]
-    pools: Mapping[str, str] = {}
+    arms: Annotated[tuple[Arm, ...], listed("id", "text")]
+    pools: Annotated[tuple[Pool, ...], listed("id", "label")] = ()
     tasks: Annotated[tuple[Task, ...], Field(min_length=1)]
     main: tuple[Comparison, ...] = ()
     dropped: tuple[Dropped, ...] = ()
     limits: tuple[str, ...] = ()
     judge: JudgeSettings | None = None
 
-    @field_validator("arms", mode="before")
-    @classmethod
-    def bare_text(cls, v: object) -> object:
-        """An arm may be written as its text alone."""
-        return {k: ({"text": a} if isinstance(a, str) else a) for k, a in v.items()} if isinstance(v, dict) else v
+    def arm_ids(self) -> tuple[str, ...]:
+        return tuple(a.id for a in self.arms)
+
+    def label_of(self, arm: str) -> str:
+        """An arm's label, or its id when it has none."""
+        return next((a.label if a.label is not None else a.id for a in self.arms if a.id == arm), arm)
+
+    def text_of(self, arm: str) -> str:
+        return next((a.text or "" for a in self.arms if a.id == arm), "")
+
+    def question_label(self, k: str) -> str:
+        """The label of a pool or task id, or the id itself."""
+        return next((p.label for p in self.pools if p.id == k), next((x.label or x.id for x in self.tasks if x.id == k), k))
 
 
 class JudgeInfo(Shape):

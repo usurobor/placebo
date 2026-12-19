@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Callable, Literal
 
 from ops.core.shapes import Shape
-from ops.trial.settings import Arm, Call, NumberTask, Task, Trial
+from ops.trial.settings import Call, NumberTask, Task, Trial
 
 Number = int | float
 Verdict = Literal["none", "closer", "further"]
@@ -103,8 +103,7 @@ class Computed:
     repeats: int
 
     def label(self, arm: str) -> str:
-        a = self.trial.arms[arm]
-        return a.label if a.label is not None else arm
+        return self.trial.label_of(arm)
 
     def compare(self, p: Panel, a: str, b: str) -> Compared:
         d = p.stat(a).mean - p.stat(b).mean
@@ -118,19 +117,19 @@ def _stats(arms: tuple[str, ...], run: str, pid: str, vals: Callable[[str], tupl
 
 
 def panels_of(t: Trial, recs: tuple[Call, ...], run: str) -> tuple[Panel, ...]:
-    arms = tuple(t.arms)
+    arms = t.arm_ids()
     out: list[Panel] = []
-    for pid, plabel in t.pools.items():            # number tasks sharing a pool are reported together, as answer minus truth
-        members = tuple(x for x in t.tasks if isinstance(x, NumberTask) and x.pool == pid)
-        truth = {x.id: x.number.truth for x in members}
+    for pool in t.pools:            # number tasks sharing a pool are reported together, as answer minus truth
+        members = tuple(x for x in t.tasks if isinstance(x, NumberTask) and x.pool == pool.id)
+        truth = {x.id: x.number.truth for x in members}      # a local lookup table
         rs = [r for r in recs if r.task in truth]
         span = max((x.number.max if x.number.max is not None else 10) - (x.number.min if x.number.min is not None else 0) for x in members)
         def diffs(a: str, rs: list[Call] = rs, truth: dict[str, Number | None] = truth) -> tuple[Number, ...]:
             return tuple(r.value - (truth[r.task] or 0) for r in rs if r.arm == a and r.value is not None)
         def absent(a: str, rs: list[Call] = rs) -> int:
             return sum(r.arm == a and r.value is None for r in rs)
-        out.append(Panel(pid, plabel, -span, span, 0, ", answer minus observed", None, members, _stats(arms, run, pid, diffs, absent)))
-    for task in (x for x in t.tasks if isinstance(x, NumberTask) and x.pool not in t.pools):
+        out.append(Panel(pool.id, pool.label, -span, span, 0, ", answer minus observed", None, members, _stats(arms, run, pool.id, diffs, absent)))
+    for task in (x for x in t.tasks if isinstance(x, NumberTask) and x.pool not in {p.id for p in t.pools}):
         n = task.number
         rs = [r for r in recs if r.task == task.id]
         def given(a: str, rs: list[Call] = rs) -> tuple[Number, ...]:
@@ -154,24 +153,20 @@ def left_out(t: Trial, original: Trial | None) -> str:
     """One plain sentence on the planned versions and questions this run did not use, or "". Labels come from the trial's own trial.yaml when it has them."""
     if not t.dropped:
         return ""
-    orig = original
-    def name(k: str) -> str:
-        a: Arm | None = orig.arms.get(k) if orig else None
-        return a.label if a is not None and a.label is not None else k
-    tasks = ({x.id: x.label or x.id for x in orig.tasks} | dict(orig.pools)) if orig else {}
-    ids = {x.id for x in t.tasks} | set(t.pools)
-    a = list(dict.fromkeys(x for m in t.dropped for x in (m.arm, m.against) if x not in t.arms))
+    orig = original or t
+    ids = {x.id for x in t.tasks} | {p.id for p in t.pools}
+    a = list(dict.fromkeys(x for m in t.dropped for x in (m.arm, m.against) if x not in t.arm_ids()))
     q = list(dict.fromkeys(m.task for m in t.dropped if m.task not in ids))
     def join(xs: list[str]) -> str:
         return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
-    what = [x for x in (f"the version{'s' * (len(a) > 1)} " + join([f'"{name(k)}"' for k in a]) if a else "",
-                        f"the question{'s' * (len(q) > 1)} " + join([f'"{tasks.get(k, k)}"' for k in q]) if q else "") if x]
+    what = [x for x in (f"the version{'s' * (len(a) > 1)} " + join([f'"{orig.label_of(k)}"' for k in a]) if a else "",
+                        f"the question{'s' * (len(q) > 1)} " + join([f'"{orig.question_label(k)}"' for k in q]) if q else "") if x]
     return f"This run used only part of the planned versions and questions: it left out {' and '.join(what)}, so the comparisons planned between them are missing."
 
 
 def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, original: Trial | None) -> Computed:
     """Everything the report says, worked out from the run's records."""
-    arms = tuple(t.arms)
+    arms = t.arm_ids()
     models = tuple(sorted({m for r in recs for m in r.models}))
     repeats = max(r.repeat for r in recs)
     panels = panels_of(t, recs, run_name)
@@ -216,7 +211,7 @@ def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str, or
         best = firsts.pop() if len(firsts) == 1 else None
     return Computed(t, trial_name, run_name, recs, panels, c0.rw, tuple(lines), tuple(mlines), tuple(rows), word, best,
                     sum(r.error is not None for r in recs), sum(sum(s.missing for s in p.stats) for p in panels),
-                    "none" if "none" in t.arms else arms[0], left_out(t, original), models, repeats)
+                    "none" if "none" in arms else arms[0], left_out(t, original), models, repeats)
 
 
 # ---- the results as plain data, for the interpretation to be checked against --------------------------------------------------
@@ -287,7 +282,7 @@ def results(c: Computed) -> Results:
     questions = []
     for p in c.panels:
         versions = []
-        for a in c.trial.arms:
+        for a in c.trial.arm_ids():
             s = p.stat(a)
             counts = None if p.id == "right-answers" else tuple(AnswerCount(answer=str(x), count=s.vals.count(x)) for x in sorted(set(s.vals)))
             against = None
@@ -300,7 +295,7 @@ def results(c: Computed) -> Results:
     return Results(question=c.trial.question, interval_level=95, repeats=c.repeats, calls=len(c.calls), calls_failed=c.failed, replies_without_a_number=c.nonum,
                    rule_answer=c.word, compared_with=c.label(c.base), questions=tuple(questions),
                    main=tuple(MainResult(panel=m.panel, arm=m.arm, against=m.against, difference=clean(m.difference), low=clean(m.low), high=clean(m.high), verdict=m.verdict) for m in c.mainrows),
-                   labels=tuple(c.label(a) for a in c.trial.arms) + tuple(p.label for p in c.panels))
+                   labels=tuple(c.label(a) for a in c.trial.arm_ids()) + tuple(p.label for p in c.panels))
 
 
 def rule_effect(res: Results) -> Literal["clear", "none"]:

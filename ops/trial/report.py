@@ -60,7 +60,7 @@ def chart(rows: list[tuple[str, float, float, float]], lo: Number, hi: Number, t
 def charts(c: Computed, interpretation: Interpretation | None) -> tuple[tuple[str, str], ...]:
     """(file name, SVG text) for each question."""
     what = ["Mean answer, with the range it likely falls in"] if interpretation else []
-    return tuple((f"{p.id}.svg", chart([(c.label(a), p.stat(a).mean, *p.stat(a).ci) for a in c.trial.arms], p.lo, p.hi, p.truth, p.unit, *what)) for p in c.panels)
+    return tuple((f"{p.id}.svg", chart([(c.label(a), p.stat(a).mean, *p.stat(a).ci) for a in c.trial.arm_ids()], p.lo, p.hi, p.truth, p.unit, *what)) for p in c.panels)
 
 
 @dataclass(frozen=True)
@@ -72,7 +72,7 @@ class RunFiles:
 
 
 def render(c: Computed, interpretation: Interpretation | None, files: RunFiles) -> str:
-    t, panels, arms = c.trial, c.panels, tuple(c.trial.arms)
+    t, panels, arms = c.trial, c.panels, c.trial.arm_ids()
     lab, recs, repeats, rw, base = c.label, c.calls, c.repeats, c.rw, c.base
     solver = t.solver
     failed_note = files.interpretation_failed.strip() if files.interpretation_failed is not None else None
@@ -101,7 +101,7 @@ def render(c: Computed, interpretation: Interpretation | None, files: RunFiles) 
     if rw:
         L += [f"**The {len(rw)} tasks** are listed in `trial.yaml`; each has one checkable answer.", ""]
     L += ["| Version | Text placed before the question |", "|---|---|"]
-    L += [f"| {lab(a)} | {t.arms[a].text or '(nothing)'} |" for a in arms]
+    L += [f"| {lab(a)} | {t.text_of(a) or '(nothing)'} |" for a in arms]
     L += ["", "## Results", ""]
     if interpretation:
         L += ([f"The rule named before the run says: **{c.word}**", "", *c.mlines] if c.mlines else

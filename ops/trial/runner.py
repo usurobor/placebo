@@ -57,13 +57,13 @@ DRY = [3, 5, 2, 6, 4, 1, 7, 0]          # the fixed list a dry run draws its cou
 
 def narrow(t: Trial, arms: list[str] | None, tasks: list[str] | None) -> tuple[Trial, tuple[Dropped, ...]]:
     """Keep the named arms and tasks. Returns the narrowed trial and the comparisons under `main` that this drops, each with the reason."""
-    new_arms = {k: v for k, v in t.arms.items() if k in arms} if arms else dict(t.arms)
+    new_arms = tuple(a for a in t.arms if not arms or a.id in arms)
     new_tasks = tuple(x for x in t.tasks if x.id in tasks) if tasks else t.tasks
-    pools = {k: v for k, v in t.pools.items() if any(x.pool == k for x in new_tasks)}
-    ran = {x.id for x in new_tasks} | set(pools)
+    pools = tuple(p for p in t.pools if any(x.pool == p.id for x in new_tasks))
+    ran = {x.id for x in new_tasks} | {p.id for p in pools}
     kept, dropped = [], []
     for m in t.main:
-        why = [f"task `{m.task}` was not run"] * (m.task not in ran) + [f"arm `{a}` was not run" for a in (m.arm, m.against) if a not in new_arms]
+        why = [f"task `{m.task}` was not run"] * (m.task not in ran) + [f"arm `{a}` was not run" for a in (m.arm, m.against) if a not in {x.id for x in new_arms}]
         (dropped.append(Dropped(task=m.task, arm=m.arm, against=m.against, why="; ".join(why))) if why else kept.append(m))
     return t.model_copy(update={"arms": new_arms, "tasks": new_tasks, "pools": pools, "main": tuple(kept)}), tuple(dropped)
 
@@ -177,13 +177,13 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     d = pathlib.Path(a.trial)
     trial = read_trial((d / "trial.yaml").read_text(), str(d / "trial.yaml"))
-    for flag, have, what in ((a.arms, list(trial.arms), "arm"), (a.tasks, [x.id for x in trial.tasks], "task")):
+    for flag, have, what in ((a.arms, trial.arm_ids(), "arm"), (a.tasks, [x.id for x in trial.tasks], "task")):
         if flag and [k for k in flag.split(",") if k not in have]:
             sys.exit(f"no such {what}: {[k for k in flag.split(',') if k not in have]}")
     t, dropped = narrow(trial, a.arms and a.arms.split(","), a.tasks and a.tasks.split(","))
     if dropped:
         t = t.model_copy(update={"dropped": dropped})
-    if "none" not in t.arms:
+    if "none" not in t.arm_ids():
         sys.exit("trial.yaml: arms must include `none`, the baseline every arm is compared with")
     solver = t.solver
     repeats, model_name = a.repeats or t.repeats or 1, a.model or solver.model or "haiku"
@@ -193,15 +193,15 @@ def main(argv: list[str] | None = None) -> int:
     stamp = now_et().strftime("%Y-%m-%d-%H%M")
     out = pathlib.Path(a.out) if a.out else (pathlib.Path(tempfile.mkdtemp()) / d.name if a.dry_run else d) / "runs" / stamp
     out.mkdir(parents=True)
-    jobs = [(task, arm, rep) for task in t.tasks for arm in t.arms for rep in range(1, repeats + 1)]
+    jobs = [(task, arm, rep) for task in t.tasks for arm in t.arm_ids() for rep in range(1, repeats + 1)]
     random.Random(stamp).shuffle(jobs)
     counters = {k: itertools.count() for k in ("solve", "judge", "interpret")}
 
     def one(job: tuple[Task, str, int]) -> tuple[Call, list[StepRecord]]:
         task, arm, rep = job
-        lead = t.arms[arm].text or ""
+        lead = t.text_of(arm)
         if task.vars:                               # an arm's text may name {fields} that each task fills in
-            lead = lead.format(**task.vars)
+            lead = lead.format(**{v.name: v.value for v in task.vars})      # a local lookup table: str.format takes its fields as keywords
         text = "\n\n".join(x for x in (lead, task.prompt, t.suffix or "") if x)
         dry = fixed(dry_reply("solve", task, next(counters["solve"]), "", "")) if a.dry_run else None
         outcome = run(solving, SolveCtx(task), text, dry)
