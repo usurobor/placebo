@@ -50,8 +50,8 @@ def run(step: Step[Out, Ctx, Chk, Ren], ctx: Ctx, extra: str = "", model: Model 
             if isinstance(got, CallFailed):
                 err = "model call failed: " + got.error
                 return Failed(rec.model_copy(update={"error": err}), err)
-            rec = rec.model_copy(update={"attempts": rec.attempts + (Attempt(reply=got.text, turns=got.turns, cost_usd=got.cost_usd, models=got.models),)})
-            value, why = step.output.read(got.text)
+            rec = rec.model_copy(update={"attempts": rec.attempts + (Attempt(reply=got.reply, turns=got.turns, cost_usd=got.cost_usd, models=got.models),)})
+            value, why = step.output.read(got.reply)
             if value is not None:
                 rec = rec.model_copy(update={"output": step.output.dump(value)})
                 verdict = step.verify(value, ctx)

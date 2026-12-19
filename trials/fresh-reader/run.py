@@ -7,6 +7,7 @@ Two arms: the repository at BEFORE and at the current checkout. Three fresh `cla
 arm's files without `.git`, with Read, Glob and Grep only. Writes runs/<ET time>/calls.jsonl and RESULTS.md.
 --namers is accepted because the workflow passes it, and ignored.
 """
+from dataclasses import asdict
 import argparse, concurrent.futures as cf, datetime, io, json, pathlib, re, subprocess, sys, tarfile, tempfile, zoneinfo
 
 here = pathlib.Path(__file__).resolve().parent
@@ -44,7 +45,7 @@ def named_files(reply):
 
 
 def claude(cwd, model):
-    return step.claude(MESSAGE, model, TOOLS.split(","), 40, cwd=cwd, timeout=1500)
+    return asdict(step.call(MESSAGE, model, TOOLS.split(","), 40, cwd=cwd, timeout=1500))
 
 
 def results_md(recs, stamp, model):

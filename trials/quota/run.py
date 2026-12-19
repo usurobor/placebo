@@ -10,6 +10,7 @@ function with a planted bug, a data item when its id is a planted row; each plan
 Writes runs/<ET time>/: replies.jsonl (every call, raw and scored), calls.jsonl and trial.yaml for tools/report.py.
 --namers is the workflow's name for repeats per task and arm.
 """
+from dataclasses import asdict
 import argparse, concurrent.futures as cf, datetime, json, pathlib, random, re, subprocess, sys, zoneinfo
 import yaml
 
@@ -17,6 +18,7 @@ HERE = pathlib.Path(__file__).absolute().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from ops.core import model as step
+from ops.core.model import Reply
 
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 ARMS = {
@@ -85,8 +87,8 @@ def main():
             n = random.choice([1, 2, 5])
             key = "line" if "Python module" in text else "id"
             items = [{key: random.choice([7, 47, 84, 30]) if key == "line" else f"A-{random.randint(1001, 1024)}", "issue": "x", "sure": random.randint(20, 95)} for _ in range(n)]
-            return {"reply": json.dumps({"items": items}), "turns": 1, "cost_usd": 0.0, "models": ["dry"]}
-        step.claude = fake
+            return Reply(json.dumps({"items": items}), 1, 0.0, ("dry",))
+        step.call = fake
     stamp = datetime.datetime.now(zoneinfo.ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M")
     out = HERE / "runs" / stamp; out.mkdir(parents=True)
     jobs = [(t, arm, r) for t in tasks for arm in ARMS for r in range(1, a.namers + 1)]
@@ -95,7 +97,7 @@ def main():
     def one(job):
         t, arm, r = job
         text = PROMPT[t["family"]].format(arm=ARMS[arm][t["family"]], text=t["text"])
-        res = step.claude(text, a.model, [], 1, SYSTEM)
+        res = asdict(step.call(text, a.model, [], 1, SYSTEM))
         items = parse(res.get("reply", "")) if "reply" in res else None
         scored = score(t, items) if items is not None else None
         rec = {"task": t["id"], "family": t["family"], "condition": t["condition"], "k": t["k"], "arm": arm, "repeat": r, "prompt": text, **res,

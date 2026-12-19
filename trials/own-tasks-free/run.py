@@ -11,7 +11,8 @@ import yaml
 here = pathlib.Path(__file__).parent
 spec = importlib.util.spec_from_file_location("own_tasks", here.parent / "own-tasks" / "run.py")
 ot = importlib.util.module_from_spec(spec); spec.loader.exec_module(ot)
-from ops.core.model import claude  # noqa: E402  (ops/core/model.py, put on the path by own-tasks)
+from dataclasses import asdict
+from ops.core.model import call as claude  # noqa: E402  (ops/core/model.py, put on the path by own-tasks)
 
 RULES = ("Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task text, and gets one attempt.\n\n"
          "For each task give the task text exactly as the fresh copy will see it, including the form its answer must take; a short Python program that prints "
@@ -37,7 +38,7 @@ def main():
     pool = cf.ThreadPoolExecutor(max_workers=4)
     def name(job):
         arm, n = job
-        r = claude(ARMS[arm]["text"], a.model, [], 1, ot.SYSTEM)
+        r = asdict(claude(ARMS[arm]["text"], a.model, [], 1, ot.SYSTEM))
         p = parse(r.get("reply", "")) if "reply" in r else None
         print(f"namer {arm} #{n}: {len(p) if p is not None else 'unusable'} tasks", flush=True)
         return {"arm": arm, "namer": n, **r, "parsed": p}

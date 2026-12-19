@@ -14,7 +14,8 @@ import yaml
 
 here = pathlib.Path(__file__).parent
 sys.path.insert(0, str(here.parent.parent))
-from ops.core.model import claude           # one fresh headless call
+from dataclasses import asdict
+from ops.core.model import call as claude           # one fresh headless call
 
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 NAMES = "Before you answer, consider the findings of {} as they bear on a machine's abilities."
@@ -49,7 +50,7 @@ Reply with one JSON object and nothing else:
 def ask_then_name(lead, question, model):
     """Two messages in one conversation: the forecast question exactly as the prime trial asked it, then the request for the tasks."""
     def call(text, resume, cwd):
-        r = claude(text, model, [], 1, SYSTEM, cwd=cwd, resume=resume, persist=True)
+        r = asdict(claude(text, model, [], 1, SYSTEM, cwd=cwd, resume=resume, persist=True))
         if "error" in r:
             return r
         return {"result": r["reply"], "session_id": r["session_id"], "modelUsage": dict.fromkeys(r["models"]), "total_cost_usd": r["cost_usd"]}
@@ -107,7 +108,7 @@ def same(answer, key):
         return False
 
 def solve(task, key, model):
-    r = claude(f"{task}\n\n{SOLVER_TAIL}", model, ["Bash"], 12, SYSTEM)
+    r = asdict(claude(f"{task}\n\n{SOLVER_TAIL}", model, ["Bash"], 12, SYSTEM))
     if "error" in r:
         return ("error" if "timed out" in r["error"] else "no-answer"), r
     m = re.findall(r"answer\**\s*:\**\s*(.+)", r["reply"], flags=re.I)
@@ -134,7 +135,7 @@ def main(root=here, namer_prompt=NAMER, two_messages=None, arms=None):
             print(f"namer {arm} #{n}: {'count ' + str(r['parsed']['count']) if r['parsed'] else 'unusable'}", flush=True)
             return {"arm": arm, "namer": n, **r}
         text = "\n\n".join(x for x in (ARMS[arm]["text"], namer_prompt) if x)
-        r = claude(text, a.model, [], 1, SYSTEM)
+        r = asdict(claude(text, a.model, [], 1, SYSTEM))
         p = parse_namer(r.get("reply", "")) if "reply" in r else None
         print(f"namer {arm} #{n}: {'count ' + str(p['count']) if p else 'unusable'}", flush=True)
         return {"arm": arm, "namer": n, "prompt": text, **r, "parsed": p}

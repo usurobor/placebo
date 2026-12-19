@@ -14,7 +14,8 @@ import yaml
 
 here = pathlib.Path(__file__).parent
 sys.path.insert(0, str(here.parent.parent))
-from ops.core.model import claude
+from dataclasses import asdict
+from ops.core.model import call as claude
 
 STAGE = "v4"             # gate (v1) | batch (v2) | full (v3) | v4: a placebo that names no method, on subsets-18
 FOCUS = {"full": ["subsets-18", "dyck-9"], "v4": ["subsets-18"]}
@@ -143,7 +144,7 @@ def main():
     def one(job):
         arm, tid, text, rep = job
         lead = arms[arm]["text"] + "\n\n" if arms[arm]["text"] else ""
-        r = claude(PROMPT.format(arm=lead, task=text), a.model, [], 1, SYSTEM)
+        r = asdict(claude(PROMPT.format(arm=lead, task=text), a.model, [], 1, SYSTEM))
         prog = program_of(r.get("reply"))
         printed, err = run_program(prog) if prog else (None, "no program")
         o = outcome(printed, err, TRUTH[tid])
@@ -156,7 +157,7 @@ def main():
     def batch(job):
         _, n = job
         pick = random.Random(f"{stamp}-{n}").sample(TASKS, 10)
-        r = claude(BATCH.format(tasks="\n".join(f"{i}. {t[1]}" for i, t in enumerate(pick, 1))), a.model, [], 1, SYSTEM)
+        r = asdict(claude(BATCH.format(tasks="\n".join(f"{i}. {t[1]}" for i, t in enumerate(pick, 1))), a.model, [], 1, SYSTEM))
         progs = programs_of(r.get("reply"), 10) or [None] * 10
         out_ = []
         for (tid, _, _), prog in zip(pick, progs):

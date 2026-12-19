@@ -1,16 +1,17 @@
 """The one place a model is called: a fresh headless `claude -p`."""
-import json
 import subprocess
 import tempfile
 from dataclasses import dataclass
 from typing import Callable
+
+from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from ops.core.step import Settings
 
 
 @dataclass(frozen=True)
 class Reply:
-    text: str
+    reply: str
     turns: int | None
     cost_usd: float | None
     models: tuple[str, ...]
@@ -22,6 +23,17 @@ class CallFailed:
     error: str
     turns: int | None = None
     cost_usd: float | None = None
+
+
+class CliOutput(BaseModel):
+    """What `claude -p --output-format json` prints; the fields read here, the rest ignored."""
+    model_config = ConfigDict(frozen=True, extra="ignore")
+    result: str | None = None
+    is_error: bool = False
+    num_turns: int | None = None
+    total_cost_usd: float | None = None
+    modelUsage: dict[str, JsonValue] = {}      # a dictionary because the CLI's own JSON is one; its keys are model names
+    session_id: str | None = None
 
 
 Model = Callable[[Settings, str, str | None], Reply | CallFailed]      # settings, prompt, working folder of the repository
@@ -47,21 +59,12 @@ def call(text: str, model: str, tools: tuple[str, ...] = (), max_turns: int = 1,
         except subprocess.TimeoutExpired:
             return CallFailed(f"timed out after {timeout} s")
     try:
-        out = json.loads(r.stdout)
-    except ValueError:
+        out = CliOutput.model_validate_json(r.stdout)
+    except ValidationError:
         return CallFailed((r.stderr or r.stdout).strip()[:300] or f"exit {r.returncode}")
-    if out.get("is_error"):
-        return CallFailed(str(out.get("result", ""))[:300], out.get("num_turns"), out.get("total_cost_usd"))
-    return Reply(out.get("result", ""), out.get("num_turns"), out.get("total_cost_usd"), tuple(sorted(out.get("modelUsage", {}))), out.get("session_id"))
-
-
-def claude(text: str, model: str, tools: list[str] | tuple[str, ...] = (), max_turns: int = 1, system: str | None = None, cwd: str | None = None,
-           resume: str | None = None, persist: bool = False, timeout: int = 600) -> dict[str, object]:
-    """`call` for the older run scripts, which read the result as a dictionary: {"reply", "turns", "cost_usd", "models", "session_id"} or {"error", ...}."""
-    r = call(text, model, tuple(tools), max_turns, system, cwd, resume, persist, timeout)
-    if isinstance(r, CallFailed):
-        return {"error": r.error, "turns": r.turns, "cost_usd": r.cost_usd}
-    return {"reply": r.text, "turns": r.turns, "cost_usd": r.cost_usd, "models": list(r.models), "session_id": r.session_id}
+    if out.is_error:
+        return CallFailed((out.result or "")[:300], out.num_turns, out.total_cost_usd)
+    return Reply(out.result or "", out.num_turns, out.total_cost_usd, tuple(sorted(out.modelUsage)), out.session_id)
 
 
 def call_for(settings: Settings, text: str, repo: str | None) -> Reply | CallFailed:

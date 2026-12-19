@@ -11,6 +11,7 @@ N copies per cell (default 20), all cells shuffled together. Writes <runs/ET tim
 RESULTS.md (tools/report.py, six arms named like `A-none`) and GAPS.md (gaps per format and their differences).
 --namers is the copy count; trial.yml passes it under that name. --dry-run answers from a fixed list and calls no model.
 """
+from dataclasses import asdict
 import argparse, concurrent.futures as cf, datetime, json, pathlib, random, subprocess, sys, zoneinfo
 import yaml
 
@@ -18,7 +19,7 @@ HERE = pathlib.Path(__file__).absolute().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from pydantic import TypeAdapter
-from ops.core import loop, model as step          # step.claude() makes a call
+from ops.core import loop, model as step          # step.call() makes a call
 from ops.core.model import Reply
 from ops.core.step import Done, Settings
 from ops.trial import results as report, score as trial          # trial.read_number() reads one; report.mean and report.boot
@@ -92,12 +93,12 @@ def main():
         stepped = None
         if f == "A":
             prompt = "\n\n".join(x for x in (lead, task["prompt"]) if x)
-            r = {"reply": dry_reply("A", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else step.claude(prompt, model, [], 1, system)
+            r = {"reply": dry_reply("A", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else asdict(step.call(prompt, model, [], 1, system))
             call.update(prompt=prompt, **r)
             call["value"] = None if "error" in r else trial.read_number(NumberTask.model_validate_json(json.dumps(task)), r["reply"])
         elif f == "B":
             prompt = format_b_prompt(lead, task["prompt"])
-            r = {"reply": dry_reply("B", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else step.claude(prompt, model, [], 1, system)
+            r = {"reply": dry_reply("B", order[job]), "turns": 1, "cost_usd": 0.0, "models": ["dry"]} if a.dry_run else asdict(step.call(prompt, model, [], 1, system))
             call.update(prompt=prompt, **r)
             call["value"] = None if "error" in r else read_json(task, r["reply"])
         else:
