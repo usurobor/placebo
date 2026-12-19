@@ -1,1 +1,1 @@
-In AUDIT.md's latest findings, pick the single smallest confirmed problem in README.md or FINDINGS.md and fix it.
+Add the one-loop trial to the table in trials/README.md, after the key-errors row, with its question and its result. Copy the result's numbers from trials/one-loop/REPORT.md and link that file.
