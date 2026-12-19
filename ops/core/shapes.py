@@ -5,7 +5,7 @@ reason in words; the text shown to the model is the class's JSON Schema and one 
 """
 import json
 from dataclasses import dataclass
-from typing import Annotated, Any, Callable, Generic, TypeVar
+from typing import Annotated, Any, Callable, Generic, TypeVar, cast
 
 from pydantic import BaseModel, JsonValue, ConfigDict, StringConstraints, TypeAdapter, ValidationError
 
@@ -55,5 +55,5 @@ class Wire(Generic[T]):
 
 
 def wire_of(cls: object, example: T, schema: Callable[[], dict[str, Any]] | None = None) -> Wire[T]:
-    adapter: TypeAdapter[T] = TypeAdapter(cls)
+    adapter: TypeAdapter[T] = TypeAdapter(cast(Any, cls))      # a class or a union of classes
     return Wire(adapter, example, json.dumps(schema() if schema else adapter.json_schema(), indent=1))

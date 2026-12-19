@@ -54,7 +54,7 @@ jobs:
           MODEL: ${{ steps.pick.outputs.model }}
           EXTRA: ${{ steps.pick.outputs.extra }}
         run: |
-          pip install --quiet pyyaml pydantic
+          pip install --quiet pyyaml pydantic mypy types-PyYAML      # the hook runs the tests, and the first test is mypy --strict
           npm install --global --silent @anthropic-ai/claude-code
           args=(); rc=0
           [ -n "$REPEATS" ] && args+=(--repeats "$REPEATS")
