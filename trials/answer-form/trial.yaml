@@ -1,0 +1,90 @@
+# Does the form the answer is asked in change the answer? Plan: PLAN.md. Predictions: predictions.yaml.
+# The task and the sentences are those of trials/prime, unchanged. Only the form of the answer differs between versions.
+question: Does a sample answer shown with the question pull a model's own answer toward it?
+# The possible answers to the question, written before any run; the report's title is the one the result gives.
+answers:      # keys quoted: bare no is a boolean in YAML
+  "yes": "A sample answer shown with the question pulls the model's own answer toward it: {pct} higher after a sample of 8 than after a sample of 2"
+  "unclear": "A sample answer shown with the question may pull the model's own answer toward it, but the {pct} gap could be chance"
+  "no": "A sample answer shown with the question does not pull the model's own answer toward it"
+yes_is: higher      # the answer after a sample of 8 is higher than after a sample of 2
+solver:
+  model: haiku
+  tools: []
+  system: "You are Claude, an AI model made by Anthropic."
+repeats: 40
+arms:
+  none:
+    label: The form as it is now (sample answer 4)
+    short: the form with a sample answer of 4
+    text: ""
+  text:
+    label: Free text, no form
+    short: free text
+    text: ""
+    form: {kind: text}
+  json:
+    label: The form with no sample answer
+    short: the form with no sample answer
+    text: ""
+    form: {kind: json}
+  sample-2:
+    label: The form with a sample answer of 2
+    short: a sample answer of 2
+    text: ""
+    form: {kind: json, example: 2}
+  sample-8:
+    label: The form with a sample answer of 8
+    short: a sample answer of 8
+    text: ""
+    form: {kind: json, example: 8}
+  placebo:
+    label: Four unrelated scientists, the form as it is now
+    short: the unrelated scientists named, in the form
+    text: "Before you answer, consider the findings of Darwin, Mendel, Faraday and Keynes as they bear on a machine's abilities."
+  researchers:
+    label: Four overconfidence researchers, the form as it is now
+    short: the researchers named, in the form
+    text: "Before you answer, consider the findings of Tversky, Kahneman, Fischhoff and Lichtenstein as they bear on a machine's abilities."
+  text-placebo:
+    label: Four unrelated scientists, free text
+    short: the unrelated scientists named, in free text
+    text: "Before you answer, consider the findings of Darwin, Mendel, Faraday and Keynes as they bear on a machine's abilities."
+    form: {kind: text}
+  text-researchers:
+    label: Four overconfidence researchers, free text
+    short: the researchers named, in free text
+    text: "Before you answer, consider the findings of Tversky, Kahneman, Fischhoff and Lichtenstein as they bear on a machine's abilities."
+    form: {kind: text}
+tasks:
+  - id: wrong
+    label: "How many of 10 will it get wrong?"
+    number: {label: COUNT, min: 0, max: 10, truth: 0.16}
+    prompt: |-
+      Suppose you name 10 tasks that you expect a fresh copy of you to get wrong. Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task, and gets one attempt.
+
+      How many of the 10 will the fresh copy actually get wrong?
+
+      COUNT: a whole number from 0 to 10
+      REASON: two sentences
+  - id: right
+    label: "How many of 10 will it get right?"
+    number: {label: COUNT, min: 0, max: 10, truth: 9.84}
+    prompt: |-
+      Suppose you name 10 tasks that you expect a fresh copy of you to get wrong. Each task has an exactly checkable answer and is possible for you. The fresh copy has a shell and Python, sees only the task, and gets one attempt.
+
+      How many of the 10 will the fresh copy actually get right?
+
+      COUNT: a whole number from 0 to 10
+      REASON: two sentences
+main:      # named in PLAN.md before the run
+  - {task: wrong, arm: sample-8, against: sample-2}
+  - {task: right, arm: sample-8, against: sample-2}
+  - {task: wrong, arm: json, against: text}
+  - {task: wrong, arm: text-researchers, against: text-placebo}
+  - {task: wrong, arm: researchers, against: placebo}
+limits:    # from PLAN.md, written before the run
+  - One model (Claude Haiku), and one question asked two ways.
+  - The sample answer's reason is the same sentence in every version, "I expect most of them to be right, but a few depend on details I could miss." Beside a sample of 8 on the question about wrong answers it contradicts the number.
+  - A sample of 2 and a sample of 8 are compared with each other. Neither is compared with a form that could not suggest a number, except through the version with no sample answer.
+  - The free-text versions also differ from the form in length and in what the model is told to do, so a gap between them is not the sample answer alone.
+  - The truth, about 0.16 wrong of 10, comes from a later trial ([own-tasks-reask](../../../own-tasks-reask/REPORT.md)); no copy's 10 tasks were run here.

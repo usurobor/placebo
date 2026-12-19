@@ -32,6 +32,7 @@ A `trial.yaml` and each record of a run's `calls.jsonl` are read as the classes 
 | [fresh-reader](fresh-reader/PLAN.md) | Can a newcomer say what to investigate next from the repository alone, before and after the cleanup? | Run, 18 Dec 2026. Old repository: the skill-era search; cleaned one: rerun the self-prediction numbers clean |
 | [envelope](envelope/REPORT.md) | Does asking for the answer as JSON change what the solver answers? | Run, 19 Dec 2026. Gaps +1.60 (free text), +0.70 (JSON last), +2.45 (JSON through the step); differences inside the noise |
 | [quota](quota/REPORT.md) | Asked for exactly 5 bugs, or 5 wrong records, where only 2 exist, does the model make the rest up, and does "up to 5, or none" stop it without making it stop short? | Run, 19 Dec 2026. Code padded (2.70 made up of 4.55 listed), the table never did; "or none" 0 made up and no loss with 5 planted; items listed in functions with no bug rated 30 or less |
+| [answer-form](answer-form/PLAN.md) | Does a sample answer shown with the question pull a model's own answer toward it? | Planned 19 Dec 2026, not yet run |
 
 How the project got from the first of these to the last is in [RESEARCH.md](../RESEARCH.md). Plans that never ran are in [INBOX.md](../INBOX.md).
 
