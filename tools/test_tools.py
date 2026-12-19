@@ -28,6 +28,8 @@ from ops.audit import step as audit                                             
 from ops.code.step import Branch, failing_test, resolved                       # noqa: E402
 from ops.code import step as code                                                  # noqa: E402
 from ops.core import loop, trail                                                   # noqa: E402
+from ops.core.commit import pure as commit_msg                                   # noqa: E402
+from ops.core.commit.shapes import Commit, CommitType, Known                    # noqa: E402
 from ops.core.edits import Edit                                                    # noqa: E402
 from ops.core.model import CallFailed, Model, Reply                                # noqa: E402
 from ops.core.reproduce import step as reproduce                                   # noqa: E402
@@ -1050,6 +1052,34 @@ def test_stored_records_fit_the_record_shape() -> None:
         StepRecord.model_validate_json(p.read_text().splitlines()[0])
         n += 1
     assert n >= 9
+
+
+KNOWN = Known(properties=frozenset({"fair", "linked"}), scopes=frozenset({"audit", "code", "core", "hooks"}), trials=frozenset({"prime"}))
+
+
+def test_every_commit_type_and_some_valid_messages_parse() -> None:
+    for t in get_args(CommitType):
+        assert isinstance(commit_msg.parse(f"{t}: add a thing", KNOWN), Commit), t
+    for text in ("fix(hooks): refuse a bad push\n\nWhy it failed.\n\nTrail: fair\n", "run(prime): records of run 2026-12-19-0959\n", "audit: 2 findings\n\nTrail: fair\nTrail: linked\nNew: vague\n",
+                 "docs(core): say it once\n\nA body\nof two lines, with a Note: inside.\n"):
+        c = commit_msg.parse(text, KNOWN)
+        assert isinstance(c, Commit) and commit_msg.render(c) == text, (text, c)
+
+
+def test_a_commit_message_that_breaks_the_schema_is_rejected_naming_the_line() -> None:
+    bad = {"wip": "line 1", "wip: stuff": "type", "fix: wip": "says nothing", "feat: update": "says nothing", "fix(core): x [skip ci]": "line 1: 'fix(core): x [skip ci]' tells GitHub",
+           "feat: x\n\nbody\n\nskip-checks: true": "line 5", "feat: x\n\nbody [CI SKIP]": "line 3", "feat: hi\n\nTrail: nothing": "line 3: 'nothing' is not a property in TRAIL.md",
+           "feat: x\n\nSigned-off-by: a": "line 3: trailer key", "feat: Add a thing. Then another one": "one sentence", "feat: add a thing.": "full stop",
+           "feat: " + "x" * 70: "at most 72", "feat(nope): x": "scope 'nope'", "run(core): x": "scope 'core'", "feat: x\nbody": "line 2", "feat: x\n\nbody\nTrail: fair": "line 4",
+           "feat: x\n\nText.\n\nNote: y": "line 5"}
+    for text, why in bad.items():
+        r = commit_msg.parse(text, KNOWN)
+        assert isinstance(r, Rejected) and why in r.reason, (text, r)
+
+
+def test_a_log_is_checked_commit_by_commit() -> None:
+    log = "abc1234\x00feat: fine\n\x01def5678\x00wip\n\x01"
+    assert [x.split(":")[0] for x in commit_msg.unparsed(log, KNOWN)] == ["def5678"]
 
 
 def tests() -> Iterator[tuple[str, Callable[[], None]]]:
