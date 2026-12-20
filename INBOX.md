@@ -144,6 +144,18 @@ The maintainer's question, 20 December, after a morning in which the design of t
   - **Blind, on this repository as it stood before 20 December.** Fresh models get one of four instructions: review the design; harden what lies under `Step`; go through every file and say for each what it is, what it must know, whether it should exist and what a call to it should read like; or a placebo of the same length. A key written beforehand says what counts: proposing that `Step` go, and separating the wrappers of outside tools from this project's own rules.
   - **Telling against producing.** Show the old and the new design unlabelled and ask which is better and why. Separately, give only the requirements and ask for a design.
   - **Does the sequence travel?** The same questions on another codebase with one needless construct planted in it.
+- **The sharper form, 20 December.** What carries over from one mind to another may be a process of inquiry: a set order of questions, each answered before the next is put, with the earlier answers in view. A script can hold everything about it except the answering: the order, the walk over every file, what has been answered so far, and when it ends. The model interprets and judges. Three earlier results here are small cases of it: "or none" ([quota](trials/quota/REPORT.md)), "name your most likely error first" ([key-errors](trials/key-errors/REPORT.md)), and a rejection that says what was wrong.
+- **The trial this points to.** The repository as it stood before 20 December, one objective, fresh models, five versions:
+  - A: the objective alone.
+  - B: the principles of good design, stated.
+  - C: all the questions of the inquiry in one prompt.
+  - D: the same questions put one at a time by a script that walks every file.
+  - E: the same walk and the same number of calls, with general "reconsider this" questions.
+  - C against D holds the questions the same and changes only how they are put. D against E shows whether the questions add anything to the walk and the extra calls.
+- **Three cautions for its design.**
+  - **The maintainer's questions were not a list.** Each came from reading the answer before it. Version D tests a fixed inquiry; choosing the next question from the last answer is a further step, and it may be where most of the skill lies. A sixth version, where a second model picks the next question, would test that.
+  - **How the answers are asked for matters.** The [answer-form trial](trials/answer-form/PLAN.md) found that asking through a form weakened an effect about fourfold. The answers in D should be free text.
+  - **The judging needs a key written first.** Fresh judges compare designs in pairs without knowing which version made them, and a script counts what can be counted: whether `Step` goes, whether wrappers of outside tools are separated from this project's rules, how many concepts remain.
 - **Items.** "The maintainer's redirections as cases" above is the same material at a smaller scale. "Does it build what it knows is not the standard way?" above is the single-function version of this lead.
 
 ### Why do some stated properties hold and others not?
