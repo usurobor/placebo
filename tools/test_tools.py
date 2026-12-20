@@ -920,6 +920,14 @@ def test_push_is_refused_when_a_pytest_test_fails_and_the_refusal_names_it() -> 
         assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "push refused" in r.stderr and "test_it_is_two" in r.stderr, r.stderr
 
 
+def test_a_missing_pytest_is_named_and_the_fix_is_given() -> None:
+    said = push_pure.pytest_fails("/usr/bin/python3: No module named pytest\n")
+    assert len(said) == 1 and "not installed" in said[0] and "pip install pytest" in said[0] and "crashed" not in said[0]
+    assert push_pure.pytest_fails("FAILED tests/a.py::test_x - assert 1\nERROR tests/b.py\n1 failed") == ("FAILED tests/a.py::test_x - assert 1", "ERROR tests/b.py")
+    crashed = push_pure.pytest_fails("Traceback: boom")
+    assert len(crashed) == 1 and crashed[0].startswith("FAIL (pytest crashed)") and "boom" in crashed[0]
+
+
 def test_the_limit_on_attempts_has_one_home() -> None:
     from ops.eng import attempts
     from ops.eng import drive as eng_drive

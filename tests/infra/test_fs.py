@@ -47,13 +47,6 @@ def test_remove_deletes_and_a_missing_file_is_fine(tmp_path: pathlib.Path) -> No
     fs.remove(tmp_path / "no" / "such" / "file")
 
 
-def test_exists(tmp_path: pathlib.Path) -> None:
-    p = tmp_path / "f.txt"
-    assert not fs.exists(p)
-    fs.write(p, "")
-    assert fs.exists(p)
-
-
 def test_read_of_bytes_that_are_not_utf8_is_not_text_not_raised(tmp_path: pathlib.Path) -> None:
     p = tmp_path / "b.bin"
     p.write_bytes(b"\xff\xfe\x00\x80")

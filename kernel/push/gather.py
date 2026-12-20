@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 from kernel.commit.read import LOG, known, since
-from kernel.push.pure import pushed_commits
+from kernel.push.pure import pushed_commits, pytest_fails
 from kernel.push.shapes import Green, Push, Red, Tests
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -37,6 +37,5 @@ def tests_of(sha: str) -> Tests:
     out = r.stdout + r.stderr
     fails = (tuple(l for l in out.splitlines() if l.startswith("FAIL")) or ("FAIL (the test run crashed)\n" + out[-500:],)) if r.returncode else ()
     if p is not None and p.returncode:
-        text = p.stdout + p.stderr
-        fails += tuple(l for l in text.splitlines() if l.startswith("FAILED") or l.startswith("ERROR")) or ("FAIL (pytest crashed)\n" + text[-500:],)
+        fails += pytest_fails(p.stdout + p.stderr)
     return Red(fails=fails) if fails else Green()

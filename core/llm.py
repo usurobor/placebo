@@ -1,6 +1,5 @@
 """Effects: ask a model for one result in a set form: call it, read the reply as the form, check it, and ask again once with the reason."""
 import json
-from pathlib import Path
 from typing import Callable, Generic, TypeVar, assert_never
 
 from pydantic import ValidationError

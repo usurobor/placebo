@@ -61,6 +61,13 @@ def a_run_folder_comes_from_a_run_commit(p: Push) -> str | None:
 PUSH_RULES = (commits_fit_the_schema, run_folders_are_not_edited, a_run_folder_comes_from_a_run_commit)
 
 
+def pytest_fails(text: str) -> tuple[str, ...]:
+    """The lines that tell a red pytest run: its FAILED and ERROR lines; when there are none, why: pytest is not installed, or it crashed."""
+    if "No module named pytest" in text:
+        return ("FAIL (pytest is not installed here: run `pip install pytest`, then push again)",)
+    return tuple(l for l in text.splitlines() if l.startswith(("FAILED", "ERROR"))) or ("FAIL (pytest crashed)\n" + text[-500:],)
+
+
 def decide(tests: Tests) -> Action:
     match tests:
         case Green():

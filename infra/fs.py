@@ -42,6 +42,3 @@ def write(path: pathlib.Path, text: str) -> None:
 def remove(path: pathlib.Path) -> None:
     path.unlink(missing_ok=True)
 
-
-def exists(path: pathlib.Path) -> bool:
-    return path.exists()
