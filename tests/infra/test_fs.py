@@ -62,3 +62,11 @@ def test_read_of_bytes_that_are_not_utf8_is_not_text_not_raised(tmp_path: pathli
 
 def test_read_of_a_folder_is_missing(tmp_path: pathlib.Path) -> None:
     assert fs.read(tmp_path) == Missing()
+
+
+def test_write_that_fails_after_the_data_is_ready_leaves_no_temporary_file_and_raises(tmp_path: pathlib.Path) -> None:
+    target = tmp_path / "taken"
+    target.mkdir()      # a folder cannot be replaced by a file
+    with pytest.raises(OSError):
+        fs.write(target, "x")
+    assert [q.name for q in tmp_path.iterdir()] == ["taken"] and target.is_dir()

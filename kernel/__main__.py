@@ -45,6 +45,6 @@ def main(argv: Sequence[str], root: Path = ROOT, package: str = "ops") -> int:
     return 0 if error is None else 1
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":      # pragma: no cover  (reached only by running the file as a program; a subprocess test does that, and subprocesses are not measured)
     sys.path.insert(0, str(ROOT))
     sys.exit(main(sys.argv[1:]))

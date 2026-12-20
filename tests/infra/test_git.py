@@ -1,6 +1,8 @@
 import pathlib
 import subprocess
 
+import pytest
+
 from infra import git
 from infra.git import Committed, Done, Failed
 
@@ -171,3 +173,13 @@ def test_dirty_sees_new_modified_and_staged_files_under_a_path_and_nothing_else(
 
 def test_dirty_in_a_folder_that_is_not_a_repository_is_failed(tmp_path: pathlib.Path) -> None:
     assert isinstance(git.dirty(tmp_path, "x"), Failed)
+
+
+def test_a_missing_git_program_is_a_failure_and_not_an_exception(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))      # a folder with no git in it
+    result = git.call(tmp_path, "status")
+    assert isinstance(result, Failed) and result.code == -1 and result.stderr
+
+
+def test_pull_rebase_outside_a_repository_is_a_failure(tmp_path: pathlib.Path) -> None:
+    assert isinstance(git.pull_rebase(tmp_path, "origin"), Failed)

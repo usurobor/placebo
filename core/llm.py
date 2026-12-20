@@ -53,7 +53,7 @@ def failure_of(outcome: claude.Outcome) -> str | None:
             return f"the command failed: {d}"
         case claude.InvalidResponse(detail=d):
             return f"the command's response is invalid: {d}"
-        case _ as never:
+        case _ as never:      # pragma: no cover  (the type checker proves this unreachable: every outcome is matched above)
             assert_never(never)
 
 
