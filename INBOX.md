@@ -68,7 +68,7 @@ Tonight's rule: the model's only way to change anything is to fill a form that a
 
 ### Does it build what it knows is not the standard way? (19 Dec 2026)
 
-An agent designed the operations as folders of loose files loaded by path, with settings in a markdown header and a hand-made check that each folder holds four files. Asked afterwards "surely Python has a best practice for this?", the same agent at once described packages, a typed interface and classes for shapes, and called its own design weaker. Nothing new was told to it; the question alone changed the answer. This looks like the third pattern in [FINDINGS.md](FINDINGS.md), an error the model can name, on design work. A trial: give fresh copies a small build task in an existing folder of loosely written code; one version as asked, one with "first say in one line how this is usually done", one with a placebo line of the same length. Score by script: does the result use the standard construct (a package, a class for the shape, a type hint). The maintainer's remark that started it: the model has no default conventions of its own.
+An agent designed the operations as folders of loose files loaded by path, with settings in a markdown header and a hand-made check that each folder holds four files. Asked afterwards "surely Python has a best practice for this?", the same agent at once described packages, a typed interface and classes for shapes, and called its own design weaker. Nothing new was told to it; the question alone changed the answer. This looks like the lead in [FINDINGS.md](FINDINGS.md), an error the model can name, on design work. A trial: give fresh copies a small build task in an existing folder of loosely written code; one version as asked, one with "first say in one line how this is usually done", one with a placebo line of the same length. Score by script: does the result use the standard construct (a package, a class for the shape, a type hint). The maintainer's remark that started it: the model has no default conventions of its own.
 
 ### Does it weaken a claim to get past a check? (19 Dec 2026)
 
@@ -86,7 +86,7 @@ A trial: fresh copies get a crash report and the code, and write one test. Score
 
 ### Does a coding skill raise the level of the code? (19 Dec 2026)
 
-The maintainer's reading of the rebuild of this repository's own tools: the model's default is not yet good engineering, and written conventions change what it builds. An agent given no conventions wrote loose files loaded by path and dictionaries keyed by strings; given the section "When you write Python here" (now [CONVENTIONS.md](CONVENTIONS.md)), agents wrote frozen classes, exhaustive matching and pure functions. That is an impression from one repository, and the same work also grew the code by more than a third.
+The maintainer's reading of the rebuild of this repository's own tools: the model's default is not yet good engineering, and written conventions change what it builds. An agent given no conventions wrote loose files loaded by path and dictionaries keyed by strings; given the section "When you write Python here" (now [CONVENTIONS.md](CONVENTIONS.md)), agents wrote frozen classes, exhaustive matching and pure functions. That is an impression from one repository, and the same work also grew the code about fivefold ([BACKLOG.md](BACKLOG.md), [CONVENTIONS.md](CONVENTIONS.md)).
 
 This is the question the project started with, a skill against no skill against a placebo skill, on work where an accepted standard exists.
 
@@ -225,7 +225,7 @@ The maintainer's question, 19 December: "If they don't work, why? Is it that som
 
 ### Who catches what?
 
-- **Seen.** The agent supervising the work read a report and a generated test and passed both. A different model, reviewing from outside, found a reversed finding the check accepted, the rewritten prediction, the weak test, and the repair that never finished its run ([BACKLOG.md](BACKLOG.md), the three items marked as found by an outside review). The repository's own audit found a pattern listed against the criteria only after the maintainer widened its instruction beyond the trail.
+- **Seen.** The agent supervising the work read a report and a generated test and passed both. A different model, reviewing from outside, found a reversed finding the check accepted, the rewritten prediction, the weak test, and the repair that never finished its run (the two items above marked as found by an outside review, and one in [BACKLOG.md](BACKLOG.md)). The repository's own audit found a pattern listed against the criteria only after the maintainer widened its instruction beyond the trail.
 - **Possible trials.** The same change reviewed by the model that wrote it, by a fresh copy of that model, and by a different model: what each finds among planted errors.
 
 ### Does it see noise as a result?

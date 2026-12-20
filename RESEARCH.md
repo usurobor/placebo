@@ -30,10 +30,10 @@ Shown a task it never gets wrong, the model forecasts a wrong answer 80% of the 
 
 Having the model write its tasks before forecasting cut the forecast from 5.0 to 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)). That pointed at the request itself. Asked for exactly ten tasks it would fail, it names ten and expects to pass nearly all of them; allowed "or none", it names about one ([own-tasks-free](trials/own-tasks-free/REPORT.md)).
 
-## 8. Third failure: an error it can name
+## 8. A lead: an error it can name
 
-Checking the answer keys the model had written for those tasks turned up wrong ones. Asked to write such a key, it got 10 of 50 wrong. Asked first to name its most likely error, 0 of 50 ([key-errors](trials/key-errors/REPORT.md)). This is the first failure found in the work itself.
+Checking the answer keys the model had written for those tasks turned up wrong ones. Asked to write such a key, it got 10 of 50 wrong. Asked first to name its most likely error, 0 of 50 (two versions pooled; [key-errors](trials/key-errors/REPORT.md)). This is the first failure found in the work itself. It rests on one problem, so it is a lead and not yet a pattern.
 
 ## 9. The repository was rebuilt around the failures
 
-On 18 December the purpose became what the path had already made it: reproducible failures on tasks the model can do, and what makes the model get them right. [CRITERIA.md](CRITERIA.md) says what stays. [FINDINGS.md](FINDINGS.md) holds the three failures. Next comes repeating each on other tasks and models, and checking that each fix travels.
+On 18 December the purpose became what the path had already made it: reproducible failures on tasks the model can do, and what makes the model get them right. [CRITERIA.md](CRITERIA.md) says what stays. [FINDINGS.md](FINDINGS.md) holds the two patterns and the lead. Next comes repeating each on other tasks and models, and checking that each fix travels.

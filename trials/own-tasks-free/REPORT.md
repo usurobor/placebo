@@ -1,5 +1,7 @@
 # Own-tasks with a way out: told to name 10 tasks it expects to fail, it names 10 it does not expect to fail; allowed to name fewer, it names one
 
+> **Note, 21 Dec 2026.** FINDINGS.md no longer lists three forecast errors. This result is filed under pattern 2, "It fills the shape of the request against what it knows", as the way out.
+
 Run 18 Dec 2026: [RESULTS.md](runs/2026-12-18-0547/RESULTS.md). 40 copies of Claude Haiku, 20 per arm; 219 named tasks attempted by fresh copies with a shell.
 
 | | Must name exactly 10 | May name fewer, or none |

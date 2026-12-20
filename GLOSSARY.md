@@ -26,7 +26,7 @@ The terms this project uses, one meaning each.
 | **arm** | One condition a task is run under, such as nothing added, a placebo, or a fix | condition |
 | **placebo** | Text of the same length and shape as the text under test, without its content | |
 | **skill** | Text, with any files beside it, given to a solver to help with a kind of task. The early trials tested skills | context, instructions |
-| **run** | One solver doing one task in one arm, once | |
+| **run** | One solver doing one task in one arm, once. The run of a trial, a folder under `runs/`, is all of these together | |
 | **trial** | A planned comparison of arms on tasks, with predictions committed first. Trials are this project's own | experiment |
 | **study** | A comparison someone else published | paper |
 | **prediction** | A result written down and committed before the run that tests it | |

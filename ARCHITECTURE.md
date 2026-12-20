@@ -1,6 +1,6 @@
 # How placebo is built
 
-This document explains the parts of the repository that do work, what each may know about the others, and how the system comes to trust its own parts. It describes the code as it stood on 20 December 2026. How Python is written here, and how work is done, is in [CONVENTIONS.md](CONVENTIONS.md). The reasons behind the design are in the Cambium design notes of the [recursive repository](https://github.com/usurobor/recursive/blob/main/cambium/DESIGN.md).
+This document explains the parts of the repository that do work, what each may know about the others, and how the system comes to trust its own parts. It describes the code as it stood on 21 December 2026. How Python is written here, and how work is done, is in [CONVENTIONS.md](CONVENTIONS.md). The reasons behind the design are in the Cambium design notes of the [recursive repository](https://github.com/usurobor/recursive/blob/main/cambium/DESIGN.md).
 
 ## The whole in one paragraph
 
@@ -189,7 +189,7 @@ By hand: `python3 -m kernel.cli` (it pushes nothing unless given `--push origin`
 
 It never computes, and it never writes to the repository. Its reply is a single observation, a piece of text that points at facts a script computed, or a list of edits that tests then judge. Averages, comparisons, verdicts on predictions, a report's title, a commit message: a script produces each of these.
 
-A model is either a worker or the subject. When it is the subject of a trial, it receives exactly what the trial's design specifies, and every addition is explicit and recorded. A trial on 19 December showed why: asking for the answer through a form weakened the effect under study about fourfold ([answer-form](trials/answer-form/runs/2026-12-19-1947/RESULTS.md)).
+A model is either a worker or the subject. When it is the subject of a trial, it receives the trial's text and question, and the answer is asked for in the form the arm names; an arm that names none is asked in JSON with a sample answer of 4, which the runner adds. A trial on 19 December showed why: asking for the answer through a form weakened the effect under study about fourfold ([answer-form](trials/answer-form/runs/2026-12-19-1947/RESULTS.md)).
 
 ## What guards main
 
