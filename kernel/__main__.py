@@ -1,11 +1,11 @@
-"""Effects: python3 -m kernel list | run <name> [--push REMOTE] [--request TEXT]: find an operation in ops/, run it, and always end its record."""
+"""Effects: python3 -m kernel list | run <name> [--push REMOTE] [--request TEXT]: find an operation in ops/, run it, close its record and push."""
 import argparse
 import sys
 import traceback
 from pathlib import Path
 from typing import Sequence
 
-from core import execution
+from core import execution, repo
 from kernel import load
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +17,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("list", help="the operations that can be run")
     run = sub.add_parser("run", help="run one operation")
     run.add_argument("name")
-    run.add_argument("--push", metavar="REMOTE", default=None, help="push what the run publishes, and its record, to this git remote; without it nothing is pushed")
+    run.add_argument("--push", metavar="REMOTE", default=None, help="push what the run commits, and its record, to this git remote; without it nothing is pushed")
     run.add_argument("--request", default="", help="the text that asked for the run")
     return ap
 
@@ -39,7 +39,8 @@ def main(argv: Sequence[str], root: Path = ROOT, package: str = "ops") -> int:
         error = shown = operation(ex)
     except Exception as e:
         error, shown = traceback.format_exc(), f"{type(e).__name__}: {e}"      # the record keeps the traceback, once
-    execution.end(error)
+    execution.close(error)      # note a failure, commit the record once
+    repo.push()      # admit the run's commits to main, through the guards
     print(f"{args.name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {record}")
     return 0 if shown is None else 1
 

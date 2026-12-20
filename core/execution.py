@@ -51,9 +51,14 @@ class AcceptedEntry(Entry):
     kind: Literal["accepted"] = "accepted"
 
 
-class PublishedEntry(Entry):
-    kind: Literal["published"] = "published"
+class CommittedEntry(Entry):
+    kind: Literal["committed"] = "committed"
     paths: tuple[str, ...]
+
+
+class PublishedEntry(CommittedEntry):
+    """The kind this entry had before it was renamed: records already stored carry it, so it is still read. Nothing writes it."""
+    kind: Literal["published"] = "published"      # type: ignore[assignment]
 
 
 class FailedEntry(Entry):
@@ -61,11 +66,11 @@ class FailedEntry(Entry):
     reason: str
 
 
-AnyEntry = StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | PublishedEntry | FailedEntry
+AnyEntry = StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | CommittedEntry | PublishedEntry | FailedEntry
 ENTRY: TypeAdapter[AnyEntry] = TypeAdapter(Annotated[AnyEntry, Field(discriminator="kind")])
 RECORD = "record.jsonl"
-SUBJECT_NOTHING = "a run that published nothing, record only"
-SUBJECT_PUBLISHED = "the record of a run that published"
+SUBJECT_NOTHING = "a run that committed nothing, record only"
+SUBJECT_COMMITTED = "the record of a run that committed its result"
 
 _current: contextvars.ContextVar[Execution | None] = contextvars.ContextVar("execution", default=None)
 
@@ -111,30 +116,21 @@ def git_said(f: git.Failed) -> str:
     return " ".join(s for s in (f.stderr.strip(), f.stdout.strip()) if s) or f"git exited with {f.code}"
 
 
-def land_the_record(ex: Execution, remote: str) -> None:
-    """Commit the run's record folder as one commit of its own and push HEAD, which carries the run's published commit too. A push the remote refuses is rebased once and tried again.
-    Nothing is written to the record after its commit: what goes wrong from there on is told to no one, because a committed record may not change (the pre-push hook refuses it)."""
+def close(error: str | None = None) -> None:
+    """Called once by whoever started the run. Notes the error, if any. When the run has a remote, commits the record folder as one commit of its own; it never pushes (that is `repo.push`).
+    Nothing is written to the record after its commit: a committed record may not change (the pre-push hook refuses it). The run stays current, so that `repo.push` can read its remote."""
+    ex = current()
+    if error is not None:
+        note(FailedEntry(reason=error))
+    if ex.push_to is None:
+        return
     root = Path(ex.root)
-    published = any(isinstance(e, PublishedEntry) for e in entries())
+    committed = any(isinstance(e, CommittedEntry) for e in entries())      # also true of an old `published` entry
     try:
-        message = commit.render(commit.Commit(type="chore", scope=ex.name, subject=SUBJECT_PUBLISHED if published else SUBJECT_NOTHING))
+        message = commit.render(commit.Commit(type="chore", scope=ex.name, subject=SUBJECT_COMMITTED if committed else SUBJECT_NOTHING))
     except ValueError as e:
         return note(FailedEntry(reason=f"the record's commit message cannot be made: {e}"))
     for step, result in (("add", lambda: git.add(root, (ex.folder,))), ("commit", lambda: git.commit(root, message))):
         done = result()
         if isinstance(done, git.Failed):
             return note(FailedEntry(reason=f"git {step} of the record failed: {git_said(done)}"))      # not committed: the record may still be written
-    if isinstance(git.push(root, remote, "HEAD"), git.Failed) and isinstance(git.pull_rebase(root, remote), git.Done):
-        git.push(root, remote, "HEAD")
-
-
-def end(error: str | None = None) -> None:
-    """Called once by whoever started the run. Notes the error, if any. When the run has a remote, commits the record once and pushes (see `land_the_record`); without one, commits and pushes nothing."""
-    ex = current()
-    try:
-        if error is not None:
-            note(FailedEntry(reason=error))
-        if ex.push_to is not None:
-            land_the_record(ex, ex.push_to)
-    finally:
-        _current.set(None)

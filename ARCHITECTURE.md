@@ -37,8 +37,8 @@ def run(this: execution.Execution) -> str | None:
         return answer.reason
     checked = findings.marked(answer.value, tree)
     report = findings.report(answer.value, checked, when, repo.head(), MODEL, ...)
-    published = repo.publish((report,), findings.message(checked))
-    return published.reason if isinstance(published, repo.Failed) else None
+    committed = repo.commit((report,), findings.message(checked))
+    return committed.reason if isinstance(committed, repo.Failed) else None
 ```
 
 It reads the repository, asks a model for findings in a set form, and publishes the report. It returns nothing when that worked, or the reason it did not.
@@ -50,7 +50,7 @@ It reads the repository, asks a model for findings in a set form, and publishes 
 | `llm.generate(prompt, output=…, check=…)` | Sends the prompt exactly as given. Reads the reply as `output`, runs `check`, and asks once more with the reason when the reply is refused. A call that failed is never repeated. Returns an answer or a failure |
 | `llm.describe(output, example)` | The text that tells a model the form of its reply, for an operation to put in its own prompt |
 | `repo.read()` | The files git tracks, as a value |
-| `repo.publish(files, message)` | Writes the files and commits them. The run's record is committed once, at the end, and both are pushed then when the run was given a remote |
+| `repo.commit(files, message)` | Writes the files and commits them. Nothing is pushed by it: the kernel closes the run, which commits the record once (`execution.close`), and then pushes everything with `repo.push` when the run was given a remote |
 | `execution` | The facts of the current run, and its record: every call with its full receipt, every rejection, what was published |
 
 ## The three operations

@@ -28,5 +28,5 @@ def run(this: execution.Execution) -> str | None:
     checked = findings.marked(answer.value, tree)
     when = datetime.now(ZoneInfo("America/New_York")).strftime("%d %b %Y, %H:%M ET")
     report = findings.report(answer.value, checked, when, repo.head(), MODEL, answer.turns, None if answer.cost_usd is None else round(answer.cost_usd, 4))
-    published = repo.publish((report,), findings.message(checked))
-    return published.reason if isinstance(published, repo.Failed) else None
+    committed = repo.commit((report,), findings.message(checked))
+    return committed.reason if isinstance(committed, repo.Failed) else None

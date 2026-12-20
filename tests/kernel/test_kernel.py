@@ -83,8 +83,6 @@ def test_run_success_ends_the_record_and_exits_0(fake: pathlib.Path, capsys: pyt
     assert (fake / "seen.txt").read_text() == "good|please"
     out = capsys.readouterr().out
     assert out.startswith("good: succeeded") and re.search(r"record: fakeops/good/runs/[\w-]+/record\.jsonl", out)
-    with pytest.raises(LookupError):
-        execution.current()      # the run ended
 
 
 def test_run_refusal_notes_the_reason_and_exits_1(fake: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -92,8 +90,6 @@ def test_run_refusal_notes_the_reason_and_exits_1(fake: pathlib.Path, capsys: py
     [record] = records(fake, "refuses")
     assert [e["kind"] for e in record] == ["started", "failed"] and record[1]["reason"] == "not today"
     assert "not today" in capsys.readouterr().out
-    with pytest.raises(LookupError):
-        execution.current()
 
 
 def test_run_exception_notes_the_traceback_once_and_exits_1(fake: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -102,8 +98,6 @@ def test_run_exception_notes_the_traceback_once_and_exits_1(fake: pathlib.Path, 
     assert [e["kind"] for e in record] == ["started", "failed"]
     assert "Traceback" in str(record[1]["reason"]) and "ValueError: it broke" in str(record[1]["reason"])
     assert "raises: stopped: ValueError: it broke; record:" in capsys.readouterr().out
-    with pytest.raises(LookupError):
-        execution.current()
 
 
 def test_run_of_an_unknown_name_exits_1_and_starts_nothing(fake: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -119,3 +113,12 @@ def test_run_without_push_pushes_nothing_and_touches_no_git(fake: pathlib.Path) 
 def test_the_kernel_knows_no_operation_by_name() -> None:
     hits = [str(p.relative_to(ROOT)) for p in sorted((ROOT / "kernel").rglob("*")) if p.is_file() and "__pycache__" not in p.parts and "audit" in p.read_text(errors="ignore").lower()]
     assert hits == []
+
+
+def test_a_run_ends_with_close_and_then_push_in_that_order(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from core import repo
+    calls: list[str] = []
+    monkeypatch.setattr(execution, "close", lambda error=None: calls.append("close"))
+    monkeypatch.setattr(repo, "push", lambda: calls.append("push"))  # type: ignore[arg-type,return-value]
+    assert kernel_main.main(["run", "good"], fake, PACKAGE) == 0
+    assert calls == ["close", "push"]

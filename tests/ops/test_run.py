@@ -24,11 +24,11 @@ def answer(*fs: Finding, turns: int | None = 7, cost: float | None = 0.12345) ->
     return llm.Answer(value=AuditOutput(findings=fs, clean=("GLOSSARY.md",)), attempts=1, cost_usd=cost, turns=turns, models=("m",))
 
 
-def stand_in(monkeypatch: pytest.MonkeyPatch, generated: object, published: object = None) -> dict[str, Any]:
+def stand_in(monkeypatch: pytest.MonkeyPatch, generated: object, committed: object = None) -> dict[str, Any]:
     stubs = {"generate": create_autospec(llm.generate, return_value=generated), "read": create_autospec(repo.read, return_value=TREE),
-             "publish": create_autospec(repo.publish, return_value=published or repo.Published(sha="s")), "head": create_autospec(repo.head, return_value="abc1234")}
+             "commit": create_autospec(repo.commit, return_value=committed or repo.Committed(sha="s")), "head": create_autospec(repo.head, return_value="abc1234")}
     monkeypatch.setattr(llm, "generate", stubs["generate"])
-    for name in ("read", "publish", "head"):
+    for name in ("read", "commit", "head"):
         monkeypatch.setattr(repo, name, stubs[name])
     return stubs
 
@@ -36,8 +36,8 @@ def stand_in(monkeypatch: pytest.MonkeyPatch, generated: object, published: obje
 def test_an_answer_is_published_once_as_audit_md_with_its_message(monkeypatch: pytest.MonkeyPatch) -> None:
     stubs = stand_in(monkeypatch, answer(finding("85% of runs"), finding("not in the file")))
     assert audit_run.run(THIS) is None
-    stubs["publish"].assert_called_once()
-    (files, message), _ = stubs["publish"].call_args
+    stubs["commit"].assert_called_once()
+    (files, message), _ = stubs["commit"].call_args
     checked = findings.marked(answer(finding("85% of runs"), finding("not in the file")).value, TREE)
     assert [f.path for f in files] == ["AUDIT.md"] and message == findings.message(checked)
     text = files[0].text
@@ -48,18 +48,18 @@ def test_an_answer_is_published_once_as_audit_md_with_its_message(monkeypatch: p
 def test_a_call_that_reports_no_turns_or_cost_is_reported_as_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
     stubs = stand_in(monkeypatch, answer(turns=None, cost=None))
     assert audit_run.run(THIS) is None
-    assert "Turns: unknown. Cost: unknown." in stubs["publish"].call_args[0][0][0].text
+    assert "Turns: unknown. Cost: unknown." in stubs["commit"].call_args[0][0][0].text
 
 
 def test_a_failure_of_the_call_publishes_nothing_and_is_the_reason(monkeypatch: pytest.MonkeyPatch) -> None:
     stubs = stand_in(monkeypatch, llm.Failure(reason="the call timed out after 1800 seconds", attempts=1, cost_usd=None))
     assert audit_run.run(THIS) == "the call timed out after 1800 seconds"
-    stubs["publish"].assert_not_called()
+    stubs["commit"].assert_not_called()
     stubs["head"].assert_not_called()
 
 
-def test_a_publish_that_fails_is_the_reason(monkeypatch: pytest.MonkeyPatch) -> None:
-    stand_in(monkeypatch, answer(finding("85% of runs")), published=repo.Failed(reason="git push was refused again after a rebase: x"))
+def test_a_commit_that_fails_is_the_reason(monkeypatch: pytest.MonkeyPatch) -> None:
+    stand_in(monkeypatch, answer(finding("85% of runs")), committed=repo.Failed(reason="git push was refused again after a rebase: x"))
     assert audit_run.run(THIS) == "git push was refused again after a rebase: x"
 
 
