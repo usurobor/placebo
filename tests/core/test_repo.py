@@ -11,7 +11,7 @@ import captured
 
 
 def started(tmp_path: pathlib.Path) -> execution.Execution:
-    return execution._start("op", str(tmp_path), "runs")
+    return execution._start("op", execution.Environment(root=str(tmp_path), remote=None, request=""))
 
 
 def stub(monkeypatch: pytest.MonkeyPatch, name: str, *results: object) -> object:

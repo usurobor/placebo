@@ -30,7 +30,7 @@ def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_rem
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
 
     env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "PYTHONPATH": ""}
-    done = subprocess.run([sys.executable, "-m", "kernel", "run", "audit", "--push", "origin"], cwd=work, env=env, capture_output=True, text=True)
+    done = subprocess.run([sys.executable, "-m", "kernel.cli", "run", "audit", "--push", "origin"], cwd=work, env=env, capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
     assert done.stdout.startswith("audit: succeeded; record: ops/audit/runs/")
 

@@ -24,7 +24,7 @@ def stub_git(monkeypatch: pytest.MonkeyPatch, **results: object) -> dict[str, ob
 
 
 def started(tmp_path: pathlib.Path, name: str = "op") -> execution.Execution:
-    return execution._start(name, str(tmp_path), "runs", request="do it")
+    return execution._start(name, execution.Environment(root=str(tmp_path), remote=None, request="do it"))
 
 
 def lines(ex: execution.Execution) -> list[dict[str, object]]:
@@ -35,7 +35,7 @@ def test_start_makes_the_current_execution_and_its_first_entry(tmp_path: pathlib
     ex = started(tmp_path)
     assert execution.current() == ex
     assert ex.name == "op" and ex.root == str(tmp_path) and ex.request == "do it"
-    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}-\d{6}-[0-9a-f]{6}", ex.id) and ex.folder == f"runs/{ex.id}"
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}-\d{6}-[0-9a-f]{6}", ex.id) and ex.folder == f"ops/op/runs/{ex.id}"
     first = lines(ex)
     assert len(first) == 1 and first[0]["kind"] == "started" and first[0]["name"] == "op" and first[0]["request"] == "do it" and "at" in first[0]
     assert execution._entries() == (_StartedEntry(name="op", request="do it", at=execution._entries()[0].at),)
@@ -83,7 +83,7 @@ def test_current_with_none_started_says_to_call_start_first() -> None:
 
 
 def run_with(tmp_path: pathlib.Path, operation: Callable[[execution.Execution], str | None], remote: str | None = None, name: str = "op") -> execution.Outcome:
-    return execution.run(operation, name=name, root=str(tmp_path), runs="runs", request="do it", remote=remote)
+    return execution.run(operation, name=name, env=execution.Environment(root=str(tmp_path), remote=remote, request="do it"))
 
 
 def kinds(outcome: execution.Outcome, tmp_path: pathlib.Path) -> list[str]:
@@ -108,7 +108,7 @@ def test_row_start_makes_the_run_folder_and_writes_the_started_entry(tmp_path: p
 def test_row_running_and_nothing_returned_is_succeeded_and_writes_nothing(tmp_path: pathlib.Path) -> None:
     out = run_with(tmp_path, lambda this: None)
     assert out.final_state is execution.State.SUCCEEDED and out.shown_reason is None and kinds(out, tmp_path) == ["started"]
-    assert out.record_path.startswith("runs/") and out.record_path.endswith("/record.jsonl")
+    assert out.record_path.startswith("ops/op/runs/") and out.record_path.endswith("/record.jsonl")
 
 
 def test_row_running_and_a_reason_returned_is_failed_with_the_reason_in_the_record(tmp_path: pathlib.Path) -> None:
@@ -267,3 +267,8 @@ def test_no_write_to_the_record_follows_its_commit(tmp_path: pathlib.Path, monke
     monkeypatch.setattr(git, "commit", lambda root, message: (events.append("commit"), git.Committed(sha="abc"))[1])
     run_with(tmp_path, lambda this: "boom", remote="origin")
     assert events.count("commit") == 1 and "write record.jsonl" not in events[events.index("commit"):]
+
+
+def test_the_folder_of_a_record_comes_from_the_operations_folder_of_the_environment_and_the_name(tmp_path: pathlib.Path) -> None:
+    ex = execution._start("mine", execution.Environment(root=str(tmp_path), remote=None, request="", operations="elsewhere"))
+    assert ex.folder == f"elsewhere/mine/runs/{ex.id}"

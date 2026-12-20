@@ -13,4 +13,4 @@ testpaths = ["tests"]
 
 [tool.coverage.report]
 # The layers that have earned trust are the ones measured, on GitHub, by the check (pytest-cov --cov=.).
-include = ["infra/*", "core/*", "ops/audit/*", "kernel/load.py", "kernel/__main__.py"]
+include = ["infra/*", "core/*", "ops/audit/*", "kernel/load.py", "kernel/cli.py"]

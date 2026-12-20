@@ -51,7 +51,7 @@ Each module of `core` lists in `__all__` what code outside `core` calls, and the
 |---|---|---|
 | `llm` | `generate`, `describe`, `Answer`, `Failed` | `generate(prompt, output=…, check=…)` sends the prompt exactly as given, reads the reply as `output`, runs `check`, and asks once more with the reason when the reply is refused. A call that failed is never repeated. It returns an `Answer` or a `Failed`. `describe(output, example)` gives the text that tells a model the form of its reply, for an operation to put in its own prompt |
 | `repo` | `read`, `head`, `commit`, `Tree`, `FileText`, `Committed`, `Failed` | `read()` gives the files git tracks, as a `Tree`. `head()` names the current commit. `commit(files, message)` writes the files and commits them, and pushes nothing |
-| `execution` | `Execution`, `Outcome`, `State`, `run`, `RECORD` | The facts of the current run and its record: every call with its full receipt, every rejection, what was committed. `run(operation, name=…, root=…, runs=…, request=…, remote=…)` takes a run through its whole life, as the machine below, and returns its `Outcome`. The kernel calls only `run` |
+| `execution` | `Environment`, `Execution`, `Outcome`, `State`, `run`, `RECORD` | The facts of the current run and its record: every call with its full receipt, every rejection, what was committed. `Environment(root, remote, request, operations)` is what a kernel establishes. `run(operation, name=…, env=…)` takes a run through its whole life, as the machine below, and returns its `Outcome`; the folder of its record is `<operations>/<name>/runs/<id>`, derived here. The kernel calls only `run` |
 | `commit` | `Commit`, `CommitType`, `Subject`, `Message`, `parse`, `render`, `problems`, `read`, `build`, `lay_out` and the nine rules of the message schema | A commit message as a value: one function to read it, one to write it, and one per rule. The kernel adds the two rules that need the repository |
 | `rules` | `check`, `Rejection`, `Rejected` | Runs a tuple of rules over a value and returns every rejection |
 | `shape` | `Shape`, `Text`, `explain` | The base of every shape, and a validation error told in words |
@@ -77,7 +77,7 @@ A pair of state and event that is not in the table raises. The record accepts a 
 The kernel's `main`, after finding the operation, is one call and a print:
 
 ```python
-outcome = execution.run(operation, name=args.name, root=str(root), runs=f"{package}/{args.name}/runs", request=args.request, remote=args.push)
+outcome = execution.run(operation, name=args.name, env=execution.Environment(root=str(root), remote=args.push, request=args.request, operations=package))
 shown = outcome.shown_reason
 print(f"{args.name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {outcome.record_path}")
 ```
@@ -92,7 +92,7 @@ A run given no remote commits and pushes nothing; the record stays on disk.
 | **trial** | Asks fresh copies of a model each question, scores the replies, writes the report | Append a line `<trial> [model]` to `trials/RUN` and push. On main the run is real. On a branch named `test/…` it is a test and stays there | A folder `trials/<trial>/runs/<time>/` with every call, the settings used and `RESULTS.md` | `legacy` |
 | **eng** | Writes code from a request: a design, failing tests, then code. Not in use since 20 December, until its turn to be rewritten; its workflow still answers a push to a `request/…` branch | A commit of type `request` on a branch named `request/…` | Commits on the branch, then on main | `legacy` |
 
-By hand: `python3 -m kernel run audit` (it pushes nothing unless given `--push origin`), `python3 -m ops.trial`, `python3 -m ops.eng`. `python3 -m kernel list` names the operations the kernel can run.
+By hand: `python3 -m kernel.cli run audit` (it pushes nothing unless given `--push origin`), `python3 -m ops.trial`, `python3 -m ops.eng`. `python3 -m kernel.cli list` names the operations the kernel can run.
 
 ## Where a model is used
 
@@ -116,7 +116,7 @@ A model is either a worker or the subject. When it is the subject of a trial, it
 
 - **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list. A message that does not fit is refused, with the reason and an example.
 - **The pre-push hook.** A push to main runs both test suites. Red refuses the push and names the failing tests. It also refuses a commit that changes a stored record under any `runs/` folder, a trial's run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
-- **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `infra`, `core`, the audit and the kernel's loader must be reached by a test, or the check fails.
+- **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `infra`, `core`, the audit and the kernel's own run files must be reached by a test, or the check fails.
 - **No operation by name.** Until 20 December 2026 a red push woke eng for a repair. That wiring was removed, because what guards main must know no operation.
 
 Switch the hooks on once per clone with `git config core.hooksPath kernel/hooks`. Push with `python3 tools/push.py` or a plain `git push`.
@@ -135,7 +135,7 @@ A further rule of method: every property has a named way of judging whether it h
 ## Where things are
 
 ```
-kernel/          load.py and __main__.py find an operation and hand it to core; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
+kernel/          load.py and cli.py find an operation and hand it to core; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
 ops/audit/       run.py (the program), findings.py (its pure functions), instruction.md, REQUEST.md, runs/
 ops/trial/       the trial operation, on legacy
 ops/eng/         the eng operation, on legacy, suspended

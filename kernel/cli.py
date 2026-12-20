@@ -1,4 +1,4 @@
-"""Effects: python3 -m kernel list | run <name> [--push REMOTE] [--request TEXT]: find an operation in ops/ and hand it to core."""
+"""Effects: the command-line kernel. python3 -m kernel.cli list | run <name> [--push REMOTE] [--request TEXT]: one run on the local repository is one tick of its state. It builds the environment and hands the operation to core; nothing is pushed unless a remote is named."""
 import argparse
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="python3 -m kernel")
+    ap = argparse.ArgumentParser(prog="python3 -m kernel.cli")
     sub = ap.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="the operations that can be run")
     run = sub.add_parser("run", help="run one operation")
@@ -33,7 +33,7 @@ def main(argv: Sequence[str], root: Path = ROOT, package: str = "ops") -> int:
         print(f"kernel: {e}", file=sys.stderr)
         return 1
     try:
-        outcome = execution.run(operation, name=args.name, root=str(root), runs=f"{package}/{args.name}/runs", request=args.request, remote=args.push)
+        outcome = execution.run(operation, name=args.name, env=execution.Environment(root=str(root), remote=args.push, request=args.request, operations=package))
     except Exception as e:      # only what escaped core itself: the operation's own errors are caught inside the run
         print(f"{args.name}: core failed: {type(e).__name__}: {e}", file=sys.stderr)
         return 1

@@ -7,7 +7,7 @@ from collections.abc import Iterator
 import pytest
 
 from core import execution
-from kernel import __main__ as kernel_main, load
+from kernel import cli as kernel_main, load
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACKAGE = "fakeops"
@@ -124,7 +124,7 @@ def test_the_kernel_hands_the_loaded_operation_and_the_arguments_to_core_and_exi
     assert kernel_main.main(["run", "good", "--push", "origin", "--request", "please"], fake, PACKAGE) == 0
     [(operation, kw)] = given
     assert operation is load.load("good", PACKAGE)
-    assert kw == dict(name="good", root=str(fake), runs="fakeops/good/runs", request="please", remote="origin")
+    assert kw == dict(name="good", env=execution.Environment(root=str(fake), remote="origin", request="please", operations=PACKAGE))
     assert capsys.readouterr().out == "good: succeeded; record: fakeops/good/runs/x/record.jsonl\n"
 
 
@@ -135,10 +135,10 @@ def test_a_stopped_outcome_is_printed_with_its_reason_and_exits_1(fake: pathlib.
 
 
 def test_a_run_without_a_remote_gives_core_none(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    given: list[dict[str, object]] = []
+    given: list[dict[str, execution.Environment]] = []
     monkeypatch.setattr(execution, "run", lambda operation, **kw: (given.append(kw), execution.Outcome(final_state=execution.State.SUCCEEDED, shown_reason=None, record_path="r"))[1])
     kernel_main.main(["run", "good"], fake, PACKAGE)
-    assert given[0]["remote"] is None and given[0]["request"] == ""
+    assert given[0]["env"].remote is None and given[0]["env"].request == ""
 
 
 def test_what_escapes_core_itself_is_printed_to_stderr_and_exits_1(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:

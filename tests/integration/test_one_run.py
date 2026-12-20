@@ -38,7 +38,7 @@ def test_one_run_lands_the_file_and_the_record_in_the_remote(tmp_path: pathlib.P
         assert isinstance(committed, repo.Committed) and sh(bare, "rev-list", "--count", "main") == "1"      # nothing is pushed by commit
         return None
 
-    outcome = execution.run(operation, name="core", root=str(work), runs="runs", request="make a page", remote="origin")
+    outcome = execution.run(operation, name="core", env=execution.Environment(root=str(work), remote="origin", request="make a page"))
     assert outcome.final_state is execution.State.PUSHED and outcome.shown_reason is None
 
     assert sh(bare, "rev-parse", "main") == sh(work, "rev-parse", "HEAD")

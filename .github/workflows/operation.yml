@@ -1,5 +1,5 @@
 name: operation
-# Runs an operation that is started by a request: a change to ops/<name>/REQUEST.md runs `python3 -m kernel run <name>`.
+# Runs an operation that is started by a request: a change to ops/<name>/REQUEST.md runs `python3 -m kernel.cli run <name>`.
 # The kernel hands the operation to `execution.run`. What the operation commits it commits with `repo.commit`; at the end core commits the run's record as one commit of its own
 # and pushes both (a run that committed nothing pushes the record alone). If main moved meanwhile, the push is rebased and tried once more; when that also fails the run
 # leaves no trace in main and says nothing more, so the workflow's own log is then the only account. The workflow is red when the run did not succeed.
@@ -53,7 +53,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           status=0
           for op in $OPS; do
-            line=$(python3 -m kernel run "$op" --push origin --request "$(tail -n 1 "ops/$op/REQUEST.md")") || status=1
+            line=$(python3 -m kernel.cli run "$op" --push origin --request "$(tail -n 1 "ops/$op/REQUEST.md")") || status=1
             echo "$line" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           exit $status

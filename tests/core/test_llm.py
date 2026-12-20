@@ -28,7 +28,7 @@ def calls(monkeypatch: pytest.MonkeyPatch, *receipts: claude.Receipt) -> object:
 
 
 def run_in(tmp_path: pathlib.Path) -> None:
-    execution._start("op", str(tmp_path), "runs")
+    execution._start("op", execution.Environment(root=str(tmp_path), remote=None, request=""))
 
 
 def sent(stub: object) -> list[claude.Request]:

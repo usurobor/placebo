@@ -15,7 +15,16 @@ from core import commit
 from core.shape import Shape
 from infra import claude, fs, git
 
-__all__ = ["Execution", "Outcome", "RECORD", "State", "run"]
+__all__ = ["Environment", "Execution", "Outcome", "RECORD", "State", "run"]
+
+
+class Environment(Shape):
+    """What a kernel establishes before a run, and all it knows of it. `operations` is the folder under `root` that holds the operations: core derives where a run's record goes from it and the operation's name."""
+    root: str      # the repository folder
+    remote: str | None      # where the run pushes; None: nothing is pushed
+    request: str      # the text that asked for the run
+    operations: str = "ops"
+
 
 class Execution(Shape):
     id: str
@@ -215,30 +224,30 @@ def _enter(state: State, ex: Execution, written: str = "") -> None:
         _ON_ENTERING[state](ex, written)
 
 
-def _start(name: str, root: str, runs: str, request: str = "") -> Execution:
+def _start(name: str, env: Environment) -> Execution:
     """Begin a run: its id is the time in New York and six random hex characters, so two runs in one second never share a folder."""
     stamp = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M%S")
     id = f"{stamp}-{secrets.token_hex(3)}"
-    ex = Execution(id=id, name=name, root=root, folder=f"{runs}/{id}", request=request)
+    ex = Execution(id=id, name=name, root=env.root, folder=f"{env.operations}/{name}/runs/{id}", request=env.request)
     _current.set(ex)
     _enter(_after(None, _E.RUN_BEGINS), ex)
     return ex
 
 
-def run(operation: Callable[[Execution], str | None], *, name: str, root: str, runs: str, request: str = "", remote: str | None = None) -> Outcome:
+def run(operation: Callable[[Execution], str | None], *, name: str, env: Environment) -> Outcome:
     """Take a run through its life: the operation, then its record, then the push when a remote is given. `operation` returns None or the reason it stopped."""
-    ex = _start(name, root, runs, request)
+    ex = _start(name, env)
     try:
         shown = written = operation(ex)
     except Exception as e:
         shown, written = f"{type(e).__name__}: {e}", traceback.format_exc()      # the record keeps the traceback, once
     state = _after(State.RUNNING, _E.OPERATION_RETURNED_NOTHING if shown is None else _E.OPERATION_RETURNED_A_REASON_OR_RAISED)
     _enter(state, ex, written or "")
-    if remote is None:
+    if env.remote is None:
         state = _after(state, _E.NO_REMOTE)      # stays: the run is over
     else:
         state = _after(state, _E.REMOTE_GIVEN)
         _enter(state, ex)
-        state = _after(state, _push(ex, remote))
+        state = _after(state, _push(ex, env.remote))
         _enter(state, ex)
     return Outcome(final_state=state, shown_reason=shown, record_path=f"{ex.folder}/{RECORD}")
