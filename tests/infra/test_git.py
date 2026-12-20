@@ -98,3 +98,49 @@ def test_calls_on_a_folder_that_is_not_a_repository_are_failed(tmp_path: pathlib
 def test_a_folder_that_does_not_exist_is_failed_not_raised(tmp_path: pathlib.Path) -> None:
     f = git.head(tmp_path / "missing")
     assert isinstance(f, Failed)
+
+
+def moved_remote(tmp_path: pathlib.Path, same_file: bool) -> tuple[pathlib.Path, pathlib.Path]:
+    """A bare origin that another clone has moved ahead of `two`; `two` has a commit of its own."""
+    sh(tmp_path, "init", "-q", "--bare", "-b", "main", "origin.git")
+    one, two = repo(tmp_path / "one"), repo(tmp_path / "two")
+    for r in (one, two):
+        sh(r, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    commit_file(one, "a.txt", "one")
+    assert git.push(one, "origin", "main") == Done()
+    sh(two, "pull", "-q", "origin", "main")
+    commit_file(one, "c.txt" if not same_file else "a.txt", "from one")
+    assert git.push(one, "origin", "main") == Done()
+    commit_file(two, "d.txt" if not same_file else "a.txt", "from two")
+    return one, two
+
+
+def test_pull_rebase_puts_our_commit_on_top_of_the_remote_one_and_the_push_then_works(tmp_path: pathlib.Path) -> None:
+    _, two = moved_remote(tmp_path, same_file=False)
+    assert isinstance(git.push(two, "origin", "main"), Failed)
+    assert git.pull_rebase(two, "origin") == Done()
+    assert git.push(two, "origin", "main") == Done()
+    assert sh(two, "log", "--format=%s", "-3") == "add d.txt\nadd c.txt\nadd a.txt"
+    assert sh(tmp_path / "origin.git", "rev-parse", "main") == sh(two, "rev-parse", "HEAD")
+
+
+def test_pull_rebase_with_a_conflict_is_failed_and_leaves_the_repository_as_it_was(tmp_path: pathlib.Path) -> None:
+    _, two = moved_remote(tmp_path, same_file=True)
+    before = sh(two, "rev-parse", "HEAD")
+    f = git.pull_rebase(two, "origin")
+    assert isinstance(f, Failed) and f.code != 0
+    assert sh(two, "rev-parse", "HEAD") == before and sh(two, "status", "--porcelain") == ""
+    assert not (two / ".git" / "rebase-merge").exists()
+
+
+def test_pull_rebase_with_a_file_changed_but_not_staged_still_works(tmp_path: pathlib.Path) -> None:
+    _, two = moved_remote(tmp_path, same_file=False)
+    (two / "d.txt").write_text("edited after the commit")
+    assert git.pull_rebase(two, "origin") == Done()
+    assert (two / "d.txt").read_text() == "edited after the commit"
+
+
+def test_pull_rebase_from_a_remote_that_does_not_exist_is_failed(tmp_path: pathlib.Path) -> None:
+    root = repo(tmp_path / "r")
+    commit_file(root, "a.txt")
+    assert isinstance(git.pull_rebase(root, str(tmp_path / "nowhere.git")), Failed)

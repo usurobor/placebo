@@ -10,11 +10,19 @@ class Missing(BaseModel):
     model_config = ConfigDict(frozen=True)
 
 
-def read(path: pathlib.Path) -> str | Missing:
+class NotText(BaseModel):
+    """The file is there, and its bytes are not UTF-8 text."""
+    model_config = ConfigDict(frozen=True)
+
+
+def read(path: pathlib.Path) -> str | Missing | NotText:
+    """A folder where a file was expected is Missing: there is no text at that path."""
     try:
         return path.read_bytes().decode("utf-8")
-    except FileNotFoundError:
+    except (FileNotFoundError, IsADirectoryError):
         return Missing()
+    except UnicodeDecodeError:
+        return NotText()
 
 
 def write(path: pathlib.Path, text: str) -> None:

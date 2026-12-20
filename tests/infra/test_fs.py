@@ -3,7 +3,7 @@ import pathlib
 import pytest
 
 from infra import fs
-from infra.fs import Missing
+from infra.fs import Missing, NotText
 
 
 @pytest.mark.parametrize("text", ["plain\n", "no trailing newline", "", "ünïcode ✓ 日本語\n", "a\r\nb\r\n", "\n\n"])
@@ -52,3 +52,13 @@ def test_exists(tmp_path: pathlib.Path) -> None:
     assert not fs.exists(p)
     fs.write(p, "")
     assert fs.exists(p)
+
+
+def test_read_of_bytes_that_are_not_utf8_is_not_text_not_raised(tmp_path: pathlib.Path) -> None:
+    p = tmp_path / "b.bin"
+    p.write_bytes(b"\xff\xfe\x00\x80")
+    assert fs.read(p) == NotText()
+
+
+def test_read_of_a_folder_is_missing(tmp_path: pathlib.Path) -> None:
+    assert fs.read(tmp_path) == Missing()

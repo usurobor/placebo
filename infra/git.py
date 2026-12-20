@@ -57,3 +57,15 @@ def commit(root: pathlib.Path, message: str) -> Committed | Failed:
 def push(root: pathlib.Path, remote: str, ref: str) -> Done | Failed:
     r = call(root, "push", remote, ref)
     return r if isinstance(r, Failed) else Done()
+
+
+def pull_rebase(root: pathlib.Path, remote: str) -> Done | Failed:
+    """Put our commits on top of the remote's branch of the same name. A rebase that stops is aborted, so the repository is as it was."""
+    branch = call(root, "rev-parse", "--abbrev-ref", "HEAD")
+    if isinstance(branch, Failed):
+        return branch
+    r = call(root, "pull", "--rebase", "--autostash", remote, branch.stdout.strip())
+    if isinstance(r, Failed):
+        call(root, "rebase", "--abort")      # nothing to abort when the pull failed before it began; that refusal is of no interest
+        return r
+    return Done()

@@ -230,3 +230,13 @@ def test_run_does_not_retry(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPa
 def test_a_receipt_and_its_outcome_are_frozen() -> None:
     with pytest.raises(Exception):
         Answered(text="a").text = "b"  # type: ignore[misc]
+
+
+@pytest.mark.parametrize("outcome", [Answered(text="t"), ReportedError(message="m", kind=None), TimedOut(seconds=3), ProcessFailure(detail="d"), InvalidResponse(detail="d")])
+def test_a_receipt_survives_its_own_json_with_the_same_kind_of_outcome(outcome: object) -> None:
+    from datetime import datetime
+    from infra.claude import Receipt
+    req = Request(prompt="p", model="m")
+    r = Receipt(id="i", started=datetime.now(timezone.utc), seconds=1.0, request=req, command=("claude",), exit_code=0, stdout="", stderr="",
+                outcome=outcome, cost_usd=None, turns=None, models=())  # type: ignore[arg-type]
+    assert Receipt.model_validate_json(r.model_dump_json()) == r

@@ -6,8 +6,9 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
 
 
 class Frozen(BaseModel):
@@ -25,27 +26,32 @@ class Request(Frozen):
 
 
 class Answered(Frozen):
+    tag: Literal["answered"] = "answered"
     text: str
 
 
 class ReportedError(Frozen):
+    tag: Literal["reported_error"] = "reported_error"
     message: str
     kind: str | None
 
 
 class TimedOut(Frozen):
+    tag: Literal["timed_out"] = "timed_out"
     seconds: int
 
 
 class ProcessFailure(Frozen):
+    tag: Literal["process_failure"] = "process_failure"
     detail: str
 
 
 class InvalidResponse(Frozen):
+    tag: Literal["invalid_response"] = "invalid_response"
     detail: str
 
 
-Outcome = Answered | ReportedError | TimedOut | ProcessFailure | InvalidResponse
+Outcome = Annotated[Answered | ReportedError | TimedOut | ProcessFailure | InvalidResponse, Field(discriminator="tag")]      # `tag` makes a stored receipt read back as the same outcome
 
 
 class Reading(Frozen):
