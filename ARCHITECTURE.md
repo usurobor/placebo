@@ -1,104 +1,127 @@
 # How placebo is built
 
-This document explains the parts of the repository that do work, how each is asked to work, and what holds them together. It describes the system as it stood on 19 December 2026. The reasons behind the design are in the Cambium design notes of the [recursive repository](https://github.com/usurobor/recursive/blob/main/cambium/DESIGN.md).
+This document explains the parts of the repository that do work, what each may know about the others, and how the system comes to trust its own parts. It describes the code as it stood on 20 December 2026. How Python is written here, and how work is done, is in [CONVENTIONS.md](CONVENTIONS.md). The reasons behind the design are in the Cambium design notes of the [recursive repository](https://github.com/usurobor/recursive/blob/main/cambium/DESIGN.md).
 
 ## The whole in one paragraph
 
-placebo has three operations: **trial**, **audit** and **eng**. Each is a Python package under `ops/`, started by a change in git, run by a GitHub workflow, and finished by a commit. An operation never calls another; each reads the repository and writes to it. Inside an operation, the work that needs judgment is done in **steps**: one model call each, where the model fills in a form and a script checks the result. The audit is the first operation on the new layers (`core`, `infra`, `kernel`; see the last section) and its model call is one call to `core.llm`; the trial and eng still run on `legacy`, a shared package that holds what they use. Two git hooks, in `kernel/hooks`, guard what reaches main.
+placebo has three operations: **trial**, **audit** and **eng**. Each is started by a change in git, run by a GitHub workflow, and finished by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask and a repository to read and publish to. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which finds an operation, starts it and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
+
+## Four layers
+
+| Layer | Holds | May use | Must never need to know |
+|---|---|---|---|
+| `kernel` | What runs and guards: it finds the operations in `ops/`, starts one, and judges every commit and push | everything below | how an operation does its work |
+| `ops` | The operations. Each is a `run` and its own pure functions | `core` only | how the tools work, or how it was started |
+| `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules and hand back only its own types | `infra` | which operations exist |
+| `infra` | Thin wrappers named after the outside tool: `claude`, `git`, `fs`. One call in, one faithful account of what happened out | nothing of ours | what placebo is |
+
+Five principles hold the layers in place.
+
+1. **Each layer is a boundary of knowledge.** The last column of the table is the rule. A test, [`tests/test_layers.py`](tests/test_layers.py), reads every import and fails on one that crosses a line. Knowledge can also leak through a string, a path or an assumption, which no import test sees; the review at the end of each block of work looks for that.
+2. **Uses point downward.** Nothing uses `kernel`. No operation uses another. The same test holds both.
+3. **Core provides capabilities. An operation owns the meaning of its work. The kernel owns the conditions under which work is admitted.** A commit message shows the split: whether it is well formed is `core`'s question ([`core/commit.py`](core/commit.py)), and whether this repository admits it now is the kernel's ([`kernel/commit/rules.py`](kernel/commit/rules.py)).
+4. **An operation is an ordinary program.** It has no declared sequence of steps. Where it needs a model it calls `llm.generate`; everything else is a plain function. The review at the end of each block judges this.
+5. **An `infra` call is one call in and one account out.** It never asks twice and never raises for something the tool did. Tests hold this against the real tool: captured outputs of the `claude` command, real git in a temporary repository, real files.
+
+### What an operation reads like
+
+This is the audit, shortened by two lines ([`ops/audit/run.py`](ops/audit/run.py)):
+
+```python
+def run(this: execution.Execution) -> str | None:
+    tree = repo.read()
+    answer = llm.generate(prompt_for(tree.text("TRAIL.md") or ""), output=AuditOutput, model=MODEL,
+                          tools=("Read", "Glob", "Grep"), max_turns=110, in_repo=True, attempts=2,
+                          check=lambda a: findings.problem(a, tree))
+    if isinstance(answer, llm.Failure):
+        return answer.reason
+    checked = findings.marked(answer.value, tree)
+    report = findings.report(answer.value, checked, when, repo.head(), MODEL, ...)
+    published = repo.publish((report,), findings.message(checked))
+    return published.reason if isinstance(published, repo.Failed) else None
+```
+
+It reads the repository, asks a model for findings in a set form, and publishes the report. It returns nothing when that worked, or the reason it did not.
+
+### What `core` gives an operation
+
+| Call | What it does |
+|---|---|
+| `llm.generate(prompt, output=…, check=…)` | Sends the prompt exactly as given. Reads the reply as `output`, runs `check`, and asks once more with the reason when the reply is refused. A call that failed is never repeated. Returns an answer or a failure |
+| `llm.describe(output, example)` | The text that tells a model the form of its reply, for an operation to put in its own prompt |
+| `repo.read()` | The files git tracks, as a value |
+| `repo.publish(files, message)` | Writes the files, commits them with the run's record, and pushes when the run was given a remote. Whole or not at all |
+| `execution` | The facts of the current run, and its record: every call with its full receipt, every rejection, what was published |
 
 ## The three operations
 
-| Operation | What it does | How you ask | What it leaves |
-|---|---|---|---|
-| **trial** | Runs a trial: asks fresh copies of a model each question, scores the replies, writes the report | Append a line `<trial> [model]` to `trials/RUN` and push. On main the run is a real one. On a branch named `test/…` it is a test and stays there | A folder `trials/<trial>/runs/<time>/` with every call, the settings used and `RESULTS.md` |
-| **audit** | Reads the documents and the code they describe, and lists what is wrong | Add a line to `ops/audit/REQUEST.md` and push to main; the workflow runs `python3 -m kernel run audit` | `AUDIT.md`, replaced each time; the commit carries one `Trail:` line per finding |
-| **eng** | Writes code: designs, writes failing tests, makes them pass | Push a commit of type `request` to a branch named `request/…`, with what you want in its message. | Commits on the branch, then on main; the design is kept in `ops/eng/runs/<name>/` |
-
-Each can also be run by hand: `python3 -m ops.trial`, `python3 -m ops.eng`, and `python3 -m kernel run audit` (it pushes nothing unless given `--push origin`; `python3 -m kernel list` names the operations that run this way).
-
-The three are asked in three different ways. That is a known gap; see "What is not unified" below.
-
-## Steps: where a model is used
-
-| Operation | Step | Model | The form the model fills | What the script checks |
+| Operation | What it does | How you ask | What it leaves | Runs on |
 |---|---|---|---|---|
-| trial | solve | the trial's (Haiku so far) | One answer: a number or a text | It is in range |
+| **audit** | Reads the documents and the code they describe, and lists what is wrong | Add a line to `ops/audit/REQUEST.md` and push to main | `AUDIT.md`, replaced each time, and a record under `ops/audit/runs/` | `core` |
+| **trial** | Asks fresh copies of a model each question, scores the replies, writes the report | Append a line `<trial> [model]` to `trials/RUN` and push. On main the run is real. On a branch named `test/…` it is a test and stays there | A folder `trials/<trial>/runs/<time>/` with every call, the settings used and `RESULTS.md` | `legacy` |
+| **eng** | Writes code from a request: a design, failing tests, then code. Suspended since 20 December | A commit of type `request` on a branch named `request/…` | Commits on the branch, then on main | `legacy` |
+
+By hand: `python3 -m kernel run audit` (it pushes nothing unless given `--push origin`), `python3 -m ops.trial`, `python3 -m ops.eng`. `python3 -m kernel list` names the operations the kernel can run.
+
+## Where a model is used
+
+| Operation | Call | Model | What the model returns | What a script checks |
+|---|---|---|---|---|
+| audit | findings | Sonnet, with read tools | Findings, each with a property and a quotation | The quotation is in the file it names |
+| trial | solve | the trial's (Haiku so far) | One answer: a number or a text, in free text or a form as the trial says | It is in range |
 | trial | judge | the trial's | Pass or fail on one reply | The form |
 | trial | interpret | Sonnet | What the result means, as text that points at computed facts | No digit of its own, no unknown fact, no word saying which way a result went |
-| audit | one call, `llm.generate` | Sonnet, with read tools | Findings, each with a property and a quote | The quote is in the file it names |
-| eng | design | Opus, with read tools | The behaviours that must hold, the smallest build, what to delete, a line budget, the paths it may touch | The form; later, the budget and the paths against the code |
+| eng | design | Opus, with read tools | The behaviours that must hold, the smallest build, a line budget, the paths it may touch | The form; later, the budget and the paths against the code |
 | eng | test | Sonnet | Failing tests, one per behaviour | They fail, and each behaviour has one |
-| eng | code | Sonnet, with read tools | Edits to files | The tests pass; nothing outside the design's paths or in the tests is touched; the budget holds |
-
-Every step has the same shape, defined once in [`legacy/step.py`](legacy/step.py): an instruction (a markdown file in the step's own folder), settings, the form as a typed class, a check and a renderer. One loop, [`legacy/loop.py`](legacy/loop.py), runs any step: build the input, call the model, read the reply as the form, check it, send a rejected reply back once with the reason, store a record of all of it. Only [`legacy/model.py`](legacy/model.py) calls a model.
+| eng | code | Sonnet, with read tools | Edits to files | The tests pass; nothing outside the design's paths is touched |
 
 ## What a model never does
 
 It never computes, and it never writes to the repository. Its reply is a single observation, a piece of text that points at facts a script computed, or a list of edits that tests then judge. Averages, comparisons, verdicts on predictions, a report's title, a commit message: a script produces each of these.
 
+A model is either a worker or the subject. When it is the subject of a trial, it receives exactly what the trial's design specifies, and every addition is explicit and recorded. A trial on 20 December showed why: asking for the answer through a form weakened the effect under study about fourfold ([answer-form](trials/answer-form/runs/2026-12-19-1947/RESULTS.md)).
+
 ## What guards main
 
-- **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list ([`core/commit.py`](core/commit.py)). A message that does not fit is refused, with the reason and an example.
-- **The pre-push hook.** A push to main runs the tests. Red refuses the push, with the failing test lines. It also refuses a commit that changes a stored record under any `runs/` folder, a run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
-- **The check on GitHub.** The same tests on GitHub's machine, on every push to main. Red there is reported as a failed run, with the failing test lines.
-- **No operation by name.** The code that guards main knows no operation. Until 20 December 2026 a red push, and a red main, woke eng for a repair; that wiring was removed because the guard must name no operation. eng still runs by hand or by its own workflow, with its own limit of three attempts ([`ops/eng/attempts.py`](ops/eng/attempts.py)).
+- **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list. A message that does not fit is refused, with the reason and an example.
+- **The pre-push hook.** A push to main runs both test suites. Red refuses the push and names the failing tests. It also refuses a commit that changes a stored record under any `runs/` folder, a run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
+- **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `infra`, `core`, the audit and the kernel's loader must be reached by a test, or the check fails.
+- **No operation by name.** Until 20 December 2026 a red push woke eng for a repair. That wiring was removed, because what guards main must know no operation.
 
-Push with `python3 tools/push.py`. Switch the hooks on once per clone with `git config core.hooksPath kernel/hooks`.
+Switch the hooks on once per clone with `git config core.hooksPath kernel/hooks`. Push with `python3 tools/push.py` or a plain `git push`.
+
+## How the system comes to trust its parts
+
+Four principles, each from a failure of 18 to 20 December, when three operations were built at once on a shared construct that none of them had yet used for real.
+
+6. **Bottom first. A layer is trusted when the next one can be built without reading inside it.** Two tests of that. Replace the layer with a stand-in that returns the same values, and everything above behaves the same. And a fresh agent, given only the layer's public contract and examples, can write a working user of it.
+7. **Every promise names its evidence.** There are four kinds: a test against the real effect, a test against a stand-in, a test run on a `test/` branch, and real use. A promise with only a stand-in behind it is unproven. On 19 December every test passed while the system failed three times, because the tests ran against stand-ins of things nobody had checked against the real tool.
+8. **A record is sound and complete.** Everything in it happened, and everything that happened is in it. What could not be established is recorded as unknown, never as zero or as success. The old model call could return a successful empty reply when the command had exited with an error; `infra/claude.py` now returns one of five outcomes, with the exit code and the full output kept in every case.
+9. **A model is a worker or the subject**, as stated above. The old shared construct added an instruction, a form and a sample answer to every call, including the calls a trial was measuring.
+
+A further rule of method: every property has a named way of judging whether it holds. A hook, a test or a type judges it wherever that is reliable. What is left is entrusted to a named judge on a named occasion: the audit, the review at the end of a block of work, or the maintainer at a packet. A sentence in a file that hopes to be read has no judge.
 
 ## Where things are
 
 ```
-kernel/        finds an operation in ops/ and runs it (load.py, __main__.py); the code that guards main: kernel/commit and kernel/push, and the two git hooks in kernel/hooks
-ops/           the operations: trial/, audit/ and eng/; solve/, judge/, interpret/, report/, design/, test/ and code/ inside them. audit runs on core: run.py (its effects), findings.py (its pure functions), instruction.md; the trial and eng still run on legacy
-core/          what operations will know: shape.py, rules.py, trail.py and commit.py (what a commit message is); llm.py, repo.py and execution.py are what the audit runs on; the trial and eng do not use them yet
-infra/         the bottom layer: claude.py, git.py and fs.py, each one call and one account; core uses it. Its tests are in tests/infra, run by pytest
-legacy/        the machinery the operations still run on: the loop, the model call, shapes, edits, the tree
-tools/         the tests (test_tools.py) and the push command
-trials/        one folder per trial: settings, plan, predictions, runs
-CONVENTIONS.md how Python is written here
+kernel/          load.py and __main__.py find and run an operation; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
+ops/audit/       run.py (the program), findings.py (its pure functions), instruction.md, REQUEST.md, runs/
+ops/trial/       the trial operation, on legacy
+ops/eng/         the eng operation, on legacy, suspended
+core/            llm.py, repo.py, execution.py (what an operation calls); commit.py, rules.py, shape.py, tree.py, trail.py
+infra/           claude.py, git.py, fs.py
+legacy/          the loop, the old model call, shapes and edits that the trial and eng still run on
+tests/           the pytest suite: infra/, core/, ops/, kernel/, integration/, test_layers.py, and captures/ (real outputs of the claude command)
+tools/           test_tools.py (the older suite, for kernel's guards and for legacy) and push.py
+trials/          one folder per trial: settings, plan, predictions, runs
 ```
 
-`legacy/` holds the machinery the trial and eng operations still run on and is emptied as each is rewritten. The records of two retired operations, `ops/code/` and `ops/core/reproduce/`, were removed on 20 Dec 2026 and remain at https://github.com/usurobor/placebo/tree/da54c4a16d2737fc5565ebf3badd9b52e06019d1/ops/code and https://github.com/usurobor/placebo/tree/da54c4a16d2737fc5565ebf3badd9b52e06019d1/ops/core/reproduce.
+## What is not done yet
 
-Every Python file says in its first line whether it holds shapes, pure functions or effects, and a test holds it to that.
-
-## What is not unified
-
-- **How an operation is asked.** A line in a file for a trial, a line in `ops/audit/REQUEST.md` for an audit, a commit on a branch for eng. The intended design is one rule for all of them: each operation, when woken, restores what it is responsible for that does not hold.
-- **Writing.** No operation writes the documents; people and assistants do, and the audit checks them.
-- **Instructions.** Each operation, and each step inside the trial and eng, holds its own instruction (`instruction.md`); the audit's points at TRAIL.md, ARCHITECTURE.md and CONVENTIONS.md.
-
-## Known weak points
-
-- The model's interpretation of a trial is rejected often: 5 of 8 full runs on 19 December. A rejected one still gets its report, without the model's part.
-- The code only grows: about 5,150 lines on 19 December, from about 1,100 three days before. Nothing in the system removes anything yet.
-- Tests pass where a push is made and can fail on GitHub's machine. That has made main red three times; eng repaired the last one itself.
-
-## Where this is going: four layers
-
-Agreed on 20 Dec 2026. Everything above this section describes the code as it stands; this section is the layout it is being moved to, one small change at a time. Nothing new is built until each layer has earned trust, bottom first.
-
-| Layer | Holds | May use |
-|---|---|---|
-| `kernel` | What runs and guards things: it finds the operations in `ops/`, starts one, and judges every commit and push. It knows the contract for an operation and nothing else about any of them | everything below |
-| `ops` | The operations: audit, trial, eng. Each is a `run` and its own pure functions | `core` only |
-| `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules (read a reply as a form, check it, ask again, file the receipt, land a result whole) and hand back only its own types | `infra` |
-| `infra` | Thin wrappers named after the outside tool: `claude`, `git`, `fs`. One call in, one faithful account of what happened out. Nothing in them knows about this project | nothing of ours |
-
-Nothing uses `kernel`, and no operation uses another. A test will read every import and fail on one that breaks these lines.
-
-An operation then reads like this:
-
-```python
-from core import llm, repo
-
-def run(this: Run) -> None:
-    tree   = repo.read()
-    answer = llm.generate(prompt(tree), output=AuditOutput,
-                          check=lambda a: verify(a, tree))
-    repo.publish(report(answer), message(answer))
-```
-
-Three things this replaces. The `Step` class goes: a call to a model with its check is one method, `llm.generate`. An operation is a program, with no declared sequence of steps. And the kernel hands out no services; it only loads, runs and guards.
-
-The order of work: audit first, as the smallest operation, hardened from `infra` up; then the trial; then eng. A change adds at most a few dozen lines, with its test written first.
+- **The trial and eng are still on `legacy`.** Each is rewritten on `core` in its turn, the trial first. The layer test lists them as the two exceptions, and the list may only shrink.
+- **Three files of the kernel still name an operation.** They read `trial.yaml` to know which trials exist. The layer test lists them too.
+- **The three operations are asked in three different ways.** One rule for all of them is in [BACKLOG.md](BACKLOG.md).
+- **The audit's own judgment has known gaps.** It accepts a file listed as clean that does not exist, and a finding that contradicts its own quotation. Its report now says how many findings had their quotation found, and no longer calls them verified.
+- **Two suites run side by side.** `tests/` covers the new layers fully. `tools/test_tools.py` covers the kernel's guards and `legacy`, and shrinks as `legacy` does.
+- **The model's write-up of a trial is rejected often.** A rejected one still gets its report, with its title and figures by script.
+- **Old records.** The records of two retired operations were removed on 20 December 2026 and remain at https://github.com/usurobor/placebo/tree/da54c4a16d2737fc5565ebf3badd9b52e06019d1/ops/code and https://github.com/usurobor/placebo/tree/da54c4a16d2737fc5565ebf3badd9b52e06019d1/ops/core/reproduce.

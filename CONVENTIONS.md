@@ -9,7 +9,7 @@ The maintainer's rule, set on 19 Dec 2026: as close to functional programming an
 - **Effects stay at the edge.** Calling a model, reading and writing files, and pushing happen in one thin outer layer that calls the pure functions.
 - **A rejection is a value.** A check returns "accepted" or "rejected, with the reason". An exception means the code is broken. The first goes back to the model; the second becomes a failing test.
 - **Types are checked.** Every function has type hints, and `mypy --strict` (set in `pyproject.toml`) runs first in `python3 tools/test_tools.py`.
-- **Related things are together.** A package holds everything that serves one thing, an operation or a step inside it. `legacy/` holds what the trial and eng operations still share, and is emptied as each is rewritten; `core/` will hold only what operations use; code used by one operation or step lives in its package.
+- **Related things are together.** A package holds everything that serves one thing. `core/` holds only what operations call; `infra/` holds only wrappers of outside tools; `legacy/` holds what the trial and eng operations still share, and is emptied as each is rewritten.
 - **Inside a package, every module is one kind**, named by the first word of its docstring: `Shapes` (only class definitions of data), `Pure` (functions from values to values), `Effects` (the only modules that read or write files, call a model, run a process, or read the clock or the environment).
 - In `infra/` and `core/` a module holds its own shapes and functions together, named for what it wraps or does, and its first docstring word names the kind of its main part (`Effects`, `Pure`). The one-kind-per-module rule keeps applying to `ops/`, `kernel/` and `legacy/`.
 - A Shapes or Pure module imports no `subprocess`, `os`, `sys`, `pathlib`, `shutil`, `tempfile`, `datetime` or `time`, no Effects module, and calls no `open`, `print`, `.read_text` or `.write_text`; `random` only as `random.Random(seed)`.
@@ -18,3 +18,16 @@ The maintainer's rule, set on 19 Dec 2026: as close to functional programming an
 - **Build only what is needed now (YAGNI).** Add a format, an export or an option when something in this repository needs it, and not before. A restructure ends with fewer lines than it started with, or says what forced more.
 - **Take the simplest thing that works (KISS).** Fewer parts, fewer names, fewer files. When two designs do the job, the one a newcomer can read in a minute wins. A clever construct needs a reason written beside it.
 - **Before you design something, name the standard way.** Say in one line how the language or the field usually does this (a package, a protocol, a hook, a library), and use it unless you can say why not. An agent's first design is whatever is quickest to write next to the code already there; the first design of the operations was folders of loose files loaded by path, written by an agent that could describe the standard way as soon as it was asked.
+
+## How work is done
+
+Agreed on 20 Dec 2026, after three days in which the code grew fivefold and one finding came of it. The principles of the design itself, and of how a layer earns trust, are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+- **One coherent change at a time.** A commit does one thing, and its message says which. The review at the end of each block of work judges this.
+- **A failing test comes first for new behaviour and for a bug fix.** A restructuring is proven another way: the tests are green before it and green after it, unchanged.
+- **Small changes.** A commit that adds more than 40 lines of code outside tests states its reason in its message. Moved files count as nothing added. The number is a first guess, to be adjusted. No hook holds it yet; the review at the end of each block reads the list.
+- **Name the best current art before designing.** This applies to the design of the whole as much as to one function. On 20 December three new constructs were proposed in an hour where a standard pattern already did the job. The review at the end of each block judges this.
+- **Every abstraction must earn its existence** by the complexity it removes from those who use it. Its own code and upkeep are part of its cost. A construct called `Step` was hardened for two days before anyone asked what it removed; the answer was nothing a function call did not.
+- **Smallest whole first.** The audit, then the trial, then eng. Nothing new is built on a layer until the layer below has earned trust.
+- **Import a service as a module and call through it:** `from core import llm`, then `llm.generate(...)`. A test replaces a function on its module, and a name imported by itself escapes the replacement. [`tests/test_layers.py`](tests/test_layers.py) holds this for operations on `core`.
+- **Mock only at a boundary you own.** An operation is tested with a stand-in `core`, and `core` with a stand-in `infra`. `infra` is tested against the real tool. A test asserts the outcome first and the calls second.
