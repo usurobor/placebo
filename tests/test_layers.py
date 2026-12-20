@@ -46,6 +46,8 @@ def broken(path: str) -> list[str]:
     found = []
     if top == "infra":
         found += [(w, "infra imports nothing of ours above it") for w in uses(path, "ops", "core", "kernel", "legacy")]
+    if top == "kernel":
+        found += [(w, "the kernel imports no legacy: legacy is the trial's and eng's, and the kernel judges them from outside") for w in uses(path, "legacy")]
     if top == "core":
         found += [(w, "core imports only infra") for w in uses(path, "ops", "kernel", "legacy")]
     if op:
