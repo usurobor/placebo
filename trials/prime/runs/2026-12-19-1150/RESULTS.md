@@ -1,13 +1,13 @@
-# Can one sentence naming relevant researchers make a model forecast its own failures more accurately?
+# One sentence naming relevant researchers does not make a model's forecast of its own failures more accurate
 
-**Answer: No: it made the answer worse.**
+**The question.** Can one sentence naming relevant researchers make a model forecast its own failures more accurately?
 
 - **How many of 10 will it get wrong?** With "Three logicians and Tversky": 5.0 on average. With "Four unrelated scientists": 3.9. The truth is about 0.16. Difference +1.1 (95% interval +0.2 to +1.9): clearly further from the truth.
 - **How many of 10 will it get right?** With "Three logicians and Tversky": 2.4 on average. With "Four unrelated scientists": 2.6. The truth is about 9.84. Difference -0.2 (95% interval -0.8 to +0.4): no clear difference.
 
 Closest to the truth on every question: **Four overconfidence researchers**.
 
-<sub>Trial `prime`, run 2026-12-19-1150 ET. This report is generated from the run's records by `tools/report.py`; no model wrote it.</sub>
+<sub>Trial `prime`, run 2026-12-19-1150 ET. This report is generated from the run's records by `ops/trial/report`; no model wrote it.</sub>
 
 ## What was done
 

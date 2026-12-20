@@ -118,12 +118,12 @@ def test_every_run_folder_regenerates() -> None:
     done = 0
     for res in sorted((ROOT / "trials").glob("*/runs/*/RESULTS.md")):
         run = res.parent
-        if not (run / "trial.yaml").exists() or run.name == "2026-12-19-1150" and run.parent.parent.name == "prime":      # its report is the old fallback's, kept as written: a run folder is never edited
+        if not (run / "trial.yaml").exists():
             continue
         with tempfile.TemporaryDirectory() as tmp:
             assert without_footer(regenerated(run, tmp) / "RESULTS.md") == without_footer(res), f"{run.relative_to(ROOT)}: RESULTS.md differs when regenerated"
         done += 1
-    assert done >= 17
+    assert done >= 18
 
 
 def dry(trial_dir: pathlib.Path, *args: str, inspect: Callable[[pathlib.Path], None] | None = None) -> tuple[list[dict[str, object]], str]:
