@@ -200,7 +200,7 @@ def check_report_form(name: str, out: pathlib.Path) -> None:
         assert len(refs) == len(set(refs)), f"{name}: a chart is referenced twice: {sorted(r for r in set(refs) if refs.count(r) > 1)}"
         assert all((out / r).exists() for r in refs) and sorted(p.name for p in out.glob("*.svg")) == sorted(refs), f"{name}: the .svg files are not the ones the report shows"
         assert "dropped" not in results_text and "not made here" not in results_text and "Closest to the truth" not in md, f"{name}: filter wording or the closest line under Results"
-        assert "95%" not in md.replace("\n## Details", "\n").split("## Details")[0], f"{name}: '95%' in the report"
+        assert not re.search(r"95%[ -]?(confidence|interval|range|CI)\b", md.replace("\n## Details", "\n").split("## Details")[0]), f"{name}: a '95% interval' in the report above Details"      # the term, not the figure: a computed result may be 95%
         bullets = [re.sub(r"\W+", " ", x[2:]).strip().lower() for x in md.split("\n## Limits\n")[1].split("\n## ")[0].splitlines() if x.startswith("- ")]
         assert bullets and len(bullets) == len(set(bullets)), f"{name}: a Limits bullet is repeated"
         return
