@@ -1,4 +1,4 @@
-"""Effects: python3 -m kernel list | run <name> [--push REMOTE] [--request TEXT]: find an operation in ops/, run it, close its record and push."""
+"""Effects: python3 -m kernel list | run <name> [--push REMOTE] [--request TEXT]: find an operation in ops/, run it, write its record and push."""
 import argparse
 import sys
 import traceback
@@ -33,14 +33,17 @@ def main(argv: Sequence[str], root: Path = ROOT, package: str = "ops") -> int:
     except LookupError as e:
         print(f"kernel: {e}", file=sys.stderr)
         return 1
-    ex = execution.start(args.name, str(root), runs=f"{package}/{args.name}/runs", request=args.request, push_to=args.push)
+    ex = execution.start(args.name, str(root), runs=f"{package}/{args.name}/runs", request=args.request)
     record = f"{ex.folder}/{execution.RECORD}"
     try:
         error = shown = operation(ex)
     except Exception as e:
         error, shown = traceback.format_exc(), f"{type(e).__name__}: {e}"      # the record keeps the traceback, once
-    execution.close(error)      # note a failure, commit the record once
-    repo.push()      # admit the run's commits to main, through the guards
+    if error:
+        execution.fail(error)      # write the failure into the record
+    if args.push:
+        execution.commit_record()      # commit the record, once
+        repo.push(args.push)      # push to that remote
     print(f"{args.name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {record}")
     return 0 if shown is None else 1
 

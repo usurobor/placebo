@@ -23,7 +23,7 @@ def run(this: execution.Execution) -> str | None:
     tree = repo.read()
     answer = llm.generate(prompt_for(tree.text("TRAIL.md") or ""), output=AuditOutput, model=MODEL, tools=("Read", "Glob", "Grep"), max_turns=110,
                           in_repo=True, attempts=2, check=lambda a: findings.problem(a, tree))
-    if isinstance(answer, llm.Failure):
+    if isinstance(answer, llm.Failed):
         return answer.reason
     checked = findings.marked(answer.value, tree)
     when = datetime.now(ZoneInfo("America/New_York")).strftime("%d %b %Y, %H:%M ET")

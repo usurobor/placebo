@@ -94,3 +94,34 @@ def test_the_kernel_names_no_operation() -> None:
 def test_kernel_still_names_lists_only_files_that_still_name_an_operation() -> None:
     gone = [p for p in KERNEL_STILL_NAMES if not (ROOT / p).exists() or not names_an_operation(p)]
     assert not gone, f"no longer naming an operation: remove from KERNEL_STILL_NAMES: {gone}"
+
+
+def taken_from_core(path: str) -> set[tuple[str, str]]:
+    """(core module, name) for every name a file takes from a core module: `from core.x import y`, and `x.y` where `x` came in by `from core import x`."""
+    tree = ast.parse((ROOT / path).read_text(), filename=path)
+    taken: set[tuple[str, str]] = set()
+    modules: dict[str, str] = {}      # the name a core module is known by here -> the module
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == "core":
+            modules.update({a.asname or a.name: a.name for a in node.names})
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module and node.module.startswith("core."):
+            taken |= {(node.module.split(".")[1], a.name) for a in node.names}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in modules:
+            taken.add((modules[node.value.id], node.attr))
+    return taken
+
+
+def test_what_ops_and_kernel_take_from_core_is_in_its_all() -> None:
+    import importlib
+    found = [(p, m, n) for p in tracked(".py") if p.split("/")[0] in ("ops", "kernel") for m, n in sorted(taken_from_core(p))]
+    assert found, "no use of core found under ops/ and kernel/"
+    outside = [f"{p}: core.{m}.{n} is not in core/{m}.py's __all__" for p, m, n in found if n not in importlib.import_module(f"core.{m}").__all__]
+    assert not outside, "\n".join(outside)
+
+
+def test_every_name_in_a_core_all_exists() -> None:
+    import importlib
+    modules = [p.removeprefix("core/").removesuffix(".py") for p in tracked(".py") if p.startswith("core/") and p != "core/__init__.py"]
+    missing = [f"core.{m}: {n}" for m in modules for n in importlib.import_module(f"core.{m}").__all__ if not hasattr(importlib.import_module(f"core.{m}"), n)]
+    assert not missing, missing

@@ -4,7 +4,8 @@ from typing import Callable, TypeVar
 
 from core.shape import Shape
 
-T = TypeVar("T")
+__all__ = ["Rejected", "Rejection", "check"]
+_T = TypeVar("_T")
 
 
 class Rejection(Shape):
@@ -12,7 +13,7 @@ class Rejection(Shape):
     reason: str
 
 
-def check(rules: tuple[Callable[[T], str | None], ...], value: T) -> tuple[Rejection, ...]:
+def check(rules: tuple[Callable[[_T], str | None], ...], value: _T) -> tuple[Rejection, ...]:
     return tuple(Rejection(rule=r.__name__, reason=why) for r in rules if (why := r(value)))
 
 

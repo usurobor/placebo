@@ -23,10 +23,11 @@ from pydantic import StringConstraints, ValidationError
 from core.rules import Rejected, Rejection, check
 from core.shape import Shape
 
+__all__ = ["Commit", "CommitType", "Message", "Subject", "build", "first_line_fits", "fits_the_types", "header_form", "lay_out", "parse", "problems", "read", "render", "second_line_is_blank", "skip_marker", "subject_is_not_a_banned_word", "subject_is_one_sentence", "trailer_is_in_the_block", "trailer_key_is_allowed"]
 CommitType = Literal["feat", "fix", "docs", "test", "refactor", "chore", "run", "audit", "request"]
-Scope = Annotated[str, StringConstraints(pattern=r"^[a-z0-9._-]+$")]
+_Scope = Annotated[str, StringConstraints(pattern=r"^[a-z0-9._-]+$")]
 Subject = Annotated[str, StringConstraints(pattern=r"^\S([^\n]*[^\s.])?$")]      # one line, no space at either end, no full stop at its end
-Line = Annotated[str, StringConstraints(pattern=r"^[^\n]+$")]
+_Line = Annotated[str, StringConstraints(pattern=r"^[^\n]+$")]
 
 
 class Message(Shape):
@@ -39,20 +40,20 @@ class Message(Shape):
 
 class Commit(Shape):
     type: CommitType
-    scope: Scope | None = None
+    scope: _Scope | None = None
     subject: Subject
     body: str = ""
-    trail: tuple[Line, ...] = ()
-    new: tuple[Line, ...] = ()
+    trail: tuple[_Line, ...] = ()
+    new: tuple[_Line, ...] = ()
 
 
-SKIP = re.compile(r"\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks:\s*true", re.I | re.M)      # the markers GitHub honours
-TRAILER = re.compile(r"([A-Za-z][A-Za-z-]*): (\S.*)")
-HEAD = re.compile(r"(\w+)(?:\(([^)]*)\))?: (.*)")
-BANNED = frozenset({"wip", "fix", "update", "changes", "misc"})
-KEYS = ("Trail", "New")
-MAX_FIRST_LINE = 72
-SAID = {"type": f"the type is one of {', '.join(get_args(CommitType))}", "scope": "the scope is lower-case letters, digits, dots, dashes and underscores",
+_SKIP = re.compile(r"\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks:\s*true", re.I | re.M)      # the markers GitHub honours
+_TRAILER = re.compile(r"([A-Za-z][A-Za-z-]*): (\S.*)")
+_HEAD = re.compile(r"(\w+)(?:\(([^)]*)\))?: (.*)")
+_BANNED = frozenset({"wip", "fix", "update", "changes", "misc"})
+_KEYS = ("Trail", "New")
+_MAX_FIRST_LINE = 72
+_SAID = {"type": f"the type is one of {', '.join(get_args(CommitType))}", "scope": "the scope is lower-case letters, digits, dots, dashes and underscores",
         "subject": "the subject is one line with no space at its ends and no full stop at its end"}
 
 
@@ -60,16 +61,16 @@ def read(text: str) -> Message:
     """The text read once. The trailer block is the last paragraph, when every line of it is `Key: value`; else it is empty."""
     ls = text.rstrip().split("\n")
     start = len(ls)
-    while start > 2 and TRAILER.fullmatch(ls[start - 1]):
+    while start > 2 and _TRAILER.fullmatch(ls[start - 1]):
         start -= 1
     start = len(ls) if start == len(ls) or ls[start - 1] else start
-    h = HEAD.fullmatch(ls[0])
+    h = _HEAD.fullmatch(ls[0])
     return Message(lines=tuple(ls), head=h.groups() if h else None, start=start,      # type: ignore[arg-type]
-                   trailers=tuple((n, t[1], t[2]) for n, l in enumerate(ls[start:], start + 1) if (t := TRAILER.fullmatch(l))))
+                   trailers=tuple((n, t[1], t[2]) for n, l in enumerate(ls[start:], start + 1) if (t := _TRAILER.fullmatch(l))))
 
 
 def skip_marker(m: Message) -> str | None:
-    return next((f"line {n}: {l!r} tells GitHub to skip its workflows" for n, l in enumerate(m.lines, 1) if SKIP.search(l)), None)
+    return next((f"line {n}: {l!r} tells GitHub to skip its workflows" for n, l in enumerate(m.lines, 1) if _SKIP.search(l)), None)
 
 
 def header_form(m: Message) -> str | None:
@@ -77,7 +78,7 @@ def header_form(m: Message) -> str | None:
 
 
 def first_line_fits(m: Message) -> str | None:
-    return f"line 1: the first line is {n} characters; at most {MAX_FIRST_LINE}" if (n := len(m.lines[0])) > MAX_FIRST_LINE else None
+    return f"line 1: the first line is {n} characters; at most {_MAX_FIRST_LINE}" if (n := len(m.lines[0])) > _MAX_FIRST_LINE else None
 
 
 def subject_is_one_sentence(m: Message) -> str | None:
@@ -85,7 +86,7 @@ def subject_is_one_sentence(m: Message) -> str | None:
 
 
 def subject_is_not_a_banned_word(m: Message) -> str | None:
-    return f"line 1: {m.head[2]!r} says nothing; the subject says what changed" if m.head and m.head[2].lower() in BANNED else None
+    return f"line 1: {m.head[2]!r} says nothing; the subject says what changed" if m.head and m.head[2].lower() in _BANNED else None
 
 
 def second_line_is_blank(m: Message) -> str | None:
@@ -93,7 +94,7 @@ def second_line_is_blank(m: Message) -> str | None:
 
 
 def trailer_key_is_allowed(m: Message) -> str | None:
-    return next((f"line {n}: trailer key {k!r} is not one of {KEYS}" for n, k, _ in m.trailers if k not in KEYS), None)
+    return next((f"line {n}: trailer key {k!r} is not one of {_KEYS}" for n, k, _ in m.trailers if k not in _KEYS), None)
 
 
 def trailer_is_in_the_block(m: Message) -> str | None:
@@ -109,24 +110,24 @@ def build(m: Message) -> Commit | str:
         return Commit(type=kind, scope=scope, subject=subject, body="\n".join(m.lines[2:m.start]).strip(),      # type: ignore[arg-type]
                       trail=tuple(v for _, k, v in m.trailers if k == "Trail"), new=tuple(v for _, k, v in m.trailers if k == "New"))
     except ValidationError as e:
-        return "; ".join(f"line 1: {SAID.get(str(x['loc'][0]), x['msg'])}" for x in e.errors(include_url=False))
+        return "; ".join(f"line 1: {_SAID.get(str(x['loc'][0]), x['msg'])}" for x in e.errors(include_url=False))
 
 
 def fits_the_types(m: Message) -> str | None:
     return r if m.head and isinstance(r := build(m), str) else None
 
 
-RULES = (skip_marker, header_form, first_line_fits, subject_is_one_sentence, subject_is_not_a_banned_word, second_line_is_blank,
+_RULES = (skip_marker, header_form, first_line_fits, subject_is_one_sentence, subject_is_not_a_banned_word, second_line_is_blank,
          trailer_key_is_allowed, trailer_is_in_the_block, fits_the_types)
 
 
-def rejections(text: str) -> tuple[Rejection, ...]:
-    return check(RULES, read(text))
+def _rejections(text: str) -> tuple[Rejection, ...]:
+    return check(_RULES, read(text))
 
 
 def parse(text: str) -> Commit | Rejected:
     """The typed value, or every reason it is refused, naming the line at fault."""
-    if bad := rejections(text):
+    if bad := _rejections(text):
         return Rejected("\n".join(f"{r.rule}: {r.reason}" for r in bad))
     c = build(read(text))
     assert isinstance(c, Commit)
@@ -140,7 +141,7 @@ def lay_out(c: Commit) -> str:
 
 def problems(c: Commit) -> str:
     """Why a value cannot be a commit message, or "" (the names it holds are not checked against the repository)."""
-    return "; ".join(f"{r.rule}: {r.reason}" for r in rejections(lay_out(c)))
+    return "; ".join(f"{r.rule}: {r.reason}" for r in _rejections(lay_out(c)))
 
 
 def render(c: Commit) -> str:

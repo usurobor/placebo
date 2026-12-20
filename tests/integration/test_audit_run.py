@@ -17,7 +17,7 @@ def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_rem
     bin_ = tmp_path / "bin"
     assert sh(work, "config", "core.hooksPath") == "kernel/hooks"      # the real commit-msg and pre-push hooks judge every commit and push below
 
-    prop = sorted(trail.words((work / "TRAIL.md").read_text()))[0]
+    prop = sorted(trail.properties((work / "TRAIL.md").read_text()))[0]
     found = dict(file="TRAIL.md", property=prop, sentence="One sentence.", quote="Trail of failures", quote_file="TRAIL.md")
     missed = dict(file="TRAIL.md", property=prop, sentence="Another.", quote="words that are in no file at all", quote_file="TRAIL.md")
     printed = json.loads((CAPTURES / "answered.stdout").read_text())

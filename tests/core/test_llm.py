@@ -4,7 +4,7 @@ from unittest.mock import create_autospec
 import pytest
 
 from core import execution, llm
-from core.llm import Answer, Failure
+from core.llm import Answer, Failed
 from core.shape import Shape
 from infra import claude
 
@@ -36,7 +36,7 @@ def sent(stub: object) -> list[claude.Request]:
 
 
 def kinds() -> list[str]:
-    return [e.kind for e in execution.entries()]
+    return [e.kind for e in execution._entries()]
 
 
 def test_a_good_reply_on_the_first_call_is_accepted_and_the_prompt_is_sent_byte_for_byte(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -57,11 +57,11 @@ def test_a_reply_that_is_not_json_then_a_good_one_asks_again_with_the_reason(tmp
     result = llm.generate("ask", output=Item, model="m")
     assert isinstance(result, Answer) and result.value == Item(n=2, name="b") and result.attempts == 2
     p1, p2 = (r.prompt for r in sent(stub))
-    reason = execution.entries()[2].reason  # type: ignore[union-attr]
+    reason = execution._entries()[2].reason  # type: ignore[union-attr]
     assert p1 == "ask" and p2 == f"ask\n\n## Your previous reply was rejected\n\n{reason}\n\nReturn the corrected JSON value only."
     assert "not one JSON value" in reason
     assert kinds() == ["started", "called", "rejected", "called", "accepted"]
-    called = [e for e in execution.entries() if isinstance(e, execution.CalledEntry)]
+    called = [e for e in execution._entries() if isinstance(e, execution.CalledEntry)]
     assert [(c.attempt, c.receipt) for c in called] == [(1, first), (2, second)]
 
 
@@ -69,7 +69,7 @@ def test_a_reply_that_does_not_fit_the_shape_is_rejected_with_the_shape_reason(t
     run_in(tmp_path)
     calls(monkeypatch, captured.answered('{"n": "1", "name": "a"}'), captured.answered('{"n": 1, "name": "a", "extra": 1}'))
     result = llm.generate("ask", output=Item, model="m")
-    assert isinstance(result, Failure) and "extra" in result.reason and result.attempts == 2
+    assert isinstance(result, Failed) and "extra" in result.reason and result.attempts == 2
 
 
 def test_check_refusing_every_attempt_gives_failure_with_the_last_reason(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -82,7 +82,7 @@ def test_check_refusing_every_attempt_gives_failure_with_the_last_reason(tmp_pat
         return f"no {v.n}"
 
     result = llm.generate("ask", output=Item, model="m", check=check)
-    assert isinstance(result, Failure) and (result.reason, result.attempts) == ("no 2", 2) and result.cost_usd == pytest.approx(0.3)
+    assert isinstance(result, Failed) and (result.reason, result.attempts) == ("no 2", 2) and result.cost_usd == pytest.approx(0.3)
     assert seen == [Item(n=1, name="a"), Item(n=2, name="b")]
     assert sent(stub)[1].prompt.endswith("## Your previous reply was rejected\n\nno 1\n\nReturn the corrected JSON value only.")
     assert kinds() == ["started", "called", "rejected", "called", "rejected"]
@@ -98,7 +98,7 @@ def test_attempts_is_the_most_calls_made(tmp_path: pathlib.Path, monkeypatch: py
     run_in(tmp_path)
     stub = calls(monkeypatch, *[captured.answered("no")] * 3)
     result = llm.generate("ask", output=Item, model="m", attempts=3)
-    assert isinstance(result, Failure) and result.attempts == 3 and stub.call_count == 3  # type: ignore[attr-defined]
+    assert isinstance(result, Failed) and result.attempts == 3 and stub.call_count == 3  # type: ignore[attr-defined]
 
 
 @pytest.mark.parametrize("receipt, word", [
@@ -112,7 +112,7 @@ def test_any_other_outcome_ends_it_at_once_with_failure_after_one_call(receipt: 
     run_in(tmp_path)
     stub = calls(monkeypatch, receipt, captured.answered(GOOD))
     result = llm.generate("ask", output=Item, model="m")
-    assert isinstance(result, Failure) and result.attempts == 1 and word in result.reason
+    assert isinstance(result, Failed) and result.attempts == 1 and word in result.reason
     assert stub.call_count == 1  # type: ignore[attr-defined]
     assert kinds() == ["started", "called"]
 
@@ -127,14 +127,14 @@ def test_cost_is_the_sum_of_the_known_costs_and_none_when_none_is_known(tmp_path
     assert isinstance(b, Answer) and b.cost_usd is None
     calls(monkeypatch, captured.capture("bad-flag"))
     f = llm.generate("ask", output=Item, model="m")
-    assert isinstance(f, Failure) and f.cost_usd is None
+    assert isinstance(f, Failed) and f.cost_usd is None
 
 
 def test_a_failed_call_that_still_cost_something_is_counted(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     run_in(tmp_path)
     calls(monkeypatch, captured.capture("max-turns"))
     f = llm.generate("ask", output=Item, model="m")
-    assert isinstance(f, Failure) and f.cost_usd == 0.00072613
+    assert isinstance(f, Failed) and f.cost_usd == 0.00072613
 
 
 def test_in_repo_decides_the_folder(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,7 +1,9 @@
 """Pure: the properties named in the first column of TRAIL.md."""
 
+__all__ = ["properties"]
 
-def words(trail_md: str) -> frozenset[str]:
+
+def properties(trail_md: str) -> frozenset[str]:
     out: set[str] = set()
     for line in trail_md.splitlines():
         cells = [c.strip() for c in line.split("|")]

@@ -52,7 +52,7 @@ def test_a_call_that_reports_no_turns_or_cost_is_reported_as_unknown(monkeypatch
 
 
 def test_a_failure_of_the_call_publishes_nothing_and_is_the_reason(monkeypatch: pytest.MonkeyPatch) -> None:
-    stubs = stand_in(monkeypatch, llm.Failure(reason="the call timed out after 1800 seconds", attempts=1, cost_usd=None))
+    stubs = stand_in(monkeypatch, llm.Failed(reason="the call timed out after 1800 seconds", attempts=1, cost_usd=None))
     assert audit_run.run(THIS) == "the call timed out after 1800 seconds"
     stubs["commit"].assert_not_called()
     stubs["head"].assert_not_called()

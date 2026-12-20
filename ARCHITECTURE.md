@@ -4,7 +4,7 @@ This document explains the parts of the repository that do work, what each may k
 
 ## The whole in one paragraph
 
-placebo has three operations: **trial**, **audit** and **eng**. Each is started by a change in git, run by a GitHub workflow, and finished by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask and a repository to read and publish to. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which finds an operation, starts it and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
+placebo has three operations: **trial**, **audit** and **eng**. Each is started by a change in git, run by a GitHub workflow, and finished by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask and a repository to read and commit to. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which finds an operation, starts it and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
 
 ## Four layers
 
@@ -33,7 +33,7 @@ def run(this: execution.Execution) -> str | None:
     answer = llm.generate(prompt_for(tree.text("TRAIL.md") or ""), output=AuditOutput, model=MODEL,
                           tools=("Read", "Glob", "Grep"), max_turns=110, in_repo=True, attempts=2,
                           check=lambda a: findings.problem(a, tree))
-    if isinstance(answer, llm.Failure):
+    if isinstance(answer, llm.Failed):
         return answer.reason
     checked = findings.marked(answer.value, tree)
     report = findings.report(answer.value, checked, when, repo.head(), MODEL, ...)
@@ -41,17 +41,34 @@ def run(this: execution.Execution) -> str | None:
     return committed.reason if isinstance(committed, repo.Failed) else None
 ```
 
-It reads the repository, asks a model for findings in a set form, and publishes the report. It returns nothing when that worked, or the reason it did not.
+It reads the repository, asks a model for findings in a set form, and commits the report. It returns nothing when that worked, or the reason it did not.
 
 ### What `core` gives an operation
 
-| Call | What it does |
-|---|---|
-| `llm.generate(prompt, output=…, check=…)` | Sends the prompt exactly as given. Reads the reply as `output`, runs `check`, and asks once more with the reason when the reply is refused. A call that failed is never repeated. Returns an answer or a failure |
-| `llm.describe(output, example)` | The text that tells a model the form of its reply, for an operation to put in its own prompt |
-| `repo.read()` | The files git tracks, as a value |
-| `repo.commit(files, message)` | Writes the files and commits them. Nothing is pushed by it: the kernel closes the run, which commits the record once (`execution.close`), and then pushes everything with `repo.push` when the run was given a remote |
-| `execution` | The facts of the current run, and its record: every call with its full receipt, every rejection, what was published |
+Each module of `core` lists in `__all__` what code outside `core` calls, and the types those calls take or return. Everything else in a module starts with an underscore, or is used by another `core` module alone. [`tests/test_layers.py`](tests/test_layers.py) fails when an operation or the kernel takes a name that is not in the list.
+
+| Module | `__all__` | What it does |
+|---|---|---|
+| `llm` | `generate`, `describe`, `Answer`, `Failed` | `generate(prompt, output=…, check=…)` sends the prompt exactly as given, reads the reply as `output`, runs `check`, and asks once more with the reason when the reply is refused. A call that failed is never repeated. It returns an `Answer` or a `Failed`. `describe(output, example)` gives the text that tells a model the form of its reply, for an operation to put in its own prompt |
+| `repo` | `read`, `head`, `commit`, `push`, `Tree`, `FileText`, `Committed`, `Pushed`, `Failed` | `read()` gives the files git tracks, as a `Tree`. `head()` names the current commit. `commit(files, message)` writes the files and commits them, and pushes nothing. `push(remote)` pushes HEAD to that remote, with one rebase and one more try when the remote refuses; the kernel calls it |
+| `execution` | `Execution`, `start`, `fail`, `commit_record`, `RECORD` | The facts of the current run and its record: every call with its full receipt, every rejection, what was committed. `start` begins a run, `fail(reason)` writes a failure into the record, and `commit_record()` commits the record folder once, as the last write. The kernel calls all three |
+| `commit` | `Commit`, `CommitType`, `Subject`, `Message`, `parse`, `render`, `problems`, `read`, `build`, `lay_out` and the nine rules of the message schema | A commit message as a value: one function to read it, one to write it, and one per rule. The kernel adds the two rules that need the repository |
+| `rules` | `check`, `Rejection`, `Rejected` | Runs a tuple of rules over a value and returns every rejection |
+| `shape` | `Shape`, `Text`, `explain` | The base of every shape, and a validation error told in words |
+| `tree` | `Tree`, `FileText` | The repository's files as a value |
+| `trail` | `properties` | The property names in the first column of TRAIL.md |
+
+The kernel ends every run with these lines ([`kernel/__main__.py`](kernel/__main__.py)):
+
+```python
+if error:
+    execution.fail(error)        # write the failure into the record
+if args.push:
+    execution.commit_record()    # commit the record, once
+    repo.push(args.push)         # push to that remote
+```
+
+A run given no remote commits and pushes nothing from the kernel; the record stays on disk.
 
 ## The three operations
 

@@ -1,6 +1,7 @@
 """Shapes: the repository's files as a value, so that checks over files stay pure."""
 from core.shape import Shape
 
+__all__ = ["FileText", "Tree"]
 
 class FileText(Shape):
     path: str

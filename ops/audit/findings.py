@@ -45,7 +45,7 @@ def quote_found(tree: Tree, f: Finding) -> bool:
 
 def problem(out: AuditOutput, tree: Tree) -> str | None:
     """Why the whole output is refused: a finding names a file that is not in the repository, or a property that is neither a row of TRAIL.md nor declared as new. None when it is accepted."""
-    known = trail.words(tree.text("TRAIL.md") or "")
+    known = trail.properties(tree.text("TRAIL.md") or "")
     for f in out.findings:
         path = posixpath.normpath(f.file)
         if path.startswith(("/", "..")) or tree.text(path) is None:

@@ -115,10 +115,28 @@ def test_the_kernel_knows_no_operation_by_name() -> None:
     assert hits == []
 
 
-def test_a_run_ends_with_close_and_then_push_in_that_order(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def ending(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     from core import repo
     calls: list[str] = []
-    monkeypatch.setattr(execution, "close", lambda error=None: calls.append("close"))
-    monkeypatch.setattr(repo, "push", lambda: calls.append("push"))  # type: ignore[arg-type,return-value]
+    monkeypatch.setattr(execution, "fail", lambda reason: calls.append(f"fail:{reason}"))
+    monkeypatch.setattr(execution, "commit_record", lambda: calls.append("commit_record"))
+    monkeypatch.setattr(repo, "push", lambda remote: calls.append(f"push:{remote}"))  # type: ignore[arg-type,return-value]
+    return calls
+
+
+def test_a_run_given_a_remote_ends_with_the_record_committed_and_then_pushed_to_it(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = ending(monkeypatch)
+    assert kernel_main.main(["run", "good", "--push", "origin"], fake, PACKAGE) == 0
+    assert calls == ["commit_record", "push:origin"]
+
+
+def test_a_failed_run_writes_its_failure_before_the_record_is_committed(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = ending(monkeypatch)
+    assert kernel_main.main(["run", "refuses", "--push", "origin"], fake, PACKAGE) == 1
+    assert calls == ["fail:not today", "commit_record", "push:origin"]
+
+
+def test_a_run_without_a_remote_commits_and_pushes_nothing(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = ending(monkeypatch)
     assert kernel_main.main(["run", "good"], fake, PACKAGE) == 0
-    assert calls == ["close", "push"]
+    assert calls == []

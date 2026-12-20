@@ -1087,7 +1087,7 @@ def test_stored_records_fit_the_record_shape() -> None:
     for p in sorted((ROOT / "ops").glob("*/runs/*/record.jsonl")) + sorted((ROOT / "ops").glob("*/*/runs/*/record.jsonl")):
         first = p.read_text().splitlines()[0]
         if '"kind":"started"' in first:      # a record of the run on core: one entry per line
-            core_execution.ENTRY.validate_json(first)
+            core_execution._ENTRY.validate_json(first)
         else:
             StepRecord.model_validate_json(first)
         n += 1

@@ -7,6 +7,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 
+__all__ = ["Shape", "Text", "explain"]
 
 class Shape(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)

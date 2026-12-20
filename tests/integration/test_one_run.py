@@ -16,7 +16,7 @@ class Page(Shape):
     title: str
 
 
-def test_start_generate_commit_close_push_lands_the_file_and_the_record_in_the_remote(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_start_generate_commit_record_push_lands_the_file_and_the_record_in_the_remote(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     bare, work = repository_with_remote(tmp_path)
     bin_ = tmp_path / "bin"
     assert sh(work, "config", "core.hooksPath") == "kernel/hooks"      # the real commit-msg and pre-push hooks judge every commit and push below
@@ -31,14 +31,14 @@ def test_start_generate_commit_close_push_lands_the_file_and_the_record_in_the_r
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setenv("PATH", f"{bin_}:{os.environ['PATH']}")
 
-    ex = execution.start("core", str(work), "runs", request="make a page", push_to="origin")
+    ex = execution.start("core", str(work), "runs", request="make a page")
     answer = llm.generate("Give a title.\n\n" + llm.describe(Page), output=Page, model="haiku")
     assert isinstance(answer, llm.Answer)
     committed = repo.commit((repo.FileText(path="page.md", text=f"# {answer.value.title}\n"),), "feat(core): a page with its title")
     assert isinstance(committed, repo.Committed) and sh(bare, "rev-list", "--count", "main") == "1"      # nothing is pushed by commit
-    execution.close(None)
-    assert sh(bare, "rev-list", "--count", "main") == "1"      # nor by close
-    assert repo.push() == repo.Pushed(pushed=True)
+    execution.commit_record()
+    assert sh(bare, "rev-list", "--count", "main") == "1"      # nor by commit_record
+    assert repo.push("origin") == repo.Pushed()
 
     assert sh(bare, "rev-parse", "main") == sh(work, "rev-parse", "HEAD")
     assert sh(bare, "show", "main:page.md") == "# Hello"

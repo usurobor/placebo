@@ -70,7 +70,7 @@ def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
     except tools/test_tools.py and fixtures/; otherwise only documents (.md outside ops/). Returns the new text of each file touched."""
     if ctx.design and (outside := sorted({e.file for e in out.edits if not within(ctx.design.touches + ctx.design.delete, e.file)})):
         return Rejected(f"the design lets the code change only {list(ctx.design.touches)}; these edits are outside it: {outside}")
-    bad = [p for p in out.properties if p not in trail.words(ctx.tree.text("TRAIL.md") or "")]
+    bad = [p for p in out.properties if p not in trail.properties(ctx.tree.text("TRAIL.md") or "")]
     if bad:
         return Rejected(f"properties not in TRAIL.md: {bad}")
     if broken := problems(commit_of(out)):
