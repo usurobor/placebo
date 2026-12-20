@@ -6,11 +6,13 @@ a comparison counts when its 95% interval excludes 0, and it is "closer" when th
 import html
 import re
 from dataclasses import dataclass
-from typing import get_args
+from typing import assert_never, get_args
 
+from ops.trial.interpret.facts import facts_of, title
 from ops.trial.interpret.shapes import Prose
 from ops.trial.results import Computed, mean
-from ops.trial.settings import IntegerTask, Number, Outcome
+from ops.trial.settings import Form, IntegerTask, JsonForm, Number, Outcome, TextForm
+from ops.trial.solve.step import SolveNumber
 
 INK, MUTED, GRID, MARK, SURFACE = "#191919", "#666666", "#e6e6e6", "#257de0", "#ffffff"
 
@@ -66,10 +68,24 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
     t, panels, arms = c.trial, c.panels, c.trial.arm_ids()
     lab, recs, repeats, rw, base = c.label, c.calls, c.repeats, c.rw, c.base
     solver = t.solver
+    asked = any(a.form for a in t.arms)      # some version sets how the answer is asked for
+
+    def how(form: Form | None) -> str:
+        match form:
+            case None:
+                return f"the form, sample answer {SolveNumber.example().value}"
+            case TextForm():
+                return "free text"
+            case JsonForm(example=None):
+                return "the form, no sample answer"
+            case JsonForm(example=n):
+                return f"the form, sample answer {n}"
+            case _ as never:
+                assert_never(never)
     failed_note = files.interpretation_failed.strip() if files.interpretation_failed is not None else None
     mark = "DRY RUN, canned replies: " if files.dry else ""
     nomodel = " **A dry run: no model was called, and the figures mean nothing.**" if files.dry else ""
-    sub = f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET.{nomodel} This report is generated from the run's records by `tools/report.py`; no model wrote it.</sub>"
+    sub = f"<sub>Trial `{c.trial_name}`, run {c.run_name} ET.{nomodel} This report is generated from the run's records by `ops/trial/report`; no model wrote it.</sub>"
     best_line = ["", f"Closest to the truth on every question: **{lab(c.best)}**."] if c.best else []
     main_id = c.mainrows[0].panel if c.mainrows else panels[0].id
     P = {p.id: p for p in panels}      # a local lookup table
@@ -79,12 +95,13 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
              f"**The question.** {t.question or c.trial_name}", "", *([interpretation.figures, ""] if interpretation.figures else []), f"**Answer:** {interpretation.answer}", "", f"![{P[main_id].label}]({main_id}.svg)", "",
              "## What was done", ""]
     else:
-        L = [f"# {mark}{t.question or c.trial_name}", "", f"**Answer: {c.word}**", "", *c.lines, *best_line, "", sub, "", "## What was done", ""]
+        head = [f"# {mark}{title(c, facts_of(c, ()))}", "", f"**The question.** {t.question or c.trial_name}"] if t.answers else [f"# {mark}{t.question or c.trial_name}", "", f"**Answer: {c.word}**"]
+        L = [*head, "", *c.lines, *best_line, "", sub, "", "## What was done", ""]
     models = " (" + ", ".join(c.models) + ")" if c.models else ""
     L += [f"{repeats} fresh {'copy' if repeats == 1 else 'copies'} of {solver.model if solver.model is not None else 'the model'}{models} per version answered "
           f"each question once: {len(recs)} calls, {c.failed} failed. Each copy started with nothing in its context"
           f"{' and had these tools: ' + ', '.join(solver.tools) if solver.tools else ' and had no tools'}. "
-          "The versions differ only in the text placed before the question.", ""]
+          f"The versions differ {'in the text placed before the question and in how the answer is asked for' if asked else 'only in the text placed before the question'}.", ""]
     for p in panels:
         if p.pooled:
             L += [f"**{p.label}** {len(p.pooled)} questions, each scored as the answer minus the observed value. One of them, as asked:", "",
@@ -93,8 +110,8 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
             L += [f"**{p.label}** The question as asked:", "", *["> " + x for x in p.prompt.splitlines()], ""]
     if rw:
         L += [f"**The {len(rw)} tasks** are listed in `trial.yaml`; each has one checkable answer.", ""]
-    L += ["| Version | Text placed before the question |", "|---|---|"]
-    L += [f"| {lab(a)} | {t.text_of(a) or '(nothing)'} |" for a in arms]
+    L += [f"| Version | Text placed before the question |{' How the answer is asked |' if asked else ''}", "|---|---|" + "---|" * asked]
+    L += [f"| {lab(a)} | {t.text_of(a) or '(nothing)'} |{' ' + how(t.form_of(a)) + ' |' if asked else ''}" for a in arms]
     L += ["", "## Results", ""]
     if interpretation:
         L += ([f"The rule named before the run says: **{c.word}**", "", *c.mlines] if c.mlines else

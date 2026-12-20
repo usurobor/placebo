@@ -118,12 +118,12 @@ def test_every_run_folder_regenerates() -> None:
     done = 0
     for res in sorted((ROOT / "trials").glob("*/runs/*/RESULTS.md")):
         run = res.parent
-        if not (run / "trial.yaml").exists():
+        if not (run / "trial.yaml").exists() or run.name == "2026-12-19-1150" and run.parent.parent.name == "prime":      # its report is the old fallback's, kept as written: a run folder is never edited
             continue
         with tempfile.TemporaryDirectory() as tmp:
             assert without_footer(regenerated(run, tmp) / "RESULTS.md") == without_footer(res), f"{run.relative_to(ROOT)}: RESULTS.md differs when regenerated"
         done += 1
-    assert done >= 18
+    assert done >= 17
 
 
 def dry(trial_dir: pathlib.Path, *args: str, inspect: Callable[[pathlib.Path], None] | None = None) -> tuple[list[dict[str, object]], str]:
@@ -217,7 +217,7 @@ def test_dry_run_without_interpretation_keeps_the_old_form() -> None:
         with contextlib.redirect_stdout(io.StringIO()):
             runner.main([str(PRIME), "--dry-run", "--no-interpret", "--out", str(out)])
         md = (out / "RESULTS.md").read_text()
-        assert not (out / "interpretation.json").exists() and md.startswith("# DRY RUN, canned replies: Can one sentence") and "## What it means" not in md
+        assert not (out / "interpretation.json").exists() and md.startswith("# DRY RUN, canned replies: ") and "**The question.** Can one sentence" in md and "## What it means" not in md
 
 
 def test_report_without_interpretation_json_regenerates_unchanged() -> None:
@@ -1728,6 +1728,49 @@ def run_all(items: Iterable[tuple[str, Callable[[], None]]]) -> int:
             failed += 1
             print("FAIL", name, "-", e)
     return failed
+
+
+FORM_ANSWERS = '''answers:
+  "yes": "The form moves the number: {pct} higher with a sample of 7 than with none"
+  "unclear": "The form may move the number, but the {pct} gap could be chance"
+  "no": "The form does not move the number"
+yes_is: higher
+main:
+  - {task: count, arm: seven, against: none}
+'''
+
+
+def no_interpret_report(folder: pathlib.Path, answers: bool = False) -> str:
+    """The report of a dry run with the interpret step left out; with `answers`, of the folder's trial.yaml plus a question's possible answers and the comparison that decides."""
+    with tempfile.TemporaryDirectory() as tmp:
+        if answers:
+            (pathlib.Path(tmp) / "trial.yaml").write_text((folder / "trial.yaml").read_text() + FORM_ANSWERS)
+            folder = pathlib.Path(tmp)
+        return dry(folder, "--repeats", "3", "--no-interpret")[1]
+
+
+def test_report_without_interpretation_of_a_trial_with_forms_says_how_the_answer_was_asked() -> None:
+    md = no_interpret_report(FORMS)
+    assert "differ in the text placed before the question and in how the answer is asked for." in md and "differ only in" not in md
+    assert "| Version | Text placed before the question | How the answer is asked |" in md
+    for arm, how in (("No form", "the form, sample answer 4"), ("Free text", "free text"), ("JSON, no example", "the form, no sample answer"), ("JSON, example 7", "the form, sample answer 7")):
+        assert re.search(rf"^\| {arm} \|.*\| {how} \|$", md, re.M), arm
+    assert "tools/report.py" not in md and "ops/trial/report" in md
+
+
+def test_report_without_interpretation_with_answers_is_headed_by_the_authors_sentence() -> None:
+    head, _, rest = no_interpret_report(FORMS, answers=True).partition("\n")
+    answers = read_trial((FORMS / "trial.yaml").read_text() + FORM_ANSWERS, "x").answers
+    assert answers is not None
+    sentences = [re.escape(s).replace(r"\{pct\}", r"\d+%") for s in (answers.yes, answers.no, answers.unclear)]
+    assert any(re.fullmatch(s, head.removeprefix("# DRY RUN, canned replies: ")) for s in sentences), head
+    assert "**Answer:" not in rest and "**The question.** Does the form of the answer change the number?" in rest
+
+
+def test_report_without_interpretation_of_a_trial_without_forms_is_unchanged() -> None:
+    md = no_interpret_report(PRIME)
+    assert "The versions differ only in the text placed before the question." in md and "| Version | Text placed before the question |\n" in md
+    assert "How the answer is asked" not in md
 
 
 if __name__ == "__main__":
