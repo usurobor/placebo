@@ -38,10 +38,11 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           if [ "${{ github.event_name }}" = push ]; then
-            ops=$( (git diff --name-only "$BEFORE" "$GITHUB_SHA" -- 'ops/*/REQUEST.md' || git diff --name-only HEAD~1 HEAD -- 'ops/*/REQUEST.md') | cut -d/ -f2 | tr '\n' ' ')
+            # only a request file that was added or changed asks for a run; a deleted one asks for nothing
+            ops=$( (git diff --name-only --diff-filter=AM "$BEFORE" "$GITHUB_SHA" -- 'ops/*/REQUEST.md' || git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'ops/*/REQUEST.md') | cut -d/ -f2 | tr '\n' ' ')
           else ops="$INPUT_OP"; fi
           for op in $ops; do [ -f "ops/$op/run.py" ] || { echo "::error::no operation ops/$op"; exit 1; }; done
-          [ -n "$ops" ] || { echo "::error::no request file changed"; exit 1; }
+          [ -n "$ops" ] || echo "No request file was added or changed; nothing to run."
           echo "ops=$ops" >> "$GITHUB_OUTPUT"
       - name: Run the operations
         env:
