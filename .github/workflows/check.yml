@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 30   # the commit-message check reads recent commits
-      - run: pip install --quiet pyyaml pydantic mypy types-PyYAML pytest      # mypy --strict is the first test of tools/test_tools.py
+      - run: pip install --quiet pyyaml pydantic mypy types-PyYAML pytest pytest-cov      # mypy --strict is the first test of tools/test_tools.py
       - name: Tests
         id: tests
         run: |
@@ -24,7 +24,7 @@ jobs:
           exit 1
       - name: Pytest
         run: |
-          python3 -m pytest tests -q > /tmp/pytest.out 2>&1 && { cat /tmp/pytest.out; exit 0; }
+          python3 -m pytest tests -q --cov=. --cov-branch --cov-report=term-missing > /tmp/pytest.out 2>&1 && { cat /tmp/pytest.out; exit 0; }
           cat /tmp/pytest.out
           echo "::error title=pytest failed::$(grep -E '^(FAILED|ERROR)' /tmp/pytest.out | head -c 3000 | sed ':a;N;$!ba;s/\n/%0A/g')"
           exit 1
