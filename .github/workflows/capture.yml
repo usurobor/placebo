@@ -1,0 +1,43 @@
+name: capture
+# One-off, on this test branch only: record what `claude -p --output-format json` really prints and how it exits, for each kind of outcome.
+# The files it commits under captures/ become the fixtures the model call is tested against. Never merged to main.
+on:
+  push:
+    branches: ["test/capture-cli-**"]
+    paths: [".github/workflows/capture.yml"]
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - name: Capture
+        run: |
+          mkdir -p captures && cd captures
+          claude --version > version.txt 2>&1 || true
+          base="--max-turns 1 --output-format json --tools= --disallowedTools mcp__* --disable-slash-commands --no-session-persistence"
+          one() {  # name, then the command; keeps stdout, stderr and the exit code
+            name=$1; shift
+            ( cd "$(mktemp -d)" && "$@" > "$OLDPWD/$name.stdout" 2> "$OLDPWD/$name.stderr"; echo $? > "$OLDPWD/$name.exit" )
+          }
+          one answered            claude -p "Reply with the single word ok." --model haiku $base
+          one answered-system     claude -p "Reply with the single word ok." --model haiku $base --system-prompt "You are Claude, an AI model made by Anthropic."
+          one bad-model           claude -p "Reply with the single word ok." --model no-such-model-xyz $base
+          one max-turns           claude -p "List the files in this folder with the Bash tool, then say done." --model haiku --max-turns 1 --output-format json --tools Bash --allowedTools Bash --disallowedTools "mcp__*" --disable-slash-commands --no-session-persistence
+          one timeout             timeout 2 claude -p "Write a 3000 word essay about rivers." --model haiku $base
+          one bad-flag            claude -p "ok" --model haiku --no-such-flag
+          one no-token            env -u CLAUDE_CODE_OAUTH_TOKEN claude -p "Reply with the single word ok." --model haiku $base
+          one bad-token           env CLAUDE_CODE_OAUTH_TOKEN=not-a-real-token claude -p "Reply with the single word ok." --model haiku $base
+          one empty-prompt        claude -p "" --model haiku $base
+          grep -l "$CLAUDE_CODE_OAUTH_TOKEN" * && { echo "a capture holds the token"; exit 1; } || true
+          ls -la
+      - name: Commit the captures to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add captures && git commit -q -m "chore(core): what the claude command prints and how it exits, captured" && git push -q origin HEAD
