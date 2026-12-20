@@ -24,7 +24,7 @@ jobs:
           exit 1
       - name: Pytest
         run: |
-          python3 -m pytest tests -q --cov=. --cov-branch --cov-report=term-missing > /tmp/pytest.out 2>&1 && { cat /tmp/pytest.out; exit 0; }
+          python3 -m pytest tests -q --cov=. --cov-branch --cov-report=term-missing --cov-fail-under=100 > /tmp/pytest.out 2>&1 && { cat /tmp/pytest.out; exit 0; }
           cat /tmp/pytest.out
-          echo "::error title=pytest failed::$(grep -E '^(FAILED|ERROR)' /tmp/pytest.out | head -c 3000 | sed ':a;N;$!ba;s/\n/%0A/g')"
+          echo "::error title=pytest failed::$(grep -E "^(FAILED|ERROR|FAIL Required)" /tmp/pytest.out | head -c 3000 | sed ':a;N;$!ba;s/\n/%0A/g')"
           exit 1
