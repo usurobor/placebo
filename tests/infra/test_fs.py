@@ -1,0 +1,54 @@
+import pathlib
+
+import pytest
+
+from infra import fs
+from infra.fs import Missing
+
+
+@pytest.mark.parametrize("text", ["plain\n", "no trailing newline", "", "ünïcode ✓ 日本語\n", "a\r\nb\r\n", "\n\n"])
+def test_write_then_read_gives_the_same_text_byte_for_byte(tmp_path: pathlib.Path, text: str) -> None:
+    p = tmp_path / "f.txt"
+    fs.write(p, text)
+    assert fs.read(p) == text and p.read_bytes() == text.encode("utf-8")
+
+
+def test_read_of_a_missing_file_is_missing(tmp_path: pathlib.Path) -> None:
+    assert fs.read(tmp_path / "nope") == Missing()
+
+
+def test_write_makes_the_folders_it_needs(tmp_path: pathlib.Path) -> None:
+    p = tmp_path / "a" / "b" / "c.txt"
+    fs.write(p, "x")
+    assert fs.read(p) == "x"
+
+
+def test_write_replaces_and_leaves_no_temporary_file(tmp_path: pathlib.Path) -> None:
+    p = tmp_path / "f.txt"
+    fs.write(p, "one")
+    fs.write(p, "two")
+    assert fs.read(p) == "two" and [q.name for q in tmp_path.iterdir()] == ["f.txt"]
+
+
+def test_write_that_fails_leaves_the_old_file_and_no_temporary_file(tmp_path: pathlib.Path) -> None:
+    p = tmp_path / "f.txt"
+    fs.write(p, "old")
+    with pytest.raises(UnicodeEncodeError):
+        fs.write(p, "\ud800")      # cannot be encoded
+    assert fs.read(p) == "old" and [q.name for q in tmp_path.iterdir()] == ["f.txt"]
+
+
+def test_remove_deletes_and_a_missing_file_is_fine(tmp_path: pathlib.Path) -> None:
+    p = tmp_path / "f.txt"
+    fs.write(p, "x")
+    fs.remove(p)
+    assert not p.exists()
+    fs.remove(p)
+    fs.remove(tmp_path / "no" / "such" / "file")
+
+
+def test_exists(tmp_path: pathlib.Path) -> None:
+    p = tmp_path / "f.txt"
+    assert not fs.exists(p)
+    fs.write(p, "")
+    assert fs.exists(p)

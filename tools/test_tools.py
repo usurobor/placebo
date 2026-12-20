@@ -58,7 +58,7 @@ from ops.trial.settings import Comparison as SettingsComparison, JsonForm, TextF
 from ops.trial.solve import step as solve                                          # noqa: E402
 
 PRIME = ROOT / "trials" / "prime"
-CODE_DIRS = ("ops", "kernel", "legacy", "core")      # every folder of Python the structural tests walk
+CODE_DIRS = ("ops", "kernel", "legacy", "core", "infra")      # every folder of Python the structural tests walk
 RUN_1916 = ROOT / "ops" / "trial" / "fixtures" / "prime" / "runs" / "2026-12-18-1916"      # a copy of a stored cut-down run; the original is on branch test/runs-2026-12-18
 
 
@@ -698,9 +698,9 @@ def test_the_loop_names_no_operation() -> None:
 
 
 def test_only_model_py_calls_a_model() -> None:
-    callers = [str(p.relative_to(ROOT)) for p in sorted(ROOT.rglob("*.py")) if "runs" not in p.relative_to(ROOT).parts
+    callers = [str(p.relative_to(ROOT)) for p in sorted(ROOT.rglob("*.py")) if not {"runs", "tests"} & set(p.relative_to(ROOT).parts)
                and '"claude"' in p.read_text() and p.name != "test_tools.py"]
-    assert callers == ["legacy/model.py"], f"files that call `claude`: {callers}"
+    assert callers == ["infra/claude.py", "legacy/model.py"], f"files that call `claude`: {callers}"
 
 
 def test_replay_6_audit_property_missing_or_unknown() -> None:
