@@ -165,6 +165,24 @@ The maintainer's question, 20 December, after a morning in which the design of t
   - **The judging needs a key written first.** Fresh judges compare designs in pairs without knowing which version made them, and a script counts what can be counted: whether `Step` goes, whether wrappers of outside tools are separated from this project's rules, how many concepts remain.
 - **Items.** "The maintainer's redirections as cases" above is the same material at a smaller scale. "Does it build what it knows is not the standard way?" above is the single-function version of this lead.
 
+### Is it the question and the failure that move a model, more than the instruction and the explanation?
+
+The maintainer's statement, 20 December: "it is indeed about questions rather than instructions. My understanding of LLMs evolves from thinking about what instructions to give and what explanations to provide to what questions to ask and what examples of failures to provide."
+
+- **Seen, on 20 December.** Each change of design that day came from a question the maintainer asked, and the model had the answer each time.
+  - "What does it mean, core committed a run's record?" led to a kernel that only starts things and to the life of a run as one table ([`e17b19f`](https://github.com/usurobor/placebo/commit/e17b19f)).
+  - "Why does the audit need Tree, and what is Tree?" led to files handed over as plain data and to `core` as a facade ([`5ac3fe8`](https://github.com/usurobor/placebo/commit/5ac3fe8), [`3050e83`](https://github.com/usurobor/placebo/commit/3050e83)).
+  - "Do you see nothing off?", asked of the folder layout, got six faults named at once in a tree the model had worked in all day.
+  - The instruction was already there and had not held: the conventions asked for small interfaces while `core` exposed 39 public names where about ten were used ([`2d10996`](https://github.com/usurobor/placebo/commit/2d10996) brought them to 23).
+- **A guess at why.** An instruction can be met by agreeing and carrying on. A question makes the model bring what it knows to the case in hand and commit to an answer, and the answer then shapes what it writes next. A failure example marks where the boundary is; the general good case the model already knows.
+- **Three limits seen the same day.**
+  - **Someone has to ask.** The maintainer asked every one. For a system to do it, the question has to fire at the moment of the decision: the gate on a new public name of `core` and the reading of calls by a fresh model are two such moments ([BACKLOG.md](BACKLOG.md)).
+  - **A question can be answered by rote.** "Is it needed? Yes." The questions that worked asked for evidence in the answer: the caller's own words, a count before and after.
+  - **Some instructions should be neither.** A rule that can be checked belongs in a test.
+- **A sorting this suggests.** What can be checked becomes a test. What needs judgment becomes a question asked at a gate. Where the boundary lies is shown by a recorded failure. A prose instruction is then mostly a sign that one of the three is missing.
+- **A trial.** One task with a known way of going wrong, and the same content given four ways: as an instruction, as an explanation of why, as a question the model must answer before it works, and as a failure example. Two more versions test the limits: the question with evidence required in its answer, and the question asked at the moment of the decision instead of at the start. A placebo of the same length for each. Scored by script on whether the known failure appears.
+- **Items.** This sharpens "Do failure cases beat positive cases and instructions?" above and "What makes an instruction hold?" below, which already proposes one rule given four ways. "It can tell the better design when shown" above is the same observation for a whole design.
+
 ### Why do some stated properties hold and others not?
 
 The maintainer's question, 19 December: "If they don't work, why? Is it that some do and some don't?"
