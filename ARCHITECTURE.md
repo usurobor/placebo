@@ -59,7 +59,7 @@ It reads the repository, asks a model for findings in a set form, and publishes 
 |---|---|---|---|---|
 | **audit** | Reads the documents and the code they describe, and lists what is wrong | Add a line to `ops/audit/REQUEST.md` and push to main | `AUDIT.md`, replaced each time, and a record under `ops/audit/runs/` | `core` |
 | **trial** | Asks fresh copies of a model each question, scores the replies, writes the report | Append a line `<trial> [model]` to `trials/RUN` and push. On main the run is real. On a branch named `test/…` it is a test and stays there | A folder `trials/<trial>/runs/<time>/` with every call, the settings used and `RESULTS.md` | `legacy` |
-| **eng** | Writes code from a request: a design, failing tests, then code. Suspended since 20 December | A commit of type `request` on a branch named `request/…` | Commits on the branch, then on main | `legacy` |
+| **eng** | Writes code from a request: a design, failing tests, then code. Not in use since 20 December, until its turn to be rewritten; its workflow still answers a push to a `request/…` branch | A commit of type `request` on a branch named `request/…` | Commits on the branch, then on main | `legacy` |
 
 By hand: `python3 -m kernel run audit` (it pushes nothing unless given `--push origin`), `python3 -m ops.trial`, `python3 -m ops.eng`. `python3 -m kernel list` names the operations the kernel can run.
 
@@ -79,7 +79,7 @@ By hand: `python3 -m kernel run audit` (it pushes nothing unless given `--push o
 
 It never computes, and it never writes to the repository. Its reply is a single observation, a piece of text that points at facts a script computed, or a list of edits that tests then judge. Averages, comparisons, verdicts on predictions, a report's title, a commit message: a script produces each of these.
 
-A model is either a worker or the subject. When it is the subject of a trial, it receives exactly what the trial's design specifies, and every addition is explicit and recorded. A trial on 20 December showed why: asking for the answer through a form weakened the effect under study about fourfold ([answer-form](trials/answer-form/runs/2026-12-19-1947/RESULTS.md)).
+A model is either a worker or the subject. When it is the subject of a trial, it receives exactly what the trial's design specifies, and every addition is explicit and recorded. A trial on 19 December showed why: asking for the answer through a form weakened the effect under study about fourfold ([answer-form](trials/answer-form/runs/2026-12-19-1947/RESULTS.md)).
 
 ## What guards main
 
@@ -119,7 +119,7 @@ trials/          one folder per trial: settings, plan, predictions, runs
 ## What is not done yet
 
 - **The trial and eng are still on `legacy`.** Each is rewritten on `core` in its turn, the trial first. The layer test lists them as the two exceptions, and the list may only shrink.
-- **Three files of the kernel still name an operation.** They read `trial.yaml` to know which trials exist. The layer test lists them too.
+- **Three files of the kernel still name an operation.** One reads `trial.yaml` to know which trials exist, and the commit and push rules speak of a trial's run folder. The layer test lists them.
 - **The three operations are asked in three different ways.** One rule for all of them is in [BACKLOG.md](BACKLOG.md).
 - **The audit's own judgment has known gaps.** It accepts a file listed as clean that does not exist, and a finding that contradicts its own quotation. Its report now says how many findings had their quotation found, and no longer calls them verified.
 - **Two suites run side by side.** `tests/` covers the new layers fully. `tools/test_tools.py` covers the kernel's guards and `legacy`, and shrinks as `legacy` does.
