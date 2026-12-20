@@ -5,8 +5,6 @@ import subprocess
 import sys
 import tempfile
 
-from ops.core import attempts
-from ops.core.model import available
 from ops.core.commit.read import LOG, known, since
 from ops.core.push.pure import pushed_commits
 from ops.core.push.shapes import Green, Push, Red, Tests
@@ -19,7 +17,7 @@ def git(*a: str) -> subprocess.CompletedProcess[str]:
 
 
 def clean_env() -> dict[str, str]:
-    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "PLACEBO_FIXES"}      # the environment, a dictionary by nature
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}      # the environment, a dictionary by nature
 
 
 def push_facts(sha: str, old: str) -> Push:
@@ -29,7 +27,7 @@ def push_facts(sha: str, old: str) -> Push:
 
 
 def tests_of(sha: str) -> Tests:
-    """Run the tests on the pushed commit in a copy; red leaves the output in git's own folder for tools/push.py."""
+    """Run the tests on the pushed commit in a copy."""
     with tempfile.TemporaryDirectory() as tmp:
         git("worktree", "add", "--detach", tmp + "/tree", sha)
         r = subprocess.run([sys.executable, "tools/test_tools.py"], cwd=tmp + "/tree", env=clean_env(), capture_output=True, text=True)
@@ -37,8 +35,4 @@ def tests_of(sha: str) -> Tests:
     if r.returncode == 0:
         return Green()
     out = r.stdout + r.stderr
-    pathlib.Path(git("rev-parse", "--git-path", "placebo-red").stdout.strip()).write_text(out)
-    return Red(output=out, fails=tuple(l for l in out.splitlines() if l.startswith("FAIL")) or ("FAIL (the test run crashed)\n" + out[-500:],),
-               fixes_left=int(os.environ.get("PLACEBO_FIXES", str(attempts.ATTEMPTS))),
-               failed_branches=tuple(l.split("refs/heads/")[1] for l in git("ls-remote", "--heads", "origin", "refs/heads/failed/*").stdout.splitlines()), has_model=available(),
-               head_is_pushed=git("rev-parse", "HEAD").stdout.strip() == sha, tree_is_clean=git("diff", "--quiet", "HEAD").returncode == 0)
+    return Red(fails=tuple(l for l in out.splitlines() if l.startswith("FAIL")) or ("FAIL (the test run crashed)\n" + out[-500:],))

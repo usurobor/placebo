@@ -1,7 +1,7 @@
 """Pure: what eng decides: the next action from a branch's state, whether the code meets the design, which behaviours lack a test, and what each step is shown."""
 import re
 
-from ops.core import attempts
+from ops.eng import attempts
 from ops.core.edits import test_defs
 from ops.core.tree import FileText, Tree
 from ops.eng.shapes import Action, BranchState, Design, DoCode, DoDesign, DoRedesign, DoTest, GiveUp, Land

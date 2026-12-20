@@ -1,13 +1,10 @@
-"""Pure: the rules of a push to main, and what to do about it. A rule is a function over a value; `decide` ends in a `match` over the tests."""
+"""Pure: the rules of a push to main, and what the tests decide. A rule is a function over a value; `decide` ends in a `match` over the tests."""
 import re
 from typing import assert_never
 
-from ops.core.commit.pure import parse, render, unparsed
+from ops.core.commit.pure import parse, unparsed
 from ops.core.commit.shapes import Commit
-from ops.core.push.shapes import Action, Allow, Fix, Green, Push, Pushed, Red, Refuse, Tests, Touch
-from ops.core.rules import check
-from ops.core.shapes import changed
-from ops.core.step import Rejected
+from ops.core.push.shapes import Action, Allow, Green, Push, Pushed, Red, Refuse, Tests, Touch
 
 
 def main_update(stdin: str) -> tuple[str, str] | None:
@@ -19,30 +16,6 @@ def main_update(stdin: str) -> tuple[str, str] | None:
 def commits_fit_the_schema(p: Push) -> str | None:
     bad = unparsed(p.log, p.known)
     return "these commits do not fit the commit-message schema (ops/core/commit/shapes.py):\n" + "\n".join(bad) + "\nReword them (git commit --amend, or git rebase) and push again." if bad else None
-
-
-def fix_rounds_are_left(r: Red) -> str | None:
-    return "the fix attempts are used up" if r.fixes_left < 1 else None
-
-
-def failed_slug(test: str) -> str:
-    """The part of a `failed/<ET date>-<slug>` branch name that stands for a failing test."""
-    return test.removeprefix("test_")[:40]
-
-
-def no_failed_branch_stands_for_this_test(r: Red) -> str | None:
-    """A halted failure stays halted until its branch is cleared: no automatic attempt is made again for it."""
-    slug = failed_slug(r.fails[0].split()[1]) if r.fails[0].split()[1:] else ""
-    return next((f"the branch {b} already holds the failed attempts for this test; delete it, or fix the test, to try again" for b in r.failed_branches
-                 if re.fullmatch(rf"failed/\d{{4}}-\d\d-\d\d-{re.escape(slug)}", b)), None)
-
-
-def a_model_is_here(r: Red) -> str | None:
-    return None if r.has_model else "there is no model here (no `claude` command or no CLAUDE_CODE_OAUTH_TOKEN)"
-
-
-def head_is_the_pushed_commit_and_the_tree_is_clean(r: Red) -> str | None:
-    return None if r.head_is_pushed and r.tree_is_clean else "the pushed commit is not HEAD, or the tree has uncommitted changes"
 
 
 RUN_FILE = re.compile(r"trials/([^/]+)/runs/[^/]+/calls\.jsonl")
@@ -86,26 +59,13 @@ def a_run_folder_comes_from_a_run_commit(p: Push) -> str | None:
 
 
 PUSH_RULES = (commits_fit_the_schema, run_folders_are_not_edited, a_run_folder_comes_from_a_run_commit)
-FIX_BLOCKERS = (no_failed_branch_stands_for_this_test, fix_rounds_are_left, a_model_is_here, head_is_the_pushed_commit_and_the_tree_is_clean)
 
 
 def decide(tests: Tests) -> Action:
     match tests:
         case Green():
             return Allow()
-        case Red() as red:
-            why = check(FIX_BLOCKERS, red)
-            if not why:
-                return Fix(red=red)
-            return Refuse(reasons=("the tests fail on main:\n" + "\n".join(red.fails)[:2000], f"No fix was attempted: {'; '.join(r.reason for r in why)}."))
+        case Red(fails=fails):
+            return Refuse(reasons=("the tests fail:\n" + "\n".join(fails)[:2000],))
         case _:
             assert_never(tests)
-
-
-def fix_message(fails: tuple[str, ...], answer: str | None, stderr: str) -> str:
-    """The commit of a fix round: the eng operation's message with the failing tests in its body, or the record of a failed attempt."""
-    listed = "\n".join(fails)[:600]
-    c = parse(answer, None) if answer is not None else Rejected(" ".join(stderr.split())[:500] or "no reason given")
-    if isinstance(c, Commit):
-        return render(changed(c, type="fix", body=f"{listed}\n\n{c.body}"))
-    return render(Commit(type="chore", scope="hooks", subject="failed attempt to fix a failing test", body=f"{listed}\n\nThe fix was rejected: {c.reason}"))

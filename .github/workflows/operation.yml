@@ -1,8 +1,7 @@
 name: operation
 # Runs an operation that is started by a request: a change to ops/<name>/REQUEST.md runs `python3 -m ops.<name>`
 # and commits what it hands back (the files, the record under ops/<name>/runs/, and the commit message).
-# A step whose script raised leaves failure.md beside its record; ops.eng.test turns it into a failing test, which is pushed with tools/push.py.
-# The pre-push hook fixes the red main. The workflow is red when the step failed any other way, or when that push did not land.
+# A step that failed leaves its record, which is committed and pushed with tools/push.py; the workflow is red when the step failed.
 # Also runs by hand (Actions, operation, Run workflow) with the operation's name.
 on:
   workflow_dispatch:
@@ -59,29 +58,6 @@ jobs:
             [ -s /tmp/msg ] || python3 -m ops.core.commit render --type chore --scope "$op" --subject "the step failed, record only" > /tmp/msg
             cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"
             git commit -qF /tmp/msg && git pull -q --rebase && python3 tools/push.py
-            if [ "$failed" = 1 ]; then
-              status=1
-              failure="$(ls -d "ops/$op/runs"/*/ | sort | tail -1)failure.md"
-              if [ -f "$failure" ]; then
-                rm -f /tmp/tmsg; rc=0
-                python3 -m ops.eng.test --extra "$failure" --message /tmp/tmsg || rc=$?
-                git add -A tools ops
-                [ -s /tmp/tmsg ] || python3 -m ops.core.commit render --type chore --scope "$op" --subject "no test was written for the failure, record only" > /tmp/tmsg
-                git commit -qF /tmp/tmsg && git pull -q --rebase && python3 tools/push.py && [ "$rc" = 0 ] && status=0
-              fi
-            fi
+            [ "$failed" = 1 ] && status=1
           done
           exit $status
-      - name: Finish unfinished runs
-        if: always()
-        run: |
-          # a run folder with records and no RESULTS.md is unfinished work (the report script raised); the repository holds everything needed to finish it, whoever started it
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull -q --rebase      # takes in a repair the hook has landed
-          rc=0; python3 -m ops.trial --pending || rc=$?
-          git add -A trials
-          if ! git diff --cached --quiet; then python3 -m ops.core.commit render --type run --subject "finish unfinished runs from their stored records" > /tmp/fmsg && git commit -qF /tmp/fmsg && git pull -q --rebase && python3 tools/push.py || rc=1; fi
-          exit $rc
-      - name: Clear resolved failed branches
-        run: python3 -m ops.eng --tidy      # deletes a failed/ branch once its failing test is a test on main, and a request/ branch once its tip is in main

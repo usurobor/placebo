@@ -8,8 +8,8 @@ import sys
 import tempfile
 from typing import assert_never
 
-from ops.core import attempts
-from ops.core.attempts import halt_line
+from ops.eng import attempts
+from ops.eng.attempts import halt_line
 from ops.core.commit.pure import parse, render
 from ops.core.commit.shapes import Commit
 from ops.core.loop import ROOT, now_et

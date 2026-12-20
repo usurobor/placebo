@@ -12,7 +12,7 @@ placebo has three operations: **trial**, **audit** and **eng**. Each is a Python
 |---|---|---|---|
 | **trial** | Runs a trial: asks fresh copies of a model each question, scores the replies, writes the report | Append a line `<trial> [model]` to `trials/RUN` and push. On main the run is a real one. On a branch named `test/…` it is a test and stays there | A folder `trials/<trial>/runs/<time>/` with every call, the settings used and `RESULTS.md` |
 | **audit** | Reads the documents and the code they describe, and lists what is wrong | Add a line to `ops/audit/REQUEST.md` and push to main | `AUDIT.md`, replaced each time; the commit carries one `Trail:` line per finding |
-| **eng** | Writes code: designs, writes failing tests, makes them pass | Push a commit of type `request` to a branch named `request/…`, with what you want in its message. A failing test on main also wakes it | Commits on the branch, then on main; the design is kept in `ops/eng/runs/<name>/` |
+| **eng** | Writes code: designs, writes failing tests, makes them pass | Push a commit of type `request` to a branch named `request/…`, with what you want in its message. | Commits on the branch, then on main; the design is kept in `ops/eng/runs/<name>/` |
 
 Each can also be run by hand as `python3 -m ops.trial`, `python3 -m ops.audit` or `python3 -m ops.eng`.
 
@@ -39,9 +39,9 @@ It never computes, and it never writes to the repository. Its reply is a single 
 ## What guards main
 
 - **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list ([`ops/core/commit/shapes.py`](ops/core/commit/shapes.py)). A message that does not fit is refused, with the reason and an example.
-- **The pre-push hook.** A push to main runs the tests. Red asks eng for a fix. It also refuses a commit that changes a stored record under any `runs/` folder, a run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
-- **The check on GitHub.** The same tests on GitHub's machine, on every push to main. Red there also asks eng for a fix.
-- **One limit.** Any automatic repair stops after three attempts ([`ops/core/attempts.py`](ops/core/attempts.py)). The attempts are left on a branch named `failed/…`, or on the request's own branch, and nothing tries again while that branch stands.
+- **The pre-push hook.** A push to main runs the tests. Red refuses the push, with the failing test lines. It also refuses a commit that changes a stored record under any `runs/` folder, a run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
+- **The check on GitHub.** The same tests on GitHub's machine, on every push to main. Red there is reported as a failed run, with the failing test lines.
+- **No operation by name.** The code that guards main knows no operation. Until 20 December 2026 a red push, and a red main, woke eng for a repair; that wiring was removed because the guard must name no operation. eng still runs by hand or by its own workflow, with its own limit of three attempts ([`ops/eng/attempts.py`](ops/eng/attempts.py)).
 
 Push with `python3 tools/push.py`. Switch the hooks on once per clone with `git config core.hooksPath hooks`.
 

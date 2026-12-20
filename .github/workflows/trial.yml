@@ -4,9 +4,8 @@ name: trial
 # - or a push that changes trials/RUN, whose last line names the trial: "<name> [model]": the whole trial, as its settings state it
 #   On main that is a real run. On a branch named test/** it is a test of the machinery: the same whole trial, its run folder committed to that branch and never to main.
 #   A trial with a run.py of its own runs that; any other runs through `python3 -m ops.trial`.
-# A step whose script raised leaves failure.md in the run folder and `python3 -m ops.trial` exits 3. The run is committed, then ops.eng.test writes a failing test
-# for it and tools/push.py pushes it; the pre-push hook fixes the red main. The workflow ends green when that push landed, red when not, and red when the
-# interpret step was rejected twice (the run is kept). A last step, `python3 -m ops.trial --pending`, finishes any run folder that has records and no report, with the repaired code.
+# A step whose script raised leaves failure.md in the run folder and `python3 -m ops.trial` exits 3. The run is committed and pushed with tools/push.py.
+# The workflow is red when the interpret step was rejected twice (the run is kept). A last step, `python3 -m ops.trial --pending`, finishes any run folder that has records and no report.
 on:
   push:
     branches: [main, "test/**"]
@@ -70,36 +69,22 @@ jobs:
           git add "$latest"
           python3 -m ops.core.commit render --type run --scope "$TRIAL" --subject "records of run $(basename "$latest")" > /tmp/rmsg
           git commit -qF /tmp/rmsg && git pull -q --rebase origin "$GITHUB_REF_NAME" && python3 tools/push.py      # pushes HEAD: the branch the workflow is on
-      - name: A script that raised leads to a failing test
+      - name: A rejected interpret step fails the workflow
         if: always() && steps.pick.outputs.trial != ''
         env:
           TRIAL: ${{ steps.pick.outputs.trial }}
         run: |
           latest=$(ls -d "trials/$TRIAL"/runs/*/ 2>/dev/null | sort | tail -1)
-          [ -n "$latest" ] || exit 0
-          if [ -e "$latest/interpretation-failed.txt" ]; then echo "::error::The interpret step was rejected twice: $(cat "$latest/interpretation-failed.txt")"; failed=1; fi
-          if [ -f "$latest/failure.md" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git pull -q --rebase origin "$GITHUB_REF_NAME"
-            rm -f /tmp/msg; rc=0
-            python3 -m ops.eng.test --extra "$latest/failure.md" --message /tmp/msg || rc=$?
-            git add -A tools ops
-            [ -s /tmp/msg ] || python3 -m ops.core.commit render --type chore --scope core --subject "no test was written for the failure, record only" > /tmp/msg
-            cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"
-            git commit -qF /tmp/msg && python3 tools/push.py && [ "$rc" = 0 ] || failed=1
-          fi
-          exit "${failed:-0}"
+          [ -n "$latest" ] && [ -e "$latest/interpretation-failed.txt" ] || exit 0
+          echo "::error::The interpret step was rejected twice: $(cat "$latest/interpretation-failed.txt")"; exit 1
       - name: Finish unfinished runs
         if: always()
         run: |
           # a run folder with records and no RESULTS.md is unfinished work (the report script raised); the repository holds everything needed to finish it, whoever started it
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull -q --rebase origin "$GITHUB_REF_NAME"      # takes in a repair the hook has landed
+          git pull -q --rebase origin "$GITHUB_REF_NAME"
           rc=0; python3 -m ops.trial --pending || rc=$?
           git add -A trials
           if ! git diff --cached --quiet; then python3 -m ops.core.commit render --type run --subject "finish unfinished runs from their stored records" > /tmp/fmsg && git commit -qF /tmp/fmsg && git pull -q --rebase origin "$GITHUB_REF_NAME" && python3 tools/push.py || rc=1; fi
           exit $rc
-      - name: Clear resolved failed branches
-        run: python3 -m ops.eng --tidy      # deletes a failed/ branch once its failing test is a test on main, and a request/ branch once its tip is in main

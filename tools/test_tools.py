@@ -749,25 +749,11 @@ def test_audit_md_has_no_broken_link() -> None:
     assert not bad, bad
 
 
-def test_hook_tests_do_not_see_placebo_fixes() -> None:
+def test_hook_tests_do_not_see_git_variables() -> None:
     from ops.core.push import gather
-    with unittest.mock.patch.dict(os.environ, {"PLACEBO_FIXES": "0", "GIT_DIR": "x"}):
+    with unittest.mock.patch.dict(os.environ, {"GIT_DIR": "x"}):
         env = gather.clean_env()
-    assert "PLACEBO_FIXES" not in env and "GIT_DIR" not in env
-
-
-def test_halt_names_the_test_the_attempts_were_for() -> None:
-    early = "def test_aaa_needs_fixes_left():\n    import os\n    assert os.environ.get('PLACEBO_FIXES') != '0'\n\n"
-    with tempfile.TemporaryDirectory() as tmp:
-        work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]})
-        (work / "tools" / "test_tools.py").write_text(FAILING_TESTS.replace("def test_double", early + "def test_double", 1))
-        git(work, "commit", "-qam", "test: tests that fail", env=env)
-        r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
-        assert r.returncode == 2, (r.stdout, r.stderr[-500:])
-        branch = git(origin, "branch", "--list", "failed/*").stdout.split()[0]
-        halt = git(origin, "log", "-1", "--format=%B", branch).stdout
-        last = r.stdout.strip().splitlines()[-1]
-        assert "test_triple" in last and "test_aaa" not in last and "test_triple" in halt and "test_aaa" not in halt and branch.endswith("-triple"), (last, halt)
+    assert "GIT_DIR" not in env
 
 
 def fake_repo(tmp: str) -> pathlib.Path:
@@ -957,64 +943,22 @@ def test_push_green_goes_through() -> None:
         assert r.returncode == 0 and heads(origin)[0] == "docs: add a doc", r.stderr
 
 
-def test_push_red_is_fixed_and_the_fix_lands_on_top() -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        work, origin, env = sandbox(tmp, FIX_REPLY)
-        r = push_red_test(work, env)
-        log = heads(origin)
-        assert r.returncode == 0 and len(log) == 3 and log[1] == "test: a test that fails" and log[0] == "fix: the renderer no longer adds 1", (r.stderr, log)
-        assert git(origin, "rev-parse", "main").stdout == git(work, "rev-parse", "HEAD").stdout
-        assert "FAIL test_triple" in git(origin, "log", "-1", "--format=%B", "main").stdout and not git(origin, "branch", "--list", "failed/*").stdout
-
-
 def test_bare_push_of_a_red_main_is_refused() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, FIX_REPLY)
         before = git(origin, "rev-parse", "main").stdout
         r = push_red_test(work, env, push=("git", "push", "origin", "main"))
-        assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "push refused" in r.stderr
-        assert git(work, "log", "-1", "--format=%s").stdout.startswith("fix: ")        # the fix waits locally; the next push carries it
-        assert git(work, "push", "origin", "main", env=env).returncode == 0 and len(heads(origin)) == 3
-
-
-def test_three_failed_fixes_push_a_failed_branch_and_leave_main() -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        bad_edit = {"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}
-        work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [bad_edit]})
-        before = git(origin, "rev-parse", "main").stdout
-        r = push_red_test(work, env)
-        branches = git(origin, "branch", "--list", "failed/*").stdout.split()
-        assert r.returncode == 2 and len(branches) == 1 and re.fullmatch(r"failed/\d{4}-\d\d-\d\d-triple", branches[0]) and branches[0] in r.stdout.strip().splitlines()[-1], (r.stdout, r.stderr[-500:])
-        assert git(origin, "rev-parse", "main").stdout == before
-        log = git(origin, "log", "--format=%s", branches[0]).stdout.splitlines()
-        assert log[-2] == "test: a test that fails"
-        assert sum(s.startswith("chore(hooks): failed attempt to fix") for s in log) == 3 and "test_triple" in git(origin, "show", f"{branches[0]}:tools/test_tools.py").stdout
-        assert log[0] == "chore(hooks): halted: the fix attempts are used up" and f"the test test_triple failed after 3 attempts; the branch {branches[0]} holds them" in git(origin, "log", "-1", "--format=%B", branches[0]).stdout
-
-
-def test_a_halted_test_is_not_attempted_again_while_its_branch_stands_and_another_test_is() -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]})
-        assert push_red_test(work, env).returncode == 2
-        branch = git(origin, "branch", "--list", "failed/*").stdout.split()[0]
-        head = git(work, "rev-parse", "HEAD").stdout
-        r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
-        assert r.returncode not in (0, 2) and branch in r.stderr and git(work, "rev-parse", "HEAD").stdout == head, r.stderr      # nothing was attempted: no new commit
-        assert git(origin, "branch", "--list", "failed/*").stdout.split() == [branch]
-    from ops.core.push.shapes import Fix, Red, Refuse
-    red = Red(output="", fails=("FAIL test_other - x",), fixes_left=3, has_model=True, head_is_pushed=True, tree_is_clean=True, failed_branches=(branch,))
-    assert push_pure.decide(red) == Fix(red=red)      # a different failing test is attempted
-    assert isinstance(push_pure.decide(red.model_copy(update={"fails": ("FAIL test_triple - x",)})), Refuse)
+        assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "push refused" in r.stderr and "FAIL test_triple" in r.stderr
+        assert git(work, "log", "-1", "--format=%s").stdout == "test: a test that fails\n"      # nothing was committed in answer
 
 
 def test_the_limit_on_attempts_has_one_home() -> None:
-    from ops.core import attempts
-    from ops.core.push import retry
+    from ops.eng import attempts
     from ops.eng import drive as eng_drive
     state = BranchState(request=None, design=DESIGN, untested=(), red=True, unmet=None, ahead=True, halted=False, designs=1, redesigns=0, spent=Spent(code=2))
-    assert next_action(state) == DoCode() and len(retry.rounds()) == attempts.ATTEMPTS + 1 and eng_drive.code_step().settings.rounds == attempts.ATTEMPTS == 3
+    assert next_action(state) == DoCode() and eng_drive.code_step().settings.rounds == attempts.ATTEMPTS == 3
     with unittest.mock.patch.object(attempts, "ATTEMPTS", 2):
-        assert next_action(state) == DoRedesign() and len(retry.rounds()) == 3 and eng_drive.code_step().settings.rounds == 2
+        assert next_action(state) == DoRedesign() and eng_drive.code_step().settings.rounds == 2
 
 
 def test_a_failed_branch_is_resolved_when_its_test_is_on_main() -> None:
@@ -1029,8 +973,9 @@ def test_tidy_deletes_a_failed_branch_only_once_its_test_is_on_main() -> None:
     """The eng operation, woken with --tidy, lists the remote's failed/ branches and deletes the resolved ones, saying so in one line."""
     with tempfile.TemporaryDirectory() as tmp:
         work, origin, env = sandbox(tmp, {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]})
-        assert push_red_test(work, env).returncode == 2
-        branch = git(origin, "branch", "--list", "failed/*").stdout.split()[0]
+        branch = "failed/2026-12-19-triple"      # as eng leaves it: the failing test and what failed, on a branch of the remote
+        held = git(work, "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "chore(eng): halted\n\nFAIL test_triple - still failing", env=env).stdout.strip()
+        assert git(work, "push", "-q", "origin", f"{held}:refs/heads/{branch}", env=env).returncode == 0
 
         def tidy_now() -> subprocess.CompletedProcess[str]:
             return subprocess.run(["python3", "-m", "ops.eng", "--tidy"], cwd=work, capture_output=True, text=True, env=env)
@@ -1086,15 +1031,6 @@ def test_push_to_another_branch_is_not_checked() -> None:
         git(work, "commit", "-qam", "test: red", env=env)
         assert git(work, "push", "origin", "feature", env=env).returncode == 0
         assert git(origin, "rev-parse", "feature").returncode == 0 and len(heads(origin)) == 1
-
-
-def test_no_model_means_refusal_naming_the_tests() -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        work, origin, env = sandbox(tmp, FIX_REPLY, token=False)
-        before = git(origin, "rev-parse", "main").stdout
-        r = push_red_test(work, env)
-        assert r.returncode == 1 and "FAIL test_triple" in r.stderr and "No fix was attempted" in r.stderr
-        assert git(origin, "rev-parse", "main").stdout == before and not git(origin, "branch", "--list", "failed/*").stdout
 
 
 # ---- the loop, with a step of its own and a fake model ---------------------------------------------------------------------
@@ -1222,25 +1158,11 @@ def conforming(message: str) -> str:
     return message
 
 
-def test_the_messages_of_the_fix_round_conform() -> None:
-    fails = ("FAIL test_a - boom", "FAIL test_b - boom")
-    fixed = conforming(push_pure.fix_message(fails, commit_msg.render(Commit(type="docs", subject="why", body="Because.", trail=("fair",))), ""))
-    assert fixed.startswith("fix: why") and "FAIL test_a" in fixed and fixed.endswith("Trail: fair\n")
-    failed = conforming(push_pure.fix_message(fails, None, "it\nbroke"))
-    assert failed.startswith("chore(hooks): failed attempt") and "FAIL test_b" in failed and "The fix was rejected: it broke" in failed
-
-
 def test_each_push_rule_and_what_the_tests_decide() -> None:
-    from ops.core.push.shapes import Allow, Fix, Green, Red, Refuse
-    red = Red(output="", fails=("FAIL test_a - x",), fixes_left=2, has_model=True, head_is_pushed=True, tree_is_clean=True)
-    broken = {"no_failed_branch_stands_for_this_test": red.model_copy(update={"failed_branches": ("failed/2026-12-19-a",)}), "fix_rounds_are_left": red.model_copy(update={"fixes_left": 0}), "a_model_is_here": red.model_copy(update={"has_model": False}),
-              "head_is_the_pushed_commit_and_the_tree_is_clean": red.model_copy(update={"tree_is_clean": False})}
-    assert set(broken) == {r.__name__ for r in push_pure.FIX_BLOCKERS} and not check(push_pure.FIX_BLOCKERS, red)
-    for name, r in broken.items():
-        assert [x.rule for x in check(push_pure.FIX_BLOCKERS, r)] == [name] and isinstance(push_pure.decide(r), Refuse)
-    assert isinstance(push_pure.decide(Green()), Allow) and push_pure.decide(red) == Fix(red=red)
-    both = push_pure.decide(red.model_copy(update={"fixes_left": 0, "has_model": False}))
-    assert isinstance(both, Refuse) and "the fix attempts are used up; there is no model here" in both.reasons[1]
+    from ops.core.push.shapes import Allow, Green, Red, Refuse
+    red = Red(fails=("FAIL test_a - x",))
+    refused = push_pure.decide(red)
+    assert isinstance(push_pure.decide(Green()), Allow) and isinstance(refused, Refuse) and "FAIL test_a - x" in refused.reasons[0]
     push = Push(sha="a", log="abc1234\x00wip\n\x01", known=KNOWN, commits=())
     assert [x.rule for x in check(push_pure.PUSH_RULES, push)] == ["commits_fit_the_schema"] and not check(push_pure.PUSH_RULES, push.model_copy(update={"log": "abc1234\x00docs: x\n\x01"}))
     assert push_pure.main_update("refs/heads/main aaa refs/heads/main bbb\n") == ("aaa", "bbb") and push_pure.main_update("refs/heads/x aaa refs/heads/x bbb\n") is None
@@ -1509,36 +1431,10 @@ def test_three_red_rounds_ask_for_a_redesign_and_three_more_halt_the_branch() ->
 WRONG_FIX: dict[str, object] = {**FIX_REPLY, "edits": [{"file": "tools/calc.py", "old": "x * 3 + 1", "new": "x * 4"}]}
 
 
-def counting_claude(tmp: str) -> pathlib.Path:
-    """Make the sandbox's fake `claude` log its arguments, one file per call; returns the folder of logs."""
-    calls = pathlib.Path(tmp, "calls")
-    calls.mkdir()
-    (pathlib.Path(tmp) / "bin" / "claude").write_text(f'#!/bin/sh\nd="{calls}"\nn=$(ls "$d" | wc -l)\nprintf \'%s\\n\' "$@" > "$d/call$n"\ncat "$FAKE_REPLY"\n')
-    return calls
-
-
-def logged(calls: pathlib.Path) -> list[str]:
-    return [p.read_text() for p in sorted(calls.iterdir(), key=lambda p: int(p.name[4:]))]
-
-
 def test_three_attempts_make_three_calls() -> None:
     from ops.core.step import Settings
     from ops.eng import drive as eng_drive
     assert Settings().rounds == 2 and eng_drive.code_step().settings.rounds == 3
-    with tempfile.TemporaryDirectory() as tmp:      # the hook's fix of a red push
-        work, origin, env = sandbox(tmp, WRONG_FIX)
-        calls = counting_claude(tmp)
-        r = push_red_test(work, env)
-        assert r.returncode == 2 and git(origin, "branch", "--list", "failed/*").stdout.split() and len(logged(calls)) == 3, (r.stderr[-300:], len(logged(calls)))
-    with tempfile.TemporaryDirectory() as tmp:      # the check workflow's fix of a red main
-        work, origin, env = sandbox(tmp, WRONG_FIX)
-        calls = counting_claude(tmp)
-        (work / "tools" / "test_tools.py").write_text(FAILING_TESTS)
-        git(work, "commit", "-qam", "test: a test that fails", env=env)
-        assert git(work, "push", "--no-verify", "-q", "origin", "main", env=env).returncode == 0
-        git(work, "commit", "--no-verify", "--allow-empty", "-qm", "chore(eng): wake the check", env=env)
-        r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
-        assert r.returncode == 2 and git(origin, "branch", "--list", "failed/*").stdout.split() and len(logged(calls)) == 3, (r.stderr[-300:], len(logged(calls)))
     with tempfile.TemporaryDirectory() as tmp:      # eng's code rounds on a request branch
         work, origin, env = sandbox(tmp, FIX_REPLY)
         request_branch(work, env)
@@ -1546,17 +1442,6 @@ def test_three_attempts_make_three_calls() -> None:
         driven(work, eng_model(calls_made, DESIGN.model_dump(), TEST_REPLY, WRONG_FIX))
         first = calls_made.index("code:sonnet")
         assert calls_made[first:first + 4] == ["code:sonnet"] * 3 + ["design:opus"], calls_made
-
-
-def test_rejection_is_carried_into_the_next_attempt() -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        work, origin, env = sandbox(tmp, WRONG_FIX)
-        calls = counting_claude(tmp)
-        push_red_test(work, env)
-        said = logged(calls)
-        assert len(said) == 3 and "tests fail after the edits" not in said[0], len(said)
-        for later in said[1:]:
-            assert "tests fail after the edits" in later and "x * 4" in later
 
 
 def test_a_design_the_code_cannot_meet_is_revised_once_and_the_code_meets_the_revision() -> None:
