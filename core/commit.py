@@ -1,13 +1,50 @@
-"""Pure: a commit message as text and as a `Commit`. Each rule is one function over a `Message`; RULES is the tuple `check` runs. What a type says (the set of types, the scope's characters,
-a subject of one line with no full stop at its end, trailers of one line) is the class `Commit`; the rest is here."""
+"""Pure: a commit message: what it is, how to write one and how to read one, with no knowledge of the repository. It follows Conventional Commits (https://www.conventionalcommits.org): `type(scope): subject`, a blank line, a free body, then trailers.
+
+The types, and what each means here. When a commit fits two, take the first in this list:
+- run: a workflow commits a trial's records (scope: the trial's name).
+- audit: a workflow commits an audit's report.
+- request: asks the eng operation for a change, on a branch named `request/<name>`; the body states the intent in plain words, and the commit may be empty.
+- fix: repairs a failure (the maintainer's correction, a red test, a script that raised); one that repairs a property of TRAIL.md ends with `Trail: <property>`.
+- feat: new behaviour or a new file of this repository's own work.
+- refactor: the same behaviour in fewer or simpler lines.
+- test: only tests or their fixtures change.
+- docs: only prose changes (README, AGENTS, TRAIL, FINDINGS, the inbox).
+- chore: upkeep that none of these names: workflows, settings, a record of a failed attempt.
+
+The scope is optional: an operation under ops/ (audit, trial, eng, core) or hooks, docs, inbox. The subject is one line, the whole first line at most 72 characters, with no full
+stop at its end and no second sentence. The rules a type cannot carry (the first line's length, one sentence, the banned words, the trailers and the skip markers) are the functions of core/commit.py, one each. The trailers are `Trail: <a property in TRAIL.md>` and `New: <a property proposed in an audit>`. A message never carries a marker that
+makes GitHub skip its workflows. The body is free text.
+"""
 import re
-from typing import get_args
+from typing import Annotated, Literal, get_args
 
-from pydantic import ValidationError
+from pydantic import StringConstraints, ValidationError
 
-from kernel.commit.shapes import Commit, CommitType, Known, Message
-from core.rules import Rejection, check
-from legacy.step import Rejected
+from core.rules import Rejected, Rejection, check
+from core.shape import Shape
+
+CommitType = Literal["feat", "fix", "docs", "test", "refactor", "chore", "run", "audit", "request"]
+Scope = Annotated[str, StringConstraints(pattern=r"^[a-z0-9._-]+$")]
+Subject = Annotated[str, StringConstraints(pattern=r"^\S([^\n]*[^\s.])?$")]      # one line, no space at either end, no full stop at its end
+Line = Annotated[str, StringConstraints(pattern=r"^[^\n]+$")]
+
+
+class Message(Shape):
+    """A commit message read once."""
+    lines: tuple[str, ...]
+    head: tuple[str, str | None, str] | None      # type, scope, subject; None when the first line is not `type(scope): subject`
+    start: int      # the index of the line where the trailer block starts
+    trailers: tuple[tuple[int, str, str], ...]      # line number, key, value
+
+
+class Commit(Shape):
+    type: CommitType
+    scope: Scope | None = None
+    subject: Subject
+    body: str = ""
+    trail: tuple[Line, ...] = ()
+    new: tuple[Line, ...] = ()
+
 
 SKIP = re.compile(r"\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks:\s*true", re.I | re.M)      # the markers GitHub honours
 TRAILER = re.compile(r"([A-Za-z][A-Za-z-]*): (\S.*)")
@@ -19,7 +56,7 @@ SAID = {"type": f"the type is one of {', '.join(get_args(CommitType))}", "scope"
         "subject": "the subject is one line with no space at its ends and no full stop at its end"}
 
 
-def read(text: str, known: Known | None) -> Message:
+def read(text: str) -> Message:
     """The text read once. The trailer block is the last paragraph, when every line of it is `Key: value`; else it is empty."""
     ls = text.rstrip().split("\n")
     start = len(ls)
@@ -27,7 +64,7 @@ def read(text: str, known: Known | None) -> Message:
         start -= 1
     start = len(ls) if start == len(ls) or ls[start - 1] else start
     h = HEAD.fullmatch(ls[0])
-    return Message(lines=tuple(ls), head=h.groups() if h else None, start=start, known=known,      # type: ignore[arg-type]
+    return Message(lines=tuple(ls), head=h.groups() if h else None, start=start,      # type: ignore[arg-type]
                    trailers=tuple((n, t[1], t[2]) for n, l in enumerate(ls[start:], start + 1) if (t := TRAILER.fullmatch(l))))
 
 
@@ -55,20 +92,8 @@ def second_line_is_blank(m: Message) -> str | None:
     return f"line 2: {m.lines[1]!r} must be blank; the first line is the subject alone" if len(m.lines) > 1 and m.lines[1] else None
 
 
-def scope_exists(m: Message) -> str | None:
-    if not (m.known and m.head and m.head[1] is not None):
-        return None
-    kind, scope, _ = m.head
-    allowed = m.known.trials if kind == "run" else m.known.scopes
-    return None if scope in allowed else f"line 1: scope {scope!r} is not one of {sorted(allowed)}"
-
-
 def trailer_key_is_allowed(m: Message) -> str | None:
     return next((f"line {n}: trailer key {k!r} is not one of {KEYS}" for n, k, _ in m.trailers if k not in KEYS), None)
-
-
-def trail_is_a_property(m: Message) -> str | None:
-    return next((f"line {n}: {v!r} is not a property in TRAIL.md" for n, k, v in m.trailers if m.known and k == "Trail" and v not in m.known.properties), None)
 
 
 def trailer_is_in_the_block(m: Message) -> str | None:
@@ -91,19 +116,19 @@ def fits_the_types(m: Message) -> str | None:
     return r if m.head and isinstance(r := build(m), str) else None
 
 
-RULES = (skip_marker, header_form, first_line_fits, subject_is_one_sentence, subject_is_not_a_banned_word, second_line_is_blank, scope_exists,
-         trailer_key_is_allowed, trail_is_a_property, trailer_is_in_the_block, fits_the_types)
+RULES = (skip_marker, header_form, first_line_fits, subject_is_one_sentence, subject_is_not_a_banned_word, second_line_is_blank,
+         trailer_key_is_allowed, trailer_is_in_the_block, fits_the_types)
 
 
-def rejections(text: str, known: Known | None) -> tuple[Rejection, ...]:
-    return check(RULES, read(text, known))
+def rejections(text: str) -> tuple[Rejection, ...]:
+    return check(RULES, read(text))
 
 
-def parse(text: str, known: Known | None) -> Commit | Rejected:
+def parse(text: str) -> Commit | Rejected:
     """The typed value, or every reason it is refused, naming the line at fault."""
-    if bad := rejections(text, known):
+    if bad := rejections(text):
         return Rejected("\n".join(f"{r.rule}: {r.reason}" for r in bad))
-    c = build(read(text, known))
+    c = build(read(text))
     assert isinstance(c, Commit)
     return c
 
@@ -115,7 +140,7 @@ def lay_out(c: Commit) -> str:
 
 def problems(c: Commit) -> str:
     """Why a value cannot be a commit message, or "" (the names it holds are not checked against the repository)."""
-    return "; ".join(f"{r.rule}: {r.reason}" for r in rejections(lay_out(c), None))
+    return "; ".join(f"{r.rule}: {r.reason}" for r in rejections(lay_out(c)))
 
 
 def render(c: Commit) -> str:
@@ -124,16 +149,3 @@ def render(c: Commit) -> str:
         raise ValueError("a commit message that breaks the schema: " + bad)
     return lay_out(c)
 
-
-def example() -> str:
-    return render(Commit(type="fix", scope="hooks", subject="refuse a push whose commits do not parse", body="The hook ran after the push was fixed.", trail=("checked",)))
-
-
-def unparsed(log: str, known: Known) -> tuple[str, ...]:
-    """From `git log --format=%h%x00%B%x01`: one entry per commit that does not parse."""
-    out = []
-    for record in log.split("\x01"):
-        sha, _, message = record.strip().partition("\x00")
-        if sha and isinstance(r := parse(message, known), Rejected):
-            out.append(f"{sha}: " + r.reason.replace("\n", "; "))
-    return tuple(out)

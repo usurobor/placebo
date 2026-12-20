@@ -7,9 +7,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Self
 
-from legacy import edits, trail
-from kernel.commit.pure import problems, render as message_of
-from kernel.commit.shapes import Commit, CommitType, Subject
+from core import trail
+from core.commit import Commit, CommitType, Subject, problems, render as message_of
+from legacy import edits
 from legacy.edits import Edit
 from legacy.shapes import Shape, Text, wire_of
 from legacy.step import Accepted, Meta, Rejected, Settings, Step

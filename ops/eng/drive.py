@@ -10,8 +10,7 @@ from typing import assert_never
 
 from ops.eng import attempts
 from ops.eng.attempts import halt_line
-from kernel.commit.pure import parse, render
-from kernel.commit.shapes import Commit
+from core.commit import Commit, parse, render
 from legacy.loop import ROOT, now_et
 from legacy.model import Model
 from legacy.operate import Args, operate, read_tree
@@ -39,7 +38,7 @@ def tree_at(root: pathlib.Path, rev: str) -> Tree:
 def log_of(root: pathlib.Path) -> list[tuple[str, Commit | None]]:
     """The branch's commits since main, newest first, each message read as a commit (None: it does not parse)."""
     records = (r.strip().partition("\x00") for r in git(root, "log", "origin/main..HEAD", "--format=%H%x00%B%x01").split("\x01"))
-    return [(sha, c if isinstance(c := parse(msg.strip(), None), Commit) else None) for sha, _, msg in records if sha]
+    return [(sha, c if isinstance(c := parse(msg.strip()), Commit) else None) for sha, _, msg in records if sha]
 
 
 def is_halt(c: Commit | None) -> bool:

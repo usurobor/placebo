@@ -5,6 +5,7 @@ from typing import Callable, Generic, Literal, TypeVar
 
 from pydantic import JsonValue
 
+from core.rules import Rejected as Rejected      # re-exported: every import of it from here keeps working
 from legacy.shapes import Shape, Wire
 from legacy.tree import FileText
 
@@ -17,11 +18,6 @@ Ren = TypeVar("Ren")
 @dataclass(frozen=True)
 class Accepted(Generic[Chk]):
     checked: Chk
-
-
-@dataclass(frozen=True)
-class Rejected:
-    reason: str
 
 
 @dataclass(frozen=True)

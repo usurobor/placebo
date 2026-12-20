@@ -4,10 +4,10 @@ import argparse
 import pathlib
 import sys
 
-from kernel.commit.pure import example, parse, render
+from core.commit import Commit, render
+from core.rules import Rejected
 from kernel.commit.read import known
-from kernel.commit.shapes import Commit
-from legacy.step import Rejected
+from kernel.commit.rules import example, parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ap = argparse.ArgumentParser()
@@ -23,7 +23,7 @@ a = ap.parse_args()
 if a.cmd == "check":
     text = "\n".join(l for l in pathlib.Path(a.file).read_text().splitlines() if not l.startswith("#"))      # git's own comment lines
     if isinstance(bad := parse(text, known(ROOT)), Rejected):
-        sys.exit(f"commit refused:\n{bad.reason}\nA valid message:\n\n{example()}\nThe types and what each means: kernel/commit/shapes.py")
+        sys.exit(f"commit refused:\n{bad.reason}\nA valid message:\n\n{example()}\nThe types and what each means: core/commit.py")
 else:
     text = render(Commit(type=a.type, scope=a.scope, subject=a.subject, body=a.body, trail=tuple(a.trail)))
     if isinstance(bad := parse(text, known(ROOT)), Rejected):

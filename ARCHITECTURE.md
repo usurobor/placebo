@@ -38,7 +38,7 @@ It never computes, and it never writes to the repository. Its reply is a single 
 
 ## What guards main
 
-- **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list ([`kernel/commit/shapes.py`](kernel/commit/shapes.py)). A message that does not fit is refused, with the reason and an example.
+- **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list ([`core/commit.py`](core/commit.py)). A message that does not fit is refused, with the reason and an example.
 - **The pre-push hook.** A push to main runs the tests. Red refuses the push, with the failing test lines. It also refuses a commit that changes a stored record under any `runs/` folder, a run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
 - **The check on GitHub.** The same tests on GitHub's machine, on every push to main. Red there is reported as a failed run, with the failing test lines.
 - **No operation by name.** The code that guards main knows no operation. Until 20 December 2026 a red push, and a red main, woke eng for a repair; that wiring was removed because the guard must name no operation. eng still runs by hand or by its own workflow, with its own limit of three attempts ([`ops/eng/attempts.py`](ops/eng/attempts.py)).
@@ -50,7 +50,7 @@ Push with `python3 tools/push.py`. Switch the hooks on once per clone with `git 
 ```
 kernel/        the code that guards main: kernel/commit and kernel/push, and the two git hooks in kernel/hooks
 ops/           the operations: trial/, audit/ and eng/; solve/, judge/, interpret/, report/, design/, test/ and code/ inside them
-core/          what operations will know; today only core/rules.py
+core/          what operations will know: shape.py, rules.py, trail.py and commit.py (what a commit message is)
 infra/         the bottom layer: claude.py, git.py and fs.py, each one call and one account; nothing uses it yet. Its tests are in tests/infra, run by pytest
 legacy/        the machinery the operations still run on: the loop, the model call, shapes, edits, the tree
 tools/         the tests (test_tools.py) and the push command
@@ -58,7 +58,7 @@ trials/        one folder per trial: settings, plan, predictions, runs
 CONVENTIONS.md how Python is written here
 ```
 
-`legacy/` holds the machinery the trial and eng operations still run on and is emptied as each is rewritten. Operations still import `kernel.commit` to write commit messages, which breaks the rule "nothing uses kernel" until `core/commit.py` exists. `ops/core/reproduce/` and `ops/code/` hold only old run records and stay where they are.
+`legacy/` holds the machinery the trial and eng operations still run on and is emptied as each is rewritten. `ops/core/reproduce/` and `ops/code/` hold only old run records and stay where they are.
 
 Every Python file says in its first line whether it holds shapes, pure functions or effects, and a test holds it to that.
 

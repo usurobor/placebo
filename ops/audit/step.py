@@ -3,9 +3,8 @@ import posixpath
 import re
 from typing import Self
 
-from legacy import trail
-from kernel.commit.pure import render as message_of
-from kernel.commit.shapes import Commit
+from core import trail
+from core.commit import Commit, render as message_of
 from legacy.shapes import Shape, Text, wire_of
 from legacy.step import Accepted, Meta, Rejected, Settings, Step
 from legacy.tree import FileText, Files, Tree

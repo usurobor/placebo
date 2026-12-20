@@ -2,8 +2,8 @@
 import re
 from typing import assert_never
 
-from kernel.commit.pure import parse, unparsed
-from kernel.commit.shapes import Commit
+from core.commit import Commit, parse as core_parse
+from kernel.commit.rules import parse, unparsed
 from kernel.push.shapes import Action, Allow, Green, Push, Pushed, Red, Refuse, Tests, Touch
 
 
@@ -15,7 +15,7 @@ def main_update(stdin: str) -> tuple[str, str] | None:
 
 def commits_fit_the_schema(p: Push) -> str | None:
     bad = unparsed(p.log, p.known)
-    return "these commits do not fit the commit-message schema (kernel/commit/shapes.py):\n" + "\n".join(bad) + "\nReword them (git commit --amend, or git rebase) and push again." if bad else None
+    return "these commits do not fit the commit-message schema (core/commit.py):\n" + "\n".join(bad) + "\nReword them (git commit --amend, or git rebase) and push again." if bad else None
 
 
 RUN_FILE = re.compile(r"trials/([^/]+)/runs/[^/]+/calls\.jsonl")
@@ -33,7 +33,7 @@ def pushed_commits(log: str, files: str) -> tuple[Pushed, ...]:
     touched = [(lines[0], lines[1:]) for record in files.split("\x01") if (lines := record.strip().splitlines())]
     out = []
     for sha, message in messages:
-        c = parse(message, None)
+        c = core_parse(message)
         out.append(Pushed(sha=sha, type=c.type if isinstance(c, Commit) else None, scope=c.scope if isinstance(c, Commit) else None,
                           touches=touches_of([l for s, ls in touched if s == sha for l in ls])))
     return tuple(out)

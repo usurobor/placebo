@@ -1,5 +1,5 @@
 """Shapes: a push to main as the hook sees it: what it carries, what the tests said, and what the push is told."""
-from kernel.commit.shapes import Known
+from kernel.commit.rules import Known
 from legacy.shapes import Shape
 
 

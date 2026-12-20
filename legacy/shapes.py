@@ -5,36 +5,19 @@ reason in words; the text shown to the model is the class's JSON Schema and one 
 """
 import json
 from dataclasses import dataclass
-from typing import Annotated, Any, Callable, Generic, TypeVar, cast
+from typing import Any, Callable, Generic, TypeVar, cast
 
-from pydantic import BaseModel, JsonValue, ConfigDict, StringConstraints, TypeAdapter, ValidationError
+from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
+
+from core.shape import Shape as Shape, Text as Text, explain as explain      # re-exported: every import of these from here keeps working
 
 T = TypeVar("T")
 S = TypeVar("S", bound=BaseModel)
 
 
-class Shape(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
-
-
-Text = Annotated[str, StringConstraints(min_length=1)]
-
-
 def changed(shape: S, **fields: object) -> S:
     """A copy of a shape with some fields replaced."""
     return shape.model_copy(update=fields)      # pydantic's interface is a dictionary; the keywords become one here and nowhere else
-
-
-def explain(e: ValidationError) -> str:
-    """One line per problem: where it is in the value and what is wrong there."""
-    lines = []
-    for x in e.errors(include_url=False):      # a list of dictionaries: pydantic's own error report
-        if x["type"] == "json_invalid":
-            return f"the reply is not one JSON value: {x['msg']}"
-        where = ".".join(str(p) for p in x["loc"]) or "(the whole reply)"
-        got = "" if x["type"] in ("missing", "extra_forbidden") else f" (got {json.dumps(x['input'], ensure_ascii=False)[:80]})"
-        lines.append(f"- `{where}`: {x['msg']}{got}")
-    return "the reply does not fit the shape:\n" + "\n".join(lines[:30])
 
 
 @dataclass(frozen=True)

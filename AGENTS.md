@@ -11,7 +11,7 @@ Then:
 4. Run `python3 tools/test_tools.py` before you commit. It must pass.
 5. Commit to `main` in small pieces, one change each. No pull requests.
    A message is `type(scope): subject` (the whole line at most 72 characters), a free body, then `Trail:` and `New:` trailers.
-   The types, what each means and which to take are listed in the docstring of [kernel/commit/shapes.py](kernel/commit/shapes.py).
+   The types, what each means and which to take are listed in the docstring of [core/commit.py](core/commit.py).
    Held by: [kernel/hooks/commit-msg](kernel/hooks/commit-msg) at commit time, [kernel/hooks/pre-push](kernel/hooks/pre-push) for every pushed commit, and `test_every_commit_after_the_marker_parses`.
 6. When you make a failure of your own, or the maintainer corrects you, add a row to TRAIL.md in the same commit as the fix.
 7. The log of failures is the commit history. Each audit commits its report with one `Trail: <property>` line per verified finding, written by `ops/audit/step.py` from the model's JSON, which the loop (`legacy/loop.py`) has read as a class. Only `legacy/model.py` calls a model. There are three operations, each a package started by a request in the repository, run as `python3 -m ops.audit`, `python3 -m ops.trial <trial folder>` and `python3 -m ops.eng`; the steps of the trial operation (solve, judge, interpret) sit inside `ops/trial/`, those of eng (design, test, code) inside `ops/eng/`, and what is shared (the loop, edits) is in `ops/core/`. When the maintainer corrects you outside an audit, end the fix commit with the same line yourself. The word must be a property listed in TRAIL.md; the check fails otherwise. `git log --format='%(trailers:key=Trail,valueonly)' | sort | uniq -c` counts them.

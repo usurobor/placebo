@@ -30,9 +30,11 @@ from ops.eng.pure import next_action                                            
 from ops.eng.shapes import Behaviour, BranchState, Design, DesignRecord, DoCode, DoDesign, DoRedesign, DoTest, GiveUp, Land, Spent  # noqa: E402
 from ops.eng.code.step import Branch, failing_test, resolved                   # noqa: E402
 from ops.eng.code import step as code                                              # noqa: E402
-from legacy import loop, trail                                                   # noqa: E402
-from kernel.commit import pure as commit_msg, read                                  # noqa: E402
-from kernel.commit.shapes import Commit, CommitType, Known                    # noqa: E402
+from core import commit as core_commit, trail                                      # noqa: E402
+from legacy import loop                                                   # noqa: E402
+from kernel.commit import read, rules as commit_msg                                  # noqa: E402
+from core.commit import Commit, CommitType                    # noqa: E402
+from kernel.commit.rules import Known                    # noqa: E402
 from kernel.push import gather, pure as push_pure                                      # noqa: E402
 from kernel.push.shapes import Push, Pushed, Touch                            # noqa: E402
 from core.rules import Rejection, check                                       # noqa: E402
@@ -1149,7 +1151,7 @@ def test_every_commit_type_and_some_valid_messages_parse() -> None:
     for text in ("fix(hooks): refuse a bad push\n\nWhy it failed.\n\nTrail: fair\n", "run(prime): records of run 2026-12-19-0959\n", "audit: 2 findings\n\nTrail: fair\nTrail: linked\nNew: vague\n",
                  "docs(core): say it once\n\nA body\nof two lines, with a Note: inside.\n"):
         c = commit_msg.parse(text, KNOWN)
-        assert isinstance(c, Commit) and commit_msg.render(c) == text, (text, c)
+        assert isinstance(c, Commit) and core_commit.render(c) == text, (text, c)
 
 
 def test_each_commit_rule_rejects_its_fault_naming_the_line() -> None:
@@ -1157,7 +1159,7 @@ def test_each_commit_rule_rejects_its_fault_naming_the_line() -> None:
     faults = {"skip_marker": "fix(core): x [skip ci]", "header_form": "wip", "first_line_fits": "feat: " + "x" * 70, "subject_is_one_sentence": "feat: Add a thing. Then another",
               "subject_is_not_a_banned_word": "feat: update", "second_line_is_blank": "feat: x\nbody", "scope_exists": "feat(nope): x", "trailer_key_is_allowed": "feat: x\n\nSigned-off-by: a",
               "trail_is_a_property": "feat: hi\n\nTrail: nothing", "trailer_is_in_the_block": "feat: x\n\nbody\nTrail: fair", "fits_the_types": "wip: x"}
-    assert set(faults) == {r.__name__ for r in commit_msg.RULES}, "a rule without a test"
+    assert set(faults) == {r.__name__ for r in commit_msg.rules(KNOWN)}, "a rule without a test"
     for rule, text in faults.items():
         assert rule in {r.rule for r in commit_msg.rejections(text, KNOWN)}, (rule, text)
     for text, line in {"fix(core): x [skip ci]": "line 1", "feat: x\n\nbody\n\nskip-checks: true": "line 5", "feat: x\n\nbody [CI SKIP]": "line 3", "feat: x\n\nTrail: bad": "line 3",
@@ -1168,7 +1170,7 @@ def test_each_commit_rule_rejects_its_fault_naming_the_line() -> None:
 
 def conforming(message: str) -> str:
     """A message a script built must parse; returns it."""
-    assert isinstance(commit_msg.parse(message, None), Commit), message
+    assert isinstance(core_commit.parse(message), Commit), message
     return message
 
 

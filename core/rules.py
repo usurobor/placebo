@@ -1,7 +1,8 @@
 """Pure: a rule is a small named function from a value to nothing (it holds) or the reason it does not. `check` runs a tuple of rules over a value and returns every rejection, not the first."""
+from dataclasses import dataclass
 from typing import Callable, TypeVar
 
-from legacy.shapes import Shape
+from core.shape import Shape
 
 T = TypeVar("T")
 
@@ -13,3 +14,8 @@ class Rejection(Shape):
 
 def check(rules: tuple[Callable[[T], str | None], ...], value: T) -> tuple[Rejection, ...]:
     return tuple(Rejection(rule=r.__name__, reason=why) for r in rules if (why := r(value)))
+
+
+@dataclass(frozen=True)
+class Rejected:
+    reason: str
