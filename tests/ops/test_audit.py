@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from core import _commit as commit, _llm, execution, llm
-from ops.audit import findings, prompt, report, run as audit
+from ops.audit import ask, findings, report, run as audit
 from ops.audit.findings import AuditOutput, CheckedFinding, Finding
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -32,11 +32,11 @@ def answer(value: AuditOutput | None = None, turns: int | None = 7, cost: float 
 
 
 def report_of(value: AuditOutput, checked: tuple[CheckedFinding, ...], turns: int | None = 1, cost: float | None = 0.5, this: execution.Execution = THIS) -> str:
-    return report.text(checked, answer(value, turns, cost), this)
+    return report.write_report(checked, answer(value, turns, cost), this)
 
 
 def prompt_of(instruction: str, trail_md: str) -> str:
-    return prompt.text(THIS.model_copy(update={"own_files": {prompt.INSTRUCTION: instruction}, "files": {**TREE, "TRAIL.md": trail_md}}))
+    return ask.prompt(THIS.model_copy(update={"own_files": {ask.INSTRUCTION: instruction}, "files": {**TREE, "TRAIL.md": trail_md}}))
 
 
 def stand_in(monkeypatch: pytest.MonkeyPatch, generated: object) -> Any:
@@ -80,21 +80,21 @@ def test_the_first_reason_found_is_the_one_given() -> None:
 # ---- with_quotation_checked -----------------------------------------------------------------------------------------
 
 def test_a_quotation_is_found_whatever_its_whitespace_and_missed_when_it_is_not_in_the_file() -> None:
-    got = findings.with_quotation_checked(out(finding(quote="See the figure 85%"), finding(quote="words in no file"), finding(quote="x", quote_file="a/b.md"),
-                                           finding(quote="x", quote_file="NO-SUCH.md"), finding(quote="x", quote_file="../README.md"), finding(quote="x", quote_file="/a/b.md")), TREE)
+    got = findings.check_quotations(answer(out(finding(quote="See the figure 85%"), finding(quote="words in no file"), finding(quote="x", quote_file="a/b.md"),
+                                           finding(quote="x", quote_file="NO-SUCH.md"), finding(quote="x", quote_file="../README.md"), finding(quote="x", quote_file="/a/b.md"))), TREE)
     assert [f.quote_found for f in got] == [True, False, True, False, False, False]
     assert all(isinstance(f, CheckedFinding) for f in got) and got[0].sentence == "It is wrong."
 
 
 def test_a_quotation_is_looked_for_in_the_file_it_names_and_not_the_file_of_the_finding() -> None:
-    assert findings.with_quotation_checked(out(finding(file="a/b.md", quote="85% of runs", quote_file="README.md")), TREE)[0].quote_found
+    assert findings.check_quotations(answer(out(finding(file="a/b.md", quote="85% of runs", quote_file="README.md"))), TREE)[0].quote_found
 
 
 # ---- report ---------------------------------------------------------------------------------------------------------
 
 def checked_two() -> tuple[CheckedFinding, ...]:
     link = "See [F](../FINDINGS.md) for more."
-    return findings.with_quotation_checked(out(finding(sentence=link, quote="[F](../FINDINGS.md)", quote_file="FINDINGS.md"), finding(quote="not in the file")),
+    return findings.check_quotations(answer(out(finding(sentence=link, quote="[F](../FINDINGS.md)", quote_file="FINDINGS.md"), finding(quote="not in the file"))),
                                         {**TREE, "FINDINGS.md": "a [F](../FINDINGS.md) b"})
 
 
@@ -132,7 +132,7 @@ def test_the_report_lists_the_found_finding_with_its_link_escaped_and_leaves_the
 
 
 def test_the_report_marks_a_proposed_new_property_and_omits_the_clean_section_when_nothing_is_clean() -> None:
-    c = findings.with_quotation_checked(out(finding(property="vague", new_property="vague")), TREE)
+    c = findings.check_quotations(answer(out(finding(property="vague", new_property="vague"))), TREE)
     text = report_of(out(finding()), c)
     assert "Property: **vague** (proposed new)" in text and "Nothing wrong" not in text
     assert report_of(out(), (), 0, 0.0).startswith("# Audit\n")
@@ -141,7 +141,7 @@ def test_the_report_marks_a_proposed_new_property_and_omits_the_clean_section_wh
 # ---- message --------------------------------------------------------------------------------------------------------
 
 def test_the_message_has_the_audit_type_the_counts_and_one_trail_line_per_found_finding() -> None:
-    c = (*checked_two(), *findings.with_quotation_checked(out(finding(property="fair"), finding(property="vague", new_property="vague")), TREE))
+    c = (*checked_two(), *findings.check_quotations(answer(out(finding(property="fair"), finding(property="vague", new_property="vague"))), TREE))
     text = commit.to_text(report.commit_message(c))
     assert text.splitlines()[0] == "audit: 3 findings, 1 left out, against TRAIL.md"
     assert text.endswith("\n\nTrail: linked\nTrail: fair\nNew: vague\n") and not isinstance(commit.from_text(text), commit.Rejected)
@@ -157,7 +157,7 @@ def test_an_answer_is_returned_as_the_change_audit_md_with_its_message(monkeypat
     given = answer(out(finding(), finding(quote="not in the file"), clean=("GLOSSARY.md",)))
     stand_in(monkeypatch, given)
     result = audit.run(THIS)
-    checked = findings.with_quotation_checked(given.value, TREE)
+    checked = findings.check_quotations(given, TREE)
     assert isinstance(result, execution.Change) and list(result.files) == ["AUDIT.md"] and result.message == report.commit_message(checked)
     text = result.files["AUDIT.md"]
     assert "Run 20 Dec 2026, 09:05 ET on commit `abc1234` by one fresh copy of `sonnet` with read-only tools" in text

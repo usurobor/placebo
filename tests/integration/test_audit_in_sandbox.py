@@ -5,18 +5,18 @@ import pathlib
 import pytest
 
 from core import _llm
-from ops.audit import findings, prompt, run as audit
+from ops.audit import ask, findings, run as audit
 
 from repos import ROOT
 from sandbox import run_in_sandbox
 
 TRAIL = "| Property | How it failed |\n|---|---|\n| linked | a link led nowhere |\n"
-REPOSITORY = {"TRAIL.md": TRAIL, "README.md": "the figure 85% of runs\n", f"ops/audit/{prompt.INSTRUCTION}": (ROOT / "ops" / "audit" / prompt.INSTRUCTION).read_text()}
+REPOSITORY = {"TRAIL.md": TRAIL, "README.md": "the figure 85% of runs\n", f"ops/audit/{ask.INSTRUCTION}": (ROOT / "ops" / "audit" / ask.INSTRUCTION).read_text()}
 
 
 def prompt_for_the_repository() -> str:
     """What the audit has always sent: its instruction, the form of the reply with an example, and TRAIL.md."""
-    instruction = REPOSITORY[f"ops/audit/{prompt.INSTRUCTION}"].strip()
+    instruction = REPOSITORY[f"ops/audit/{ask.INSTRUCTION}"].strip()
     return "\n\n".join([instruction, _llm.describe(findings.AuditOutput, findings.AuditOutput.example()), "## TRAIL.md\n\n" + TRAIL.strip()])
 
 

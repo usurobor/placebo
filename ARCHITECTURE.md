@@ -33,16 +33,15 @@ This is the audit, as it stands ([`ops/audit/run.py`](ops/audit/run.py)):
 
 ```python
 def run(this: execution.Execution) -> execution.Change | execution.Failed:
-    answer = llm.generate(prompt.text(this), output=AuditOutput, model=MODEL, may_read_files=True, max_turns=MAX_TURNS,
-                          check=lambda reply: findings.reason_refused(reply, this.files))
-    if isinstance(answer, llm.Failed):
-        return execution.Failed(reason=answer.reason)
-    checked = findings.with_quotation_checked(answer.value, this.files)
-    # run writes nothing itself: core writes the files and commits them when the run ends
-    return execution.Change(files={REPORT: report.text(checked, answer, this)}, message=report.commit_message(checked))
+    reply = ask_the_model(this)
+    if isinstance(reply, llm.Failed):
+        return execution.Failed(reason=reply.reason)
+    findings = check_quotations(reply, this.files)
+    report = write_report(findings, reply, this)
+    return update_audit_file(report, findings)
 ```
 
-It is given the repository's files, its own files, the commit they are at and when the run began, asks a model for findings in a set form, and returns the report it wants written, with the commit message, as a value, that says what it found. It imports nothing that does input or output, reads no clock and calls no `open`, and in the operation only the function `run`, in `run.py`, calls an effectful function of `core` (today `llm.generate`); every other module is pure: `prompt.py` is the text sent to the model, `findings.py` what a finding is and how a reply is judged, `report.py` the text of AUDIT.md and the commit message. [`tests/test_layers.py`](tests/test_layers.py) judges every module of an operation on `core` by what it imports and calls, so the same operation runs unchanged on a sandbox ([`tests/integration/sandbox.py`](tests/integration/sandbox.py)): the real `core`, real git and files in a temporary folder, only the `claude` command scripted. Or it returns the reason it has no report. It does not call git and does not write the message out; `core` writes the files, renders and checks the message, and commits.
+It is given the repository's files, its own files, the commit they are at and when the run began, asks a model for findings in a set form, and returns the report it wants written, with the commit message, as a value, that says what it found. It imports nothing that does input or output, reads no clock and calls no `open`, and in the operation only a module that says `Effects:` calls an effectful function of `core` (today `llm.generate`): `run.py`, the steps, and `ask.py`, the question put to the model with its prompt; every other module is pure: `findings.py` is what a finding is and how a reply is judged, `report.py` the text of AUDIT.md, the file it goes to and the commit message. [`tests/test_layers.py`](tests/test_layers.py) judges every module of an operation on `core` by what it imports and calls, so the same operation runs unchanged on a sandbox ([`tests/integration/sandbox.py`](tests/integration/sandbox.py)): the real `core`, real git and files in a temporary folder, only the `claude` command scripted. Or it returns the reason it has no report. It does not call git and does not write the message out; `core` writes the files, renders and checks the message, and commits.
 
 ### What `core` gives
 
@@ -210,7 +209,7 @@ A further rule of method: every property has a named way of judging whether it h
 
 ```
 kernel/          load.py finds an operation, cli.py and github.py are the two kernels, launch.py what they share; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
-ops/audit/       run.py (`run`, the steps), prompt.py, findings.py and report.py (the pure modules below it), instruction.md (a file that ships with the audit, which it reads from its own files), requests/ (the pending requests, normally none), runs/
+ops/audit/       run.py (`run`, the steps), ask.py (the question to the model), findings.py and report.py (the pure modules below it), instruction.md (a file that ships with the audit, which it reads from its own files), requests/ (the pending requests, normally none), runs/
 ops/trial/       the trial operation, on legacy
 ops/eng/         the eng operation, on legacy, suspended
 core/            public facades that only re-export: llm, execution, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine), _repo, _commit, _rules, _shape, _trail

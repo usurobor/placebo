@@ -226,33 +226,70 @@ def test_the_judge_of_an_operation_refuses_what_it_names() -> None:
     assert judge("import collections") != []
 
 
-# ---- in an operation on core, only `run` has effects through core -----------------------------------------------------------------------------------------------------
+# ---- in an operation on core, only a module that says "Effects:" has effects through core --------------------------------------------------------------------------
 
 EFFECTFUL_IN_CORE = frozenset({("llm", "generate")})      # the calls of core that reach outside: a model. Every other name core gives an operation is pure.
 
 
-def effects_outside_run(path: str, tree: ast.AST) -> list[str]:
-    """The calls of an effectful function of core made anywhere in a module of an operation except in the function `run` of its `run.py`."""
+def effects_in_a_pure_module(path: str, tree: ast.Module) -> list[str]:
+    """The calls and imports of an effectful function of core in a module whose docstring does not start "Effects:"."""
+    if (ast.get_docstring(tree) or "").startswith("Effects:"):
+        return []
     modules = {(a.asname or a.name): a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.level == 0 and n.module == "core" for a in n.names}
-    run_nodes = {id(n) for top in getattr(tree, "body", []) if isinstance(top, ast.FunctionDef) and top.name == "run" and path.endswith("/run.py") for n in ast.walk(top)}
-    return [f"{path}: line {n.lineno}: `{n.value.id}.{n.attr}` is effectful and is called outside `run`" for n in ast.walk(tree)
-            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and (modules.get(n.value.id), n.attr) in EFFECTFUL_IN_CORE and id(n) not in run_nodes]
+    calls = [f"{path}: line {n.lineno}: `{n.value.id}.{n.attr}` is effectful and this module is not `Effects:`" for n in ast.walk(tree)
+             if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and (modules.get(n.value.id), n.attr) in EFFECTFUL_IN_CORE]
+    imports = [f"{path}: line {n.lineno}: imports `{a.name}` of core.{n.module[5:]}, which is effectful and this module is not `Effects:`" for n in ast.walk(tree)
+               if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("core.") for a in n.names if (n.module[5:], a.name) in EFFECTFUL_IN_CORE]
+    return calls + imports
 
 
-def test_in_an_operation_on_core_only_run_calls_an_effectful_function_of_core() -> None:
+def test_in_an_operation_on_core_only_an_effects_module_calls_an_effectful_function_of_core() -> None:
     found = []
     for p in tracked(".py"):
         if op_of(p) and op_of(p) not in STILL_ON_LEGACY:
-            found += effects_outside_run(p, ast.parse((ROOT / p).read_text(), filename=p))
-    assert not found, "every function of an operation except `run` is pure:\n" + "\n".join(found)
+            found += effects_in_a_pure_module(p, ast.parse((ROOT / p).read_text(), filename=p))
+    assert not found, "a module of an operation that is not `Effects:` is pure:\n" + "\n".join(found)
 
 
-def test_the_judge_of_effects_refuses_a_call_outside_run_and_allows_one_in_run() -> None:
-    inside = "from core import llm\ndef run(this):\n    return llm.generate('p', check=lambda a: llm.generate('q'))\n"
-    outside = "from core import llm\ndef helper():\n    return llm.generate('p')\ndef run(this):\n    return llm.describe(1)\n"
-    assert effects_outside_run("ops/x/run.py", ast.parse(inside)) == []
-    assert len(effects_outside_run("ops/x/run.py", ast.parse(outside))) == 1
-    assert len(effects_outside_run("ops/x/prompt.py", ast.parse(inside))) == 2      # in another module even a function named `run` may not call it
+def test_the_judge_of_effects_refuses_a_call_or_import_in_a_pure_module_and_allows_one_in_an_effects_module() -> None:
+    body = "from core import llm\ndef f(this):\n    return llm.generate('p', check=lambda a: llm.generate('q'))\n"
+    assert effects_in_a_pure_module("ops/x/ask.py", ast.parse('"""Effects: asks."""\n' + body)) == []
+    assert len(effects_in_a_pure_module("ops/x/findings.py", ast.parse('"""Pure: judges."""\n' + body))) == 2
+    assert len(effects_in_a_pure_module("ops/x/run.py", ast.parse(body))) == 2      # no docstring: not an Effects module
+    assert len(effects_in_a_pure_module("ops/x/findings.py", ast.parse('"""Pure: judges."""\nfrom core.llm import generate\n'))) == 1
+    assert effects_in_a_pure_module("ops/x/findings.py", ast.parse('"""Pure: judges."""\nfrom core import llm\ndef f():\n    return llm.describe(1)\n')) == []
+
+
+def only_steps(path: str, tree: ast.Module) -> list[str]:
+    """Why the `run.py` of an operation is not just its steps: it defines more than `run`, or `run`'s body is more than assignments from one call, one `if` that returns a failure, and a final `return` of one call."""
+    defined = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Assign, ast.AnnAssign))]
+    if [getattr(n, "name", None) for n in defined] != ["run"]:
+        return [f"{path}: run.py defines only the function `run`, no constants, classes or other functions"]
+    body = next(n for n in defined if isinstance(n, ast.FunctionDef)).body
+    body = body[1:] if isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) else body      # a docstring
+    last, middle = body[-1], body[:-1]
+    ok = (isinstance(last, ast.Return) and isinstance(last.value, ast.Call)
+          and all(isinstance(n, ast.Assign) and isinstance(n.value, ast.Call)
+                  or isinstance(n, ast.If) and not n.orelse and len(n.body) == 1 and isinstance(n.body[0], ast.Return) and isinstance(n.body[0].value, ast.Call)
+                  for n in middle)
+          and sum(isinstance(n, ast.If) for n in middle) <= 1)
+    return [] if ok else [f"{path}: `run` must be assignments from one call each, at most one `if` that returns a failure, and a last line that returns one call"]
+
+
+def test_the_run_of_every_operation_on_core_is_only_its_steps() -> None:
+    found = []
+    for p in tracked(".py"):
+        if p.endswith("/run.py") and op_of(p) and op_of(p) not in STILL_ON_LEGACY:
+            found += only_steps(p, ast.parse((ROOT / p).read_text(), filename=p))
+    assert not found, "an operation's `run` is its steps and nothing else:\n" + "\n".join(found)
+
+
+def test_the_judge_of_steps_refuses_a_constant_a_second_function_and_work_inline() -> None:
+    steps = "def run(this):\n    a = one(this)\n    if bad(a):\n        return failed(a)\n    return two(a)\n"
+    assert only_steps("ops/x/run.py", ast.parse(steps)) == []
+    for source in ("X = 1\n" + steps, steps + "def other():\n    pass\n", steps.replace("two(a)", "a + 1"), steps.replace("one(this)", "this.x"),
+                   steps.replace("    return two(a)", "    b = two(a)\n    if b:\n        return b\n    return b()"), steps.replace("return failed(a)", "x = 1")):
+        assert only_steps("ops/x/run.py", ast.parse(source)) != [], source
 
 
 # ---- the one list of core's public names ----------------------------------------------------------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 import posixpath
 import re
 from collections.abc import Mapping
-from typing import Self
+from typing import Protocol, Self
 
 from core import trail
 from core.shape import Shape, Text
@@ -33,6 +33,16 @@ class CheckedFinding(Finding):
     quote_found: bool
 
 
+class Answered(Protocol):
+    """What the audit needs of the model's reply: its value, and the turns and cost that made it."""
+    @property
+    def value(self) -> AuditOutput: ...
+    @property
+    def turns(self) -> int | None: ...
+    @property
+    def cost_usd(self) -> float | None: ...
+
+
 def reason_refused(out: AuditOutput, files: Mapping[str, str]) -> str | None:
     """Why the whole output is refused: a finding names a file that is not in the repository, or a property that is neither a row of TRAIL.md nor declared as new. None when it is accepted."""
     known = trail.properties(files.get(TRAIL, ""))
@@ -47,9 +57,9 @@ def reason_refused(out: AuditOutput, files: Mapping[str, str]) -> str | None:
     return None
 
 
-def with_quotation_checked(out: AuditOutput, files: Mapping[str, str]) -> tuple[CheckedFinding, ...]:
-    """Each finding with whether its quotation is in the file it names."""
-    return tuple(CheckedFinding(**f.model_dump(), quote_found=quotation_is_in_file(files, f)) for f in out.findings)
+def check_quotations(reply: Answered, files: Mapping[str, str]) -> tuple[CheckedFinding, ...]:
+    """Each finding of the reply with whether its quotation is in the file it names."""
+    return tuple(CheckedFinding(**f.model_dump(), quote_found=quotation_is_in_file(files, f)) for f in reply.value.findings)
 
 
 def quotation_is_in_file(files: Mapping[str, str], f: Finding) -> bool:

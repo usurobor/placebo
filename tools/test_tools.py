@@ -659,7 +659,7 @@ def test_missing_required_field_names_file_and_field() -> None:
 
 
 def on_core(p: pathlib.Path) -> bool:
-    """A module of an operation that works through `core` and not `legacy`: its `run.py` is Effects, every other module of it is Pure or Shapes, and tests/test_layers.py judges that only `run` calls an effectful function of core."""
+    """A module of an operation that works through `core` and not `legacy`: a module whose docstring starts "Effects:" may call an effectful function of core, every other module of it is Pure or Shapes, and tests/test_layers.py judges that."""
     if p.relative_to(ROOT).parts[0] != "ops":
         return False
     tops = {(n.module or "").split(".")[0] for n in ast.walk(ast.parse(p.read_text())) if isinstance(n, ast.ImportFrom)} | {a.name.split(".")[0] for n in ast.walk(ast.parse(p.read_text())) if isinstance(n, ast.Import) for a in n.names}
@@ -669,7 +669,7 @@ def on_core(p: pathlib.Path) -> bool:
 def test_every_module_is_one_kind() -> None:
     """Every module under ops/, and tools/push.py start its docstring with Shapes, Pure or Effects. A Shapes or Pure module imports no module that does input or
     output and no Effects module, calls no `open`, `print`, `.read_text`, `.write_text`, uses `random` only as a seeded `random.Random(seed)`; a Shapes module holds no function.
-    An operation on `core` has one Effects module, its `run.py`; the facades of `core` it takes are not counted as Effects modules there, because tests/test_layers.py judges the calls."""
+    In an operation on `core` only a module that starts "Effects:" may call an effectful function of core, and no Pure or Shapes module imports one; the facades of `core` it takes are not counted as Effects modules there, because tests/test_layers.py judges the calls."""
     paths = [p for top in CODE_DIRS for p in sorted((ROOT / top).rglob("*.py")) if "runs" not in p.parts and p.stat().st_size] + [ROOT / "tools" / "push.py"]
     ops_on_core = {".".join(p.relative_to(ROOT).with_suffix("").parts).removesuffix(".__init__") for p in paths if on_core(p)}
     trees = {".".join(p.relative_to(ROOT).with_suffix("").parts).removesuffix(".__init__"): ast.parse(p.read_text()) for p in paths}
@@ -677,7 +677,7 @@ def test_every_module_is_one_kind() -> None:
     assert all(kinds.values()), f"the docstring must start with Shapes, Pure or Effects: {[n for n, k in kinds.items() if not k]}"
     effects = {n for n, k in kinds.items() if k == "Effects"}
     io = {"subprocess", "os", "sys", "pathlib", "shutil", "tempfile", "datetime", "time"}
-    bad = [f"{n}: an operation on core has Effects only in run.py" for n in ops_on_core if n in effects and not n.endswith(".run")]
+    bad: list[str] = []
     for name, tree in trees.items():
         if name in effects:
             continue

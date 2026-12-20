@@ -1,23 +1,13 @@
-"""Pure: the text of AUDIT.md and the commit message that says what was found."""
-from typing import Protocol
-
+"""Pure: the text of AUDIT.md, the file it is written to and the commit message that says what was found."""
 from core import execution
 from core.commit import Commit
 from ops.audit import MODEL
-from ops.audit.findings import AuditOutput, CheckedFinding
+from ops.audit.findings import Answered, CheckedFinding
+
+REPORT = "AUDIT.md"      # a file of the repository, written from its root
 
 
-class Answered(Protocol):
-    """What the report needs of the model's answer: its value, and the turns and cost that made it."""
-    @property
-    def value(self) -> AuditOutput: ...
-    @property
-    def turns(self) -> int | None: ...
-    @property
-    def cost_usd(self) -> float | None: ...
-
-
-def text(checked_findings: tuple[CheckedFinding, ...], answer: Answered, this: execution.Execution) -> str:
+def write_report(checked_findings: tuple[CheckedFinding, ...], answer: Answered, this: execution.Execution) -> str:
     """The text of AUDIT.md. A found quotation does not verify a finding, and the report says only that the quotation was found."""
     good = [f for f in checked_findings if f.quote_found]
     cost = None if answer.cost_usd is None else round(answer.cost_usd, 4)
@@ -34,6 +24,11 @@ def text(checked_findings: tuple[CheckedFinding, ...], answer: Answered, this: e
     if answer.value.clean:
         body.append("\n## Nothing wrong\n\n" + ", ".join(f"`{x}`" for x in answer.value.clean))
     return head + "\n".join(body) + "\n"
+
+
+def update_audit_file(report: str, checked_findings: tuple[CheckedFinding, ...]) -> execution.Change:
+    """The audit decides the file and its content; core writes it and commits when the run ends."""
+    return execution.Change(files={REPORT: report}, message=commit_message(checked_findings))
 
 
 def escaped(text: str) -> str:
