@@ -1,0 +1,24 @@
+# Audit
+
+Run {{ when }} on commit `{{ commit }}` by one fresh copy of `{{ model }}` with read-only tools, from its own instruction file. Turns: {{ turns }}. Cost: {{ cost }}. Findings: {{ kept }} whose quotation was found in the file named, {{ left_out }} left out because it was not.
+
+Each run replaces this file; earlier audits are in its history. This file is written by a script from the model's answer, which is kept in the run's record.
+{% for group in by_file %}
+
+## `{{ group.file }}`
+
+{% for f in group.findings %}
+- {{ f.sentence }}
+  - Property: **{{ f.property }}**{{ " (proposed new)" if f.proposed else "" }}
+  - Evidence, in `{{ f.quote_file }}`: "{{ f.quote }}"
+{% endfor %}
+{% endfor %}
+{% if clean %}
+
+## Nothing wrong
+
+`{{ clean | join("`, `") }}`
+{% endif %}
+{% if not by_file and not clean %}
+
+{% endif %}

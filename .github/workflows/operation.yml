@@ -30,7 +30,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Secret present
         run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
-      - run: pip install --quiet pyyaml pydantic mypy types-PyYAML pytest      # the hook runs the tests, and the first test is mypy --strict
+      - run: pip install --quiet pyyaml pydantic jinja2 mypy types-PyYAML pytest      # the hook runs the tests, and the first test is mypy --strict
       - run: npm install --global --silent @anthropic-ai/claude-code
       - name: Wake the machine
         run: python3 -m kernel.github      # GITHUB_STEP_SUMMARY is set by GitHub itself

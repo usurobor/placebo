@@ -6,13 +6,14 @@ from collections.abc import Callable
 import pytest
 
 from core import _llm, execution, files
-from ops.audit import ask, findings, run as audit
+from ops.audit import ask, findings, report, run as audit
 
 from repos import ROOT
 from sandbox import run_in_sandbox
 
 TRAIL = "| Property | How it failed |\n|---|---|\n| linked | a link led nowhere |\n"
-REPOSITORY = {"TRAIL.md": TRAIL, "README.md": "the figure 85% of runs\n", f"ops/audit/{ask.INSTRUCTION}": (ROOT / "ops" / "audit" / ask.INSTRUCTION).read_text()}
+REPOSITORY = {"TRAIL.md": TRAIL, "README.md": "the figure 85% of runs\n", f"ops/audit/{ask.INSTRUCTION}": (ROOT / "ops" / "audit" / ask.INSTRUCTION).read_text(),
+              f"ops/audit/{report.TEMPLATE}": (ROOT / "ops" / "audit" / report.TEMPLATE).read_text()}
 
 
 def prompt_for_the_repository() -> str:

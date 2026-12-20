@@ -1,11 +1,11 @@
 """Effects: the audit, as its steps: `run` first, then each step in the order `run` calls it, each delegating to the modules below."""
 from collections.abc import Mapping
 
-from core import execution, files, llm
+from core import execution, files, llm, template
 from core.commit import Commit
 from ops.audit.ask import ask_for_findings
 from ops.audit.findings import Answered, CheckedFinding, check_quotations
-from ops.audit.report import REPORT, commit_for, report_text
+from ops.audit.report import REPORT, TEMPLATE, commit_for, report_data
 
 
 def run(this: execution.Execution) -> execution.Succeeded | execution.Failed:
@@ -28,7 +28,7 @@ def get_findings(reply: Answered, repository: Mapping[str, str]) -> tuple[Checke
 
 
 def render_report(findings: tuple[CheckedFinding, ...], reply: Answered, this: execution.Execution) -> str:
-    return report_text(findings, reply, this)
+    return template.render(this.own_files[TEMPLATE], report_data(findings, reply, this))
 
 
 def update_audit_file(report: str) -> None:

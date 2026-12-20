@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 30   # the commit-message check reads recent commits
-      - run: pip install --quiet pyyaml pydantic mypy types-PyYAML pytest pytest-cov      # mypy --strict is the first test of tools/test_tools.py
+      - run: pip install --quiet pyyaml pydantic jinja2 mypy types-PyYAML pytest pytest-cov      # mypy --strict is the first test of tools/test_tools.py
       - name: Tests
         id: tests
         run: |

@@ -217,7 +217,7 @@ def test_the_judge_of_an_operation_refuses_what_it_names() -> None:
         return judged_as_an_operation("ops/x/run.py", ast.parse(source), "ops.x")
     for source, why in (("import os", "`os`"), ("from pathlib import Path", "`pathlib`"), ("import subprocess", "`subprocess`"), ("from importlib import resources", "`importlib`"),
                         ("import time", "`time`"), ("from infra import git", "`infra`"), ("from legacy import step", "`legacy`"), ("from kernel import cli", "`kernel`"),
-                        ("import yaml", "not on the list"), ("from core import _execution", "only the facades"), ("from core._llm import generate", "only the facades"),
+                        ("import yaml", "not on the list"), ("import jinja2", "not on the list"), ("from jinja2 import Template", "not on the list"), ("from core import _execution", "only the facades"), ("from core._llm import generate", "only the facades"),
                         ("open('f')", "`open`"), ("from datetime import datetime\ndatetime.now()", "clock"), ("from datetime import date\ndate.today()", "clock")):
         assert any(why in f for f in judge(source)), (source, judge(source))
     allowed = "from __future__ import annotations\nimport re\nfrom collections.abc import Mapping\nfrom core import llm\nfrom core.shape import Shape\nfrom ops.x import other\nfrom datetime import datetime\n"

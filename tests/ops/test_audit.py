@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from core import _commit as commit, _llm, execution, files, llm
+from core import _commit as commit, _llm, execution, files, llm, template
 from ops.audit import ask, findings, report, run as audit
 from ops.audit.findings import AuditOutput, CheckedFinding, Finding
 
@@ -15,7 +15,7 @@ TRAIL_MD = "| Property | How it failed |\n|---|---|\n| linked | a link led nowhe
 INSTRUCTION_MD = (ROOT / "ops" / "audit" / "instruction.md").read_text()
 TREE = {"TRAIL.md": TRAIL_MD, "README.md": "See  the\nfigure 85% of runs here.\n", "a/b.md": "x", "ops/audit/instruction.md": INSTRUCTION_MD}
 STARTED = datetime(2026, 12, 20, 9, 5, 59, tzinfo=ZoneInfo("America/New_York"))
-THIS = execution.Execution(id="i", name="audit", root="/nowhere", folder="ops/audit/runs/i", files=TREE, own_files={"instruction.md": INSTRUCTION_MD}, head="abc1234", started=STARTED)
+THIS = execution.Execution(id="i", name="audit", root="/nowhere", folder="ops/audit/runs/i", files=TREE, own_files={"instruction.md": INSTRUCTION_MD, report.TEMPLATE: (ROOT / "ops" / "audit" / report.TEMPLATE).read_text()}, head="abc1234", started=STARTED)
 
 
 def finding(**kw: object) -> Finding:
@@ -32,7 +32,7 @@ def answer(value: AuditOutput | None = None, turns: int | None = 7, cost: float 
 
 
 def report_of(value: AuditOutput, checked: tuple[CheckedFinding, ...], turns: int | None = 1, cost: float | None = 0.5, this: execution.Execution = THIS) -> str:
-    return report.report_text(checked, answer(value, turns, cost), this)
+    return template.render(this.own_files[report.TEMPLATE], report.report_data(checked, answer(value, turns, cost), this))
 
 
 def prompt_of(instruction: str, trail_md: str) -> str:
@@ -187,7 +187,7 @@ def test_a_failure_of_the_call_is_a_failure_with_its_reason_and_writes_nothing(m
 def test_audit_reads_the_files_its_own_files_and_the_head_it_is_given_and_nothing_else(monkeypatch: pytest.MonkeyPatch) -> None:
     stub = stand_in(monkeypatch, answer())
     asked = written_by(monkeypatch)
-    result = audit.run(THIS.model_copy(update={"head": "fedcba9", "own_files": {"instruction.md": "Look.\n"}}))
+    result = audit.run(THIS.model_copy(update={"head": "fedcba9", "own_files": {"instruction.md": "Look.\n", report.TEMPLATE: THIS.own_files[report.TEMPLATE]}}))
     assert isinstance(result, execution.Succeeded) and "on commit `fedcba9`" in asked["AUDIT.md"]
     assert stub.call_args.args[0] == prompt_of("Look.\n", TRAIL_MD)
 
