@@ -10,6 +10,7 @@ from infra import claude
 
 _T = TypeVar("_T", bound=Shape)
 
+_READ_TOOLS = ("Read", "Glob", "Grep")
 _REPLY_RULE = "## Your reply\n\nOne JSON value of the shape above, and nothing else: no code fence, no text before or after it."
 
 
@@ -68,11 +69,12 @@ def _known_sum(xs: list[float | None]) -> float | None:
     return sum(known) if known else None
 
 
-def generate(prompt: str, *, output: type[_T], model: str, check: Callable[[_T], str | None] | None = None, tools: tuple[str, ...] = (), max_turns: int = 1,
-             system: str | None = None, in_repo: bool = False, attempts: int = 2, timeout: int = 1800) -> Answer[_T] | Failed:
+def generate(prompt: str, *, output: type[_T], model: str, check: Callable[[_T], str | None] | None = None, max_turns: int = 1,
+             system: str | None = None, may_read_files: bool = False, attempts: int = 2, timeout: int = 1800) -> Answer[_T] | Failed:
     """One call per attempt. The first sends `prompt` exactly as given. Only a reply that does not fit `output` or that `check` refuses is asked for again;
-    any other end of a call (an error, a timeout, a failed process, an invalid response) is a Failed at once."""
-    cwd = execution.current().root if in_repo else None
+    any other end of a call (an error, a timeout, a failed process, an invalid response) is a Failed at once.
+    `may_read_files`: the model may read the repository's files while it works, and nothing else (its tools are Read, Glob and Grep, and it works in the repository's folder)."""
+    tools, cwd = (_READ_TOOLS, execution.current().root) if may_read_files else ((), None)
     receipts: list[claude.Receipt] = []
     reason = "no call was made"
     for n in range(1, attempts + 1):

@@ -22,8 +22,12 @@ def tracked(*suffixes: str) -> list[str]:
 
 def imports(path: str) -> list[tuple[str, str]]:
     """(dotted module, the import as written) for every absolute import in a file; `from a import b` yields `a` and `a.b`."""
+    return imports_in(ast.parse((ROOT / path).read_text(), filename=path))
+
+
+def imports_in(tree: ast.AST) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
-    for node in ast.walk(ast.parse((ROOT / path).read_text(), filename=path)):
+    for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             out += [(a.name, f"import {a.name}") for a in node.names]
         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
@@ -171,3 +175,58 @@ def test_the_audit_and_the_kernel_run_files_import_no_infra() -> None:
 def test_still_imports_infra_lists_only_files_that_still_import_infra() -> None:
     gone = [p for p in STILL_IMPORTS_INFRA if not uses(p, "infra")]
     assert not gone, f"no longer importing infra: remove from STILL_IMPORTS_INFRA: {gone}"
+
+
+# ---- the judge of an operation on core: it has no input or output of its own -----------------------------------------------------------------------------------------
+
+REFUSED_FOR_AN_OPERATION = {
+    "os": "the environment and the files", "sys": "the process", "pathlib": "the files", "subprocess": "other programs", "shutil": "the files", "io": "streams",
+    "importlib": "the files its own package holds (a file it needs is a tracked file, read from `this.files`)", "socket": "the network", "urllib": "the network", "http": "the network",
+    "time": "the clock (the run carries when it started)", "random": "chance", "infra": "the tools below core (ask `core`)", "legacy": "the old machinery", "kernel": "the layer above"}
+ALLOWED_FOR_AN_OPERATION = frozenset({"__future__", "typing", "datetime", "zoneinfo", "re", "json", "dataclasses", "enum", "math", "textwrap", "itertools", "functools", "pydantic", "posixpath"})
+# `datetime` and `zoneinfo` for the types and for formatting a time the run carries; `posixpath` is string work on a path in a repository, with no access to a file.
+CLOCK_CALLS = frozenset({"now", "today", "utcnow"})
+
+
+def judged_as_an_operation(path: str, tree: ast.AST, own: str) -> list[str]:
+    """Why a module of the operation `own` (its package, `ops.audit`) may not stand as it is: an import beyond core and pure helpers, a call of `open`, a read of the clock."""
+    found = []
+    for module, written in imports_in(tree):
+        top = module.split(".")[0]
+        if top in REFUSED_FOR_AN_OPERATION:
+            found.append(f"{path}: {written}: an operation is given {REFUSED_FOR_AN_OPERATION[top]} by core; it has no `{top}` of its own")
+        elif top == "core":
+            if module != "core" and module.split(".")[1] not in facades():
+                found.append(f"{path}: {written}: an operation takes only the facades of core")
+        elif not (module == own or module.startswith(own + ".") or top in ALLOWED_FOR_AN_OPERATION or module == "collections.abc" or module.startswith("collections.abc.")):
+            found.append(f"{path}: {written}: is not on the list of what an operation may import")
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open":
+            found.append(f"{path}: line {node.lineno}: a call of `open`: an operation reads and writes files only through core")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in CLOCK_CALLS:
+            found.append(f"{path}: line {node.lineno}: a read of the clock (`.{node.func.attr}()`): the run carries when it started")
+    return found
+
+
+def test_an_operation_on_core_has_no_input_or_output_of_its_own() -> None:
+    on_core = [op for op in operations() if op not in STILL_ON_LEGACY]
+    assert on_core, "no operation on core found"
+    found = []
+    for p in tracked(".py"):
+        if (op := op_of(p)) in on_core:
+            found += judged_as_an_operation(p, ast.parse((ROOT / p).read_text(), filename=p), f"ops.{op}")
+    assert not found, "an operation on core works through core alone:\n" + "\n".join(found)
+
+
+def test_the_judge_of_an_operation_refuses_what_it_names() -> None:
+    def judge(source: str) -> list[str]:
+        return judged_as_an_operation("ops/x/run.py", ast.parse(source), "ops.x")
+    for source, why in (("import os", "`os`"), ("from pathlib import Path", "`pathlib`"), ("import subprocess", "`subprocess`"), ("from importlib import resources", "`importlib`"),
+                        ("import time", "`time`"), ("from infra import git", "`infra`"), ("from legacy import step", "`legacy`"), ("from kernel import cli", "`kernel`"),
+                        ("import yaml", "not on the list"), ("from core import _execution", "only the facades"), ("from core._llm import generate", "only the facades"),
+                        ("open('f')", "`open`"), ("from datetime import datetime\ndatetime.now()", "clock"), ("from datetime import date\ndate.today()", "clock")):
+        assert any(why in f for f in judge(source)), (source, judge(source))
+    allowed = "from __future__ import annotations\nimport re\nfrom collections.abc import Mapping\nfrom core import llm\nfrom core.shape import Shape\nfrom ops.x import findings\nfrom datetime import datetime\n"
+    assert judge(allowed) == []
+    assert judge("import ops.x.findings\nimport collections.abc") == []
+    assert judge("import collections") != []

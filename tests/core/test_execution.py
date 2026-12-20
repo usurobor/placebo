@@ -10,7 +10,6 @@ import pytest
 
 from core import _commit as commit, _execution as execution
 from core._execution import AcceptedEntry, CalledEntry, ChangedEntry, Change, Failed, RejectedEntry, _CommittedEntry, _FailedEntry, _PublishedEntry, _StartedEntry
-from core._files import FileText
 from infra import fs, git
 
 import captured
@@ -48,10 +47,10 @@ def test_start_makes_the_current_execution_and_its_first_entry(tmp_path: pathlib
 
 def test_an_operation_is_given_the_files_and_the_head_read_once_when_the_run_begins(tmp_path: pathlib.Path) -> None:
     ex = started(tmp_path)
-    assert ex.files.tracked == (FileText(path="README.md", text="hello\n"),)
+    assert dict(ex.files) == {"README.md": "hello\n"}
     assert ex.head == subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=tmp_path, capture_output=True, text=True).stdout.strip()
     (tmp_path / "README.md").write_text("changed later\n")
-    assert execution.current().files.text("README.md") == "hello\n"      # read once
+    assert execution.current().files["README.md"] == "hello\n"      # read once
 
 
 def test_a_run_in_a_folder_git_cannot_list_does_not_begin(tmp_path: pathlib.Path) -> None:
@@ -105,8 +104,8 @@ def test_current_with_none_started_says_to_call_start_first() -> None:
         execution.current()
 
 
-def change(*files: FileText, message: commit.Commit = commit.Commit(type="feat", scope="audit", subject="a result")) -> Change:
-    return Change(files=files or (FileText(path="AUDIT.md", text="report\n"),), message=message)
+def change(files: dict[str, str] | None = None, message: commit.Commit = commit.Commit(type="feat", scope="audit", subject="a result")) -> Change:
+    return Change(files=files or {"AUDIT.md": "report\n"}, message=message)
 
 
 def run_with(tmp_path: pathlib.Path, operation: Callable[[execution.Execution], Change | Failed], remote: str | None = None, name: str = "op") -> execution.Outcome:
@@ -148,7 +147,7 @@ def test_row_running_and_a_change_returned_completes_the_record_writes_the_files
     monkeypatch.setattr(git, "commit", lambda root, message: (seen.append((execution._state.get(), (tmp_path / "AUDIT.md").read_text(), kinds_now())), git.Committed(sha="abc"))[1])
     def kinds_now() -> list[str]:
         return [e.kind for e in execution._entries()]
-    out = run_with(tmp_path, lambda this: change(FileText(path="AUDIT.md", text="report\n"), FileText(path="README.md", text="")), name="audit")
+    out = run_with(tmp_path, lambda this: change({"AUDIT.md": "report\n", "README.md": ""}), name="audit")
     assert seen == [(execution.State.COMMITTING, "report\n", ["started", "changed"])]      # the record is complete before the commit, the files are written
     assert not (tmp_path / "README.md").exists()      # a file of empty text is removed
     folder = out.record_path.removesuffix("/record.jsonl")
@@ -199,7 +198,7 @@ def test_row_committing_and_the_commit_refused_unstages_and_restores_then_fails_
     if which == "add":      # the real add stages the files and the folder; the refusal comes after
         monkeypatch.setattr(git, "add", lambda root, paths: (real_add(root, paths), refused("pathspec"))[1] if "AUDIT.md" in paths else git.Done())
     def op(this: execution.Execution) -> Change:
-        return change(FileText(path="AUDIT.md", text="report\n"), FileText(path="README.md", text="rewritten\n"))
+        return change({"AUDIT.md": "report\n", "README.md": "rewritten\n"})
     out = execution.run(op, name="audit", env=execution.Environment(root=str(tmp_path), remote=None, request=""))
     assert out.final_state is execution.State.RECORDED and out.shown_reason is not None
     assert f"git {which} of the change was refused: " + ("hook said no" if which == "commit" else "pathspec") in out.shown_reason

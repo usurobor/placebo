@@ -5,7 +5,6 @@ from unittest.mock import create_autospec
 import pytest
 
 from core import _repo as repo
-from core._files import FileText
 from infra import git
 
 from conftest import make_repo
@@ -26,8 +25,8 @@ def test_read_gives_the_tracked_text_files_and_leaves_out_missing_non_text_and_o
     (tmp_path / "sub").mkdir()      # a submodule shows up in the list as a folder
     monkeypatch.setattr(git, "tracked", create_autospec(git.tracked, return_value=("a.txt", "bin", "big", "d/b.py", "gone", "limit", "sub")))
     t = repo.read(tmp_path)
-    assert [f.path for f in t.tracked] == ["a.txt", "d/b.py", "limit"]
-    assert t.text("d/b.py") == "b\n" and t.text("bin") is None and t.text("untracked") is None
+    assert list(t) == ["a.txt", "d/b.py", "limit"]
+    assert t["d/b.py"] == "b\n" and "bin" not in t and "untracked" not in t
 
 
 def test_read_when_git_cannot_list_the_files_raises_because_the_run_cannot_go_on(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -52,13 +51,13 @@ def test_head_when_git_cannot_name_a_commit_raises_because_the_run_cannot_go_on(
 def test_write_writes_and_removes_files_and_touches_no_other(tmp_path: pathlib.Path) -> None:
     (tmp_path / "old.txt").write_text("old")
     (tmp_path / "keep.txt").write_text("keep")
-    repo.write(tmp_path, (FileText(path="new/n.txt", text="n"), FileText(path="old.txt", text=""), FileText(path="never-was.txt", text="")))
+    repo.write(tmp_path, {"new/n.txt": "n", "old.txt": "", "never-was.txt": ""})
     assert (tmp_path / "new" / "n.txt").read_text() == "n" and not (tmp_path / "old.txt").exists() and (tmp_path / "keep.txt").read_text() == "keep"
 
 
 def test_put_back_restores_what_git_tracks_and_removes_what_the_change_made(tmp_path: pathlib.Path) -> None:
     make_repo(tmp_path, {"a.txt": "a\n", "b.txt": "b\n"})
-    repo.write(tmp_path, (FileText(path="a.txt", text="changed\n"), FileText(path="b.txt", text=""), FileText(path="new.txt", text="n\n")))
+    repo.write(tmp_path, {"a.txt": "changed\n", "b.txt": "", "new.txt": "n\n"})
     subprocess.run(["git", "add", "--", "a.txt", "b.txt", "new.txt"], cwd=tmp_path, check=True)
     assert git.unstage(tmp_path, ("a.txt", "b.txt", "new.txt")) == git.Done()
     assert repo.put_back(tmp_path, ("a.txt", "b.txt", "new.txt")) is None

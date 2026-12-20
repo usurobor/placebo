@@ -1,8 +1,12 @@
 """Shapes: the repository's files as a value, so that checks over files stay pure; what a step hands back to be written; the outcome of a test run."""
 from typing import Callable
 
-from core.files import FileText as FileText      # re-exported: every import of it from here keeps working
 from legacy.shapes import Shape
+
+
+class FileText(Shape):
+    path: str
+    text: str
 
 
 class Tree(Shape):

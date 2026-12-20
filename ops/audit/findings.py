@@ -1,11 +1,11 @@
 """Pure: what an audit's findings are, which of them are refused, which quotations are in the file named, and the report and commit message made from them."""
 import posixpath
 import re
+from collections.abc import Mapping
 from typing import Self
 
 from core import trail
 from core.commit import Commit
-from core.files import FileText, Files
 from core.shape import Shape, Text
 
 
@@ -37,18 +37,18 @@ def squash(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def quote_found(files: Files, f: Finding) -> bool:
+def quote_found(files: Mapping[str, str], f: Finding) -> bool:
     path = posixpath.normpath(f.quote_file)
-    text = None if path.startswith("/") or path.startswith("..") else files.text(path)
+    text = None if path.startswith("/") or path.startswith("..") else files.get(path)
     return text is not None and squash(f.quote) in squash(text)
 
 
-def problem(out: AuditOutput, files: Files) -> str | None:
+def problem(out: AuditOutput, files: Mapping[str, str]) -> str | None:
     """Why the whole output is refused: a finding names a file that is not in the repository, or a property that is neither a row of TRAIL.md nor declared as new. None when it is accepted."""
-    known = trail.properties(files.text("TRAIL.md") or "")
+    known = trail.properties(files.get("TRAIL.md") or "")
     for f in out.findings:
         path = posixpath.normpath(f.file)
-        if path.startswith(("/", "..")) or files.text(path) is None:
+        if path.startswith(("/", "..")) or path not in files:
             return f"file {f.file!r} is not a file of the repository, written from its root"
         if f.new_property is not None and (f.new_property != f.property or f.new_property in known):
             return f"new_property {f.new_property!r} must equal property {f.property!r} and not be a row of TRAIL.md"
@@ -57,7 +57,7 @@ def problem(out: AuditOutput, files: Files) -> str | None:
     return None
 
 
-def marked(out: AuditOutput, files: Files) -> tuple[CheckedFinding, ...]:
+def marked(out: AuditOutput, files: Mapping[str, str]) -> tuple[CheckedFinding, ...]:
     """Each finding with whether its quotation is in the file it names."""
     return tuple(CheckedFinding(**f.model_dump(), found=quote_found(files, f)) for f in out.findings)
 
@@ -66,8 +66,8 @@ def escaped(text: str) -> str:
     return text.replace("](", "]" + chr(92) + "(")      # a quoted link must not become a link in AUDIT.md
 
 
-def report(out: AuditOutput, checked: tuple[CheckedFinding, ...], when: str, commit: str, model: str, turns: int | None, cost: float | None) -> FileText:
-    """AUDIT.md. A found quotation does not verify a finding, and the report says only that the quotation was found."""
+def report(out: AuditOutput, checked: tuple[CheckedFinding, ...], when: str, commit: str, model: str, turns: int | None, cost: float | None) -> str:
+    """The text of AUDIT.md. A found quotation does not verify a finding, and the report says only that the quotation was found."""
     good = [f for f in checked if f.found]
     head = (f"# Audit\n\nRun {when} on commit `{commit}` by one fresh copy of `{model}` with read-only tools, "
             f"from the instructions in `ops/audit/instruction.md`. Turns: {'unknown' if turns is None else turns}. Cost: {'unknown' if cost is None else f'${cost}'}. "
@@ -81,7 +81,7 @@ def report(out: AuditOutput, checked: tuple[CheckedFinding, ...], when: str, com
                         f"  - Evidence, in `{f.quote_file}`: \"{escaped(f.quote)}\"")
     if out.clean:
         body.append("\n## Nothing wrong\n\n" + ", ".join(f"`{x}`" for x in out.clean))
-    return FileText(path="AUDIT.md", text=head + "\n".join(body) + "\n")
+    return head + "\n".join(body) + "\n"
 
 
 def message(checked: tuple[CheckedFinding, ...]) -> Commit:

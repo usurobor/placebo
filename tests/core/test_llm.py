@@ -139,19 +139,19 @@ def test_a_failed_call_that_still_cost_something_is_counted(tmp_path: pathlib.Pa
     assert isinstance(f, Failed) and f.cost_usd == 0.00072613
 
 
-def test_in_repo_decides_the_folder(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_may_read_files_gives_the_model_three_read_tools_and_the_repository_as_its_folder(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     run_in(tmp_path)
     stub = calls(monkeypatch, captured.answered(GOOD), captured.answered(GOOD))
     llm.generate("ask", output=Item, model="m")
-    llm.generate("ask", output=Item, model="m", in_repo=True)
-    assert [r.cwd for r in sent(stub)] == [None, str(tmp_path)]
+    llm.generate("ask", output=Item, model="m", may_read_files=True)
+    assert [(r.tools, r.cwd) for r in sent(stub)] == [((), None), (("Read", "Glob", "Grep"), str(tmp_path))]
 
 
 def test_the_other_settings_reach_the_request(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     run_in(tmp_path)
     stub = calls(monkeypatch, captured.answered(GOOD))
-    llm.generate("ask", output=Item, model="opus", tools=("Read", "Grep"), max_turns=7, system="sys", timeout=99)
-    assert sent(stub) == [claude.Request(prompt="ask", model="opus", tools=("Read", "Grep"), max_turns=7, system="sys", cwd=None, timeout=99)]
+    llm.generate("ask", output=Item, model="opus", max_turns=7, system="sys", timeout=99)
+    assert sent(stub) == [claude.Request(prompt="ask", model="opus", max_turns=7, system="sys", cwd=None, timeout=99)]
 
 
 def test_generate_without_a_started_execution_says_so(monkeypatch: pytest.MonkeyPatch) -> None:

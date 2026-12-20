@@ -1,19 +1,19 @@
 """Effects: the repository's files as a run uses them: read them as a value, write a change, put a change back. Offered to no operation: an operation is given the files and returns its change, and `execution` does the rest."""
+from collections.abc import Mapping
 from pathlib import Path
 
-from core._files import FileText, Files
 from infra import fs, git
 
 _MAX_CHARS = 2_000_000
 
 
-def read(root: Path) -> Files:
-    """The files git tracks under `root`. A file that is missing, not text or over 2,000,000 characters is left out."""
+def read(root: Path) -> dict[str, str]:
+    """The files git tracks under `root`, path to text. A file that is missing, not text or over 2,000,000 characters is left out."""
     paths = git.tracked(root)
     if isinstance(paths, git.Failed):
         raise RuntimeError(f"git could not list the files of {root}: {git.said(paths)}")
     texts = ((p, fs.read(root / p)) for p in paths)
-    return Files(tracked=tuple(FileText(path=p, text=t) for p, t in texts if isinstance(t, str) and len(t) <= _MAX_CHARS))
+    return {p: t for p, t in texts if isinstance(t, str) and len(t) <= _MAX_CHARS}
 
 
 def head(root: Path) -> str:
@@ -24,13 +24,13 @@ def head(root: Path) -> str:
     return sha
 
 
-def write(root: Path, files: tuple[FileText, ...]) -> None:
-    """Write the files; one of empty text is removed."""
-    for f in files:
-        if f.text:
-            fs.write(root / f.path, f.text)
+def write(root: Path, files: Mapping[str, str]) -> None:
+    """Write the files, path to text; one of empty text is removed."""
+    for path, text in files.items():
+        if text:
+            fs.write(root / path, text)
         else:
-            fs.remove(root / f.path)
+            fs.remove(root / path)
 
 
 def put_back(root: Path, paths: tuple[str, ...]) -> str | None:

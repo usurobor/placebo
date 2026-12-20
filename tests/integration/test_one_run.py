@@ -1,8 +1,6 @@
 """No mocks: a real git repository with a bare remote, a fake `claude` that prints a real capture, and one run from start to end."""
 import json
-import os
 import pathlib
-import stat
 from collections.abc import Callable
 
 import pytest
@@ -10,26 +8,17 @@ import pytest
 from core import execution, llm, start
 from core._execution import State
 from core.commit import Commit
-from core.files import FileText
 from core.shape import Shape
 
-from repos import CAPTURES, repository_with_remote, sh
+from repos import repository_with_remote, sh
+from sandbox import script_claude
 
 class Page(Shape):
     title: str
 
 
 def fake_claude(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, result: str) -> None:
-    printed = json.loads((CAPTURES / "answered.stdout").read_text())
-    printed["result"] = result
-    reply = tmp_path / "reply.json"
-    reply.write_text(json.dumps(printed))
-    bin_ = tmp_path / "bin"
-    bin_.mkdir()
-    fake = bin_ / "claude"
-    fake.write_text(f'#!/bin/sh\ncat "{reply}"\n')
-    fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
-    monkeypatch.setenv("PATH", f"{bin_}:{os.environ['PATH']}")
+    script_claude(tmp_path, monkeypatch, [result])
 
 
 def page_operation(message: Commit) -> Callable[[execution.Execution], execution.Change | execution.Failed]:
@@ -37,7 +26,7 @@ def page_operation(message: Commit) -> Callable[[execution.Execution], execution
         answer = llm.generate("Give a title.\n\n" + llm.describe(Page), output=Page, model="haiku")
         if isinstance(answer, llm.Failed):
             return execution.Failed(reason=answer.reason)
-        return execution.Change(files=(FileText(path="page.md", text=f"# {answer.value.title}\n"),), message=message)
+        return execution.Change(files={"page.md": f"# {answer.value.title}\n"}, message=message)
     return operation
 
 

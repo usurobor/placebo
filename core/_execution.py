@@ -3,19 +3,27 @@ import contextvars
 import enum
 import secrets
 import traceback
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
+from types import MappingProxyType
 from typing import Annotated, Literal, NamedTuple, assert_never
 from zoneinfo import ZoneInfo
 
-from pydantic import Field, TypeAdapter
+from pydantic import AfterValidator, AwareDatetime, Field, TypeAdapter
 
 from core import _commit as commit, _repo as repo
 from core._shape import Shape
-from core._files import FileText, Files
 from infra import claude, fs, git
 
+
+
+def _read_only(files: Mapping[str, str]) -> Mapping[str, str]:
+    """A private copy that cannot be written to: a path to the text of that file."""
+    return MappingProxyType(dict(files))
+
+
+_Files = Annotated[Mapping[str, str], AfterValidator(_read_only)]
 
 
 class Environment(Shape):
@@ -27,19 +35,20 @@ class Environment(Shape):
 
 
 class Execution(Shape):
-    """What an operation is given: the files of the repository and the commit they are at, read once when the run began, and the request."""
+    """What an operation is given: the files of the repository and the commit they are at, read once when the run began, when the run began, and the request."""
     id: str
     name: str      # a label from the caller, the operation's name; this module attaches no meaning to it
     root: str      # the repository folder
     folder: str      # relative to root: where this run's record goes
-    files: Files      # the files git tracks at the start of the run
+    files: _Files      # the files git tracks at the start of the run: path to text
     head: str      # the short hash of the commit those files are at
+    started: AwareDatetime      # when the run began, in New York
     request: str = ""
 
 
 class Change(Shape):
     """What an operation returns when it has a result: the files to write (a file of empty text is removed) and the commit message that says what it found, as a value. The run writes the files and commits them with the record of the run, in one commit."""
-    files: tuple[FileText, ...]
+    files: _Files      # path to the new text of that file; a file of empty text is removed
     message: commit.Commit      # the typed message: this module renders and checks it when it commits, and a message that breaks the schema fails the run like a refused commit
 
 
@@ -207,7 +216,7 @@ def _commit_change(ex: Execution, said: _Said) -> _Next:
     except ValueError as e:
         why = f"the commit message was refused: {e}"
         return _Next(_Event.COMMIT_REFUSED, said.model_copy(update={"written": why, "shown": why}))
-    paths = tuple(f.path for f in change.files)
+    paths = tuple(change.files)
     _append(ChangedEntry(paths=paths))
     repo.write(root, change.files)
     for step, result in (("add", lambda: git.add(root, (*paths, ex.folder))), ("commit", lambda: git.commit(root, message))):
@@ -221,7 +230,7 @@ def _commit_change(ex: Execution, said: _Said) -> _Next:
 def _undo_the_change(ex: Execution, said: _Said) -> _Next | None:
     """The commit was refused: nothing of it stays staged or written, then the run fails like any other."""
     assert said.change is not None
-    root, paths = Path(ex.root), tuple(f.path for f in said.change.files)
+    root, paths = Path(ex.root), tuple(said.change.files)
     unstaged = git.unstage(root, (*paths, ex.folder))
     left = [git.said(unstaged)] if isinstance(unstaged, git.Failed) else []
     if (problem := repo.put_back(root, paths)) is not None:
@@ -306,10 +315,10 @@ def _live(state: State | None, event: _Event, ex: Execution, said: _Said) -> tup
 
 def _start(name: str, env: Environment) -> Execution:
     """Begin a run: its id is the time in New York and six random hex characters, so two runs in one second never share a folder. The files and the commit the operation is given are read here, once."""
-    stamp = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M%S")
-    id = f"{stamp}-{secrets.token_hex(3)}"
+    started = datetime.now(ZoneInfo("America/New_York"))
+    id = f"{started.strftime('%Y-%m-%d-%H%M%S')}-{secrets.token_hex(3)}"
     root = Path(env.root)
-    ex = Execution(id=id, name=name, root=env.root, folder=f"{env.operations}/{name}/runs/{id}", files=repo.read(root), head=repo.head(root), request=env.request)
+    ex = Execution(id=id, name=name, root=env.root, folder=f"{env.operations}/{name}/runs/{id}", files=repo.read(root), head=repo.head(root), started=started, request=env.request)
     _current.set(ex)
     _live(None, _E.RUN_BEGINS, ex, _Said())
     return ex

@@ -33,21 +33,20 @@ This is the audit, shortened by two lines ([`ops/audit/run.py`](ops/audit/run.py
 
 ```python
 def run(this: execution.Execution) -> execution.Change | execution.Failed:
-    answer = llm.generate(prompt_for(this.files.text("TRAIL.md") or ""), output=AuditOutput, model=MODEL,
-                          tools=("Read", "Glob", "Grep"), max_turns=110, in_repo=True, attempts=2,
-                          check=lambda a: findings.problem(a, this.files))
+    answer = llm.generate(prompt_for(this.files[INSTRUCTION], this.files.get("TRAIL.md") or ""), output=AuditOutput, model=MODEL,
+                          may_read_files=True, max_turns=110, attempts=2, check=lambda a: findings.problem(a, this.files))
     if isinstance(answer, llm.Failed):
         return execution.Failed(reason=answer.reason)
     checked = findings.marked(answer.value, this.files)
-    report = findings.report(answer.value, checked, when, this.head, MODEL, ...)
-    return execution.Change(files=(report,), message=findings.message(checked))
+    report = findings.report(answer.value, checked, this.started.strftime("%d %b %Y, %H:%M ET"), this.head, MODEL, ...)
+    return execution.Change(files={REPORT: report}, message=findings.message(checked))
 ```
 
-It is given the repository's files and the commit they are at, asks a model for findings in a set form, and returns the report it wants written, with the commit message, as a value, that says what it found. Or it returns the reason it has no report. It does not call git and does not write the message out; `core` writes the files, renders and checks the message, and commits.
+It is given the repository's files, the commit they are at and when the run began, asks a model for findings in a set form, and returns the report it wants written, with the commit message, as a value, that says what it found. It imports nothing that does input or output, reads no clock and calls no `open`: [`tests/test_layers.py`](tests/test_layers.py) judges every module of an operation on `core` by what it imports and calls, so the same operation runs unchanged on a sandbox ([`tests/integration/sandbox.py`](tests/integration/sandbox.py)): the real `core`, real git and files in a temporary folder, only the `claude` command scripted. Or it returns the reason it has no report. It does not call git and does not write the message out; `core` writes the files, renders and checks the message, and commits.
 
 ### What `core` gives
 
-An operation is given an `Execution`: the request, the `files` (the repository's tracked files, asked one question: `this.files.text(path)`) and the `head` (the commit they are at), read once when the run began. It returns a `Change` (the `files` to write, and the commit `message` as a `Commit` value) or a `Failed` (a `reason`). It does not read or write the repository itself. `core` has three audiences, and each has its own public modules, which only re-export. Everything else in `core` is a module named with an underscore (`core/_execution.py`, `core/_llm.py`, ...) that no code outside `core` and `tests` imports. A name is in an `__all__` when someone outside has a use for it, given here in a few words.
+An operation is given an `Execution`: the request, the `files` (the repository's tracked files as a read-only mapping from path to text), the `head` (the commit they are at) and `started` (when the run began, with its time zone, New York), all read once when the run began. It returns a `Change` (the `files` to write, a mapping from path to new text, and the commit `message` as a `Commit` value) or a `Failed` (a `reason`). It does not read or write the repository itself. `core` has three audiences, and each has its own public modules, which only re-export. Everything else in `core` is a module named with an underscore (`core/_execution.py`, `core/_llm.py`, ...) that no code outside `core` and `tests` imports. A name is in an `__all__` when someone outside has a use for it, given here in a few words.
 
 **For an operation** (`from core import llm`, then `llm.generate(...)`):
 
@@ -55,7 +54,6 @@ An operation is given an `Execution`: the request, the `files` (the repository's
 |---|---|---|
 | `llm` | `generate`, `describe`, `Failed` | ask a model for a reply in a set form and get the reply or the reason; put the form of the reply in the prompt; tell a refusal from an answer |
 | `execution` | `Execution`, `Change`, `Failed` | what the run gives (request, files, head); what an operation returns: a change or a reason |
-| `files` | `Files`, `FileText` | `Files.text(path)` reads a tracked file; `FileText` is a file an operation wants written |
 | `commit` | `Commit`, `CommitType`, `Subject`, `parse`, `problems`, `render` | the typed message in `Change.message`; the old eng operation also parses and renders its own |
 | `trail` | `properties` | the property names in TRAIL.md |
 | `shape` | `Shape`, `Text` | the base of an operation's own shapes |
@@ -168,10 +166,10 @@ A further rule of method: every property has a named way of judging whether it h
 
 ```
 kernel/          load.py finds an operation, cli.py and github.py are the two kernels, launch.py and asked.py what they share and decide; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
-ops/audit/       run.py (the program), findings.py (its pure functions), instruction.md, REQUEST.md, runs/
+ops/audit/       run.py (the program), findings.py (its pure functions), instruction.md (a tracked file the audit reads from the files it is given), REQUEST.md, runs/
 ops/trial/       the trial operation, on legacy
 ops/eng/         the eng operation, on legacy, suspended
-core/            public facades that only re-export: llm, execution, files, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine of a run), _repo, _files, _commit, _rules, _shape, _trail
+core/            public facades that only re-export: llm, execution, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine of a run), _repo, _commit, _rules, _shape, _trail
 infra/           claude.py, git.py, fs.py
 legacy/          the loop, the old model call, shapes and edits that the trial and eng still run on
 tests/           the pytest suite: infra/, core/, ops/, kernel/, integration/, test_layers.py, and captures/ (real outputs of the claude command)

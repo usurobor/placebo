@@ -2,32 +2,24 @@
 import json
 import os
 import pathlib
-import stat
 import subprocess
 import sys
 
 from core import trail
 
-from repos import CAPTURES, repository_with_remote, sh
+from repos import repository_with_remote, sh
+from sandbox import install_claude
 
 
 
 def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_remote(tmp_path: pathlib.Path) -> None:
     bare, work = repository_with_remote(tmp_path)
-    bin_ = tmp_path / "bin"
     assert sh(work, "config", "core.hooksPath") == "kernel/hooks"      # the real commit-msg and pre-push hooks judge every commit and push below
 
     prop = sorted(trail.properties((work / "TRAIL.md").read_text()))[0]
     found = dict(file="TRAIL.md", property=prop, sentence="One sentence.", quote="Trail of failures", quote_file="TRAIL.md")
     missed = dict(file="TRAIL.md", property=prop, sentence="Another.", quote="words that are in no file at all", quote_file="TRAIL.md")
-    printed = json.loads((CAPTURES / "answered.stdout").read_text())
-    printed["result"] = json.dumps({"findings": [found, missed], "clean": ["GLOSSARY.md"]})
-    reply = tmp_path / "reply.json"
-    reply.write_text(json.dumps(printed))
-    bin_.mkdir()
-    fake = bin_ / "claude"
-    fake.write_text(f'#!/bin/sh\ncat "{reply}"\n')
-    fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+    bin_ = install_claude(tmp_path, [json.dumps({"findings": [found, missed], "clean": ["GLOSSARY.md"]})])
 
     env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "PYTHONPATH": ""}
     done = subprocess.run([sys.executable, "-m", "kernel.cli", "run", "audit", "--push", "origin"], cwd=work, env=env, capture_output=True, text=True)

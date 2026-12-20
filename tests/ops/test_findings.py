@@ -1,12 +1,11 @@
 import pytest
 
 from core import _commit as commit
-from core.files import FileText, Files
 from ops.audit import findings
 from ops.audit.findings import AuditOutput, CheckedFinding, Finding
 
 TRAIL = "| Property | Broken before |\n|---|---|\n| linked | a link led nowhere |\n| fair | a comparison was not |\n"
-TREE = Files(tracked=(FileText(path="TRAIL.md", text=TRAIL), FileText(path="README.md", text="See  the\nfigure 85% of runs here.\n"), FileText(path="a/b.md", text="x")))
+TREE = {"TRAIL.md": TRAIL, "README.md": "See  the\nfigure 85% of runs here.\n", "a/b.md": "x"}
 
 
 def finding(**kw: object) -> Finding:
@@ -68,11 +67,11 @@ def test_marked_looks_in_the_file_the_quotation_names_and_not_the_file_of_the_fi
 def checked_two() -> tuple[CheckedFinding, ...]:
     link = "See [F](../FINDINGS.md) for more."
     return findings.marked(out(finding(sentence=link, quote="[F](../FINDINGS.md)", quote_file="FINDINGS.md"), finding(quote="not in the file")),
-                           Files(tracked=(*TREE.tracked, FileText(path="FINDINGS.md", text="a [F](../FINDINGS.md) b"))))
+                           {**TREE, "FINDINGS.md": "a [F](../FINDINGS.md) b"})
 
 
 def test_the_report_opens_by_saying_what_was_found_and_does_not_claim_verification() -> None:
-    text = findings.report(out(clean=("GLOSSARY.md", "INBOX.md")), checked_two(), "20 Dec 2026, 09:00 ET", "abc1234", "sonnet", 51, 0.6189).text
+    text = findings.report(out(clean=("GLOSSARY.md", "INBOX.md")), checked_two(), "20 Dec 2026, 09:00 ET", "abc1234", "sonnet", 51, 0.6189)
     assert text.startswith("# Audit\n\nRun 20 Dec 2026, 09:00 ET on commit `abc1234` by one fresh copy of `sonnet` with read-only tools, "
                            "from the instructions in `ops/audit/instruction.md`. Turns: 51. Cost: $0.6189. "
                            "Findings: 1 whose quotation was found in the file named, 1 left out because it was not.\n\n"
@@ -81,14 +80,14 @@ def test_the_report_opens_by_saying_what_was_found_and_does_not_claim_verificati
 
 
 def test_the_report_says_unknown_for_a_turn_count_or_a_cost_that_is_none_and_never_zero() -> None:
-    head = findings.report(out(), (), "w", "c", "m", None, None).text.splitlines()[2]
+    head = findings.report(out(), (), "w", "c", "m", None, None).splitlines()[2]
     assert "Turns: unknown. Cost: unknown. Findings:" in head and "$" not in head
-    assert "Turns: 4. Cost: unknown." in findings.report(out(), (), "w", "c", "m", 4, None).text
-    assert "Turns: unknown. Cost: $0.0." in findings.report(out(), (), "w", "c", "m", None, 0.0).text      # a known zero is still written as a number
+    assert "Turns: 4. Cost: unknown." in findings.report(out(), (), "w", "c", "m", 4, None)
+    assert "Turns: unknown. Cost: $0.0." in findings.report(out(), (), "w", "c", "m", None, 0.0)      # a known zero is still written as a number
 
 
 def test_the_report_lists_the_found_finding_with_its_link_escaped_and_leaves_the_unfound_one_out() -> None:
-    text = findings.report(out(clean=("GLOSSARY.md", "INBOX.md")), checked_two(), "w", "c", "m", 1, 0.5).text
+    text = findings.report(out(clean=("GLOSSARY.md", "INBOX.md")), checked_two(), "w", "c", "m", 1, 0.5)
     assert "\n## `README.md`\n" in text and "- See [F]\\(../FINDINGS.md) for more.\n  - Property: **linked**\n" in text
     assert '  - Evidence, in `FINDINGS.md`: "[F]\\(../FINDINGS.md)"' in text
     assert "](" not in text and "not in the file" not in text
@@ -97,9 +96,9 @@ def test_the_report_lists_the_found_finding_with_its_link_escaped_and_leaves_the
 
 def test_the_report_marks_a_proposed_new_property_and_omits_the_clean_section_when_nothing_is_clean() -> None:
     c = findings.marked(out(finding(property="vague", new_property="vague")), TREE)
-    text = findings.report(out(finding()), c, "w", "c", "m", 1, 0.5).text
+    text = findings.report(out(finding()), c, "w", "c", "m", 1, 0.5)
     assert "Property: **vague** (proposed new)" in text and "Nothing wrong" not in text
-    assert findings.report(out(), (), "w", "c", "m", 0, 0.0).path == "AUDIT.md"
+    assert findings.report(out(), (), "w", "c", "m", 0, 0.0).startswith("# Audit\n")
 
 
 # ---- message ----------------------------------------------------------------------------------------------------
