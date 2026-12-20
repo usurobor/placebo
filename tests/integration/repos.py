@@ -40,3 +40,13 @@ def repository_with_remote(tmp_path: pathlib.Path) -> tuple[pathlib.Path, pathli
     sh(work, "push", "-q", "origin", "main")
     sh(work, "config", "core.hooksPath", "kernel/hooks")
     return bare, work
+
+
+def ask(work: pathlib.Path, name: str, text: str, file: str = "a.md") -> str:
+    """Ask for an operation as a person does: write the request file and commit it (the real commit-msg hook judges the message). The path of the file."""
+    path = f"ops/{name}/requests/{file}"
+    (work / path).parent.mkdir(parents=True, exist_ok=True)
+    (work / path).write_text(text)
+    sh(work, "add", "--", path)
+    sh(work, "commit", "-q", "-m", f"chore({name if name in ('audit', 'core') else 'core'}): ask for {name}")
+    return path

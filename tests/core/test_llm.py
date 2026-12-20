@@ -30,7 +30,9 @@ def calls(monkeypatch: pytest.MonkeyPatch, *receipts: claude.Receipt) -> object:
 
 def run_in(tmp_path: pathlib.Path) -> None:
     make_repo(tmp_path)
-    execution._start("op", execution.Environment(root=str(tmp_path), remote=None, request=""))
+    life = execution._Life(execution.Environment(root=str(tmp_path), remote=None), lambda name: (lambda this: execution.Failed(reason="x")))
+    execution._begin_the_run(life, execution._Said(request=execution._Request(path="ops/op/requests/a.md", operation="op", text="")))      # begins the run and calls an operation that does nothing
+    execution._state.set(execution.State.RUNNING)
 
 
 def sent(stub: object) -> list[claude.Request]:

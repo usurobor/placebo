@@ -160,21 +160,15 @@ def test_every_facade_only_re_exports() -> None:
         assert not other, f"core/{m}.py holds more than imports and __all__: {other}"
 
 
-# The files that sit on top of core and must not reach below it. The next commit removes the git calls of kernel/github.py (the bot identity, and the diff of the push event); until then it is the one exception.
-ABOVE_INFRA = ("kernel/cli.py", "kernel/github.py", "kernel/launch.py", "kernel/load.py", "kernel/asked.py")
-STILL_IMPORTS_INFRA = ("kernel/github.py",)
+# The files that sit on top of core and must not reach below it.
+ABOVE_INFRA = ("kernel/cli.py", "kernel/github.py", "kernel/launch.py", "kernel/load.py")
 
 
 def test_the_audit_and_the_kernel_run_files_import_no_infra() -> None:
     files = [p for p in tracked(".py") if p.startswith("ops/audit/") or p in ABOVE_INFRA]
     assert set(ABOVE_INFRA) <= set(files)
-    found = sorted(f"{p}: {w}" for p in files if p not in STILL_IMPORTS_INFRA for w in uses(p, "infra"))
+    found = sorted(f"{p}: {w}" for p in files for w in uses(p, "infra"))
     assert not found, "these reach below core:\n" + "\n".join(found)
-
-
-def test_still_imports_infra_lists_only_files_that_still_import_infra() -> None:
-    gone = [p for p in STILL_IMPORTS_INFRA if not uses(p, "infra")]
-    assert not gone, f"no longer importing infra: remove from STILL_IMPORTS_INFRA: {gone}"
 
 
 # ---- the judge of an operation on core: it has no input or output of its own -----------------------------------------------------------------------------------------
@@ -237,7 +231,7 @@ def test_the_judge_of_an_operation_refuses_what_it_names() -> None:
 def listed_names() -> tuple[dict[str, tuple[str, str]], list[str], str]:
     """From the section "What `core` gives" of ARCHITECTURE.md: the rows `| `module.name` | who | why |` as {module.name: (who, why)}, the names listed twice, and the section's text."""
     text = (ROOT / "ARCHITECTURE.md").read_text()
-    section = text[text.index("### What `core` gives"):text.index("### The life of a run")]
+    section = text[text.index("### What `core` gives"):text.index("### How an operation is asked")]
     rows = re.findall(r"^\| `(\w+\.\w+)` \|([^|]*)\|(.*)\|\s*$", section, re.M)
     names = [name for name, _, _ in rows]
     return {name: (who.strip(), why.strip()) for name, who, why in rows}, sorted({n for n in names if names.count(n) > 1}), section

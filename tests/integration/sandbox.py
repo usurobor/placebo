@@ -35,17 +35,24 @@ class Call:
 
 @dataclass(frozen=True)
 class Committed:
-    """One commit a run made: its whole message, and the new text of each file it added or changed."""
+    """One commit the machine made: its whole message, the new text of each file it added or changed, and the paths it removed."""
     message: str
     files: Mapping[str, str]
+    removed: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Sandboxed:
-    outcome: start.Outcome
-    commits: tuple[Committed, ...]      # the commits the run made, oldest first
+    outcomes: tuple[start.Outcome, ...]      # one for each request answered, in order
+    commits: tuple[Committed, ...]      # the commits the machine made, oldest first
     calls: tuple[Call, ...]      # the calls of the `claude` command, in order
     root: pathlib.Path      # the repository
+
+    @property
+    def outcome(self) -> start.Outcome:
+        """The only outcome, for a sandbox that answered one request."""
+        [only] = self.outcomes
+        return only
 
 
 def install_claude(tmp_path: pathlib.Path, replies: Sequence[str]) -> pathlib.Path:
@@ -88,15 +95,46 @@ def repository_of(root: pathlib.Path, files: Mapping[str, str]) -> None:
 def commits_since(root: pathlib.Path, base: str) -> tuple[Committed, ...]:
     shas = sh(root, "rev-list", "--reverse", f"{base}..HEAD").split()
     return tuple(Committed(message=sh(root, "show", "-s", "--format=%B", sha),
-                           files={p: sh(root, "show", f"{sha}:{p}") for p in sh(root, "diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=AM", sha).splitlines()}) for sha in shas)
+                           files={p: sh(root, "show", f"{sha}:{p}") for p in sh(root, "diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=AM", sha).splitlines()},
+                           removed=tuple(sh(root, "diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=D", sha).splitlines())) for sha in shas)
+
+
+def request_path(name: str, file: str = "ask.md") -> str:
+    return f"ops/{name}/requests/{file}"
 
 
 def run_in_sandbox(operation: Callable[[execution.Execution], execution.Change | execution.Failed], files: Mapping[str, str], replies: Sequence[str], *,
-                   tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, name: str = "audit", request: str = "") -> Sandboxed:
-    """Run `operation` as core runs one, in a fresh repository holding `files`, with the model answering with `replies` in turn. Nothing is pushed."""
+                   tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, name: str = "audit", request: str = "", requests: Mapping[str, str] | None = None) -> Sandboxed:
+    """Wake the machine as a kernel does, in a fresh repository holding `files` and the request files `requests` (path to text; by default one file asking `name` with the text `request`),
+    with the model answering with `replies` in turn. `operation` is what the name `name` stands for; any other name is no operation. Nothing is pulled or pushed."""
     root = tmp_path / "sandbox"
-    repository_of(root, files)
+    asked = requests if requests is not None else {request_path(name): request}
+    repository_of(root, {**files, **asked})
     base = sh(root, "rev-parse", "HEAD")
     bin_ = script_claude(tmp_path, monkeypatch, replies)
-    outcome = start.run(operation, name=name, env=start.Environment(root=str(root), remote=None, request=request))
-    return Sandboxed(outcome=outcome, commits=commits_since(root, base), calls=calls_made(bin_), root=root)
+    outcomes = start.run_until_idle(start.Environment(root=str(root), remote=None), lambda n: operation if n == name else None)
+    return Sandboxed(outcomes=outcomes, commits=commits_since(root, base), calls=calls_made(bin_), root=root)
+
+
+def repository_sharing_a_remote(tmp_path: pathlib.Path, files: Mapping[str, str]) -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
+    """(a bare remote, the repository the machine works in, another person's clone of the remote), all on main and level, holding exactly `files`."""
+    bare, work, other = tmp_path / "origin.git", tmp_path / "work", tmp_path / "other"
+    repository_of(work, files)
+    sh(tmp_path, "init", "-q", "--bare", "-b", "main", str(bare))
+    sh(work, "remote", "add", "origin", str(bare))
+    sh(work, "push", "-q", "origin", "main")
+    sh(tmp_path, "clone", "-q", str(bare), str(other))
+    for a in (("config", "user.name", "someone"), ("config", "user.email", "s@s"), ("config", "commit.gpgsign", "false")):
+        sh(other, *a)
+    return bare, work, other
+
+
+def ask_from(clone: pathlib.Path, name: str, text: str, file: str) -> str:
+    """Ask for an operation from a clone: the request file written, committed and pushed to main. The path of the file."""
+    path = request_path(name, file)
+    (clone / path).parent.mkdir(parents=True, exist_ok=True)
+    (clone / path).write_text(text)
+    sh(clone, "add", "--", path)
+    sh(clone, "commit", "-q", "-m", f"chore(core): ask {file}")
+    sh(clone, "push", "-q", "origin", "main")
+    return path

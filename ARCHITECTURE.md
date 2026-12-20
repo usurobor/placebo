@@ -4,15 +4,15 @@ This document explains the parts of the repository that do work, what each may k
 
 ## The whole in one paragraph
 
-placebo has three operations: **trial**, **audit** and **eng**. Each is started by a change in git, run by a GitHub workflow, and finished by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask and the repository's files to read, and takes from it the change it wants made. An operation does not touch git. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which finds an operation, hands it to `core`, catches what escapes, and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
+placebo has three operations: **trial**, **audit** and **eng**. Each is asked for by a change in git, run by a GitHub workflow, and answered by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask and the repository's files to read, and takes from it the change it wants made. An operation does not touch git. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which establishes the environment, wakes the machine in `core`, prints what came of it, and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
 
 ## Four layers
 
 | Layer | Holds | May use | Must never need to know |
 |---|---|---|---|
-| `kernel` | What admits and guards, and nothing more: it finds the operations in `ops/`, hands one to `core`, catches what escapes, prints and exits, and judges every commit and push | everything below | how an operation does its work |
+| `kernel` | What admits and guards, and nothing more: it establishes the environment, wakes the machine in `core` with a way to load the operations in `ops/`, catches what escapes, prints and exits, and judges every commit and push | everything below | how an operation does its work |
 | `ops` | The operations. Each is a `run` and its own pure functions | `core` only | how the tools work, or how it was started |
-| `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules and hand back only its own types. It also owns the life of a run: its record, its one commit and its push | `infra` | which operations exist |
+| `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules and hand back only its own types. It also owns the life around a run: finding the next request in git, the run's record, its one commit and its push | `infra` | which operations exist |
 | `infra` | Thin wrappers named after the outside tool: `claude`, `git`, `fs`. One call in, one faithful account of what happened out | nothing of ours | what placebo is |
 
 Seven principles hold the layers in place.
@@ -63,7 +63,7 @@ Everything else in `core` is a module named with an underscore (`core/_execution
 | `llm.generate` | audit | ask a model for a reply in a set form, with a check, and get the reply or the reason; `may_read_files` lets it read the repository |
 | `llm.describe` | audit | put the form of the reply, with an example, in the prompt |
 | `llm.Failed` | audit | tell a refusal from an answer |
-| `execution.Execution` | audit, the kernel | what the run gives: the request, the files as a mapping from path to text, the head, and when it started |
+| `execution.Execution` | audit, the kernel | what the run gives: the request (the whole text of its file), the files as a mapping from path to text, the head, and when it started |
 | `execution.Change` | audit, the kernel | what an operation returns when it has a result: the files to write, and the commit message |
 | `execution.Failed` | audit, the kernel | what an operation returns when it has none: the reason |
 | `commit.Commit` | audit, eng, the kernel | the typed commit message: in `Change.message`, and what the hook and the push guard read |
@@ -81,9 +81,9 @@ Everything else in `core` is a module named with an underscore (`core/_execution
 
 | Name | Who needs it | Why |
 |---|---|---|
-| `start.Environment` | the kernel | what a kernel establishes before a run: the repository, the remote, the request |
-| `start.run` | the kernel | the one call that takes a run through its life |
-| `start.Outcome` | the kernel | what it says of the run, for the kernel to print |
+| `start.Environment` | the kernel | what a kernel establishes before it wakes the machine: the repository, the remote, the folder of the operations |
+| `start.run_until_idle` | the kernel | the one call that wakes the machine and lets it answer every pending request in git; the kernel hands it a function from an operation's name to the operation, because `core` imports no operation |
+| `start.Outcome` | the kernel | what it says of each request it answered, for the kernel to print |
 
 **For the guards** (the commit-message hook and the push guard under `kernel/commit` and `kernel/push`):
 
@@ -96,55 +96,75 @@ Everything else in `core` is a module named with an underscore (`core/_execution
 
 `legacy` and `tools` take what they need from these modules and have no module of their own: a piece of `core` that only `legacy` wanted moved into `legacy`.
 
-### The life of a run
+### How an operation is asked
 
-A run is a state machine in [`core/_execution.py`](core/_execution.py). Its states and moves are one table, and each effect happens on the move it belongs to, so neither the kernel above nor an operation below orders them. An effect that finds something out, a commit or a push, hands on the event that follows. A run makes one commit: the operation's files and the run's record folder together, or, when it failed, the record alone.
+A request is one tracked file, `ops/<name>/requests/<any-name>.md`, and its whole text is the request. It is pending while git tracks it. The commit that answers it also removes it: when the operation succeeds, that one commit holds the operation's files, the run's record and the removal; when it fails, the commit holds the record and the removal. So the log shows two commits, asked and answered; a crash loses nothing, because the file is still there; and when no request file is left, the machine is idle. To ask for an audit:
+
+```
+echo "Audit the documents against the code." > ops/audit/requests/now.md
+git add ops/audit/requests && git commit -m "chore(audit): ask for an audit" && python3 tools/push.py
+```
+
+The workflow that wakes the machine runs on a push to main that touches `ops/*/requests/`, so the push starts the audit. A request for an operation that does not exist is answered by one commit that removes the file and says why; no folder is made for it.
+
+### The life of the machine
+
+The machine is a state machine in [`core/_execution.py`](core/_execution.py). Its states and moves are one table, and each effect happens on the move it belongs to, so neither the kernel above nor an operation below orders them. An effect that finds something out (a pull, a commit, a push) hands on the event that follows. A kernel only establishes the environment and wakes it; the machine pulls, finds the next request, runs it, commits, pushes and looks again, until no request is pending. A run makes one commit: the operation's files, the run's record folder and the removal of its request together, or, when it failed, the record and the removal alone.
 
 | From | Event | To | Effect of the move |
 |---|---|---|---|
-| (start) | the run begins | `RUNNING` | read the files and the head; make the run folder, write the started entry |
-| `RUNNING` | the operation returned a change | `COMMITTING` | write the changed entry (the record is now complete), write the files, stage them and the record folder, make one commit with the operation's message |
-| `RUNNING` | the operation returned a failure, or raised | `FAILED` | write the failed entry (a raise: the traceback is the record, `Type: message` is what is shown), then commit the record alone |
-| `COMMITTING` | the commit was made | `COMMITTED` | push when a remote was given; without one the run is over here |
-| `COMMITTING` | the commit was refused (git, or a hook, said no) | `FAILED` | unstage the files and the record, put the files back as they were, then as the row above |
-| `FAILED` | the record was committed | `RECORDED` | push when a remote was given; without one the run is over here |
-| `FAILED` | the record could not be committed | `FAILED` | note that in the record, which stays on disk uncommitted; nothing is pushed |
-| `COMMITTED` | the push was accepted, first try or after one rebase | `PUSHED` | nothing |
-| `COMMITTED` | the push was refused twice, or the rebase failed | `PUSH_REFUSED` | nothing: the commit is made and the record may not change |
-| `RECORDED` | the push was accepted, first try or after one rebase | `PUSHED` | nothing |
-| `RECORDED` | the push was refused twice, or the rebase failed | `PUSH_REFUSED` | nothing: the record is committed and may not change |
+| `IDLE` | the kernel woke the machine | `SYNCING` | `git pull --rebase` when a remote was given; nothing without one |
+| `SYNCING` | a request is pending | `RUNNING` | read the files and the head; make the run folder, write the started entry (it names the request's path); call the operation |
+| `SYNCING` | nothing is pending | `IDLE` | the waking is over |
+| `SYNCING` | the pull failed | `IDLE` | the waking ends; the outcome says why |
+| `SYNCING` | the request names no operation | `DECLINING` | remove the request file and commit that alone, with the reason in the message |
+| `DECLINING` | the removal was committed | `DECLINED` | push when a remote was given |
+| `DECLINING` | the removal could not be committed | `IDLE` | put the request file back; the waking ends |
+| `RUNNING` | the operation returned a change | `COMMITTING` | write the changed entry (the record is now complete), write the files, remove the request file, stage them and the record folder, make one commit with the operation's message |
+| `RUNNING` | the operation returned a failure, or raised | `FAILED` | write the failed entry (a raise: the traceback is the record, `Type: message` is what is shown), then commit the record alone with the removal of the request |
+| `COMMITTING` | the commit was made | `COMMITTED` | push when a remote was given |
+| `COMMITTING` | the commit was refused (git, or a hook, said no) | `FAILED` | unstage the files and the record, put the files and the request file back as they were, then as the row above |
+| `FAILED` | the record was committed | `RECORDED` | push when a remote was given |
+| `FAILED` | the record could not be committed | `FAILED` | note that in the record, which stays on disk uncommitted; put the request file back; nothing is pushed |
+| `FAILED` | the waking ends | `IDLE` | nothing: the request file is still there, and asking again would fail the same way |
+| `COMMITTED`, `RECORDED`, `DECLINED` | there is no remote, so nothing was pushed | `SYNCING` | as the first row: look for the next request |
+| `COMMITTED`, `RECORDED`, `DECLINED` | the push was accepted, first try or after one rebase | `PUSHED` | nothing |
+| `COMMITTED`, `RECORDED`, `DECLINED` | the push was refused twice, or the rebase failed | `PUSH_REFUSED` | nothing: the commit is made and may not change |
+| `PUSHED` | the run is over | `SYNCING` | as the first row: pull, and look for the next request |
+| `PUSH_REFUSED` | the waking ends | `IDLE` | nothing: the push is not tried a third time |
 
-`COMMITTED` means the change and the record are in one commit; `RECORDED` means a failure is in a commit that holds the record alone. The commit is made whether or not there is a remote: one run on a local repository is one tick of its state. Only the push needs a remote.
+`COMMITTED` means the change, the record and the removal are in one commit; `RECORDED` means a failure is in a commit that holds the record and the removal alone; `DECLINED` means a commit holds the removal alone. The commit is made whether or not there is a remote: one request answered on a local repository is one tick of its state. Only the pull and the push need a remote.
 
-A pair of state and event that is not in the table raises. The record accepts a write only in `RUNNING`; in any other state `note` raises. A committed record therefore cannot change, and core enforces that itself. Records stored before 20 December 2026 end in a `committed` or `published` entry, with the report in a commit of its own; they are still read.
+A request that cannot be answered is not tried forever: every way a request stays in git (the commit refused, the record refused, the push refused, the pull failed) ends the waking, and every other way removes the file in a commit.
+
+A pair of state and event that is not in the table raises. The record accepts a write only in `RUNNING`; in any other state `note` raises. A committed record therefore cannot change, and core enforces that itself. Records stored before 20 December 2026 end in a `committed` or `published` entry, with the report in a commit of its own; records stored before the requests were files have no request path in their started entry; both are still read.
 
 A kernel, after building the environment, is one call and a print (`kernel/launch.py`):
 
 ```python
-outcome = start.run(operation, name=name, env=env)
-shown = outcome.shown_reason
-print(f"{name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {outcome.record_path}")
+lines = launch.wake(start.Environment(root=str(root), remote=REMOTE, operations=package))      # start.run_until_idle(env, load): one outcome for each request answered
+sys.exit(launch.say(lines, summary))      # prints each line, appends it to the step summary when there is one, and exits non-zero if any request did not succeed
 ```
 
-A run given no remote commits and pushes nothing.
+A machine given no remote pulls and pushes nothing.
 
 ## The three operations
 
 | Operation | What it does | How you ask | What it leaves | Runs on |
 |---|---|---|---|---|
-| **audit** | Reads the documents and the code they describe, and lists what is wrong | Add a line to `ops/audit/REQUEST.md` and push to main | `AUDIT.md`, replaced each time, and a record under `ops/audit/runs/`, in one commit | `core` |
+| **audit** | Reads the documents and the code they describe, and lists what is wrong | Commit a file `ops/audit/requests/<any-name>.md` and push to main ([how](#how-an-operation-is-asked)) | `AUDIT.md`, replaced each time, and a record under `ops/audit/runs/`, in one commit | `core` |
 | **trial** | Asks fresh copies of a model each question, scores the replies, writes the report | Append a line `<trial> [model]` to `trials/RUN` and push. On main the run is real. On a branch named `test/…` it is a test and stays there | A folder `trials/<trial>/runs/<time>/` with every call, the settings used and `RESULTS.md` | `legacy` |
 | **eng** | Writes code from a request: a design, failing tests, then code. Not in use since 20 December, until its turn to be rewritten; its workflow still answers a push to a `request/…` branch | A commit of type `request` on a branch named `request/…` | Commits on the branch, then on main | `legacy` |
 
 ## The two kernels
 
-A kernel establishes the environment of a run and hands over: where the repository is, which remote if any, and the request text. It knows no operation and orders no workflow; `core` does that, in the machine above. Both kernels make the same call, `start.run(operation, name=…, env=start.Environment(…))` (through `kernel/launch.py`), and print the same line.
+A kernel establishes the environment and wakes the machine: where the repository is and which remote, if any. It knows no operation by name, finds no request and orders no workflow; `core` does that, in the machine above. The only thing it brings is `load`, a function from an operation's name to the operation in `ops/` (or none), because `core` imports nothing above it. Both kernels make the same call, `start.run_until_idle(env, load)` (through `kernel/launch.py`), get one outcome for each request answered, and print one line for each, or one saying that nothing was pending.
 
-The command-line kernel, `kernel/cli.py`, runs one operation on the local repository: one run is one tick of the repository's state, and its one commit stays local. It names no remote unless asked with `--push`.
+The command-line kernel, `kernel/cli.py`, wakes the machine on the local repository: each request answered is one commit, which stays local. It names no remote unless asked with `--push REMOTE`.
 
-The GitHub kernel, `kernel/github.py`, is GitHub Actions glue around that call. It reads GitHub's environment, works out which operations a push or a manual run asked for (the request files added or changed, or the name given), takes the last line of each request file as the request, and runs each with the remote `origin` and the github-actions bot as author. It writes each result line to the step summary and exits non-zero if any run did not succeed.
+The GitHub kernel, `kernel/github.py`, is GitHub Actions glue around that call. It builds the environment with the remote `origin`, makes the call, prints each line, appends it to the step summary when GitHub gives one, and exits non-zero if any request did not succeed. It reads nothing of GitHub's event: the request is a file in git, not a message. The workflow sets the bot's git identity in a step before it.
 
-By hand: `python3 -m kernel.cli run audit` (it pushes nothing unless given `--push origin`), `python3 -m ops.trial`, `python3 -m ops.eng`. `python3 -m kernel.cli list` names the operations the kernel can run.
+By hand: `python3 -m kernel.cli` (it pushes nothing unless given `--push origin`), `python3 -m ops.trial`, `python3 -m ops.eng`. `python3 -m kernel.cli list` names the operations the kernel can load.
 
 ## Where a model is used
 
@@ -168,7 +188,7 @@ A model is either a worker or the subject. When it is the subject of a trial, it
 
 - **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list. A message that does not fit is refused, with the reason and an example.
 - **The pre-push hook.** A push to main runs both test suites. Red refuses the push and names the failing tests. It also refuses a commit that changes a stored record under any `runs/` folder, a trial's run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
-- **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `infra`, `core`, the audit and the kernel's own run files (`cli`, `github`, `launch`, `asked`) must be reached by a test, or the check fails.
+- **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `infra`, `core`, the audit and the kernel's own run files (`cli`, `github`, `launch`, `load`) must be reached by a test, or the check fails.
 - **No operation by name.** Until 20 December 2026 a red push woke eng for a repair. That wiring was removed, because what guards main must know no operation.
 
 Switch the hooks on once per clone with `git config core.hooksPath kernel/hooks`. Push with `python3 tools/push.py` or a plain `git push`.
@@ -187,11 +207,11 @@ A further rule of method: every property has a named way of judging whether it h
 ## Where things are
 
 ```
-kernel/          load.py finds an operation, cli.py and github.py are the two kernels, launch.py and asked.py what they share and decide; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
-ops/audit/       run.py (the program), findings.py (its pure functions), instruction.md (a tracked file the audit reads from the files it is given), REQUEST.md, runs/
+kernel/          load.py finds an operation, cli.py and github.py are the two kernels, launch.py what they share; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
+ops/audit/       run.py (the program), findings.py (its pure functions), instruction.md (a tracked file the audit reads from the files it is given), requests/ (the pending requests, normally none), runs/
 ops/trial/       the trial operation, on legacy
 ops/eng/         the eng operation, on legacy, suspended
-core/            public facades that only re-export: llm, execution, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine of a run), _repo, _commit, _rules, _shape, _trail
+core/            public facades that only re-export: llm, execution, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine), _repo, _commit, _rules, _shape, _trail
 infra/           claude.py, git.py, fs.py
 legacy/          the loop, the old model call, shapes and edits that the trial and eng still run on
 tests/           the pytest suite: infra/, core/, ops/, kernel/, integration/, test_layers.py, and captures/ (real outputs of the claude command)
@@ -203,7 +223,7 @@ trials/          one folder per trial: settings, plan, predictions, runs
 
 - **The trial and eng are still on `legacy`.** Each is rewritten on `core` in its turn, the trial first. The layer test lists them as the two exceptions, and the list may only shrink.
 - **Three files of the kernel still name an operation.** One reads `trial.yaml` to know which trials exist, and the commit and push rules speak of a trial's run folder. The layer test lists them.
-- **The three operations are asked in three different ways.** One rule for all of them is in [BACKLOG.md](BACKLOG.md).
+- **Only the audit is asked as a file in git.** The trial is still asked by a line appended to `trials/RUN` and eng by a commit on a `request/…` branch, each with its own workflow; one rule for all three is in [BACKLOG.md](BACKLOG.md).
 - **The audit's own judgment has known gaps.** It accepts a file listed as clean that does not exist, and a finding that contradicts its own quotation. Its report now says how many findings had their quotation found, and no longer calls them verified.
 - **Two suites run side by side.** `tests/` covers the new layers fully. `tools/test_tools.py` covers the kernel's guards and `legacy`, and shrinks as `legacy` does.
 - **The model's write-up of a trial is rejected often.** A rejected one still gets its report, with its title and figures by script.

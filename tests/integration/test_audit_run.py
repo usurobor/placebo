@@ -7,7 +7,7 @@ import sys
 
 from core import trail
 
-from repos import repository_with_remote, sh
+from repos import ask, repository_with_remote, sh
 from sandbox import install_claude
 
 
@@ -21,8 +21,9 @@ def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_rem
     missed = dict(file="TRAIL.md", property=prop, sentence="Another.", quote="words that are in no file at all", quote_file="TRAIL.md")
     bin_ = install_claude(tmp_path, [json.dumps({"findings": [found, missed], "clean": ["GLOSSARY.md"]})])
 
+    request = ask(work, "audit", "Audit the documents.")      # how an audit is asked for: a file, committed
     env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "PYTHONPATH": ""}
-    done = subprocess.run([sys.executable, "-m", "kernel.cli", "run", "audit", "--push", "origin"], cwd=work, env=env, capture_output=True, text=True)
+    done = subprocess.run([sys.executable, "-m", "kernel.cli", "--push", "origin"], cwd=work, env=env, capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
     assert done.stdout.startswith("audit: succeeded; record: ops/audit/runs/")
 
@@ -31,10 +32,11 @@ def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_rem
     report = sh(bare, "show", "main:AUDIT.md")
     assert "Findings: 1 whose quotation was found in the file named, 1 left out because it was not." in report
     assert sh(bare, "log", "-1", "--format=%s", "main") == "audit: 1 findings, 1 left out, against TRAIL.md"
-    assert sh(bare, "rev-list", "--count", "main") == "2"      # the start, and ONE commit for the run: the report and the record together
+    assert sh(bare, "rev-list", "--count", "main") == "3"      # the start, the request, and ONE commit for the run: the report, the record and the request's removal together
     changed = sh(bare, "diff-tree", "--no-commit-id", "--name-only", "-r", "main").splitlines()
     [record] = [p for p in changed if p.endswith("/record.jsonl")]
-    assert sorted(changed) == sorted(["AUDIT.md", record]) and record.startswith("ops/audit/runs/")
+    assert sorted(changed) == sorted(["AUDIT.md", record, request]) and record.startswith("ops/audit/runs/")
+    assert sh(bare, "ls-tree", "-r", "--name-only", "main", "--", request) == ""
     kinds = [json.loads(l)["kind"] for l in sh(bare, "show", f"main:{record}").splitlines()]
     assert kinds == ["started", "called", "accepted", "changed"]
     assert sh(work, "show", f"HEAD:{record}") == (work / record).read_text().strip()      # the committed record is the one on disk

@@ -31,3 +31,11 @@ def load(name: str, package: str = "ops") -> Operation:
     if not callable(run):
         raise LookupError(f"operation {name!r} has no `run`: {module_name} must define `run(execution) -> Change | Failed`")
     return run  # type: ignore[no-any-return]
+
+
+def find(name: str, package: str = "ops") -> Operation | None:
+    """What `load` gives, or None when there is no such operation: the function core is handed to find the operation a request names."""
+    try:
+        return load(name, package)
+    except LookupError:
+        return None

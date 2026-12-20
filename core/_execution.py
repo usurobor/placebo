@@ -1,6 +1,7 @@
-"""Effects: the life of a run as a state machine, and the facts of the current run with its record, one JSON line per entry, written whole to disk after each."""
+"""Effects: the life around runs as a state machine (waking, syncing, running, committing, pushing, and back), and the facts of the current run with its record, one JSON line per entry, written whole to disk after each."""
 import contextvars
 import enum
+import re
 import secrets
 import traceback
 from collections.abc import Callable, Mapping
@@ -27,10 +28,9 @@ _Files = Annotated[Mapping[str, str], AfterValidator(_read_only)]
 
 
 class Environment(Shape):
-    """What a kernel establishes before a run, and all it knows of it. `operations` is the folder under `root` that holds the operations: core derives where a run's record goes from it and the operation's name."""
+    """What a kernel establishes before it wakes the machine, and all it knows. `operations` is the folder under `root` that holds the operations: a request is a file `<operations>/<name>/requests/<any-name>.md`, and a run's record goes under `<operations>/<name>/runs/`."""
     root: str      # the repository folder
-    remote: str | None      # where the run pushes; None: nothing is pushed
-    request: str      # the text that asked for the run
+    remote: str | None      # where the machine pulls from and pushes to; None: it does neither
     operations: str = "ops"
 
 
@@ -43,7 +43,7 @@ class Execution(Shape):
     files: _Files      # the files git tracks at the start of the run: path to text
     head: str      # the short hash of the commit those files are at
     started: AwareDatetime      # when the run began, in New York
-    request: str = ""
+    request: str = ""      # the whole text of the request file this run answers
 
 
 class Change(Shape):
@@ -69,6 +69,7 @@ class _StartedEntry(_Entry):
     kind: Literal["started"] = "started"
     name: str
     request: str
+    request_path: str = ""      # the request file this run answers; records stored before 21 December 2026 have none
 
 
 class CalledEntry(_Entry):
@@ -151,42 +152,76 @@ def _entries() -> tuple[_AnyEntry, ...]:
     return tuple(_ENTRY.validate_json(line) for line in _text_of_record(current()).splitlines())
 
 
-# ---- the life of a run ---------------------------------------------------------------------------------------------
+# ---- the life of the machine ----------------------------------------------------------------------------------------
 
 class State(enum.Enum):
+    IDLE = "idle"      # no request is pending, or the waking has ended
+    SYNCING = "syncing"      # the repository is brought up to date, and the next request is looked for
     RUNNING = "running"
     COMMITTING = "committing"      # the operation's change is being committed together with the record
-    COMMITTED = "committed"      # one commit holds the change and the record
+    COMMITTED = "committed"      # one commit holds the change, the record and the removal of the request
     FAILED = "failed"      # the failure is in the record, which is not yet committed
-    RECORDED = "recorded"      # one commit holds the record alone, with the failure in it
+    RECORDED = "recorded"      # one commit holds the record alone, with the failure in it, and the removal of the request
+    DECLINING = "declining"      # the request names no operation, and its removal is being committed
+    DECLINED = "declined"      # one commit holds the removal of that request
     PUSHED = "pushed"
     PUSH_REFUSED = "push refused"
 
 
 class _Event(enum.Enum):
-    RUN_BEGINS = enum.auto()
+    WOKEN = enum.auto()
+    REQUEST_PENDING = enum.auto()
+    NOTHING_PENDING = enum.auto()
+    SYNC_FAILED = enum.auto()
+    REQUEST_NAMES_NO_OPERATION = enum.auto()
+    DECLINE_COMMITTED = enum.auto()
+    DECLINE_NOT_COMMITTED = enum.auto()
     OPERATION_RETURNED_A_CHANGE = enum.auto()
     OPERATION_FAILED = enum.auto()      # it returned a Failed, or raised
     COMMIT_MADE = enum.auto()
     COMMIT_REFUSED = enum.auto()
     RECORD_COMMITTED = enum.auto()
     RECORD_NOT_COMMITTED = enum.auto()
+    PUSH_NOT_NEEDED = enum.auto()
     PUSH_ACCEPTED = enum.auto()
     PUSH_REFUSED = enum.auto()
+    RUN_OVER = enum.auto()
+    WAKING_ENDS = enum.auto()
 
 
 class Outcome(Shape):
-    final_state: State
-    shown_reason: str | None      # what the operation returned, or `Type: message` of what it raised, or why a commit was refused; None when the run went through
-    record_path: str      # relative to the repository root
+    """What one request came to, for the kernel to print: one per request the machine took, in order. A waking that stopped before it could take a request says so in one outcome with no name."""
+    name: str      # the operation the request names; "" when the waking stopped before a request was taken
+    request_path: str      # the request file; "" as above
+    final_state: State      # where the request's part of the waking ended
+    shown_reason: str | None      # what the operation returned, or `Type: message` of what it raised, or why a commit, a push or a pull failed; None when the request was answered and pushed
+    record_path: str      # relative to the repository root; "" when the request made no run (it named no operation, or the waking stopped)
+
+
+class _Request(Shape):
+    path: str
+    operation: str
+    text: str
 
 
 class _Said(Shape):
-    """What the effects of a run are told besides the run itself, and what they hand on."""
+    """What the effects of the machine are told besides the run itself, and what they hand on."""
+    request: _Request | None = None      # the request being answered
+    ex: Execution | None = None      # its run, once begun
     change: Change | None = None      # what the operation asked for, when it asked
     written: str = ""      # for the record when the run fails: the reason, or the traceback of a raise
     shown: str | None = None      # for the person: the reason, or `Type: message`
-    remote: str | None = None      # where to push; None: nothing is pushed
+    outcomes: tuple[Outcome, ...] = ()      # one for each request answered so far in this waking
+
+
+Operation = Callable[[Execution], Change | Failed]
+Loader = Callable[[str], Operation | None]      # an operation's name to the operation; None: there is no such operation
+
+
+class _Life(NamedTuple):
+    """What stays the same through a waking: the environment, and how to find an operation."""
+    env: Environment
+    load: Loader
 
 
 class _Next(NamedTuple):
@@ -195,152 +230,235 @@ class _Next(NamedTuple):
     said: _Said
 
 
-_Effect = Callable[[Execution, _Said], _Next | None]      # None: nothing follows, and the run stays in the state it is in
+_Effect = Callable[[_Life, _Said], _Next | None]      # None: nothing follows, and the machine stays in the state it is in
 
 
 class _Row(NamedTuple):
     to: State
     effect: _Effect
+    ends: bool = False      # the move closes the part of the waking that answered one request: an outcome is kept for it, with the state it leaves
 
 
-def _write_started(ex: Execution, said: _Said) -> None:
-    _append(_StartedEntry(name=ex.name, request=ex.request))
+def _the(said: _Said) -> tuple[Execution, _Request]:
+    """The run and the request in the middle of a run: the table does not reach a run's rows without them."""
+    assert said.ex is not None and said.request is not None
+    return said.ex, said.request
 
 
-def _commit_change(ex: Execution, said: _Said) -> _Next:
-    """Render the message, complete the record, write the files, and make ONE commit of the files and the record folder."""
+def _requests(files: Mapping[str, str], operations: str) -> tuple[_Request, ...]:
+    """The requests among the files of the repository, in sorted path order: `<operations>/<name>/requests/<any-name>.md`."""
+    pattern = re.compile(rf"{re.escape(operations)}/([^/]+)/requests/[^/]+\.md")
+    return tuple(_Request(path=p, operation=m.group(1), text=files[p]) for p in sorted(files) if (m := pattern.fullmatch(p)))
+
+
+def _sync(life: _Life, said: _Said) -> _Next:
+    """Bring the repository up to date (`git pull --rebase` when there is a remote; nothing without one), then look for the first pending request."""
+    root, fresh = Path(life.env.root), _Said(outcomes=said.outcomes)
+    if life.env.remote is not None and isinstance(pulled := git.pull_rebase(root, life.env.remote), git.Failed):
+        why = f"git pull --rebase from {life.env.remote} failed: {git.said(pulled)}"
+        return _Next(_E.SYNC_FAILED, fresh.model_copy(update={"written": why, "shown": why}))
+    if not (asked := _requests(repo.read(root), life.env.operations)):
+        return _Next(_E.NOTHING_PENDING, fresh)
+    event = _E.REQUEST_PENDING if life.load(asked[0].operation) is not None else _E.REQUEST_NAMES_NO_OPERATION
+    return _Next(event, fresh.model_copy(update={"request": asked[0]}))
+
+
+def _what_the_operation_said(operation: Operation, ex: Execution) -> tuple[_Event, _Said]:
+    try:
+        result = operation(ex)
+        match result:
+            case Change():
+                return _E.OPERATION_RETURNED_A_CHANGE, _Said(change=result)
+            case Failed(reason=reason):
+                return _E.OPERATION_FAILED, _Said(written=reason, shown=reason)
+            case _ as never:      # the type checker proves this unreachable; a value of another type raises here and is recorded as a raise
+                assert_never(never)
+    except Exception as e:
+        return _E.OPERATION_FAILED, _Said(written=traceback.format_exc(), shown=f"{type(e).__name__}: {e}")      # the record keeps the traceback, once
+
+
+def _begin_the_run(life: _Life, said: _Said) -> _Next:
+    """Read the files and the head, make the run folder, write the started entry, then call the operation. The run's id is the time in New York and six random hex characters, so two runs in one second never share a folder."""
+    assert said.request is not None
+    request, started = said.request, datetime.now(ZoneInfo("America/New_York"))
+    id = f"{started.strftime('%Y-%m-%d-%H%M%S')}-{secrets.token_hex(3)}"
+    root = Path(life.env.root)
+    ex = Execution(id=id, name=request.operation, root=life.env.root, folder=f"{life.env.operations}/{request.operation}/runs/{id}", files=repo.read(root), head=repo.head(root), started=started, request=request.text)
+    _current.set(ex)
+    _append(_StartedEntry(name=ex.name, request=ex.request, request_path=request.path))
+    operation = life.load(request.operation)
+    assert operation is not None      # the move into RUNNING was made because the sync found it
+    event, found = _what_the_operation_said(operation, ex)
+    return _Next(event, found.model_copy(update={"request": request, "ex": ex, "outcomes": said.outcomes}))
+
+
+def _commit_change(life: _Life, said: _Said) -> _Next:
+    """Render the message, complete the record, write the files, remove the request file, and make ONE commit of the files, the removal and the record folder."""
     assert said.change is not None
+    ex, request = _the(said)
     change, root = said.change, Path(ex.root)
     try:
         message = commit.to_text(change.message)
     except ValueError as e:
         why = f"the commit message was refused: {e}"
-        return _Next(_Event.COMMIT_REFUSED, said.model_copy(update={"written": why, "shown": why}))
+        return _Next(_E.COMMIT_REFUSED, said.model_copy(update={"written": why, "shown": why}))
     paths = tuple(change.files)
     _append(ChangedEntry(paths=paths))
-    repo.write(root, change.files)
-    for step, result in (("add", lambda: git.add(root, (*paths, ex.folder))), ("commit", lambda: git.commit(root, message))):
+    repo.write(root, {**change.files, request.path: ""})
+    for step, result in (("add", lambda: git.add(root, (*paths, request.path, ex.folder))), ("commit", lambda: git.commit(root, message))):
         done = result()
         if isinstance(done, git.Failed):
             why = f"git {step} of the change was refused: {git.said(done)}"
-            return _Next(_Event.COMMIT_REFUSED, said.model_copy(update={"written": why, "shown": why}))
-    return _Next(_Event.COMMIT_MADE, said)
+            return _Next(_E.COMMIT_REFUSED, said.model_copy(update={"written": why, "shown": why}))
+    return _Next(_E.COMMIT_MADE, said)
 
 
-def _undo_the_change(ex: Execution, said: _Said) -> _Next | None:
-    """The commit was refused: nothing of it stays staged or written, then the run fails like any other."""
-    assert said.change is not None
-    root, paths = Path(ex.root), tuple(said.change.files)
-    unstaged = git.unstage(root, (*paths, ex.folder))
+def _undo(root: Path, paths: tuple[str, ...], also_unstaged: tuple[str, ...] = ()) -> list[str]:
+    """Unstage the paths (and `also_unstaged`, which stay on disk) and put the paths back as the current commit has them (a file the change made is removed): what could not be done, one text each."""
+    unstaged = git.unstage(root, (*paths, *also_unstaged))
     left = [git.said(unstaged)] if isinstance(unstaged, git.Failed) else []
     if (problem := repo.put_back(root, paths)) is not None:
         left.append(problem)
+    return left
+
+
+def _undo_the_change(life: _Life, said: _Said) -> _Next | None:
+    """The commit was refused: nothing of it stays staged or written, and the request file is back, then the run fails like any other."""
+    assert said.change is not None
+    ex, request = _the(said)
+    left = _undo(Path(ex.root), (*said.change.files, request.path), (ex.folder,))
     why = said.written + (f" (and it could not all be undone: {'; '.join(left)})" if left else "")
-    return _write_failed(ex, said.model_copy(update={"written": why, "shown": why}))
+    return _write_failed(life, said.model_copy(update={"written": why, "shown": why}))
 
 
-def _write_failed(ex: Execution, said: _Said) -> _Next:
-    """Write the failure, then commit the record alone: nothing is written to the record after its commit, because a committed record may not change (the pre-push hook refuses it).
+def _write_failed(life: _Life, said: _Said) -> _Next:
+    """Write the failure, then commit the record alone with the removal of the request: nothing is written to the record after its commit, because a committed record may not change (the pre-push hook refuses it).
     A record that cannot be committed (git refuses, or the name cannot be a commit scope) stays on disk uncommitted, with that noted in it."""
+    ex, request = _the(said)
     _append(_FailedEntry(reason=said.written))
     root = Path(ex.root)
     try:
         message = commit.to_text(commit.Commit(type="chore", scope=ex.name, subject=_SUBJECT_RECORD_ONLY))
     except ValueError as e:
         return _record_refused(said, f"the record's commit message cannot be made: {e}")
-    for step, result in (("add", lambda: git.add(root, (ex.folder,))), ("commit", lambda: git.commit(root, message))):
+    repo.write(root, {request.path: ""})
+    for step, result in (("add", lambda: git.add(root, (request.path, ex.folder))), ("commit", lambda: git.commit(root, message))):
         done = result()
         if isinstance(done, git.Failed):
             return _record_refused(said, f"git {step} of the record failed: {git.said(done)}")
-    return _Next(_Event.RECORD_COMMITTED, said)
+    return _Next(_E.RECORD_COMMITTED, said)
 
 
 def _record_refused(said: _Said, why: str) -> _Next:
-    return _Next(_Event.RECORD_NOT_COMMITTED, said.model_copy(update={"written": why, "shown": f"{said.shown}; {why}"}))
+    return _Next(_E.RECORD_NOT_COMMITTED, said.model_copy(update={"written": why, "shown": f"{said.shown}; {why}"}))
 
 
-def _note_the_record_is_uncommitted(ex: Execution, said: _Said) -> None:
-    _append(_FailedEntry(reason=said.written))      # the record is not committed: it may still be written
+def _note_the_record_is_uncommitted(life: _Life, said: _Said) -> _Next:
+    """The record is not committed, so it may still be written. The request file is put back (nothing is lost), and the waking ends: asking again would fail the same way."""
+    ex, request = _the(said)
+    left = _undo(Path(ex.root), (request.path,))
+    _append(_FailedEntry(reason=said.written + (f" (and the request file could not be put back: {'; '.join(left)})" if left else "")))
+    return _Next(_E.WAKING_ENDS, said)
 
 
-def _push(ex: Execution, said: _Said) -> _Next | None:
+def _decline(life: _Life, said: _Said) -> _Next:
+    """The request names no operation: remove its file in one commit that says why. No folder is made for an operation that does not exist."""
+    assert said.request is not None
+    request, root = said.request, Path(life.env.root)
+    why = f"{request.path} asks for the operation {request.operation!r}, which does not exist under {life.env.operations}/"
+    message = commit.to_text(commit.Commit(type="chore", scope="core", subject="remove a request that names no operation", body=why + "."))
+    repo.write(root, {request.path: ""})
+    for step, result in (("add", lambda: git.add(root, (request.path,))), ("commit", lambda: git.commit(root, message))):
+        done = result()
+        if isinstance(done, git.Failed):
+            return _Next(_E.DECLINE_NOT_COMMITTED, said.model_copy(update={"shown": f"{why}; git {step} of its removal failed: {git.said(done)}"}))
+    return _Next(_E.DECLINE_COMMITTED, said.model_copy(update={"shown": why}))
+
+
+def _put_the_request_back(life: _Life, said: _Said) -> None:
+    """The removal was not committed: the file is as it was, and the waking ends."""
+    assert said.request is not None
+    _undo(Path(life.env.root), (said.request.path,))
+
+
+def _push(life: _Life, said: _Said) -> _Next:
     """Push HEAD to the remote, which carries the run's commit. A push the remote refuses is rebased once and tried again. Nothing is written: the record is committed.
-    With no remote nothing is pushed and the run ends here: one run on a local repository is one tick of its state."""
-    if said.remote is None:
-        return None
-    root = Path(ex.root)
-    if isinstance(git.push(root, said.remote, "HEAD"), git.Done):
-        return _Next(_Event.PUSH_ACCEPTED, said)
-    if isinstance(git.pull_rebase(root, said.remote), git.Failed):
-        return _Next(_Event.PUSH_REFUSED, said)
-    return _Next(_Event.PUSH_ACCEPTED if isinstance(git.push(root, said.remote, "HEAD"), git.Done) else _Event.PUSH_REFUSED, said)
+    With no remote there is nothing to push, and the run is over here."""
+    if life.env.remote is None:
+        return _Next(_E.PUSH_NOT_NEEDED, said)
+    root = Path(life.env.root)
+    if isinstance(git.push(root, life.env.remote, "HEAD"), git.Done):
+        return _Next(_E.PUSH_ACCEPTED, said)
+    if isinstance(rebased := git.pull_rebase(root, life.env.remote), git.Failed):
+        return _push_refused(said, f"the push was refused and the rebase failed: {git.said(rebased)}")
+    if isinstance(git.push(root, life.env.remote, "HEAD"), git.Done):
+        return _Next(_E.PUSH_ACCEPTED, said)
+    return _push_refused(said, "the push was refused twice")
+
+
+def _push_refused(said: _Said, why: str) -> _Next:
+    return _Next(_E.PUSH_REFUSED, said.model_copy(update={"shown": f"{said.shown}; {why}" if said.shown else why}))
 
 
 _E, _S = _Event, State
-_NOTHING: _Effect = lambda ex, said: None
-# The life of a run: one table. A row says where a run goes on an event, and the effect that happens on that row. An effect that finds out something (a commit, a push) returns the event that follows.
-_TRANSITIONS: dict[tuple[State | None, _Event], _Row] = {
-    (None, _E.RUN_BEGINS): _Row(_S.RUNNING, lambda ex, said: _write_started(ex, said)),
+_OVER: _Effect = lambda life, said: _Next(_E.RUN_OVER, said)
+_ENDS: _Effect = lambda life, said: _Next(_E.WAKING_ENDS, said)
+_NOTHING: _Effect = lambda life, said: None
+# The life of the machine: one table. A row says where the machine goes on an event, and the effect that happens on that row. An effect that finds out something (a pull, a commit, a push) returns the event that follows.
+# Any of COMMITTED, RECORDED and DECLINED moves on the same three events after its push, so those nine moves are written once, for the three states.
+_AFTER_A_COMMIT: dict[_Event, _Row] = {
+    _E.PUSH_NOT_NEEDED: _Row(_S.SYNCING, _sync, ends=True),
+    _E.PUSH_ACCEPTED: _Row(_S.PUSHED, _OVER),
+    _E.PUSH_REFUSED: _Row(_S.PUSH_REFUSED, _ENDS),
+}
+_TRANSITIONS: dict[tuple[State, _Event], _Row] = {
+    (_S.IDLE, _E.WOKEN): _Row(_S.SYNCING, _sync),
+    (_S.SYNCING, _E.REQUEST_PENDING): _Row(_S.RUNNING, _begin_the_run),
+    (_S.SYNCING, _E.NOTHING_PENDING): _Row(_S.IDLE, _NOTHING),
+    (_S.SYNCING, _E.SYNC_FAILED): _Row(_S.IDLE, _NOTHING, ends=True),
+    (_S.SYNCING, _E.REQUEST_NAMES_NO_OPERATION): _Row(_S.DECLINING, _decline),
+    (_S.DECLINING, _E.DECLINE_COMMITTED): _Row(_S.DECLINED, _push),
+    (_S.DECLINING, _E.DECLINE_NOT_COMMITTED): _Row(_S.IDLE, _put_the_request_back, ends=True),
     (_S.RUNNING, _E.OPERATION_RETURNED_A_CHANGE): _Row(_S.COMMITTING, _commit_change),
     (_S.RUNNING, _E.OPERATION_FAILED): _Row(_S.FAILED, _write_failed),
     (_S.COMMITTING, _E.COMMIT_MADE): _Row(_S.COMMITTED, _push),
     (_S.COMMITTING, _E.COMMIT_REFUSED): _Row(_S.FAILED, _undo_the_change),
     (_S.FAILED, _E.RECORD_COMMITTED): _Row(_S.RECORDED, _push),
-    (_S.FAILED, _E.RECORD_NOT_COMMITTED): _Row(_S.FAILED, lambda ex, said: _note_the_record_is_uncommitted(ex, said)),
-    (_S.COMMITTED, _E.PUSH_ACCEPTED): _Row(_S.PUSHED, _NOTHING),
-    (_S.COMMITTED, _E.PUSH_REFUSED): _Row(_S.PUSH_REFUSED, _NOTHING),
-    (_S.RECORDED, _E.PUSH_ACCEPTED): _Row(_S.PUSHED, _NOTHING),
-    (_S.RECORDED, _E.PUSH_REFUSED): _Row(_S.PUSH_REFUSED, _NOTHING),
+    (_S.FAILED, _E.RECORD_NOT_COMMITTED): _Row(_S.FAILED, _note_the_record_is_uncommitted),
+    (_S.FAILED, _E.WAKING_ENDS): _Row(_S.IDLE, _NOTHING, ends=True),
+    **{(state, event): row for state in (_S.COMMITTED, _S.RECORDED, _S.DECLINED) for event, row in _AFTER_A_COMMIT.items()},
+    (_S.PUSHED, _E.RUN_OVER): _Row(_S.SYNCING, _sync, ends=True),
+    (_S.PUSH_REFUSED, _E.WAKING_ENDS): _Row(_S.IDLE, _NOTHING, ends=True),
 }
 
 
-def _after(state: State | None, event: _Event) -> _Row:
-    """The row a run follows, or an error: a pair that is not in the table does not happen."""
+def _after(state: State, event: _Event) -> _Row:
+    """The row the machine follows, or an error: a pair that is not in the table does not happen."""
     if (state, event) not in _TRANSITIONS:
-        raise LookupError(f"a run that is {state.name if state else 'not begun'} has no move for the event {event.name}")
+        raise LookupError(f"a machine that is {state.name} has no move for the event {event.name}")
     return _TRANSITIONS[(state, event)]
 
 
-def _live(state: State | None, event: _Event, ex: Execution, said: _Said) -> tuple[State, _Said]:
+def _outcome(state: State, said: _Said) -> Outcome:
+    request, ex = said.request, said.ex
+    return Outcome(name=request.operation if request else "", request_path=request.path if request else "", final_state=state, shown_reason=said.shown, record_path=f"{ex.folder}/{RECORD}" if ex else "")
+
+
+def _live(state: State, event: _Event, life: _Life, said: _Said) -> tuple[State, _Said]:
     """Follow the table from a state and an event until an effect has nothing more to say."""
     while True:
         row = _after(state, event)
+        if row.ends:
+            said = said.model_copy(update={"outcomes": (*said.outcomes, _outcome(state, said))})
         state = row.to
         _state.set(state)
-        found = row.effect(ex, said)
+        found = row.effect(life, said)
         if found is None:
             return state, said
         event, said = found
 
 
-def _start(name: str, env: Environment) -> Execution:
-    """Begin a run: its id is the time in New York and six random hex characters, so two runs in one second never share a folder. The files and the commit the operation is given are read here, once."""
-    started = datetime.now(ZoneInfo("America/New_York"))
-    id = f"{started.strftime('%Y-%m-%d-%H%M%S')}-{secrets.token_hex(3)}"
-    root = Path(env.root)
-    ex = Execution(id=id, name=name, root=env.root, folder=f"{env.operations}/{name}/runs/{id}", files=repo.read(root), head=repo.head(root), started=started, request=env.request)
-    _current.set(ex)
-    _live(None, _E.RUN_BEGINS, ex, _Said())
-    return ex
-
-
-def _what_the_operation_said(operation: Callable[[Execution], Change | Failed], ex: Execution, remote: str | None) -> tuple[_Event, _Said]:
-    try:
-        result = operation(ex)
-        match result:
-            case Change():
-                return _E.OPERATION_RETURNED_A_CHANGE, _Said(change=result, remote=remote)
-            case Failed(reason=reason):
-                return _E.OPERATION_FAILED, _Said(written=reason, shown=reason, remote=remote)
-            case _ as never:      # the type checker proves this unreachable; a value of another type raises here and is recorded as a raise
-                assert_never(never)
-    except Exception as e:
-        return _E.OPERATION_FAILED, _Said(written=traceback.format_exc(), shown=f"{type(e).__name__}: {e}", remote=remote)      # the record keeps the traceback, once
-
-
-def run(operation: Callable[[Execution], Change | Failed], *, name: str, env: Environment) -> Outcome:
-    """Take a run through its life: the operation, then one commit, then the push when a remote is given. `operation` returns the change it wants or a failure."""
-    ex = _start(name, env)
-    event, said = _what_the_operation_said(operation, ex, env.remote)
-    state, said = _live(State.RUNNING, event, ex, said)
-    return Outcome(final_state=state, shown_reason=said.shown, record_path=f"{ex.folder}/{RECORD}")
+def run_until_idle(env: Environment, load: Loader) -> tuple[Outcome, ...]:
+    """Wake the machine and let it run until it is idle: every pending request is answered in sorted path order, each by one commit, and one outcome per request is returned in that order.
+    `load` gives the operation a name stands for, or None. A failed pull, a refused push and a record that could not be committed end the waking; the last outcome says which."""
+    return _live(_S.IDLE, _E.WOKEN, _Life(env, load), _Said())[1].outcomes
