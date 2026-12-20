@@ -1,12 +1,12 @@
-"""Effects: find the operations in `ops/` and import one. The contract of an operation is `run(execution) -> None | reason`; nothing else of it is known here."""
+"""Effects: find the operations in `ops/` and import one. The contract of an operation is `run(execution) -> Change | Failed`; nothing else of it is known here."""
 import importlib
 import re
 from pathlib import Path
 from typing import Callable
 
-from core.execution import Execution
+from core.execution import Change, Execution, Failed
 
-Operation = Callable[[Execution], str | None]
+Operation = Callable[[Execution], Change | Failed]
 NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 
@@ -29,5 +29,5 @@ def load(name: str, package: str = "ops") -> Operation:
         raise
     run = getattr(module, "run", None)
     if not callable(run):
-        raise LookupError(f"operation {name!r} has no `run`: {module_name} must define `run(execution) -> str | None`")
+        raise LookupError(f"operation {name!r} has no `run`: {module_name} must define `run(execution) -> Change | Failed`")
     return run  # type: ignore[no-any-return]

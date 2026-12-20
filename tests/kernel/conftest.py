@@ -15,12 +15,12 @@ def fake(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[pa
     ops = tmp_path / PACKAGE
     files = {
         "__init__.py": "",
-        "good/__init__.py": "", "good/run.py": "def run(this):\n    open('seen.txt', 'w').write(this.name + '|' + this.request)\n    return None\n",
-        "refuses/__init__.py": "", "refuses/run.py": "def run(this):\n    return 'not today'\n",
+        "good/__init__.py": "", "good/run.py": "from core import execution\nfrom core.tree import FileText\n\ndef run(this):\n    open('seen.txt', 'w').write(this.name + '|' + this.request)\n    return execution.Change(files=(FileText(path='done.txt', text='done\\n'),), message='feat(core): done')\n",
+        "refuses/__init__.py": "", "refuses/run.py": "from core import execution\n\ndef run(this):\n    return execution.Failed(reason='not today')\n",
         "raises/__init__.py": "", "raises/run.py": "def run(this):\n    raise ValueError('it broke')\n",
         "norun/__init__.py": "", "norun/run.py": "x = 1\n",
         "brokenimport/__init__.py": "", "brokenimport/run.py": "import not_a_module_anywhere\n",
-        "Capital/__init__.py": "", "Capital/run.py": "def run(this):\n    return None\n",
+        "Capital/__init__.py": "", "Capital/run.py": "def run(this):\n    raise SystemExit\n",
         "norunfile/__init__.py": "", "norunfile/other.py": "",
     }
     for name, text in files.items():

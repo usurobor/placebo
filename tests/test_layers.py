@@ -12,7 +12,7 @@ STILL_ON_LEGACY = ("trial", "eng")
 # The files of kernel/ that still name an operation (whole word). This tuple may only shrink: the kernel must know no operation by name.
 KERNEL_STILL_NAMES = ("kernel/commit/read.py", "kernel/commit/rules.py", "kernel/push/pure.py")
 
-SERVICES = ("llm", "repo", "execution")     # core's service modules: called through the module, `from core import llm`
+SERVICES = ("llm", "execution")     # core's service modules: called through the module, `from core import llm`
 
 
 def tracked(*suffixes: str) -> list[str]:

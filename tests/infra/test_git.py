@@ -163,3 +163,27 @@ def test_a_missing_git_program_is_a_failure_and_not_an_exception(tmp_path: pathl
 
 def test_pull_rebase_outside_a_repository_is_a_failure(tmp_path: pathlib.Path) -> None:
     assert isinstance(git.pull_rebase(tmp_path, "origin"), Failed)
+
+
+def test_said_gives_both_streams_or_the_exit_code() -> None:
+    assert git.said(Failed(code=1, stderr=" boom \n", stdout=" and more\n")) == "boom and more"
+    assert git.said(Failed(code=3, stderr="")) == "git exited with 3"
+
+
+def test_unstage_takes_a_new_file_out_of_the_index_and_leaves_it_on_disk(tmp_path: pathlib.Path) -> None:
+    root = repo(tmp_path / "r")
+    commit_file(root, "a.txt")
+    (root / "new.txt").write_text("n")
+    assert git.add(root, ("new.txt",)) == Done() and sh(root, "diff", "--cached", "--name-only") == "new.txt"
+    assert git.unstage(root, ("new.txt",)) == Done()
+    assert sh(root, "diff", "--cached", "--name-only") == "" and (root / "new.txt").read_text() == "n"
+
+
+def test_restore_makes_a_tracked_file_as_the_commit_has_it_and_refuses_an_unknown_one(tmp_path: pathlib.Path) -> None:
+    root = repo(tmp_path / "r")
+    commit_file(root, "a.txt", "one")
+    (root / "a.txt").write_text("two")
+    assert git.restore(root, ("a.txt",)) == Done() and (root / "a.txt").read_text() == "one"
+    refused = git.restore(root, ("nothing.txt",))
+    assert isinstance(refused, Failed) and "nothing.txt" in refused.stderr
+    assert isinstance(git.unstage(tmp_path / "missing", ("x",)), Failed)

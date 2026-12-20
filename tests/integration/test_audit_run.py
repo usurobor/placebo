@@ -38,14 +38,13 @@ def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_rem
     assert head == sh(work, "rev-parse", "HEAD")
     report = sh(bare, "show", "main:AUDIT.md")
     assert "Findings: 1 whose quotation was found in the file named, 1 left out because it was not." in report
-    assert sh(bare, "log", "-1", "--format=%s", "main~1") == "audit: 1 findings, 1 left out, against TRAIL.md"
-    assert sh(bare, "log", "-2", "--format=%s", "main").splitlines()[0] == "chore(audit): the record of a run that committed its result"
-    assert sh(bare, "rev-list", "--count", "main") == "3"      # the start, the report, and the record in a commit of its own
-    assert sh(bare, "diff-tree", "--no-commit-id", "--name-only", "-r", "main~1") == "AUDIT.md"
-    [record] = sh(bare, "diff-tree", "--no-commit-id", "--name-only", "-r", "main").splitlines()
-    assert record.endswith("/record.jsonl") and record.startswith("ops/audit/runs/")
+    assert sh(bare, "log", "-1", "--format=%s", "main") == "audit: 1 findings, 1 left out, against TRAIL.md"
+    assert sh(bare, "rev-list", "--count", "main") == "2"      # the start, and ONE commit for the run: the report and the record together
+    changed = sh(bare, "diff-tree", "--no-commit-id", "--name-only", "-r", "main").splitlines()
+    [record] = [p for p in changed if p.endswith("/record.jsonl")]
+    assert sorted(changed) == sorted(["AUDIT.md", record]) and record.startswith("ops/audit/runs/")
     kinds = [json.loads(l)["kind"] for l in sh(bare, "show", f"main:{record}").splitlines()]
-    assert kinds == ["started", "called", "accepted", "committed"]
+    assert kinds == ["started", "called", "accepted", "changed"]
     assert sh(work, "show", f"HEAD:{record}") == (work / record).read_text().strip()      # the committed record is the one on disk
     assert sh(work, "status", "--porcelain", "--", "ops/audit/runs") == ""
 

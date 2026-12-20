@@ -6,16 +6,17 @@ import traceback
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NamedTuple, assert_never
 from zoneinfo import ZoneInfo
 
 from pydantic import Field, TypeAdapter
 
-from core import commit
+from core import commit, repo
 from core.shape import Shape
+from core.tree import FileText, Tree
 from infra import claude, fs, git
 
-__all__ = ["Environment", "Execution", "Outcome", "RECORD", "State", "git_said", "run"]
+__all__ = ["Change", "Environment", "Execution", "Failed", "Outcome", "RECORD", "State", "run"]
 
 
 class Environment(Shape):
@@ -27,11 +28,25 @@ class Environment(Shape):
 
 
 class Execution(Shape):
+    """What an operation is given: the files of the repository and the commit they are at, read once when the run began, and the request."""
     id: str
     name: str      # a label from the caller, the operation's name; this module attaches no meaning to it
     root: str      # the repository folder
     folder: str      # relative to root: where this run's record goes
+    tree: Tree      # the files git tracks at the start of the run
+    head: str      # the short hash of the commit those files are at
     request: str = ""
+
+
+class Change(Shape):
+    """What an operation returns when it has a result: the files to write (a file of empty text is removed) and the commit message that says what it found. The run writes the files and commits them with the record of the run, in one commit."""
+    files: tuple[FileText, ...]
+    message: str
+
+
+class Failed(Shape):
+    """What an operation returns when it could not do its work: the reason, which the record keeps and the run prints."""
+    reason: str
 
 
 def _now() -> datetime:
@@ -63,13 +78,19 @@ class AcceptedEntry(_Entry):
     kind: Literal["accepted"] = "accepted"
 
 
-class CommittedEntry(_Entry):
+class ChangedEntry(_Entry):
+    kind: Literal["changed"] = "changed"
+    paths: tuple[str, ...]      # the files the operation asked to write; written just before the commit that holds the record
+
+
+class _CommittedEntry(_Entry):
+    """What an operation's own commit left in a record until 20 December 2026: records already stored carry it, so it is still read. Nothing writes it."""
     kind: Literal["committed"] = "committed"
     paths: tuple[str, ...]
 
 
-class _PublishedEntry(CommittedEntry):
-    """The kind this entry had before it was renamed: records already stored carry it, so it is still read. Nothing writes it."""
+class _PublishedEntry(_CommittedEntry):
+    """The kind that entry had before it was renamed. Nothing writes it."""
     kind: Literal["published"] = "published"      # type: ignore[assignment]
 
 
@@ -78,11 +99,10 @@ class _FailedEntry(_Entry):
     reason: str
 
 
-_AnyEntry = _StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | CommittedEntry | _PublishedEntry | _FailedEntry
+_AnyEntry = _StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | ChangedEntry | _CommittedEntry | _PublishedEntry | _FailedEntry
 _ENTRY: TypeAdapter[_AnyEntry] = TypeAdapter(Annotated[_AnyEntry, Field(discriminator="kind")])
 RECORD = "record.jsonl"
-_SUBJECT_NOTHING = "a run that committed nothing, record only"
-_SUBJECT_COMMITTED = "the record of a run that committed its result"
+_SUBJECT_RECORD_ONLY = "a run that committed nothing, record only"
 
 _current: contextvars.ContextVar[Execution | None] = contextvars.ContextVar("execution", default=None)
 _state: contextvars.ContextVar["State | None"] = contextvars.ContextVar("execution_state", default=None)
@@ -123,131 +143,191 @@ def _entries() -> tuple[_AnyEntry, ...]:
     return tuple(_ENTRY.validate_json(line) for line in _text_of_record(current()).splitlines())
 
 
-def git_said(f: git.Failed) -> str:
-    """What git said, from both of its streams."""
-    return " ".join(s for s in (f.stderr.strip(), f.stdout.strip()) if s) or f"git exited with {f.code}"
-
-
 # ---- the life of a run ---------------------------------------------------------------------------------------------
 
 class State(enum.Enum):
     RUNNING = "running"
-    SUCCEEDED = "succeeded"
-    FAILED = "failed"
-    RECORDED = "recorded"
+    COMMITTING = "committing"      # the operation's change is being committed together with the record
+    COMMITTED = "committed"      # one commit holds the change and the record
+    FAILED = "failed"      # the failure is in the record, which is not yet committed
+    RECORDED = "recorded"      # one commit holds the record alone, with the failure in it
     PUSHED = "pushed"
     PUSH_REFUSED = "push refused"
 
 
 class _Event(enum.Enum):
     RUN_BEGINS = enum.auto()
-    OPERATION_RETURNED_NOTHING = enum.auto()
-    OPERATION_RETURNED_A_REASON_OR_RAISED = enum.auto()
-    REMOTE_GIVEN = enum.auto()
-    NO_REMOTE = enum.auto()
+    OPERATION_RETURNED_A_CHANGE = enum.auto()
+    OPERATION_FAILED = enum.auto()      # it returned a Failed, or raised
+    COMMIT_MADE = enum.auto()
+    COMMIT_REFUSED = enum.auto()
+    RECORD_COMMITTED = enum.auto()
+    RECORD_NOT_COMMITTED = enum.auto()
     PUSH_ACCEPTED = enum.auto()
     PUSH_REFUSED = enum.auto()
 
 
 class Outcome(Shape):
     final_state: State
-    shown_reason: str | None      # what the operation returned, or `Type: message` of what it raised; None when it succeeded
+    shown_reason: str | None      # what the operation returned, or `Type: message` of what it raised, or why a commit was refused; None when the run went through
     record_path: str      # relative to the repository root
 
 
+class _Said(Shape):
+    """What the effects of a run are told besides the run itself, and what they hand on."""
+    change: Change | None = None      # what the operation asked for, when it asked
+    written: str = ""      # for the record when the run fails: the reason, or the traceback of a raise
+    shown: str | None = None      # for the person: the reason, or `Type: message`
+    remote: str | None = None      # where to push; None: nothing is pushed
+
+
+class _Next(NamedTuple):
+    """What an effect found out: the event that follows, and what is now said."""
+    event: _Event
+    said: _Said
+
+
+_Effect = Callable[[Execution, _Said], _Next | None]      # None: nothing follows, and the run stays in the state it is in
+
+
+class _Row(NamedTuple):
+    to: State
+    effect: _Effect
+
+
+def _write_started(ex: Execution, said: _Said) -> None:
+    _append(_StartedEntry(name=ex.name, request=ex.request))
+
+
+def _commit_change(ex: Execution, said: _Said) -> _Next:
+    """Complete the record, write the files, and make ONE commit of the files and the record folder."""
+    assert said.change is not None
+    change, root = said.change, Path(ex.root)
+    paths = tuple(f.path for f in change.files)
+    _append(ChangedEntry(paths=paths))
+    repo.write(root, change.files)
+    for step, result in (("add", lambda: git.add(root, (*paths, ex.folder))), ("commit", lambda: git.commit(root, change.message))):
+        done = result()
+        if isinstance(done, git.Failed):
+            why = f"git {step} of the change was refused: {git.said(done)}"
+            return _Next(_Event.COMMIT_REFUSED, said.model_copy(update={"written": why, "shown": why}))
+    return _Next(_Event.COMMIT_MADE, said)
+
+
+def _undo_the_change(ex: Execution, said: _Said) -> _Next | None:
+    """The commit was refused: nothing of it stays staged or written, then the run fails like any other."""
+    assert said.change is not None
+    root, paths = Path(ex.root), tuple(f.path for f in said.change.files)
+    unstaged = git.unstage(root, (*paths, ex.folder))
+    left = [git.said(unstaged)] if isinstance(unstaged, git.Failed) else []
+    if (problem := repo.put_back(root, paths)) is not None:
+        left.append(problem)
+    why = said.written + (f" (and it could not all be undone: {'; '.join(left)})" if left else "")
+    return _write_failed(ex, said.model_copy(update={"written": why, "shown": why}))
+
+
+def _write_failed(ex: Execution, said: _Said) -> _Next:
+    """Write the failure, then commit the record alone: nothing is written to the record after its commit, because a committed record may not change (the pre-push hook refuses it).
+    A record that cannot be committed (git refuses, or the name cannot be a commit scope) stays on disk uncommitted, with that noted in it."""
+    _append(_FailedEntry(reason=said.written))
+    root = Path(ex.root)
+    try:
+        message = commit.render(commit.Commit(type="chore", scope=ex.name, subject=_SUBJECT_RECORD_ONLY))
+    except ValueError as e:
+        return _record_refused(said, f"the record's commit message cannot be made: {e}")
+    for step, result in (("add", lambda: git.add(root, (ex.folder,))), ("commit", lambda: git.commit(root, message))):
+        done = result()
+        if isinstance(done, git.Failed):
+            return _record_refused(said, f"git {step} of the record failed: {git.said(done)}")
+    return _Next(_Event.RECORD_COMMITTED, said)
+
+
+def _record_refused(said: _Said, why: str) -> _Next:
+    return _Next(_Event.RECORD_NOT_COMMITTED, said.model_copy(update={"written": why, "shown": f"{said.shown}; {why}"}))
+
+
+def _note_the_record_is_uncommitted(ex: Execution, said: _Said) -> None:
+    _append(_FailedEntry(reason=said.written))      # the record is not committed: it may still be written
+
+
+def _push(ex: Execution, said: _Said) -> _Next | None:
+    """Push HEAD to the remote, which carries the run's commit. A push the remote refuses is rebased once and tried again. Nothing is written: the record is committed.
+    With no remote nothing is pushed and the run ends here: one run on a local repository is one tick of its state."""
+    if said.remote is None:
+        return None
+    root = Path(ex.root)
+    if isinstance(git.push(root, said.remote, "HEAD"), git.Done):
+        return _Next(_Event.PUSH_ACCEPTED, said)
+    if isinstance(git.pull_rebase(root, said.remote), git.Failed):
+        return _Next(_Event.PUSH_REFUSED, said)
+    return _Next(_Event.PUSH_ACCEPTED if isinstance(git.push(root, said.remote, "HEAD"), git.Done) else _Event.PUSH_REFUSED, said)
+
+
 _E, _S = _Event, State
-_TRANSITIONS: dict[tuple[State | None, _Event], State] = {
-    (None, _E.RUN_BEGINS): _S.RUNNING,
-    (_S.RUNNING, _E.OPERATION_RETURNED_NOTHING): _S.SUCCEEDED,
-    (_S.RUNNING, _E.OPERATION_RETURNED_A_REASON_OR_RAISED): _S.FAILED,
-    (_S.SUCCEEDED, _E.REMOTE_GIVEN): _S.RECORDED,
-    (_S.FAILED, _E.REMOTE_GIVEN): _S.RECORDED,
-    (_S.SUCCEEDED, _E.NO_REMOTE): _S.SUCCEEDED,      # stays: the run is over
-    (_S.FAILED, _E.NO_REMOTE): _S.FAILED,
-    (_S.RECORDED, _E.PUSH_ACCEPTED): _S.PUSHED,
-    (_S.RECORDED, _E.PUSH_REFUSED): _S.PUSH_REFUSED,
+_NOTHING: _Effect = lambda ex, said: None
+# The life of a run: one table. A row says where a run goes on an event, and the effect that happens on that row. An effect that finds out something (a commit, a push) returns the event that follows.
+_TRANSITIONS: dict[tuple[State | None, _Event], _Row] = {
+    (None, _E.RUN_BEGINS): _Row(_S.RUNNING, lambda ex, said: _write_started(ex, said)),
+    (_S.RUNNING, _E.OPERATION_RETURNED_A_CHANGE): _Row(_S.COMMITTING, _commit_change),
+    (_S.RUNNING, _E.OPERATION_FAILED): _Row(_S.FAILED, _write_failed),
+    (_S.COMMITTING, _E.COMMIT_MADE): _Row(_S.COMMITTED, _push),
+    (_S.COMMITTING, _E.COMMIT_REFUSED): _Row(_S.FAILED, _undo_the_change),
+    (_S.FAILED, _E.RECORD_COMMITTED): _Row(_S.RECORDED, _push),
+    (_S.FAILED, _E.RECORD_NOT_COMMITTED): _Row(_S.FAILED, lambda ex, said: _note_the_record_is_uncommitted(ex, said)),
+    (_S.COMMITTED, _E.PUSH_ACCEPTED): _Row(_S.PUSHED, _NOTHING),
+    (_S.COMMITTED, _E.PUSH_REFUSED): _Row(_S.PUSH_REFUSED, _NOTHING),
+    (_S.RECORDED, _E.PUSH_ACCEPTED): _Row(_S.PUSHED, _NOTHING),
+    (_S.RECORDED, _E.PUSH_REFUSED): _Row(_S.PUSH_REFUSED, _NOTHING),
 }
 
 
-def _after(state: State | None, event: _Event) -> State:
-    """The state a run moves to, or an error: a pair that is not in the table does not happen."""
+def _after(state: State | None, event: _Event) -> _Row:
+    """The row a run follows, or an error: a pair that is not in the table does not happen."""
     if (state, event) not in _TRANSITIONS:
         raise LookupError(f"a run that is {state.name if state else 'not begun'} has no move for the event {event.name}")
     return _TRANSITIONS[(state, event)]
 
 
-def _write_started(ex: Execution, written: str) -> None:
-    _append(_StartedEntry(name=ex.name, request=ex.request))
-
-
-def _write_failed(ex: Execution, written: str) -> None:
-    _append(_FailedEntry(reason=written))
-
-
-def _commit_record(ex: Execution, written: str) -> None:
-    """Commit the record folder as one commit of its own: nothing is written to the record after it, because a committed record may not change (the pre-push hook refuses it).
-    A commit that cannot be made is noted in the record, which is then not committed and may still be written."""
-    root = Path(ex.root)
-    committed = any(isinstance(e, CommittedEntry) for e in _entries())      # also true of an old `published` entry
-    try:
-        message = commit.render(commit.Commit(type="chore", scope=ex.name, subject=_SUBJECT_COMMITTED if committed else _SUBJECT_NOTHING))
-    except ValueError as e:
-        return _append(_FailedEntry(reason=f"the record's commit message cannot be made: {e}"))
-    for step, result in (("add", lambda: git.add(root, (ex.folder,))), ("commit", lambda: git.commit(root, message))):
-        done = result()
-        if isinstance(done, git.Failed):
-            return _append(_FailedEntry(reason=f"git {step} of the record failed: {git_said(done)}"))      # not committed: the record may still be written
-
-
-# What happens on entering a state. A state not listed has nothing to do.
-_ON_ENTERING: dict[State, Callable[[Execution, str], None]] = {
-    State.RUNNING: _write_started,
-    State.FAILED: _write_failed,
-    State.RECORDED: _commit_record,
-}
-
-
-def _push(ex: Execution, remote: str) -> _Event:
-    """Push HEAD to the remote, which carries every commit of the run. A push the remote refuses is rebased once and tried again. Nothing is written: the record is committed."""
-    root = Path(ex.root)
-    first = git.push(root, remote, "HEAD")
-    if isinstance(first, git.Done):
-        return _E.PUSH_ACCEPTED
-    if isinstance(git.pull_rebase(root, remote), git.Failed):
-        return _E.PUSH_REFUSED
-    return _E.PUSH_ACCEPTED if isinstance(git.push(root, remote, "HEAD"), git.Done) else _E.PUSH_REFUSED
-
-
-def _enter(state: State, ex: Execution, written: str = "") -> None:
-    _state.set(state)
-    if state in _ON_ENTERING:
-        _ON_ENTERING[state](ex, written)
+def _live(state: State | None, event: _Event, ex: Execution, said: _Said) -> tuple[State, _Said]:
+    """Follow the table from a state and an event until an effect has nothing more to say."""
+    while True:
+        row = _after(state, event)
+        state = row.to
+        _state.set(state)
+        found = row.effect(ex, said)
+        if found is None:
+            return state, said
+        event, said = found
 
 
 def _start(name: str, env: Environment) -> Execution:
-    """Begin a run: its id is the time in New York and six random hex characters, so two runs in one second never share a folder."""
+    """Begin a run: its id is the time in New York and six random hex characters, so two runs in one second never share a folder. The files and the commit the operation is given are read here, once."""
     stamp = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d-%H%M%S")
     id = f"{stamp}-{secrets.token_hex(3)}"
-    ex = Execution(id=id, name=name, root=env.root, folder=f"{env.operations}/{name}/runs/{id}", request=env.request)
+    root = Path(env.root)
+    ex = Execution(id=id, name=name, root=env.root, folder=f"{env.operations}/{name}/runs/{id}", tree=repo.read(root), head=repo.head(root), request=env.request)
     _current.set(ex)
-    _enter(_after(None, _E.RUN_BEGINS), ex)
+    _live(None, _E.RUN_BEGINS, ex, _Said())
     return ex
 
 
-def run(operation: Callable[[Execution], str | None], *, name: str, env: Environment) -> Outcome:
-    """Take a run through its life: the operation, then its record, then the push when a remote is given. `operation` returns None or the reason it stopped."""
-    ex = _start(name, env)
+def _what_the_operation_said(operation: Callable[[Execution], Change | Failed], ex: Execution, remote: str | None) -> tuple[_Event, _Said]:
     try:
-        shown = written = operation(ex)
+        result = operation(ex)
+        match result:
+            case Change():
+                return _E.OPERATION_RETURNED_A_CHANGE, _Said(change=result, remote=remote)
+            case Failed(reason=reason):
+                return _E.OPERATION_FAILED, _Said(written=reason, shown=reason, remote=remote)
+            case _ as never:      # the type checker proves this unreachable; a value of another type raises here and is recorded as a raise
+                assert_never(never)
     except Exception as e:
-        shown, written = f"{type(e).__name__}: {e}", traceback.format_exc()      # the record keeps the traceback, once
-    state = _after(State.RUNNING, _E.OPERATION_RETURNED_NOTHING if shown is None else _E.OPERATION_RETURNED_A_REASON_OR_RAISED)
-    _enter(state, ex, written or "")
-    if env.remote is None:
-        state = _after(state, _E.NO_REMOTE)      # stays: the run is over
-    else:
-        state = _after(state, _E.REMOTE_GIVEN)
-        _enter(state, ex)
-        state = _after(state, _push(ex, env.remote))
-        _enter(state, ex)
-    return Outcome(final_state=state, shown_reason=shown, record_path=f"{ex.folder}/{RECORD}")
+        return _E.OPERATION_FAILED, _Said(written=traceback.format_exc(), shown=f"{type(e).__name__}: {e}", remote=remote)      # the record keeps the traceback, once
+
+
+def run(operation: Callable[[Execution], Change | Failed], *, name: str, env: Environment) -> Outcome:
+    """Take a run through its life: the operation, then one commit, then the push when a remote is given. `operation` returns the change it wants or a failure."""
+    ex = _start(name, env)
+    event, said = _what_the_operation_said(operation, ex, env.remote)
+    state, said = _live(State.RUNNING, event, ex, said)
+    return Outcome(final_state=state, shown_reason=said.shown, record_path=f"{ex.folder}/{RECORD}")

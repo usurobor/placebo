@@ -31,6 +31,11 @@ def call(root: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str] | F
     return r if r.returncode == 0 else Failed(code=r.returncode, stderr=r.stderr, stdout=r.stdout)
 
 
+def said(f: Failed) -> str:
+    """What git said, from both of its streams."""
+    return " ".join(s for s in (f.stderr.strip(), f.stdout.strip()) if s) or f"git exited with {f.code}"
+
+
 def head(root: pathlib.Path, short: bool = False) -> str | Failed:
     r = call(root, "rev-parse", *(("--short",) if short else ()), "HEAD")
     return r if isinstance(r, Failed) else r.stdout.strip()
@@ -43,6 +48,18 @@ def tracked(root: pathlib.Path) -> tuple[str, ...] | Failed:
 
 def add(root: pathlib.Path, paths: tuple[str, ...]) -> Done | Failed:
     r = call(root, "add", "--", *paths)
+    return r if isinstance(r, Failed) else Done()
+
+
+def unstage(root: pathlib.Path, paths: tuple[str, ...]) -> Done | Failed:
+    """Take the paths out of the index; the files on disk stay as they are."""
+    r = call(root, "reset", "-q", "--", *paths)
+    return r if isinstance(r, Failed) else Done()
+
+
+def restore(root: pathlib.Path, paths: tuple[str, ...]) -> Done | Failed:
+    """Make the files at the paths, which git tracks, as the current commit has them."""
+    r = call(root, "checkout", "--", *paths)
     return r if isinstance(r, Failed) else Done()
 
 

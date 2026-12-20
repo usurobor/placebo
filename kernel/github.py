@@ -49,7 +49,7 @@ def operations_asked(root: Path, environ: Mapping[str, str], package: str) -> tu
     if isinstance(paths, git.Failed):      # the before-sha cannot be diffed (a new branch, or too shallow a clone): the last commit alone
         paths = _changed(root, package, "HEAD~1", "HEAD")
     if isinstance(paths, git.Failed):
-        return Unclear(reason=f"git could not tell which request files changed: {execution.git_said(paths)}")
+        return Unclear(reason=f"git could not tell which request files changed: {git.said(paths)}")
     return asked.requested(paths, package)
 
 
@@ -80,7 +80,7 @@ def main(environ: Mapping[str, str], root: Path = ROOT, package: str = "ops") ->
         return 0
     for key, value in (("user.name", BOT[0]), ("user.email", BOT[1])):
         if isinstance(set_up := git.call(root, "config", key, value), git.Failed):
-            print(f"kernel: git config {key} failed: {execution.git_said(set_up)}", file=sys.stderr)
+            print(f"kernel: git config {key} failed: {git.said(set_up)}", file=sys.stderr)
             return 1
     ok = True
     for name in names:

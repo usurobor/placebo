@@ -1,9 +1,9 @@
-"""Effects: the audit: a model with read-only tools checks the repository against TRAIL.md, and the report of the findings whose quotation is in the file named is published."""
+"""Effects: the audit: a model with read-only tools checks the repository against TRAIL.md, and the report of the findings whose quotation is in the file named is its change."""
 from datetime import datetime
 from importlib import resources
 from zoneinfo import ZoneInfo
 
-from core import execution, llm, repo
+from core import execution, llm
 from ops.audit import findings
 from ops.audit.findings import AuditOutput
 
@@ -18,15 +18,13 @@ def prompt_for(trail_md: str) -> str:
     return "\n\n".join([instruction(), llm.describe(AuditOutput, AuditOutput.example()), "## TRAIL.md\n\n" + trail_md.strip()])
 
 
-def run(this: execution.Execution) -> str | None:
-    """Audit the repository. Returns None when the report was published, or the reason it was not."""
-    tree = repo.read()
-    answer = llm.generate(prompt_for(tree.text("TRAIL.md") or ""), output=AuditOutput, model=MODEL, tools=("Read", "Glob", "Grep"), max_turns=110,
-                          in_repo=True, attempts=2, check=lambda a: findings.problem(a, tree))
+def run(this: execution.Execution) -> execution.Change | execution.Failed:
+    """Audit the repository. Returns the report to commit, with the message that says what was found, or the reason there is none."""
+    answer = llm.generate(prompt_for(this.tree.text("TRAIL.md") or ""), output=AuditOutput, model=MODEL, tools=("Read", "Glob", "Grep"), max_turns=110,
+                          in_repo=True, attempts=2, check=lambda a: findings.problem(a, this.tree))
     if isinstance(answer, llm.Failed):
-        return answer.reason
-    checked = findings.marked(answer.value, tree)
+        return execution.Failed(reason=answer.reason)
+    checked = findings.marked(answer.value, this.tree)
     when = datetime.now(ZoneInfo("America/New_York")).strftime("%d %b %Y, %H:%M ET")
-    report = findings.report(answer.value, checked, when, repo.head(), MODEL, answer.turns, None if answer.cost_usd is None else round(answer.cost_usd, 4))
-    committed = repo.commit((report,), findings.message(checked))
-    return committed.reason if isinstance(committed, repo.Failed) else None
+    report = findings.report(answer.value, checked, when, this.head, MODEL, answer.turns, None if answer.cost_usd is None else round(answer.cost_usd, 4))
+    return execution.Change(files=(report,), message=findings.message(checked))

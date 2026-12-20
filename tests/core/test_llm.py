@@ -9,6 +9,7 @@ from core.shape import Shape
 from infra import claude
 
 import captured
+from conftest import make_repo
 
 
 class Item(Shape):
@@ -28,6 +29,7 @@ def calls(monkeypatch: pytest.MonkeyPatch, *receipts: claude.Receipt) -> object:
 
 
 def run_in(tmp_path: pathlib.Path) -> None:
+    make_repo(tmp_path)
     execution._start("op", execution.Environment(root=str(tmp_path), remote=None, request=""))
 
 

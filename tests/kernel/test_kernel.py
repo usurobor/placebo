@@ -1,6 +1,7 @@
 import json
 import pathlib
 import re
+import subprocess
 
 import pytest
 
@@ -9,6 +10,14 @@ from kernel import cli as kernel_main, load
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACKAGE = "fakeops"
+
+
+@pytest.fixture
+def local(fake: pathlib.Path) -> pathlib.Path:
+    """The `fake` package as a git repository with one commit and no remote."""
+    for a in (("init", "-q", "-b", "main"), ("config", "user.name", "t"), ("config", "user.email", "t@t"), ("config", "commit.gpgsign", "false"), ("add", "-A"), ("commit", "-q", "-m", "chore: start")):
+        subprocess.run(["git", *a], cwd=fake, check=True, capture_output=True)
+    return fake
 
 
 def records(root: pathlib.Path, name: str) -> list[list[dict[str, object]]]:
@@ -49,23 +58,29 @@ def test_list_prints_the_operations(fake: pathlib.Path, capsys: pytest.CaptureFi
     assert capsys.readouterr().out.split() == ["brokenimport", "good", "norun", "raises", "refuses"]
 
 
-def test_run_success_ends_the_record_and_exits_0(fake: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_run_success_commits_the_change_and_the_record_in_one_commit_and_exits_0(local: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    fake = local
     assert kernel_main.main(["run", "good", "--request", "please"], fake, PACKAGE) == 0
     [record] = records(fake, "good")
-    assert [e["kind"] for e in record] == ["started"] and record[0]["request"] == "please"
+    assert [e["kind"] for e in record] == ["started", "changed"] and record[0]["request"] == "please" and record[1]["paths"] == ["done.txt"]
     assert (fake / "seen.txt").read_text() == "good|please"
+    assert subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=fake, capture_output=True, text=True).stdout.strip() == "2"      # the start, and the one commit of the run
+    files = subprocess.run(["git", "show", "--name-only", "--format=%s", "HEAD"], cwd=fake, capture_output=True, text=True).stdout.split()
+    assert files[:3] == ["feat(core):", "done", "done.txt"] and files[3].startswith(f"{PACKAGE}/good/runs/")
     out = capsys.readouterr().out
     assert out.startswith("good: succeeded") and re.search(r"record: fakeops/good/runs/[\w-]+/record\.jsonl", out)
 
 
-def test_run_refusal_notes_the_reason_and_exits_1(fake: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_run_refusal_notes_the_reason_and_exits_1(local: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    fake = local
     assert kernel_main.main(["run", "refuses"], fake, PACKAGE) == 1
     [record] = records(fake, "refuses")
     assert [e["kind"] for e in record] == ["started", "failed"] and record[1]["reason"] == "not today"
     assert "not today" in capsys.readouterr().out
 
 
-def test_run_exception_notes_the_traceback_once_and_exits_1(fake: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_run_exception_notes_the_traceback_once_and_exits_1(local: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    fake = local
     assert kernel_main.main(["run", "raises"], fake, PACKAGE) == 1
     [record] = records(fake, "raises")
     assert [e["kind"] for e in record] == ["started", "failed"]
@@ -78,9 +93,15 @@ def test_run_of_an_unknown_name_exits_1_and_starts_nothing(fake: pathlib.Path, c
     assert "'nothing'" in capsys.readouterr().err and not (fake / PACKAGE / "nothing").exists()
 
 
-def test_run_without_push_pushes_nothing_and_touches_no_git(fake: pathlib.Path) -> None:
-    assert kernel_main.main(["run", "refuses"], fake, PACKAGE) == 1
-    assert not (fake / ".git").exists()
+def test_run_without_push_commits_locally_and_names_no_remote(local: pathlib.Path) -> None:
+    assert kernel_main.main(["run", "refuses"], local, PACKAGE) == 1
+    assert subprocess.run(["git", "remote"], cwd=local, capture_output=True, text=True).stdout == ""
+    assert subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=local, capture_output=True, text=True).stdout.strip() == "2"      # the record, alone
+
+
+def test_run_outside_a_repository_stops_with_a_complaint_and_exits_1(fake: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert kernel_main.main(["run", "good"], fake, PACKAGE) == 1
+    assert "good: core failed: RuntimeError: git could not list the files" in capsys.readouterr().err
 
 
 def test_the_kernel_knows_no_operation_by_name() -> None:
@@ -109,7 +130,7 @@ def test_a_stopped_outcome_is_printed_with_its_reason_and_exits_1(fake: pathlib.
 
 def test_a_run_without_a_remote_gives_core_none(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     given: list[dict[str, execution.Environment]] = []
-    monkeypatch.setattr(execution, "run", lambda operation, **kw: (given.append(kw), execution.Outcome(final_state=execution.State.SUCCEEDED, shown_reason=None, record_path="r"))[1])
+    monkeypatch.setattr(execution, "run", lambda operation, **kw: (given.append(kw), execution.Outcome(final_state=execution.State.COMMITTED, shown_reason=None, record_path="r"))[1])
     kernel_main.main(["run", "good"], fake, PACKAGE)
     assert given[0]["env"].remote is None and given[0]["env"].request == ""
 
