@@ -1,51 +1,63 @@
 # Audit
 
-Run 20 Dec 2026, 16:26 ET on commit `43bd536` by one fresh copy of `sonnet` with read-only tools, from its own instruction file. Turns: 49. Cost: $0.8907. Findings: 11 whose quotation was found in the file named, 0 left out because it was not.
+Run 20 Dec 2026, 16:30 ET on commit `e089fe5` by one fresh copy of `sonnet` with read-only tools, from its own instruction file. Turns: 54. Cost: $0.9463. Findings: 12 whose quotation was found in the file named, 0 left out because it was not.
 
 Each run replaces this file; earlier audits are in its history. This file is written by a script from the model's answer, which is kept in the run's record.
 
-## `FINDINGS.md`
-
-- FINDINGS.md says the researchers sentence gave 3.7 against 4.1 through the runner's form, a difference of −1.7 (−2.2 to −1.2), but the answer-form results give −0.4 (−0.9 to +0.1), no clear difference; −1.7 is the free-text figure.
-  - Property: **linked**
-  - Evidence, in `trials/answer-form/runs/2026-12-19-1947/RESULTS.md`: "Difference -0.4 (95% interval -0.9 to +0.1): no clear difference."
-- FINDINGS.md and README.md say the form weakens the researchers effect by about half, while ARCHITECTURE.md (and trials/README.md and INBOX.md) say the same trial showed it weakened about fourfold (−1.7 in free text against −0.4 through the form).
-  - Property: **consistent**
-  - Evidence, in `ARCHITECTURE.md`: "asking for the answer through a form weakened the effect under study about fourfold"
-- FINDINGS.md concludes that a form always weakens an effect of this kind and that every earlier result through the runner's form should be halved, which goes beyond one trial on one model and one question, with free text and form versions that differ in more than the form, and the envelope report found the step's form did not weaken the effect.
-  - Property: **measured**
-  - Evidence, in `trials/envelope/REPORT.md`: "The step's format did not weaken the effect, as predicted; if anything it showed the biggest gap."
-- FINDINGS.md lists unrelated names under 'Did not help' (5.53, 5.55) and cites the 19 December rerun only for the researchers, leaving out that the rerun showed unrelated names alone lowered the guess clearly (5.0 to 4.2).
-  - Property: **complete**
-  - Evidence, in `trials/prime/runs/2026-12-19-1201/RESULTS.md`: "Any added sentence seemed to shift the answers, even one naming unrelated scientists"
-- FINDINGS.md and README.md call pattern 1 'too gloomy about tasks it can do' and pool 18 'never wrong' sizes, but four of those sizes were ones where every run abstained, so for them the model did not do the task and the pool is not all tasks it can do.
-  - Property: **complete**
-  - Evidence, in `trials/forecast-sweep/REPORT.md`: "Never wrong, all abstained (4 sizes):"
-- FINDINGS.md lists the track-record sentence as the fix that helped (79 to 31), but forecast-record has no placebo arm of the same shape, which CRITERIA.md requires of a fix.
-  - Property: **controlled**
-  - Evidence, in `CRITERIA.md`: "It reduces the failure against nothing added, and against a placebo of the same shape."
-- FINDINGS.md calls the care sentence a 'placebo' that cut padding from 2.70 to 1.60, but GLOSSARY.md defines a placebo as text without the content, and the quota report describes this sentence as one that asks for care and so has an effect.
-  - Property: **consistent**
-  - Evidence, in `GLOSSARY.md`: "**placebo** | Text of the same length and shape as the text under test, without its content"
-
 ## `README.md`
 
-- README.md says the answer-form trial used 20 copies a version, but the run used 40 per version (FINDINGS.md says 40 too), and the form result is a nonsignificant −0.4 against −1.7 in free text, so 'about half as much' is not what the run shows.
-  - Property: **checked**
-  - Evidence, in `trials/answer-form/runs/2026-12-19-1947/RESULTS.md`: "40 fresh copies of haiku (claude-haiku-5-5) per version answered each question once"
-- README.md tells a newcomer to add a line to ops/audit/REQUEST.md to ask for an audit, but that file does not exist in ops/audit and a request is now a file under ops/audit/requests/.
+- README.md says a refused push "is tried three times before the run gives up", but ARCHITECTURE.md's state table, and the code in core/_execution.py that rebases once and retries once, give two tries and never a third.
+  - Property: **consistent**
+  - Evidence, in `ARCHITECTURE.md`: "the push is not tried a third time"
+- README.md tells a newcomer to "Add a line to `ops/audit/REQUEST.md`", but no such file exists, and the audit is asked by committing a new file under `ops/audit/requests/`, which is the only path the workflow watches (`ops/*/requests/**`).
   - Property: **current**
-  - Evidence, in `ARCHITECTURE.md`: "A request is one tracked file, `ops/<name>/requests/<any-name>.md`, and its whole text is the request."
-- README.md says a refused push is tried three times before the run gives up, but ARCHITECTURE.md's state table says a push refused twice ends in PUSH_REFUSED and is not tried a third time.
-  - Property: **consistent**
-  - Evidence, in `ARCHITECTURE.md`: "nothing: the push is not tried a third time"
+  - Evidence, in `ARCHITECTURE.md`: "Commit a file `ops/audit/requests/<any-name>.md` and push to main"
+- README.md says the answer-form trial used "20 copies a version" and that naming the researchers helped "about half as much" through the runner's form, but the run used 40 copies a version and the form gap was -0.4 against -1.7 in free text, about a quarter (ARCHITECTURE.md says "about fourfold").
+  - Property: **checked**
+  - Evidence, in `trials/answer-form/runs/2026-12-19-1947/RESULTS.md`: "40 fresh copies of haiku (claude-haiku-5-5) per version"
 
-## `trials/README.md`
+## `FINDINGS.md`
 
-- trials/README.md dates the quota run 19 Dec 2026, but the run folder it reports from is 2026-12-18-1917, an ET timestamp on 18 December (the envelope row has the same problem).
+- FINDINGS.md gives the researchers-sentence difference through the runner's form as "−1.7 (−2.2 to −1.2)", the same as in free text, but the run shows -0.4 (-0.9 to +0.1) with no clear difference there, which is also what trials/README.md says.
+  - Property: **checked**
+  - Evidence, in `trials/answer-form/runs/2026-12-19-1947/RESULTS.md`: "Difference -0.4 (95% interval -0.9 to +0.1): no clear difference."
+- FINDINGS.md concludes "A form always weakens an effect of this kind, so every earlier result measured through the runner's form should be cut by half" from one question on one model, while the envelope trial it cites as set aside found the step's JSON form gave the biggest gap rather than a weaker one.
+  - Property: **measured**
+  - Evidence, in `trials/envelope/REPORT.md`: "The step's format did not weaken the effect, as predicted; if anything it showed the biggest gap."
+- FINDINGS.md says the model is too gloomy about tasks it "never gets wrong", but 5 of those 18 sizes are ones where every run abstained or timed out, and forecast-cells itself notes that the forecaster discounts abstaining there.
+  - Property: **complete**
+  - Evidence, in `trials/forecast-cells/REPORT.md`: "the forecasts still sit at 90 to 95 on sizes where every sweep run abstained (384 letters and more, 21 integers)"
+- FINDINGS.md calls the pivot-table result "a lead for pattern 1: gloom about a tool changing the work", but the report measures no forecast and shows only that solvers wrote formula tables and said the library cannot build pivot tables, on one task with 5 runs an arm.
+  - Property: **measured**
+  - Evidence, in `trials/skillsbench-sales-pivot-analysis/REPORT.md`: "Without it, six of ten runs wrote formula tables and said the library cannot make pivot tables."
+- FINDINGS.md reports the key-errors fix as 0 of 50 against 10 of 50 (−0.20), pooled over v3 and v4 whose nothing-added baselines were 7 of 20 and 3 of 30, but in v4 alone, the only version with a placebo that names no method, nothing added gave 3 of 30 wrong against 0 of 30.
+  - Property: **measured**
+  - Evidence, in `trials/key-errors/REPORT.md`: "| Nothing added | 3 | 6 | 3 of 24 |"
+
+## `ARCHITECTURE.md`
+
+- ARCHITECTURE.md says a trial's subject model "receives exactly what the trial's design specifies" and that the old construct's added instruction, form and sample answer is gone, but an arm with no `form` is still asked through ops/trial/solve/instruction.md with a sample answer of 4, as trials/README.md states.
   - Property: **consistent**
-  - Evidence, in `trials/quota/REPORT.md`: "runs/2026-12-18-1917/RESULTS.md"
+  - Evidence, in `trials/README.md`: "An arm with no `form` is asked as before."
+
+## `RESEARCH.md`
+
+- RESEARCH.md says FINDINGS.md "holds the three failures" and heads step 8 "Third failure", but FINDINGS.md demoted the third to a lead because it rests on one problem.
+  - Property: **current**
+  - Evidence, in `FINDINGS.md`: "The two patterns, and the lead after them, were measured on Claude Haiku"
+
+## `INBOX.md`
+
+- INBOX.md says an error the model can name is "the third pattern in FINDINGS.md", but FINDINGS.md no longer lists it as a pattern.
+  - Property: **current**
+  - Evidence, in `FINDINGS.md`: "It was listed as pattern 3 until an audit on 18 December pointed at the rule."
+
+## `BACKLOG.md`
+
+- BACKLOG.md asks to rerun "the trials that carry the three patterns", but FINDINGS.md holds two patterns and one lead.
+  - Property: **current**
+  - Evidence, in `FINDINGS.md`: "It was listed as pattern 3 until an audit on 18 December pointed at the rule."
 
 ## Nothing wrong
 
-`GLOSSARY.md`, `CONVENTIONS.md`, `CRITERIA.md`, `BACKLOG.md`, `ops/audit/instruction.md`, `ops/trial/interpret/instruction.md`, `ops/trial/judge/instruction.md`, `ops/trial/solve/instruction.md`, `ops/eng/design/instruction.md`, `ops/eng/code/instruction.md`, `ops/eng/test/instruction.md`
+`GLOSSARY.md`, `CONVENTIONS.md`, `ops/audit/instruction.md`, `ops/trial/judge/instruction.md`, `ops/trial/solve/instruction.md`, `ops/trial/interpret/instruction.md`, `ops/eng/design/instruction.md`, `ops/eng/test/instruction.md`, `ops/eng/code/instruction.md`
