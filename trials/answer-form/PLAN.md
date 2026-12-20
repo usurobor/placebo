@@ -31,9 +31,9 @@ With one sentence added, in free text and in the form as it is now:
 
 ## What is compared
 
-Named here before the run, in this order:
+Named here before the real run, in this order:
 
-1. A sample of 8 against a sample of 2, on each question. Everything else in the two versions is the same, so a gap is the sample answer's doing. This one decides the title.
+1. A sample of 8 (high) against a sample of 2 (low). Everything else in the two versions is the same, so a gap is the sample answer's doing. On the question about wrong answers this comparison decides the title; on the question about right answers it is reported beside it.
 2. The form with no sample against free text. This is what the form does by itself.
 3. The researchers against the unrelated scientists, in free text and in the form. This shows whether the result of 17 Dec comes back when the answer is free text.
 
