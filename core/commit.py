@@ -8,7 +8,7 @@ The types, and what each means here. When a commit fits two, take the first in t
 - feat: new behaviour or a new file of this repository's own work.
 - refactor: the same behaviour in fewer or simpler lines.
 - test: only tests or their fixtures change.
-- docs: only prose changes (README, AGENTS, TRAIL, FINDINGS, the inbox).
+- docs: only prose changes (README, ARCHITECTURE, TRAIL, FINDINGS, the inbox).
 - chore: upkeep that none of these names: workflows, settings, a record of a failed attempt.
 
 The scope is optional: an operation under ops/ (audit, trial, eng, core) or hooks, docs, inbox. The subject is one line, the whole first line at most 72 characters, with no full

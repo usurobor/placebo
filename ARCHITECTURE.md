@@ -66,7 +66,7 @@ Every Python file says in its first line whether it holds shapes, pure functions
 
 - **How an operation is asked.** A line in a file for a trial, a line in `ops/audit/REQUEST.md` for an audit, a commit on a branch for eng. The intended design is one rule for all of them: each operation, when woken, restores what it is responsible for that does not hold.
 - **Writing.** No operation writes the documents; people and assistants do, and the audit checks them.
-- **Instructions.** `AGENTS.md` still exists and is being retired; the audit's instruction points at TRAIL.md, ARCHITECTURE.md and CONVENTIONS.md. The rest has moved into the operations.
+- **Instructions.** Each operation, and each step inside the trial and eng, holds its own instruction (`instruction.md`); the audit's points at TRAIL.md, ARCHITECTURE.md and CONVENTIONS.md.
 
 ## Known weak points
 

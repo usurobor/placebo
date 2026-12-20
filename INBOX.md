@@ -86,14 +86,14 @@ A trial: fresh copies get a crash report and the code, and write one test. Score
 
 ### Does a coding skill raise the level of the code? (19 Dec 2026)
 
-The maintainer's reading of the rebuild of this repository's own tools: the model's default is not yet good engineering, and written conventions change what it builds. An agent given no conventions wrote loose files loaded by path and dictionaries keyed by strings; given the section "When you write Python here" in [AGENTS.md](AGENTS.md), agents wrote frozen classes, exhaustive matching and pure functions. That is an impression from one repository, and the same work also grew the code by more than a third.
+The maintainer's reading of the rebuild of this repository's own tools: the model's default is not yet good engineering, and written conventions change what it builds. An agent given no conventions wrote loose files loaded by path and dictionaries keyed by strings; given the section "When you write Python here" (now [CONVENTIONS.md](CONVENTIONS.md)), agents wrote frozen classes, exhaustive matching and pure functions. That is an impression from one repository, and the same work also grew the code by more than a third.
 
 This is the question the project started with, a skill against no skill against a placebo skill, on work where an accepted standard exists.
 
 A trial:
 
 - **Task.** One coding task of real size with room for design: a small tool with input to check, a few kinds of data and a report to write. Fresh copies, each in an empty folder, with tests they cannot see.
-- **Versions.** No skill; the skill (the AGENTS.md section, or a published style guide); a placebo skill of the same length and tone that says nothing about how to write code.
+- **Versions.** No skill; the skill (the conventions section, now CONVENTIONS.md, or a published style guide); a placebo skill of the same length and tone that says nothing about how to write code.
 - **Scored by script first.** Hidden tests passed; the strict type checker passes; counts of string-keyed dictionaries, untyped functions and functions that mix computing with input or output; lines of code. These are cheap and say nothing about taste.
 - **Then an independent judge,** as the maintainer suggests, rating each result against what the field accepts as good practice, on the scale engineering ladders use (roughly level 3, a junior, to level 7, a principal). The judge is a different model from the solver, sees no version labels, and scores each named practice separately before giving a level.
 - **The judge has to be proven before its scores count,** like any scorer here ([CRITERIA.md](CRITERIA.md)): give it code samples whose level is known (public examples written to show junior and senior work on the same task) and check that it orders them correctly, and that two runs of the judge agree.

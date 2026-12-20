@@ -47,7 +47,8 @@ When a trial tests a piece of text, it also runs a placebo: text of the same len
 - [CRITERIA.md](CRITERIA.md): what a trial, a fix and a pattern must satisfy to stay.
 - [GLOSSARY.md](GLOSSARY.md): the terms in use.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the three operations that do the work here, how each is asked, and what guards main.
-- [AGENTS.md](AGENTS.md) and [TRAIL.md](TRAIL.md): for an agent working here, and the failures earlier agents made.
+- [CONVENTIONS.md](CONVENTIONS.md): how Python is written here.
+- [TRAIL.md](TRAIL.md): the failures earlier agents made here, one row each.
 
 ## What it builds on
 
