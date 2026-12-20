@@ -14,7 +14,7 @@ import captured
 
 def stub_git(monkeypatch: pytest.MonkeyPatch, **results: object) -> dict[str, object]:
     stubs: dict[str, object] = {}
-    for name, default in (("add", git.Done()), ("commit", git.Committed(sha="abc")), ("push", git.Done())):
+    for name, default in (("dirty", True), ("add", git.Done()), ("commit", git.Committed(sha="abc")), ("push", git.Done())):
         stubs[name] = create_autospec(getattr(git, name), return_value=results.get(name, default))
         monkeypatch.setattr(git, name, stubs[name])
     return stubs
@@ -92,13 +92,41 @@ def test_end_with_an_error_and_nothing_published_commits_and_pushes_the_record_o
         execution.current()
 
 
-def test_end_after_a_publish_commits_nothing_more(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    stubs = stub_git(monkeypatch)
-    started(tmp_path, push_to="origin")
+def test_end_after_a_publish_with_nothing_new_in_the_record_commits_nothing_more(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch, dirty=False)
+    ex = started(tmp_path, push_to="origin")
     execution.note(PublishedEntry(paths=("a",)))
     execution.end(None)
-    for s in stubs.values():
-        s.assert_not_called()  # type: ignore[attr-defined]
+    stubs["dirty"].assert_called_once_with(tmp_path, ex.folder)  # type: ignore[attr-defined]
+    for name in ("add", "commit", "push"):
+        stubs[name].assert_not_called()  # type: ignore[attr-defined]
+
+
+def test_end_with_an_error_after_a_publish_commits_the_record_with_the_other_subject(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch)
+    ex = started(tmp_path, push_to="origin", name="audit")
+    execution.note(PublishedEntry(paths=("a",)))
+    execution.end("boom")
+    assert [l["kind"] for l in lines(ex)] == ["started", "published", "failed"]
+    (_, message), _ = stubs["commit"].call_args  # type: ignore[attr-defined]
+    assert not isinstance(commit.parse(message), commit.Rejected) and message.startswith("chore(audit): the record of a run, after its result")
+    stubs["push"].assert_called_once_with(tmp_path, "origin", "HEAD")  # type: ignore[attr-defined]
+
+
+def test_end_commits_nothing_when_the_record_has_no_uncommitted_change(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch, dirty=False)
+    started(tmp_path, push_to="origin")
+    execution.end(None)
+    for name in ("add", "commit", "push"):
+        stubs[name].assert_not_called()  # type: ignore[attr-defined]
+
+
+def test_end_when_git_cannot_say_whether_the_record_changed_notes_it_and_commits_nothing(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch, dirty=git.Failed(code=128, stderr="not a repository"))
+    ex = started(tmp_path, push_to="origin")
+    execution.end(None)
+    assert lines(ex)[-1]["kind"] == "failed" and "not a repository" in str(lines(ex)[-1]["reason"])
+    stubs["commit"].assert_not_called()  # type: ignore[attr-defined]
 
 
 def test_end_without_push_to_leaves_the_files_on_disk_and_touches_no_git(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:

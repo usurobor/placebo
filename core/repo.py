@@ -28,6 +28,15 @@ def read() -> Tree:
     return Tree(files=tuple(FileText(path=p, text=t) for p, t in texts if isinstance(t, str) and len(t) <= MAX_CHARS))
 
 
+def head() -> str:
+    """The short hash of the current commit of the run's root."""
+    root = Path(execution.current().root)
+    sha = git.head(root, short=True)
+    if isinstance(sha, git.Failed):
+        raise RuntimeError(f"git could not name the current commit of {root}: {execution.git_said(sha)}")
+    return sha
+
+
 def fail(reason: str) -> Failed:
     execution.note(execution.FailedEntry(reason=reason))
     return Failed(reason=reason)

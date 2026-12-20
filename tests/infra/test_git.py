@@ -144,3 +144,30 @@ def test_pull_rebase_from_a_remote_that_does_not_exist_is_failed(tmp_path: pathl
     root = repo(tmp_path / "r")
     commit_file(root, "a.txt")
     assert isinstance(git.pull_rebase(root, str(tmp_path / "nowhere.git")), Failed)
+
+
+def test_short_head_is_a_prefix_of_the_full_hash(tmp_path: pathlib.Path) -> None:
+    root = repo(tmp_path / "r")
+    c = commit_file(root, "a.txt")
+    short = git.head(root, short=True)
+    assert isinstance(short, str) and 4 <= len(short) < len(c.sha) and c.sha.startswith(short)
+
+
+def test_dirty_sees_new_modified_and_staged_files_under_a_path_and_nothing_else(tmp_path: pathlib.Path) -> None:
+    root = repo(tmp_path / "r")
+    (root / "run").mkdir()
+    commit_file(root, "run/a.txt")
+    commit_file(root, "other.txt")
+    assert git.dirty(root, "run") is False
+    (root / "other.txt").write_text("changed")
+    assert git.dirty(root, "run") is False
+    (root / "run" / "a.txt").write_text("changed")
+    assert git.dirty(root, "run") is True
+    assert git.add(root, ("run",)) == Done() and git.dirty(root, "run") is True      # staged, not committed
+    assert isinstance(git.commit(root, "c"), Committed) and git.dirty(root, "run") is False
+    (root / "run" / "new.txt").write_text("n")
+    assert git.dirty(root, "run") is True
+
+
+def test_dirty_in_a_folder_that_is_not_a_repository_is_failed(tmp_path: pathlib.Path) -> None:
+    assert isinstance(git.dirty(tmp_path, "x"), Failed)

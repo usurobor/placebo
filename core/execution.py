@@ -64,7 +64,8 @@ class FailedEntry(Entry):
 AnyEntry = StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | PublishedEntry | FailedEntry
 ENTRY: TypeAdapter[AnyEntry] = TypeAdapter(Annotated[AnyEntry, Field(discriminator="kind")])
 RECORD = "record.jsonl"
-SUBJECT = "a run that published nothing, record only"
+SUBJECT_NOTHING = "a run that published nothing, record only"
+SUBJECT_AFTER = "the record of a run, after its result"
 
 _current: contextvars.ContextVar[Execution | None] = contextvars.ContextVar("execution", default=None)
 
@@ -111,10 +112,16 @@ def git_said(f: git.Failed) -> str:
 
 
 def land_the_record(ex: Execution) -> None:
-    """Commit the run folder and push it. A refusal is noted, not raised."""
+    """Commit the run folder and push it, when it has changes that are not committed. A refusal is noted, not raised."""
     root = Path(ex.root)
+    changed = git.dirty(root, ex.folder)
+    if isinstance(changed, git.Failed):
+        return note(FailedEntry(reason=f"git status of the record failed: {git_said(changed)}"))
+    if not changed:
+        return
+    published = any(isinstance(e, PublishedEntry) for e in entries())
     try:
-        message = commit.render(commit.Commit(type="chore", scope=ex.name, subject=SUBJECT))
+        message = commit.render(commit.Commit(type="chore", scope=ex.name, subject=SUBJECT_AFTER if published else SUBJECT_NOTHING))
     except ValueError as e:
         return note(FailedEntry(reason=f"the record's commit message cannot be made: {e}"))
     for step, result in (("add", lambda: git.add(root, (ex.folder,))), ("commit", lambda: git.commit(root, message)), ("push", lambda: git.push(root, ex.push_to or "", "HEAD"))):
@@ -124,13 +131,12 @@ def land_the_record(ex: Execution) -> None:
 
 
 def end(error: str | None = None) -> None:
-    """Called once by whoever started the run. A record that no publish has committed is committed here, when the run has a remote."""
+    """Called once by whoever started the run. A record with changes that no commit holds yet is committed here and pushed, when the run has a remote."""
     ex = current()
     try:
         if error is not None:
             note(FailedEntry(reason=error))
-        last = entries()[-1:]
-        if ex.push_to is not None and not (last and isinstance(last[0], PublishedEntry)):
+        if ex.push_to is not None:
             land_the_record(ex)
     finally:
         _current.set(None)

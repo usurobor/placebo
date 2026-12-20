@@ -31,14 +31,20 @@ def call(root: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str] | F
     return r if r.returncode == 0 else Failed(code=r.returncode, stderr=r.stderr, stdout=r.stdout)
 
 
-def head(root: pathlib.Path) -> str | Failed:
-    r = call(root, "rev-parse", "HEAD")
+def head(root: pathlib.Path, short: bool = False) -> str | Failed:
+    r = call(root, "rev-parse", *(("--short",) if short else ()), "HEAD")
     return r if isinstance(r, Failed) else r.stdout.strip()
 
 
 def tracked(root: pathlib.Path) -> tuple[str, ...] | Failed:
     r = call(root, "ls-files", "-z")
     return r if isinstance(r, Failed) else tuple(sorted(p for p in r.stdout.split("\0") if p))
+
+
+def dirty(root: pathlib.Path, path: str) -> bool | Failed:
+    """True when git sees a change under `path` that is not committed: modified, staged or new."""
+    r = call(root, "status", "--porcelain", "--", path)
+    return r if isinstance(r, Failed) else bool(r.stdout.strip())
 
 
 def add(root: pathlib.Path, paths: tuple[str, ...]) -> Done | Failed:

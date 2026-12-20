@@ -139,3 +139,19 @@ def test_an_add_refused_is_failed(tmp_path: pathlib.Path, monkeypatch: pytest.Mo
     started(tmp_path)
     assert isinstance(repo.publish((FileText(path="a", text="a"),), "feat: a"), Failed)
     g["commit"].assert_not_called()  # type: ignore[attr-defined]
+
+
+# ---- head ----------------------------------------------------------------------------------------------------
+
+def test_head_is_the_short_hash_asked_of_git(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    s = stub(monkeypatch, "head", "abc1234")
+    started(tmp_path)
+    assert repo.head() == "abc1234"
+    s.assert_called_once_with(tmp_path, short=True)  # type: ignore[attr-defined]
+
+
+def test_head_when_git_cannot_name_a_commit_raises_because_the_run_cannot_go_on(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stub(monkeypatch, "head", refused("unknown revision HEAD"))
+    started(tmp_path)
+    with pytest.raises(RuntimeError, match="unknown revision"):
+        repo.head()
