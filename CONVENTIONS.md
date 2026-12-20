@@ -39,3 +39,19 @@ Agreed on 20 Dec 2026, after three days in which the code grew fivefold and one 
 - **Smallest whole first.** The audit, then the trial, then eng. Nothing new is built on a layer until the layer below has earned trust.
 - **Import a service as a module and call through it:** `from core import llm`, then `llm.generate(...)`. A test replaces a function on its module, and a name imported by itself escapes the replacement. [`tests/test_layers.py`](tests/test_layers.py) holds this for operations on `core`.
 - **Mock only at a boundary you own.** An operation is tested with a stand-in `core`, and `core` with a stand-in `infra`. `infra` is tested against the real tool. A test asserts the outcome first and the calls second.
+
+## The second reading
+
+Before a commit of code, read what you wrote again as if someone else had written it, and answer each question below in writing, for each file you touched. Quote the line that shows the answer. "Nothing found" is a correct answer when it says what was looked at. The answers go in the report of the work, so that a reading that was skipped can be seen.
+
+The questions come from failures recorded in [TRAIL.md](TRAIL.md): `one level`, `named`, `one word`, `direct`, `unaware`, `once`, `needed` and `whole`. In each of them the author knew the rule when asked and had not applied it.
+
+1. Read each function as a reader who sees only it. Is every line at the same level? Quote any line that is not.
+2. For each name of a function, parameter, field, constant or file: shown only one use of it, would a reader say correctly what it is or does? Quote the name you were least sure of, and what a reader might take it for.
+3. Is any idea called by two different words? Give both words and where.
+4. Is any value passed into a function only to be passed on, or formatted in one place for use in another?
+5. Does any line know something its place should not know: where the code sits in the repository, how a tool works, how a report is laid out?
+6. Is anything written twice that could be written once? Is anything here that nothing uses?
+7. Last: look at the whole folder at once, and at what you were asked to build. Given what you know now, would you lay it out this way, and was the request itself right? The answer may be yes. If not, say what you would change; make the change only when it is small and clearly right.
+
+The seventh question includes the request on purpose. On 20 December a second reading found ten things inside the frame it was given and missed that three of the steps it had been told to write only renamed another function ([`6fd5e5c`](https://github.com/usurobor/placebo/commit/6fd5e5c), fixed in [`e61ebaa`](https://github.com/usurobor/placebo/commit/e61ebaa)).
