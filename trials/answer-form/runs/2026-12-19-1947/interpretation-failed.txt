@@ -1,0 +1,1 @@
+rejected after 2 rounds: the answer has the word `more`, a word of direction or change. Only a comparison fact states a direction, in its own words: remove yours
