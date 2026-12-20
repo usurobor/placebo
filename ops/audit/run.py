@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from core import execution, files, llm, template
 from core.commit import Commit
 from ops.audit.ask import ask_for_findings
-from ops.audit.findings import Answered, CheckedFinding, check_quotations
+from ops.audit.findings import CheckedFinding, Reply, check_quotations
 from ops.audit.report import REPORT, TEMPLATE, commit_for, report_data
 
 
@@ -18,16 +18,16 @@ def run(this: execution.Execution) -> execution.Succeeded | execution.Failed:
     return execution.Succeeded(message=commit_message(findings))
 
 
-def ask_the_model(this: execution.Execution) -> Answered | execution.Failed:
+def ask_the_model(this: execution.Execution) -> Reply | execution.Failed:
     asked = ask_for_findings(this)
     return execution.Failed(reason=asked.reason) if isinstance(asked, llm.Failed) else asked
 
 
-def get_findings(reply: Answered, repository: Mapping[str, str]) -> tuple[CheckedFinding, ...]:
+def get_findings(reply: Reply, repository: Mapping[str, str]) -> tuple[CheckedFinding, ...]:
     return check_quotations(reply, repository)
 
 
-def render_report(findings: tuple[CheckedFinding, ...], reply: Answered, this: execution.Execution) -> str:
+def render_report(findings: tuple[CheckedFinding, ...], reply: Reply, this: execution.Execution) -> str:
     return template.render(this.own_files[TEMPLATE], report_data(findings, reply, this))
 
 

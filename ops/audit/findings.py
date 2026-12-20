@@ -33,7 +33,7 @@ class CheckedFinding(Finding):
     quote_found: bool
 
 
-class Answered(Protocol):
+class Reply(Protocol):
     """What the audit needs of the model's reply: its value, and the turns and cost that made it."""
     @property
     def value(self) -> AuditOutput: ...
@@ -47,26 +47,30 @@ def reason_refused(out: AuditOutput, files: Mapping[str, str]) -> str | None:
     """Why the whole output is refused: a finding names a file that is not in the repository, or a property that is neither a row of TRAIL.md nor declared as new. None when it is accepted."""
     known = trail.properties(files.get(TRAIL, ""))
     for f in out.findings:
-        path = posixpath.normpath(f.file)
-        if path.startswith(("/", "..")) or path not in files:
+        if file_text(files, f.file) is None:
             return f"file {f.file!r} is not a file of the repository, written from its root"
         if f.new_property is not None and (f.new_property != f.property or f.new_property in known):
-            return f"new_property {f.new_property!r} must equal property {f.property!r} and not be a row of TRAIL.md"
+            return f"new_property {f.new_property!r} must equal property {f.property!r} and not be a row of {TRAIL}"
         if f.new_property is None and f.property not in known:
-            return f"property {f.property!r} is not a row of TRAIL.md and is not declared in new_property"
+            return f"property {f.property!r} is not a row of {TRAIL} and is not declared in new_property"
     return None
 
 
-def check_quotations(reply: Answered, files: Mapping[str, str]) -> tuple[CheckedFinding, ...]:
+def check_quotations(reply: Reply, files: Mapping[str, str]) -> tuple[CheckedFinding, ...]:
     """Each finding of the reply with whether its quotation is in the file it names."""
     return tuple(CheckedFinding(**f.model_dump(), quote_found=quotation_is_in_file(files, f)) for f in reply.value.findings)
 
 
 def quotation_is_in_file(files: Mapping[str, str], f: Finding) -> bool:
-    path = posixpath.normpath(f.quote_file)
-    text = None if path.startswith("/") or path.startswith("..") else files.get(path)
-    return text is not None and squash(f.quote) in squash(text)
+    text = file_text(files, f.quote_file)
+    return text is not None and collapse_whitespace(f.quote) in collapse_whitespace(text)
 
 
-def squash(s: str) -> str:
+def file_text(files: Mapping[str, str], path: str) -> str | None:
+    """The text of the file at a path written from the repository's root; None when the path leaves the repository or names no file."""
+    path = posixpath.normpath(path)
+    return None if path.startswith(("/", "..")) else files.get(path)
+
+
+def collapse_whitespace(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
