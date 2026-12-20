@@ -71,3 +71,32 @@ Every Python file says in its first line whether it holds shapes, pure functions
 - The code only grows: about 5,150 lines on 19 December, from about 1,100 three days before. Nothing in the system removes anything yet.
 - Tests pass where a push is made and can fail on GitHub's machine. That has made main red three times; eng repaired the last one itself.
 - `ops/code/` holds only old records and one old request file. Records are not deleted, so the folder stays.
+
+## Where this is going: four layers
+
+Agreed on 20 Dec 2026. Everything above this section describes the code as it stands; this section is the layout it is being moved to, one small change at a time. Nothing new is built until each layer has earned trust, bottom first.
+
+| Layer | Holds | May use |
+|---|---|---|
+| `kernel` | What runs and guards things: it finds the operations in `ops/`, starts one, and judges every commit and push. It knows the contract for an operation and nothing else about any of them | everything below |
+| `ops` | The operations: audit, trial, eng. Each is a `run` and its own pure functions | `core` only |
+| `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules (read a reply as a form, check it, ask again, file the receipt, land a result whole) and hand back only its own types | `infra` |
+| `infra` | Thin wrappers named after the outside tool: `claude`, `git`, `fs`. One call in, one faithful account of what happened out. Nothing in them knows about this project | nothing of ours |
+
+Nothing uses `kernel`, and no operation uses another. A test will read every import and fail on one that breaks these lines.
+
+An operation then reads like this:
+
+```python
+from core import llm, repo
+
+def run(this: Run) -> None:
+    tree   = repo.read()
+    answer = llm.generate(prompt(tree), output=AuditOutput,
+                          check=lambda a: verify(a, tree))
+    repo.publish(report(answer), message(answer))
+```
+
+Three things this replaces. The `Step` class goes: a call to a model with its check is one method, `llm.generate`. An operation is a program, with no declared sequence of steps. And the kernel hands out no services; it only loads, runs and guards.
+
+The order of work: audit first, as the smallest operation, hardened from `infra` up; then the trial; then eng. A change adds at most a few dozen lines, with its test written first.
