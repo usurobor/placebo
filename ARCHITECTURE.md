@@ -4,7 +4,7 @@ This document explains the parts of the repository that do work, what each may k
 
 ## The whole in one paragraph
 
-placebo has three operations: **trial**, **audit** and **eng**. Each is asked for by a change in git, run by a GitHub workflow, and answered by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask and the repository's files to read, and takes from it the change it wants made. An operation does not touch git. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which establishes the environment, wakes the machine in `core`, prints what came of it, and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
+placebo has three operations: **trial**, **audit** and **eng**. Each is asked for by a change in git, run by a GitHub workflow, and answered by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask, the repository's files to read and one way to change a file. An operation does not touch git. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which establishes the environment, wakes the machine in `core`, prints what came of it, and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
 
 ## Four layers
 
@@ -32,20 +32,21 @@ Seven principles hold the layers in place.
 This is the audit, as it stands ([`ops/audit/run.py`](ops/audit/run.py)):
 
 ```python
-def run(this: execution.Execution) -> execution.Change | execution.Failed:
+def run(this: execution.Execution) -> execution.Succeeded | execution.Failed:
     reply = ask_the_model(this)
-    if isinstance(reply, llm.Failed):
-        return execution.Failed(reason=reply.reason)
-    findings = check_quotations(reply, this.files)
-    report = write_report(findings, reply, this)
-    return update_audit_file(report, findings)
+    if isinstance(reply, execution.Failed):
+        return reply
+    findings = get_findings(reply, this.files)
+    report = render_report(findings, reply, this)
+    update_audit_file(report)
+    return execution.Succeeded(message=commit_message(findings))
 ```
 
-It is given the repository's files, its own files, the commit they are at and when the run began, asks a model for findings in a set form, and returns the report it wants written, with the commit message, as a value, that says what it found. It imports nothing that does input or output, reads no clock and calls no `open`, and in the operation only a module that says `Effects:` calls an effectful function of `core` (today `llm.generate`): `run.py`, the steps, and `ask.py`, the question put to the model with its prompt; every other module is pure: `findings.py` is what a finding is and how a reply is judged, `report.py` the text of AUDIT.md, the file it goes to and the commit message. [`tests/test_layers.py`](tests/test_layers.py) judges every module of an operation on `core` by what it imports and calls, so the same operation runs unchanged on a sandbox ([`tests/integration/sandbox.py`](tests/integration/sandbox.py)): the real `core`, real git and files in a temporary folder, only the `claude` command scripted. Or it returns the reason it has no report. It does not call git and does not write the message out; `core` writes the files, renders and checks the message, and commits.
+`run` is a composed method: a short list of steps, all at one level of abstraction, each named for what it does. The steps follow it in the same file, in the order `run` calls them, each one to three lines that hand the work to a module below: `ask.py` puts the question to the model with its prompt, `findings.py` is what a finding is and how a reply is judged, `report.py` is the text of AUDIT.md, the file it goes to and the commit message. The operation is given the repository's files, its own files, the commit they are at and when the run began; it asks a model for findings in a set form, writes the report with `files.write`, and returns `execution.Succeeded` with the commit message that says what it found, or `execution.Failed` with the reason. It imports nothing that does input or output, reads no clock and calls no `open`. Only a module that says `Effects:` calls an effectful function of `core` (`llm.generate`, `files.write`): `run.py`, the steps, and `ask.py`; every other module is pure. [`tests/test_layers.py`](tests/test_layers.py) judges every module of an operation on `core` by what it imports and calls, so the same operation runs unchanged on a sandbox ([`tests/integration/sandbox.py`](tests/integration/sandbox.py)): the real `core`, real git and files in a temporary folder, only the `claude` command scripted. The operation does not call git and does not write the message out; `core` remembers the files the operation wrote, renders and checks the message, and commits.
 
 ### What `core` gives
 
-An operation is given an `Execution`: the request, the `files` (the repository's tracked files as a read-only mapping from path to text), its `own_files` (the tracked text files of its own folder, `ops/<name>/`, except `runs/` and `requests/`, as a read-only mapping from a path relative to that folder to text: the files that ship with the operation, which it need not know the place of), the `head` (the commit they are at) and `started` (when the run began, with its time zone, New York), all read once when the run began. It returns a `Change` (the `files` to write, a mapping from path to new text, and the commit `message` as a `Commit` value) or a `Failed` (a `reason`). It does not read or write the repository itself. `core` has 23 public names, and this section is the one place that lists them: each name once, with who needs it and why. A test ([`tests/test_layers.py`](tests/test_layers.py)) compares the three lists with the `__all__` of every public module and with the count in this sentence: a name exported and not listed, a name listed and not exported, or a name with no user or no reason fails it.
+An operation is given an `Execution`: the request, the `files` (the repository's tracked files as a read-only mapping from path to text), its `own_files` (the tracked text files of its own folder, `ops/<name>/`, except `runs/` and `requests/`, as a read-only mapping from a path relative to that folder to text: the files that ship with the operation, which it need not know the place of), the `head` (the commit they are at) and `started` (when the run began, with its time zone, New York), all read once when the run began. It changes a file only through `files.write(path, text)`, the path written from the repository's root, and it returns a `Succeeded` (the commit `message` as a `Commit` value) or a `Failed` (a `reason`). A write works only while the run is running, refuses a path outside the repository or under `.git`, `runs/` or `requests/` (records and requests are `core`'s own), notes in the record what was written, and is put back as it was if the run fails. `core` has 24 public names, and this section is the one place that lists them: each name once, with who needs it and why. A test ([`tests/test_layers.py`](tests/test_layers.py)) compares the three lists with the `__all__` of every public module and with the count in this sentence: a name exported and not listed, a name listed and not exported, or a name with no user or no reason fails it.
 
 A new name answers three questions in writing, in the change that adds it:
 
@@ -53,11 +54,11 @@ A new name answers three questions in writing, in the change that adds it:
 2. Is the caller asking for one step of a sequence that `core` should own?
 3. What is removed or merged in the same change? State the number of public names before and after.
 
-The last name added answered them so, and was taken back out when the audit's report took the turns and cost through a small `Protocol` of its own instead.
+The last names added, on 20 December 2026, answered them so. `files.write`: (1) an operation could not change a file of the repository without handing core a whole mapping at the end, so the files could not be put back when the run failed; (2) no, it is one step an operation chooses, while core owns the commit that follows; (3) `execution.Change` is removed, which carried the files, and `execution.Succeeded` takes its place with the message alone: 23 public names before, 24 after. `execution.Succeeded`: (1) an operation could not say that its run went well and what it found without carrying files; (2) no; (3) it replaces `execution.Change`, counted above.
 
 Everything else in `core` is a module named with an underscore (`core/_execution.py`, `core/_llm.py`, ...) that no code outside `core` and `tests` imports.
 
-**For an operation** (`from core import llm`, then `llm.generate(...)`):
+**For an operation** (`from core import llm`, then `llm.generate(...)`; `from core import files`, then `files.write(...)`):
 
 | Name | Who needs it | Why |
 |---|---|---|
@@ -65,9 +66,10 @@ Everything else in `core` is a module named with an underscore (`core/_execution
 | `llm.describe` | audit | put the form of the reply, with an example, in the prompt |
 | `llm.Failed` | audit | tell a refusal from an answer |
 | `execution.Execution` | audit, the kernel | what the run gives: the request (the whole text of its file), the files as a mapping from path to text, its own files as a mapping from a path relative to its folder to text (a field, not a name), the head, and when it started |
-| `execution.Change` | audit, the kernel | what an operation returns when it has a result: the files to write, and the commit message |
-| `execution.Failed` | audit, the kernel | what an operation returns when it has none: the reason |
-| `commit.Commit` | audit, eng, the kernel | the typed commit message: in `Change.message`, and what the hook and the push guard read |
+| `execution.Succeeded` | audit, the kernel | what an operation returns when its run went well: the commit message that says what it found; the files it changed it wrote through `files.write` |
+| `execution.Failed` | audit, the kernel | what an operation returns when it could not do its work: the reason; the files it wrote are put back |
+| `files.write` | audit | put text into a file of the repository, the path from its root, while the run is running; core refuses a path outside the repository or under `.git`, `runs/` or `requests/`, notes the write in the record, remembers the path and commits it with the run |
+| `commit.Commit` | audit, eng, the kernel | the typed commit message: in `Succeeded.message`, and what the hook and the push guard read |
 | `commit.CommitType` | eng | the type of a message, to write one |
 | `commit.Subject` | eng | the subject of a message, to write one |
 | `commit.Rejected` | the kernel, legacy | what `from_text` returns when the text breaks a rule |
@@ -110,7 +112,7 @@ The workflow that wakes the machine runs on a push to main that touches `ops/*/r
 
 ### The life of the machine
 
-The machine is a state machine in [`core/_execution.py`](core/_execution.py). Its states and moves are one table, and each effect happens on the move it belongs to, so neither the kernel above nor an operation below orders them. An effect that finds something out (a pull, a commit, a push) hands on the event that follows. A kernel only establishes the environment and wakes it; the machine pulls, finds the next request, runs it, commits, pushes and looks again, until no request is pending. A run makes one commit: the operation's files, the run's record folder and the removal of its request together, or, when it failed, the record and the removal alone.
+The machine is a state machine in [`core/_execution.py`](core/_execution.py). Its states and moves are one table, and each effect happens on the move it belongs to, so neither the kernel above nor an operation below orders them. An effect that finds something out (a pull, a commit, a push) hands on the event that follows. A kernel only establishes the environment and wakes it; the machine pulls, finds the next request, runs it, commits, pushes and looks again, until no request is pending. A run makes one commit: the files the operation wrote, the run's record folder and the removal of its request together, or, when it failed, the record and the removal alone.
 
 | From | Event | To | Effect of the move |
 |---|---|---|---|
@@ -121,10 +123,10 @@ The machine is a state machine in [`core/_execution.py`](core/_execution.py). It
 | `SYNCING` | the request names no operation | `DECLINING` | remove the request file and commit that alone, with the reason in the message |
 | `DECLINING` | the removal was committed | `DECLINED` | push when a remote was given |
 | `DECLINING` | the removal could not be committed | `IDLE` | put the request file back; the waking ends |
-| `RUNNING` | the operation returned a change | `COMMITTING` | write the changed entry (the record is now complete), write the files, remove the request file, stage them and the record folder, make one commit with the operation's message |
-| `RUNNING` | the operation returned a failure, or raised | `FAILED` | write the failed entry (a raise: the traceback is the record, `Type: message` is what is shown), then commit the record alone with the removal of the request |
+| `RUNNING` | the operation returned a success | `COMMITTING` | write the changed entry with the paths the run wrote (the record is now complete), remove the request file, stage those files, the removal and the record folder, make one commit with the operation's message |
+| `RUNNING` | the operation returned a failure, or raised | `FAILED` | put back every file the run wrote (a tracked file restored, a new file removed); write the failed entry (a raise: the traceback is the record, `Type: message` is what is shown), then commit the record alone with the removal of the request |
 | `COMMITTING` | the commit was made | `COMMITTED` | push when a remote was given |
-| `COMMITTING` | the commit was refused (git, or a hook, said no) | `FAILED` | unstage the files and the record, put the files and the request file back as they were, then as the row above |
+| `COMMITTING` | the commit was refused (git, or a hook, said no) | `FAILED` | unstage the files and the record, put the files the run wrote and the request file back as they were, then as the row above |
 | `FAILED` | the record was committed | `RECORDED` | push when a remote was given |
 | `FAILED` | the record could not be committed | `FAILED` | note that in the record, which stays on disk uncommitted; put the request file back; nothing is pushed |
 | `FAILED` | the waking ends | `IDLE` | nothing: the request file is still there, and asking again would fail the same way |
@@ -134,11 +136,11 @@ The machine is a state machine in [`core/_execution.py`](core/_execution.py). It
 | `PUSHED` | the run is over | `SYNCING` | as the first row: pull, and look for the next request |
 | `PUSH_REFUSED` | the waking ends | `IDLE` | nothing: the push is not tried a third time |
 
-`COMMITTED` means the change, the record and the removal are in one commit; `RECORDED` means a failure is in a commit that holds the record and the removal alone; `DECLINED` means a commit holds the removal alone. The commit is made whether or not there is a remote: one request answered on a local repository is one tick of its state. Only the pull and the push need a remote.
+`COMMITTED` means the files the run wrote, the record and the removal are in one commit; `RECORDED` means a failure is in a commit that holds the record and the removal alone; `DECLINED` means a commit holds the removal alone. The commit is made whether or not there is a remote: one request answered on a local repository is one tick of its state. Only the pull and the push need a remote.
 
 A request that cannot be answered is not tried forever: every way a request stays in git (the commit refused, the record refused, the push refused, the pull failed) ends the waking, and every other way removes the file in a commit.
 
-A pair of state and event that is not in the table raises. The record accepts a write only in `RUNNING`; in any other state `note` raises. A committed record therefore cannot change, and core enforces that itself. Records stored before 20 December 2026 end in a `committed` or `published` entry, with the report in a commit of its own; records stored before the requests were files have no request path in their started entry; both are still read.
+A pair of state and event that is not in the table raises. The record, and every file an operation writes, accept a write only in `RUNNING`; in any other state `note` and `files.write` raise. A committed record therefore cannot change, and core enforces that itself. Records stored before 20 December 2026 end in a `committed` or `published` entry, with the report in a commit of its own; records stored before the requests were files have no request path in their started entry; both are still read.
 
 A kernel, after building the environment, is one call and a print (`kernel/launch.py`):
 
@@ -212,7 +214,7 @@ kernel/          load.py finds an operation, cli.py and github.py are the two ke
 ops/audit/       run.py (`run`, the steps), ask.py (the question to the model), findings.py and report.py (the pure modules below it), instruction.md (a file that ships with the audit, which it reads from its own files), requests/ (the pending requests, normally none), runs/
 ops/trial/       the trial operation, on legacy
 ops/eng/         the eng operation, on legacy, suspended
-core/            public facades that only re-export: llm, execution, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine), _repo, _commit, _rules, _shape, _trail
+core/            public facades that only re-export: llm, execution, files, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine), _repo, _commit, _rules, _shape, _trail
 infra/           claude.py, git.py, fs.py
 legacy/          the loop, the old model call, shapes and edits that the trial and eng still run on
 tests/           the pytest suite: infra/, core/, ops/, kernel/, integration/, test_layers.py, and captures/ (real outputs of the claude command)

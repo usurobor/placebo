@@ -47,14 +47,13 @@ class Execution(Shape):
     request: str = ""      # the whole text of the request file this run answers
 
 
-class Change(Shape):
-    """What an operation returns when it has a result: the files to write (a file of empty text is removed) and the commit message that says what it found, as a value. The run writes the files and commits them with the record of the run, in one commit."""
-    files: _Files      # path to the new text of that file; a file of empty text is removed
+class Succeeded(Shape):
+    """What an operation returns when its run went well: the commit message that says what it found, as a value. The files it changed it wrote through `write_file`; the run commits them with the record, in one commit, with this message."""
     message: commit.Commit      # the typed message: this module renders and checks it when it commits, and a message that breaks the schema fails the run like a refused commit
 
 
 class Failed(Shape):
-    """What an operation returns when it could not do its work: the reason, which the record keeps and the run prints."""
+    """What an operation returns when it could not do its work: the reason, which the record keeps and the run prints. Every file it wrote is put back as it was."""
     reason: str
 
 
@@ -88,9 +87,15 @@ class AcceptedEntry(_Entry):
     kind: Literal["accepted"] = "accepted"
 
 
+class WroteEntry(_Entry):
+    kind: Literal["wrote"] = "wrote"
+    path: str      # a file of the repository, from its root, that the operation wrote
+    characters: int
+
+
 class ChangedEntry(_Entry):
     kind: Literal["changed"] = "changed"
-    paths: tuple[str, ...]      # the files the operation asked to write; written just before the commit that holds the record
+    paths: tuple[str, ...]      # the files the operation wrote, in the order it first wrote them; written just before the commit that holds the record
 
 
 class _CommittedEntry(_Entry):
@@ -109,7 +114,7 @@ class _FailedEntry(_Entry):
     reason: str
 
 
-_AnyEntry = _StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | ChangedEntry | _CommittedEntry | _PublishedEntry | _FailedEntry
+_AnyEntry = _StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | WroteEntry | ChangedEntry | _CommittedEntry | _PublishedEntry | _FailedEntry
 _ENTRY: TypeAdapter[_AnyEntry] = TypeAdapter(Annotated[_AnyEntry, Field(discriminator="kind")])
 RECORD = "record.jsonl"
 _SUBJECT_RECORD_ONLY = "a run that committed nothing, record only"
@@ -134,13 +139,45 @@ def _text_of_record(ex: Execution) -> str:
     return text if isinstance(text, str) else ""
 
 
-def note(entry: _AnyEntry) -> None:
-    """Append one entry, while the run is RUNNING. In any other state the record is closed and this raises."""
+def _running(what: str) -> Execution:
+    """The run, while it is RUNNING. In any other state the record is closed and a write of any kind raises."""
     ex = current()
     state = _state.get()
     if state is not State.RUNNING:
-        raise RuntimeError(f"run {ex.id} cannot write to its record: it is {state.name if state else 'not begun'}, and only a RUNNING run writes (the failed entry is written by the move into FAILED)")
+        raise RuntimeError(f"run {ex.id} cannot write to {what}: it is {state.name if state else 'not begun'}, and only a RUNNING run writes (the failed entry is written by the move into FAILED)")
+    return ex
+
+
+def note(entry: _AnyEntry) -> None:
+    """Append one entry, while the run is RUNNING. In any other state the record is closed and this raises."""
+    _running("its record")
     _append(entry)
+
+
+def _inside(root: Path, path: str) -> str:
+    """The path as written from the root of the repository, or an error: the path must stay inside the repository (a link out of it counts as outside), and none of it may be `.git`, or a folder `runs/` or `requests/`, which are core's own."""
+    try:
+        rel = (root / path).resolve().relative_to(root.resolve())
+    except ValueError:
+        raise ValueError(f"{path!r} is outside the repository: a run writes only files of the repository, by a path from its root") from None
+    if not rel.parts:
+        raise ValueError(f"{path!r} is the repository itself, not a file of it")
+    if ".git" in rel.parts or {"runs", "requests"} & set(rel.parts[:-1]):
+        raise ValueError(f"{path!r} is under .git, runs/ or requests/: git, the records and the requests are core's own")
+    return rel.as_posix()
+
+
+def write_file(path: str, text: str) -> None:
+    """Put the text into the file at `path`, written from the repository's root, while the run is RUNNING; the record notes it. The file is committed with the run when it succeeds, and put back as it was when it does not."""
+    ex = _running("a file")
+    rel = _inside(Path(ex.root), path)
+    fs.write(Path(ex.root) / rel, text)
+    _append(WroteEntry(path=rel, characters=len(text)))
+
+
+def _written() -> tuple[str, ...]:
+    """The files the run wrote so far, each once, in the order first written: core remembers them in the record."""
+    return tuple(dict.fromkeys(e.path for e in _entries() if isinstance(e, WroteEntry)))
 
 
 def _append(entry: _AnyEntry) -> None:
@@ -159,8 +196,8 @@ class State(enum.Enum):
     IDLE = "idle"      # no request is pending, or the waking has ended
     SYNCING = "syncing"      # the repository is brought up to date, and the next request is looked for
     RUNNING = "running"
-    COMMITTING = "committing"      # the operation's change is being committed together with the record
-    COMMITTED = "committed"      # one commit holds the change, the record and the removal of the request
+    COMMITTING = "committing"      # the files the run wrote are being committed together with the record
+    COMMITTED = "committed"      # one commit holds the files the run wrote, the record and the removal of the request
     FAILED = "failed"      # the failure is in the record, which is not yet committed
     RECORDED = "recorded"      # one commit holds the record alone, with the failure in it, and the removal of the request
     DECLINING = "declining"      # the request names no operation, and its removal is being committed
@@ -177,7 +214,7 @@ class _Event(enum.Enum):
     REQUEST_NAMES_NO_OPERATION = enum.auto()
     DECLINE_COMMITTED = enum.auto()
     DECLINE_NOT_COMMITTED = enum.auto()
-    OPERATION_RETURNED_A_CHANGE = enum.auto()
+    OPERATION_SUCCEEDED = enum.auto()
     OPERATION_FAILED = enum.auto()      # it returned a Failed, or raised
     COMMIT_MADE = enum.auto()
     COMMIT_REFUSED = enum.auto()
@@ -209,13 +246,13 @@ class _Said(Shape):
     """What the effects of the machine are told besides the run itself, and what they hand on."""
     request: _Request | None = None      # the request being answered
     ex: Execution | None = None      # its run, once begun
-    change: Change | None = None      # what the operation asked for, when it asked
+    succeeded: Succeeded | None = None      # what the operation returned, when it succeeded
     written: str = ""      # for the record when the run fails: the reason, or the traceback of a raise
     shown: str | None = None      # for the person: the reason, or `Type: message`
     outcomes: tuple[Outcome, ...] = ()      # one for each request answered so far in this waking
 
 
-Operation = Callable[[Execution], Change | Failed]
+Operation = Callable[[Execution], Succeeded | Failed]
 Loader = Callable[[str], Operation | None]      # an operation's name to the operation; None: there is no such operation
 
 
@@ -268,8 +305,8 @@ def _what_the_operation_said(operation: Operation, ex: Execution) -> tuple[_Even
     try:
         result = operation(ex)
         match result:
-            case Change():
-                return _E.OPERATION_RETURNED_A_CHANGE, _Said(change=result)
+            case Succeeded():
+                return _E.OPERATION_SUCCEEDED, _Said(succeeded=result)
             case Failed(reason=reason):
                 return _E.OPERATION_FAILED, _Said(written=reason, shown=reason)
             case _ as never:      # the type checker proves this unreachable; a value of another type raises here and is recorded as a raise
@@ -301,19 +338,19 @@ def _begin_the_run(life: _Life, said: _Said) -> _Next:
     return _Next(event, found.model_copy(update={"request": request, "ex": ex, "outcomes": said.outcomes}))
 
 
-def _commit_change(life: _Life, said: _Said) -> _Next:
-    """Render the message, complete the record, write the files, remove the request file, and make ONE commit of the files, the removal and the record folder."""
-    assert said.change is not None
+def _commit_succeeded(life: _Life, said: _Said) -> _Next:
+    """Render the message, complete the record, remove the request file, and make ONE commit of the files the run wrote, the removal and the record folder. The files are on disk already: the operation wrote them."""
+    assert said.succeeded is not None
     ex, request = _the(said)
-    change, root = said.change, Path(ex.root)
+    root = Path(ex.root)
     try:
-        message = commit.to_text(change.message)
+        message = commit.to_text(said.succeeded.message)
     except ValueError as e:
         why = f"the commit message was refused: {e}"
         return _Next(_E.COMMIT_REFUSED, said.model_copy(update={"written": why, "shown": why}))
-    paths = tuple(change.files)
+    paths = _written()
     _append(ChangedEntry(paths=paths))
-    repo.write(root, {**change.files, request.path: ""})
+    repo.write(root, {request.path: ""})
     for step, result in (("add", lambda: git.add(root, (*paths, request.path, ex.folder))), ("commit", lambda: git.commit(root, message))):
         done = result()
         if isinstance(done, git.Failed):
@@ -333,11 +370,19 @@ def _undo(root: Path, paths: tuple[str, ...], also_unstaged: tuple[str, ...] = (
 
 def _undo_the_change(life: _Life, said: _Said) -> _Next | None:
     """The commit was refused: nothing of it stays staged or written, and the request file is back, then the run fails like any other."""
-    assert said.change is not None
     ex, request = _the(said)
-    left = _undo(Path(ex.root), (*said.change.files, request.path), (ex.folder,))
+    left = _undo(Path(ex.root), (*_written(), request.path), (ex.folder,))
     why = said.written + (f" (and it could not all be undone: {'; '.join(left)})" if left else "")
     return _write_failed(life, said.model_copy(update={"written": why, "shown": why}))
+
+
+def _put_back_what_the_run_wrote(life: _Life, said: _Said) -> _Next:
+    """The operation failed or raised: every file it wrote is put back as it was (a tracked file restored, a new file removed), then the failure is written."""
+    ex, _ = _the(said)
+    if (problem := repo.put_back(Path(ex.root), _written())) is not None:
+        why = said.written + f" (and the files it wrote could not all be put back: {problem})"
+        said = said.model_copy(update={"written": why, "shown": f"{said.shown}; {problem}"})
+    return _write_failed(life, said)
 
 
 def _write_failed(life: _Life, said: _Said) -> _Next:
@@ -428,8 +473,8 @@ _TRANSITIONS: dict[tuple[State, _Event], _Row] = {
     (_S.SYNCING, _E.REQUEST_NAMES_NO_OPERATION): _Row(_S.DECLINING, _decline),
     (_S.DECLINING, _E.DECLINE_COMMITTED): _Row(_S.DECLINED, _push),
     (_S.DECLINING, _E.DECLINE_NOT_COMMITTED): _Row(_S.IDLE, _put_the_request_back, ends=True),
-    (_S.RUNNING, _E.OPERATION_RETURNED_A_CHANGE): _Row(_S.COMMITTING, _commit_change),
-    (_S.RUNNING, _E.OPERATION_FAILED): _Row(_S.FAILED, _write_failed),
+    (_S.RUNNING, _E.OPERATION_SUCCEEDED): _Row(_S.COMMITTING, _commit_succeeded),
+    (_S.RUNNING, _E.OPERATION_FAILED): _Row(_S.FAILED, _put_back_what_the_run_wrote),
     (_S.COMMITTING, _E.COMMIT_MADE): _Row(_S.COMMITTED, _push),
     (_S.COMMITTING, _E.COMMIT_REFUSED): _Row(_S.FAILED, _undo_the_change),
     (_S.FAILED, _E.RECORD_COMMITTED): _Row(_S.RECORDED, _push),

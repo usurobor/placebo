@@ -1,10 +1,11 @@
 """The audit on a sandbox: the real core and the real state machine, real git and files in a temporary folder, only the `claude` command scripted."""
 import json
 import pathlib
+from collections.abc import Callable
 
 import pytest
 
-from core import _llm
+from core import _llm, execution, files
 from ops.audit import ask, findings, run as audit
 
 from repos import ROOT
@@ -31,7 +32,7 @@ def test_the_audit_makes_one_commit_with_the_report_and_the_record(tmp_path: pat
     assert commit.message.strip() == "audit: 1 findings, 1 left out, against TRAIL.md\n\nTrail: linked"
     assert sorted(commit.files) == sorted(["AUDIT.md", done.outcome.record_path])
     assert "Findings: 1 whose quotation was found in the file named, 1 left out because it was not." in commit.files["AUDIT.md"]
-    assert [json.loads(l)["kind"] for l in commit.files[done.outcome.record_path].splitlines()] == ["started", "called", "accepted", "changed"]
+    assert [json.loads(l)["kind"] for l in commit.files[done.outcome.record_path].splitlines()] == ["started", "called", "accepted", "wrote", "changed"]
 
 
 def test_the_audit_asks_the_model_once_with_the_prompt_it_always_built_and_the_repository_to_read(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -45,3 +46,31 @@ def test_a_model_that_never_gives_a_valid_reply_leaves_the_record_alone_in_the_c
     done = run_in_sandbox(audit.run, REPOSITORY, ["not json", "still not json"], tmp_path=tmp_path, monkeypatch=monkeypatch)
     [commit] = done.commits
     assert done.outcome.shown_reason is not None and list(commit.files) == [done.outcome.record_path] and len(done.calls) == 2
+
+
+def writes_then(outcome: str) -> Callable[[execution.Execution], execution.Succeeded | execution.Failed]:
+    """An operation that writes a tracked file and a new one, then fails (`outcome` "fails"), or tries a write core refuses (`outcome` is the path)."""
+    def operation(this: execution.Execution) -> execution.Succeeded | execution.Failed:
+        files.write("README.md", "rewritten\n")
+        files.write("AUDIT.md", "report\n")
+        if outcome == "fails":
+            return execution.Failed(reason="not today")
+        files.write(outcome, "x")
+        return execution.Failed(reason="unreachable")
+    return operation
+
+
+def test_an_operation_that_writes_a_file_and_then_fails_leaves_it_as_it_was_and_commits_the_record_alone(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    done = run_in_sandbox(writes_then("fails"), REPOSITORY, [], tmp_path=tmp_path, monkeypatch=monkeypatch)
+    [commit] = done.commits
+    assert done.outcome.shown_reason == "not today" and list(commit.files) == [done.outcome.record_path]
+    assert (done.root / "README.md").read_text() == REPOSITORY["README.md"] and not (done.root / "AUDIT.md").exists()
+    assert [json.loads(l)["kind"] for l in commit.files[done.outcome.record_path].splitlines()] == ["started", "wrote", "wrote", "failed"]
+
+
+@pytest.mark.parametrize("path", ["ops/audit/runs/x/record.jsonl", "ops/audit/requests/b.md", "../outside.md", "/tmp/outside.md"])
+def test_a_write_under_runs_or_requests_or_outside_the_repository_is_refused_and_the_run_fails_with_the_files_put_back(path: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    done = run_in_sandbox(writes_then(path), REPOSITORY, [], tmp_path=tmp_path, monkeypatch=monkeypatch)
+    [commit] = done.commits
+    assert done.outcome.shown_reason is not None and done.outcome.shown_reason.startswith("ValueError: ") and list(commit.files) == [done.outcome.record_path]
+    assert (done.root / "README.md").read_text() == REPOSITORY["README.md"] and not (done.root / "AUDIT.md").exists() and not (tmp_path / "outside.md").exists()

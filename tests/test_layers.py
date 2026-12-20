@@ -12,7 +12,7 @@ STILL_ON_LEGACY = ("trial", "eng")
 # The files of kernel/ that still name an operation (whole word). This tuple may only shrink: the kernel must know no operation by name.
 KERNEL_STILL_NAMES = ("kernel/commit/read.py", "kernel/commit/rules.py", "kernel/push/pure.py")
 
-SERVICES = ("llm", "execution")     # core's service modules: called through the module, `from core import llm`
+SERVICES = ("llm", "execution", "files")     # core's service modules: called through the module, `from core import llm`
 
 
 def tracked(*suffixes: str) -> list[str]:
@@ -228,7 +228,7 @@ def test_the_judge_of_an_operation_refuses_what_it_names() -> None:
 
 # ---- in an operation on core, only a module that says "Effects:" has effects through core --------------------------------------------------------------------------
 
-EFFECTFUL_IN_CORE = frozenset({("llm", "generate")})      # the calls of core that reach outside: a model. Every other name core gives an operation is pure.
+EFFECTFUL_IN_CORE = frozenset({("llm", "generate"), ("files", "write")})      # the calls of core that reach outside: a model, and a file of the repository. Every other name core gives an operation is pure.
 
 
 def effects_in_a_pure_module(path: str, tree: ast.Module) -> list[str]:
@@ -258,22 +258,49 @@ def test_the_judge_of_effects_refuses_a_call_or_import_in_a_pure_module_and_allo
     assert len(effects_in_a_pure_module("ops/x/run.py", ast.parse(body))) == 2      # no docstring: not an Effects module
     assert len(effects_in_a_pure_module("ops/x/findings.py", ast.parse('"""Pure: judges."""\nfrom core.llm import generate\n'))) == 1
     assert effects_in_a_pure_module("ops/x/findings.py", ast.parse('"""Pure: judges."""\nfrom core import llm\ndef f():\n    return llm.describe(1)\n')) == []
+    writes = "from core import files\ndef f():\n    files.write('a', 'b')\n"
+    assert effects_in_a_pure_module("ops/x/report.py", ast.parse('"""Effects: writes."""\n' + writes)) == []
+    assert len(effects_in_a_pure_module("ops/x/report.py", ast.parse('"""Pure: renders."""\n' + writes))) == 1
+
+
+def _is_a_call_of(node: ast.AST | None, names: set[str]) -> bool:
+    return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in names
+
+
+def _is_a_result(node: ast.AST | None, result: str) -> bool:
+    """`execution.<result>(...)`."""
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == result
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "execution")
 
 
 def only_steps(path: str, tree: ast.Module) -> list[str]:
-    """Why the `run.py` of an operation is not just its steps: it defines more than `run`, or `run`'s body is more than assignments from one call, one `if` that returns a failure, and a final `return` of one call."""
-    defined = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Assign, ast.AnnAssign))]
-    if [getattr(n, "name", None) for n in defined] != ["run"]:
-        return [f"{path}: run.py defines only the function `run`, no constants, classes or other functions"]
-    body = next(n for n in defined if isinstance(n, ast.FunctionDef)).body
-    body = body[1:] if isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) else body      # a docstring
+    """Why the `run.py` of an operation is not a composed method: `run` is not the first function, something other than functions follows imports, a function other than `run` is not a step that `run` calls (in the order it calls them, each of one to three lines),
+    or the body of `run` is more than assignments from a step, bare calls of a step, one `if` that returns the failure a step gave, and a last line that returns `execution.Succeeded(...)`."""
+    functions = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    others = [n for n in tree.body if not isinstance(n, (ast.FunctionDef, ast.Import, ast.ImportFrom)) and not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))]
+    if others or not functions or functions[0].name != "run":
+        return [f"{path}: run.py is imports, then the function `run`, then its steps: no constants, classes or other statements, and `run` first"]
+    run_, steps = functions[0], functions[1:]
+    names = {f.name for f in steps}
+    body = run_.body[1:] if isinstance(run_.body[0], ast.Expr) and isinstance(getattr(run_.body[0], "value", None), ast.Constant) else run_.body      # a docstring
     last, middle = body[-1], body[:-1]
-    ok = (isinstance(last, ast.Return) and isinstance(last.value, ast.Call)
-          and all(isinstance(n, ast.Assign) and isinstance(n.value, ast.Call)
-                  or isinstance(n, ast.If) and not n.orelse and len(n.body) == 1 and isinstance(n.body[0], ast.Return) and isinstance(n.body[0].value, ast.Call)
-                  for n in middle)
-          and sum(isinstance(n, ast.If) for n in middle) <= 1)
-    return [] if ok else [f"{path}: `run` must be assignments from one call each, at most one `if` that returns a failure, and a last line that returns one call"]
+    problems = []
+    called = [n.func.id for n in ast.walk(run_) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in names]
+    if list(dict.fromkeys(called)) != [f.name for f in steps]:
+        problems.append(f"{path}: the functions after `run` are the steps `run` calls, in the order it first calls them: {[f.name for f in steps]} against {list(dict.fromkeys(called))}")
+    for f in steps:
+        inner = f.body[1:] if isinstance(f.body[0], ast.Expr) and isinstance(getattr(f.body[0], "value", None), ast.Constant) else f.body
+        if (inner[-1].end_lineno or 0) - inner[0].lineno + 1 > 3:
+            problems.append(f"{path}: the step `{f.name}` is more than three lines: it delegates to a module below")
+    steps_only = (isinstance(last, ast.Return) and _is_a_result(last.value, "Succeeded")
+                  and all(isinstance(n, ast.Assign) and _is_a_call_of(n.value, names) or isinstance(n, ast.Expr) and _is_a_call_of(n.value, names)
+                          or isinstance(n, ast.If) and not n.orelse and len(n.body) == 1 and isinstance(n.body[0], ast.Return)
+                          and (isinstance(n.body[0].value, ast.Name) or _is_a_result(n.body[0].value, "Failed"))
+                          for n in middle)
+                  and sum(isinstance(n, ast.If) for n in middle) <= 1)
+    if not steps_only:
+        problems.append(f"{path}: `run` must be assignments from a step, bare calls of a step, at most one `if` that returns a failure, and a last line that returns `execution.Succeeded(...)`")
+    return problems
 
 
 def test_the_run_of_every_operation_on_core_is_only_its_steps() -> None:
@@ -284,11 +311,23 @@ def test_the_run_of_every_operation_on_core_is_only_its_steps() -> None:
     assert not found, "an operation's `run` is its steps and nothing else:\n" + "\n".join(found)
 
 
-def test_the_judge_of_steps_refuses_a_constant_a_second_function_and_work_inline() -> None:
-    steps = "def run(this):\n    a = one(this)\n    if bad(a):\n        return failed(a)\n    return two(a)\n"
-    assert only_steps("ops/x/run.py", ast.parse(steps)) == []
-    for source in ("X = 1\n" + steps, steps + "def other():\n    pass\n", steps.replace("two(a)", "a + 1"), steps.replace("one(this)", "this.x"),
-                   steps.replace("    return two(a)", "    b = two(a)\n    if b:\n        return b\n    return b()"), steps.replace("return failed(a)", "x = 1")):
+GOOD_STEPS = ("import x\n\ndef run(this):\n    a = one(this)\n    if isinstance(a, execution.Failed):\n        return a\n    two(a)\n    return execution.Succeeded(message=three(a))\n\n"
+              "def one(this):\n    return x.one(this)\n\ndef two(a):\n    x.two(a)\n\ndef three(a):\n    return x.three(a)\n")
+
+
+def test_the_judge_of_steps_refuses_work_inline_a_constant_a_stray_function_and_a_step_that_is_long() -> None:
+    assert only_steps("ops/x/run.py", ast.parse(GOOD_STEPS)) == []
+    assert only_steps("ops/x/run.py", ast.parse(GOOD_STEPS.replace("return a\n", "return execution.Failed(reason=a.reason)\n"))) == []
+    for source in ("X = 1\n" + GOOD_STEPS,      # a constant
+                   GOOD_STEPS + "def other():\n    pass\n",      # a function `run` does not call
+                   GOOD_STEPS.replace("def run", "def first():\n    pass\n\ndef run"),      # `run` is not first
+                   GOOD_STEPS.replace("three(a))", "a + 1)"),      # work inline, and a step that is never called
+                   GOOD_STEPS.replace("a = one(this)", "a = this.x"),      # not a step
+                   GOOD_STEPS.replace("return execution.Succeeded(message=three(a))", "return three(a)"),      # no explicit Succeeded
+                   GOOD_STEPS.replace("return a\n", "x = 1\n"),      # an `if` that does not return
+                   GOOD_STEPS.replace("    two(a)\n", "    two(a)\n    if a:\n        return a\n"),      # a second `if`
+                   GOOD_STEPS.replace("two(a)\n    return execution", "two(a)\n    b = two(a)\n    return execution").replace("def two(a):\n    x.two(a)", "def two(a):\n    x.two(a)\n    x.two(a)\n    x.two(a)\n    x.two(a)"),      # a step of four lines
+                   GOOD_STEPS.replace("    two(a)\n    return", "    return")):      # a step that run never calls
         assert only_steps("ops/x/run.py", ast.parse(source)) != [], source
 
 

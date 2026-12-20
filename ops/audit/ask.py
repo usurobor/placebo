@@ -7,7 +7,7 @@ INSTRUCTION = "instruction.md"      # a file that ships with this operation, wri
 MAX_TURNS = 110      # the turns the model may take to read the repository
 
 
-def ask_the_model(this: execution.Execution) -> Answered | llm.Failed:
+def ask_for_findings(this: execution.Execution) -> Answered | llm.Failed:
     """The model's reply of findings, with the turns and cost that made it, or the reason it gave none."""
     return llm.generate(prompt(this), output=AuditOutput, model=MODEL, may_read_files=True, max_turns=MAX_TURNS,
                         check=lambda reply: reason_refused(reply, this.files))

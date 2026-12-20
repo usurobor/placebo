@@ -1,7 +1,7 @@
 """Git is the state: a request is a file in git, and the machine finds it. Real git with a real bare remote and a second person who pushes requests; only the operation is a function of the test."""
 import pathlib
 
-from core import execution, start
+from core import execution, files, start
 from core._execution import State
 from core.commit import Commit
 
@@ -20,9 +20,10 @@ def test_a_request_pushed_by_someone_else_is_pulled_answered_and_pushed(tmp_path
     request = ask_from(other, "op", "the first", "first.md")      # the machine has not seen it: it is in the remote only
     assert not (work / request).exists()
     seen: list[str] = []
-    def op(this: execution.Execution) -> execution.Change:
+    def op(this: execution.Execution) -> execution.Succeeded:
         seen.append(this.request)
-        return execution.Change(files={"out.md": "done\n"}, message=ANSWER)
+        files.write("out.md", "done\n")
+        return execution.Succeeded(message=ANSWER)
     [outcome] = start.run_until_idle(start.Environment(root=str(work), remote="origin"), lambda n: op)
     assert seen == ["the first"] and outcome.final_state is State.PUSHED and outcome.shown_reason is None
     assert sh(bare, "rev-parse", "main") == sh(work, "rev-parse", "HEAD")
@@ -34,11 +35,12 @@ def test_a_request_pushed_while_a_run_is_going_makes_the_push_rebase_and_is_answ
     bare, work, other = repository_sharing_a_remote(tmp_path, {"README.md": "hello\n"})
     ask_from(other, "op", "the first", "a.md")
     seen: list[str] = []
-    def op(this: execution.Execution) -> execution.Change:
+    def op(this: execution.Execution) -> execution.Succeeded:
         seen.append(this.request)
         if len(seen) == 1:      # while the first request is being answered, someone else asks again
             ask_from(other, "op", "the second", "b.md")
-        return execution.Change(files={f"out-{len(seen)}.md": "done\n"}, message=ANSWER)
+        files.write(f"out-{len(seen)}.md", "done\n")
+        return execution.Succeeded(message=ANSWER)
     outcomes = start.run_until_idle(start.Environment(root=str(work), remote="origin"), lambda n: op)
     assert seen == ["the first", "the second"] and [o.final_state for o in outcomes] == [State.PUSHED, State.PUSHED] and all(o.shown_reason is None for o in outcomes)
     assert sh(bare, "rev-parse", "main") == sh(work, "rev-parse", "HEAD")

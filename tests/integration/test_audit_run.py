@@ -38,7 +38,7 @@ def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_rem
     assert sorted(changed) == sorted(["AUDIT.md", record, request]) and record.startswith("ops/audit/runs/")
     assert sh(bare, "ls-tree", "-r", "--name-only", "main", "--", request) == ""
     kinds = [json.loads(l)["kind"] for l in sh(bare, "show", f"main:{record}").splitlines()]
-    assert kinds == ["started", "called", "accepted", "changed"]
+    assert kinds == ["started", "called", "accepted", "wrote", "changed"]
     assert sh(work, "show", f"HEAD:{record}") == (work / record).read_text().strip()      # the committed record is the one on disk
     assert sh(work, "status", "--porcelain", "--", "ops/audit/runs") == ""
 

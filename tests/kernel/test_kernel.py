@@ -140,7 +140,7 @@ def test_a_pending_request_is_answered_by_one_commit_that_holds_the_change_the_r
     ask(local, "good", "please")
     assert kernel_main.main([], local, PACKAGE) == 0
     [record] = records(local, "good")
-    assert [e["kind"] for e in record] == ["started", "changed"] and record[0]["request"] == "please" and record[0]["request_path"] == "fakeops/good/requests/a.md" and record[1]["paths"] == ["done.txt"]
+    assert [e["kind"] for e in record] == ["started", "wrote", "changed"] and record[0]["request"] == "please" and record[0]["request_path"] == "fakeops/good/requests/a.md" and record[2]["paths"] == ["done.txt"]
     assert (local / "seen.txt").read_text() == "good|please" and not (local / PACKAGE / "good" / "requests" / "a.md").exists()
     assert subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=local, capture_output=True, text=True).stdout.strip() == "3"      # the start, the request, and the one commit of the run
     files = subprocess.run(["git", "show", "--name-status", "--format=%s", "HEAD"], cwd=local, capture_output=True, text=True).stdout.split()

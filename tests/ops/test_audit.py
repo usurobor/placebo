@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from core import _commit as commit, _llm, execution, llm
+from core import _commit as commit, _llm, execution, files, llm
 from ops.audit import ask, findings, report, run as audit
 from ops.audit.findings import AuditOutput, CheckedFinding, Finding
 
@@ -32,7 +32,7 @@ def answer(value: AuditOutput | None = None, turns: int | None = 7, cost: float 
 
 
 def report_of(value: AuditOutput, checked: tuple[CheckedFinding, ...], turns: int | None = 1, cost: float | None = 0.5, this: execution.Execution = THIS) -> str:
-    return report.write_report(checked, answer(value, turns, cost), this)
+    return report.report_text(checked, answer(value, turns, cost), this)
 
 
 def prompt_of(instruction: str, trail_md: str) -> str:
@@ -43,6 +43,13 @@ def stand_in(monkeypatch: pytest.MonkeyPatch, generated: object) -> Any:
     stub = create_autospec(llm.generate, return_value=generated)
     monkeypatch.setattr(llm, "generate", stub)
     return stub
+
+
+def written_by(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """core's write replaced by a record of what was asked: path to text."""
+    asked: dict[str, str] = {}
+    monkeypatch.setattr(files, "write", lambda path, text: asked.update({path: text}))
+    return asked
 
 
 # ---- reason_refused -------------------------------------------------------------------------------------------------
@@ -142,48 +149,52 @@ def test_the_report_marks_a_proposed_new_property_and_omits_the_clean_section_wh
 
 def test_the_message_has_the_audit_type_the_counts_and_one_trail_line_per_found_finding() -> None:
     c = (*checked_two(), *findings.check_quotations(answer(out(finding(property="fair"), finding(property="vague", new_property="vague"))), TREE))
-    text = commit.to_text(report.commit_message(c))
+    text = commit.to_text(report.commit_for(c))
     assert text.splitlines()[0] == "audit: 3 findings, 1 left out, against TRAIL.md"
     assert text.endswith("\n\nTrail: linked\nTrail: fair\nNew: vague\n") and not isinstance(commit.from_text(text), commit.Rejected)
 
 
 def test_the_message_with_no_findings_is_one_line() -> None:
-    assert commit.to_text(report.commit_message(())) == "audit: 0 findings, 0 left out, against TRAIL.md\n"
+    assert commit.to_text(report.commit_for(())) == "audit: 0 findings, 0 left out, against TRAIL.md\n"
 
 
 # ---- run ------------------------------------------------------------------------------------------------------------
 
-def test_an_answer_is_returned_as_the_change_audit_md_with_its_message(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_an_answer_is_written_to_audit_md_and_returned_as_success_with_its_message(monkeypatch: pytest.MonkeyPatch) -> None:
     given = answer(out(finding(), finding(quote="not in the file"), clean=("GLOSSARY.md",)))
     stand_in(monkeypatch, given)
+    asked = written_by(monkeypatch)
     result = audit.run(THIS)
     checked = findings.check_quotations(given, TREE)
-    assert isinstance(result, execution.Change) and list(result.files) == ["AUDIT.md"] and result.message == report.commit_message(checked)
-    text = result.files["AUDIT.md"]
+    assert result == execution.Succeeded(message=report.commit_for(checked)) and list(asked) == ["AUDIT.md"]
+    text = asked["AUDIT.md"]
     assert "Run 20 Dec 2026, 09:05 ET on commit `abc1234` by one fresh copy of `sonnet` with read-only tools" in text
     assert "Turns: 7. Cost: $0.1235. Findings: 1 whose quotation was found in the file named, 1 left out because it was not." in text
 
 
 def test_a_call_that_reports_no_turns_or_cost_is_reported_as_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
     stand_in(monkeypatch, answer(turns=None, cost=None))
-    result = audit.run(THIS)
-    assert isinstance(result, execution.Change) and "Turns: unknown. Cost: unknown." in result.files["AUDIT.md"]
+    asked = written_by(monkeypatch)
+    assert isinstance(audit.run(THIS), execution.Succeeded) and "Turns: unknown. Cost: unknown." in asked["AUDIT.md"]
 
 
-def test_a_failure_of_the_call_is_a_failure_with_its_reason_and_no_change(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_failure_of_the_call_is_a_failure_with_its_reason_and_writes_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
     stand_in(monkeypatch, llm.Failed(reason="the call timed out after 1800 seconds", attempts=1, cost_usd=None))
-    assert audit.run(THIS) == execution.Failed(reason="the call timed out after 1800 seconds")
+    asked = written_by(monkeypatch)
+    assert audit.run(THIS) == execution.Failed(reason="the call timed out after 1800 seconds") and asked == {}
 
 
 def test_audit_reads_the_files_its_own_files_and_the_head_it_is_given_and_nothing_else(monkeypatch: pytest.MonkeyPatch) -> None:
     stub = stand_in(monkeypatch, answer())
+    asked = written_by(monkeypatch)
     result = audit.run(THIS.model_copy(update={"head": "fedcba9", "own_files": {"instruction.md": "Look.\n"}}))
-    assert isinstance(result, execution.Change) and "on commit `fedcba9`" in result.files["AUDIT.md"]
+    assert isinstance(result, execution.Succeeded) and "on commit `fedcba9`" in asked["AUDIT.md"]
     assert stub.call_args.args[0] == prompt_of("Look.\n", TRAIL_MD)
 
 
 def test_the_model_may_read_the_files_with_the_turns_audit_has_always_used(monkeypatch: pytest.MonkeyPatch) -> None:
     stub = stand_in(monkeypatch, answer())
+    written_by(monkeypatch)
     audit.run(THIS)
     stub.assert_called_once()
     (prompt,), kw = stub.call_args
@@ -203,6 +214,7 @@ def test_the_prompt_is_character_for_character_what_the_legacy_step_built() -> N
 
 def test_the_check_handed_to_generate_is_reason_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     stub = stand_in(monkeypatch, answer())
+    written_by(monkeypatch)
     audit.run(THIS)
     check = stub.call_args.kwargs["check"]
     bad = AuditOutput(findings=(finding(file="NO-SUCH.md"),), clean=())

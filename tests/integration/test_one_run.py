@@ -5,7 +5,7 @@ from collections.abc import Callable
 
 import pytest
 
-from core import execution, llm, start
+from core import execution, files, llm, start
 from core._execution import State
 from core.commit import Commit
 from core.shape import Shape
@@ -21,16 +21,17 @@ def fake_claude(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, result:
     script_claude(tmp_path, monkeypatch, [result])
 
 
-def page_operation(message: Commit) -> Callable[[execution.Execution], execution.Change | execution.Failed]:
-    def operation(this: execution.Execution) -> execution.Change | execution.Failed:
+def page_operation(message: Commit) -> Callable[[execution.Execution], execution.Succeeded | execution.Failed]:
+    def operation(this: execution.Execution) -> execution.Succeeded | execution.Failed:
         answer = llm.generate("Give a title.\n\n" + llm.describe(Page), output=Page, model="haiku")
         if isinstance(answer, llm.Failed):
             return execution.Failed(reason=answer.reason)
-        return execution.Change(files={"page.md": f"# {answer.value.title}\n"}, message=message)
+        files.write("page.md", f"# {answer.value.title}\n")
+        return execution.Succeeded(message=message)
     return operation
 
 
-def wake(work: pathlib.Path, operation: Callable[[execution.Execution], execution.Change | execution.Failed], remote: str | None) -> start.Outcome:
+def wake(work: pathlib.Path, operation: Callable[[execution.Execution], execution.Succeeded | execution.Failed], remote: str | None) -> start.Outcome:
     [outcome] = start.run_until_idle(start.Environment(root=str(work), remote=remote), lambda name: operation if name == "core" else None)
     return outcome
 
@@ -56,7 +57,7 @@ def test_one_run_lands_the_file_and_the_record_in_one_commit_in_the_remote(tmp_p
     assert sh(bare, "diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=D", "main") == request and sh(bare, "ls-tree", "-r", "--name-only", "main", "--", request) == ""      # and the request is gone
     assert json.loads(sh(bare, "show", f"main:{outcome.record_path}").splitlines()[0])["request"] == "make a page"
     record = sh(bare, "show", f"main:{outcome.record_path}")
-    assert [json.loads(l)["kind"] for l in record.splitlines()] == ["started", "called", "accepted", "changed"]
+    assert [json.loads(l)["kind"] for l in record.splitlines()] == ["started", "called", "accepted", "wrote", "changed"]
     assert (work / outcome.record_path).read_text().strip() == record      # the committed record is the one on disk
     assert sh(work, "status", "--porcelain") == ""
 
@@ -95,4 +96,4 @@ def test_a_commit_message_the_hook_refuses_fails_the_run_and_leaves_nothing_stag
     assert not (work / "page.md").exists() and sh(work, "diff", "--cached", "--name-only") == "" and sh(work, "status", "--porcelain") == ""
     assert sh(work, "rev-list", "--count", "HEAD") == "3"      # the start, the request, and the record alone
     assert sorted(names_in(work, "HEAD")) == sorted([outcome.record_path, request])      # with the removal of the request
-    assert [json.loads(l)["kind"] for l in sh(work, "show", f"HEAD:{outcome.record_path}").splitlines()] == ["started", "called", "accepted", "changed", "failed"]
+    assert [json.loads(l)["kind"] for l in sh(work, "show", f"HEAD:{outcome.record_path}").splitlines()] == ["started", "called", "accepted", "wrote", "changed", "failed"]
