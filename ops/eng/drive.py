@@ -10,15 +10,15 @@ from typing import assert_never
 
 from ops.eng import attempts
 from ops.eng.attempts import halt_line
-from ops.core.commit.pure import parse, render
-from ops.core.commit.shapes import Commit
-from ops.core.loop import ROOT, now_et
-from ops.core.model import Model
-from ops.core.operate import Args, operate, read_tree
-from ops.core.shapes import changed
-from ops.core.step import Chk, Ctx, Out, Step, StepRecord
-from ops.core.testrun import runner_in
-from ops.core.tree import Files, Outcome, Tree
+from kernel.commit.pure import parse, render
+from kernel.commit.shapes import Commit
+from legacy.loop import ROOT, now_et
+from legacy.model import Model
+from legacy.operate import Args, operate, read_tree
+from legacy.shapes import changed
+from legacy.step import Chk, Ctx, Out, Step, StepRecord
+from legacy.testrun import runner_in
+from legacy.tree import Files, Outcome, Tree
 from ops.eng.code.step import STEP as CODE, CodeChecked, CodeCtx, CodeOutput
 from ops.eng.design.step import STEP as DESIGN, DesignCtx
 from ops.eng.git import git, run

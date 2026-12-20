@@ -5,11 +5,11 @@ import subprocess
 import sys
 import tempfile
 
-from ops.core.commit.read import LOG, known, since
-from ops.core.push.pure import pushed_commits
-from ops.core.push.shapes import Green, Push, Red, Tests
+from kernel.commit.read import LOG, known, since
+from kernel.push.pure import pushed_commits
+from kernel.push.shapes import Green, Push, Red, Tests
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def git(*a: str) -> subprocess.CompletedProcess[str]:

@@ -19,9 +19,9 @@ HERE = pathlib.Path(__file__).absolute().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from pydantic import TypeAdapter
-from ops.core import loop, model as step          # step.call() makes a call
-from ops.core.model import Reply
-from ops.core.step import Done, Settings
+from legacy import loop, model as step          # step.call() makes a call
+from legacy.model import Reply
+from legacy.step import Done, Settings
 from ops.trial import results as report, score as trial          # trial.read_number() reads one; report.mean and report.boot
 from ops.trial.settings import NumberTask, Task
 from ops.trial.solve.step import SolveCtx, step_for

@@ -4,8 +4,8 @@ import json
 from dataclasses import dataclass
 from typing import Self, assert_never
 
-from ops.core.shapes import Shape, Wire, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step
+from legacy.shapes import Shape, Wire, wire_of
+from legacy.step import Accepted, Meta, Rejected, Settings, Step
 from ops.trial.score import Score, read_number, score
 from ops.trial.settings import Form, JsonForm, NumberTask, Task, TextForm
 

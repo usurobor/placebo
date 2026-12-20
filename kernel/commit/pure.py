@@ -5,9 +5,9 @@ from typing import get_args
 
 from pydantic import ValidationError
 
-from ops.core.commit.shapes import Commit, CommitType, Known, Message
-from ops.core.rules import Rejection, check
-from ops.core.step import Rejected
+from kernel.commit.shapes import Commit, CommitType, Known, Message
+from core.rules import Rejection, check
+from legacy.step import Rejected
 
 SKIP = re.compile(r"\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks:\s*true", re.I | re.M)      # the markers GitHub honours
 TRAILER = re.compile(r"([A-Za-z][A-Za-z-]*): (\S.*)")

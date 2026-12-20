@@ -3,9 +3,9 @@ python3 -m ops.eng --fix [--extra FILE] [--runs DIR] [--message FILE]: repair th
 import sys
 from dataclasses import replace
 
-from ops.core.loop import ROOT
-from ops.core.operate import operate, parse, read_tree
-from ops.core.testrun import runner_in
+from legacy.loop import ROOT
+from legacy.operate import operate, parse, read_tree
+from legacy.testrun import runner_in
 from ops.eng.code.step import STEP, CodeCtx
 from ops.eng.drive import drive
 from ops.eng.tidy import tidy

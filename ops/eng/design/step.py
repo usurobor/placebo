@@ -1,11 +1,11 @@
 """Pure: the design step of eng: a model with read tools, asked first how the language or the field usually does this, returns the design that the tests and the code are derived from."""
 from dataclasses import dataclass
 
-from ops.core.commit.pure import render as message_of
-from ops.core.commit.shapes import Commit
-from ops.core.shapes import Shape, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step
-from ops.core.tree import FileText, Files
+from kernel.commit.pure import render as message_of
+from kernel.commit.shapes import Commit
+from legacy.shapes import Shape, wire_of
+from legacy.step import Accepted, Meta, Rejected, Settings, Step
+from legacy.tree import FileText, Files
 from ops.eng.shapes import Design, DesignRecord
 
 
@@ -38,6 +38,6 @@ def render(out: Design, checked: DesignChecked, meta: Meta) -> Files:
 STEP = Step(
     name="design",
     package="ops.eng.design",
-    settings=Settings(model="opus", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=40, files=("TRAIL.md", "ops/eng/CONVENTIONS.md")),
+    settings=Settings(model="opus", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=40, files=("TRAIL.md", "CONVENTIONS.md")),
     output=wire_of(Design, Design.example(), Design.model_json_schema),
     checked=DesignChecked, verify=verify, render=render)

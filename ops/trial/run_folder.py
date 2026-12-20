@@ -3,7 +3,7 @@ import pathlib
 
 from pydantic import ValidationError
 
-from ops.core.shapes import explain
+from legacy.shapes import explain
 from ops.trial.interpret.facts import prose_of, written_rows
 from ops.trial.interpret.shapes import InterpretOutput
 from ops.trial.report import RunFiles, charts, render

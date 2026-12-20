@@ -5,8 +5,8 @@ from typing import Callable, Generic, Literal, TypeVar
 
 from pydantic import JsonValue
 
-from ops.core.shapes import Shape, Wire
-from ops.core.tree import FileText
+from legacy.shapes import Shape, Wire
+from legacy.tree import FileText
 
 Out = TypeVar("Out")
 Ctx = TypeVar("Ctx")

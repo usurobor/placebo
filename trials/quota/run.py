@@ -17,8 +17,8 @@ import yaml
 HERE = pathlib.Path(__file__).absolute().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
-from ops.core import model as step
-from ops.core.model import Reply
+from legacy import model as step
+from legacy.model import Reply
 
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 ARMS = {

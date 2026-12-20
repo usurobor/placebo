@@ -4,9 +4,9 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from ops.core.shapes import Shape, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step
-from ops.core.tree import FileText, Files
+from legacy.shapes import Shape, wire_of
+from legacy.step import Accepted, Meta, Rejected, Settings, Step
+from legacy.tree import FileText, Files
 from ops.trial.interpret.facts import PLACEHOLDER, refs
 from ops.trial.interpret.shapes import Average, Comparison, Fact, InterpretOutput
 

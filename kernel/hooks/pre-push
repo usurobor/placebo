@@ -1,0 +1,3 @@
+#!/bin/sh
+# git's pre-push hook; the work is in kernel/push. Switch it on with: git config core.hooksPath kernel/hooks
+exec python3 -m kernel.push "$@"

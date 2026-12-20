@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 
-from ops.core.tree import FileText, Outcome, TestRunner
+from legacy.tree import FileText, Outcome, TestRunner
 
 
 def runner_in(root: pathlib.Path) -> TestRunner:

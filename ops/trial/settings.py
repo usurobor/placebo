@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Self
 import yaml
 from pydantic import BeforeValidator, Field, model_validator
 
-from ops.core.shapes import Shape, Text, explain
+from legacy.shapes import Shape, Text, explain
 from pydantic import ValidationError
 
 Number = int | float

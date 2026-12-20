@@ -11,12 +11,12 @@ import zoneinfo
 from importlib.resources import files
 from typing import assert_never
 
-from ops.core.model import CallFailed, Model, call_for
-from ops.core.shapes import changed
-from ops.core.step import Accepted, Attempt, Chk, Ctx, Done, Failed, Meta, Out, Ren, Rejected, Step, StepRecord, build_input, retry_input
-from ops.core.tree import FileText
+from legacy.model import CallFailed, Model, call_for
+from legacy.shapes import changed
+from legacy.step import Accepted, Attempt, Chk, Ctx, Done, Failed, Meta, Out, Ren, Rejected, Step, StepRecord, build_input, retry_input
+from legacy.tree import FileText
 
-ROOT = pathlib.Path(__file__).absolute().parents[2]
+ROOT = pathlib.Path(__file__).absolute().parents[1]
 
 
 def instruction(package: str) -> str:

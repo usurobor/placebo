@@ -1,6 +1,6 @@
 [tool.mypy]
 strict = true
-files = ["ops", "tools"]
+files = ["ops", "tools", "kernel", "legacy", "core"]
 plugins = ["pydantic.mypy"]
 exclude = ["/runs/"]
 

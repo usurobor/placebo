@@ -8,7 +8,7 @@ from typing import Callable, assert_never
 
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
-from ops.core.step import Settings
+from legacy.step import Settings
 
 
 @dataclass(frozen=True)

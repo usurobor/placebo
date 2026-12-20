@@ -1,7 +1,7 @@
 """Pure: which run folders hold unfinished work. A run folder with its calls and its settings and no RESULTS.md has not been reported; whether its interpretation was tried is visible in the folder."""
 import re
 
-from ops.core.tree import Tree
+from legacy.tree import Tree
 
 CALLS = re.compile(r"(trials/[^/]+/runs/[^/]+)/calls\.jsonl")
 

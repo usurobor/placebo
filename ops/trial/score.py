@@ -2,7 +2,7 @@
 import re
 from typing import Literal, assert_never
 
-from ops.core.shapes import Shape, changed
+from legacy.shapes import Shape, changed
 from ops.trial.settings import AnswerTask, Call, IntegerTask, JudgeTask, NumberSpec, NumberTask, Outcome, Task
 
 

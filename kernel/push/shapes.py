@@ -1,6 +1,6 @@
 """Shapes: a push to main as the hook sees it: what it carries, what the tests said, and what the push is told."""
-from ops.core.commit.shapes import Known
-from ops.core.shapes import Shape
+from kernel.commit.shapes import Known
+from legacy.shapes import Shape
 
 
 class Touch(Shape):

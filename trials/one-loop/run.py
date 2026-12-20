@@ -14,8 +14,8 @@ HERE = pathlib.Path(__file__).absolute().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from pydantic import TypeAdapter
-from ops.core import loop
-from ops.core.step import Done, Settings
+from legacy import loop
+from legacy.step import Done, Settings
 from ops.trial.score import NumberScore
 from ops.trial.settings import Task
 from ops.trial.solve.step import SolveCtx, step_for

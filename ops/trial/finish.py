@@ -2,9 +2,9 @@
 Every action is safe to repeat: a finished folder is not listed, and a recorded failed interpretation is not tried again."""
 import pathlib
 
-from ops.core.loop import ROOT
-from ops.core.model import Model
-from ops.core.operate import read_tree
+from legacy.loop import ROOT
+from legacy.model import Model
+from legacy.operate import read_tree
 from ops.trial.runner import interpret, make_report
 from ops.trial.unfinished import interpretation_tried, unfinished
 

@@ -2,7 +2,7 @@
 import sys
 
 from ops.audit.step import STEP
-from ops.core.loop import ROOT
-from ops.core.operate import operate, parse, read_tree
+from legacy.loop import ROOT
+from legacy.operate import operate, parse, read_tree
 
 sys.exit(operate(STEP, read_tree(ROOT), parse(sys.argv[1:])))

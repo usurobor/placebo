@@ -2,9 +2,9 @@
 import re
 from typing import assert_never
 
-from ops.core.commit.pure import parse, unparsed
-from ops.core.commit.shapes import Commit
-from ops.core.push.shapes import Action, Allow, Green, Push, Pushed, Red, Refuse, Tests, Touch
+from kernel.commit.pure import parse, unparsed
+from kernel.commit.shapes import Commit
+from kernel.push.shapes import Action, Allow, Green, Push, Pushed, Red, Refuse, Tests, Touch
 
 
 def main_update(stdin: str) -> tuple[str, str] | None:
@@ -15,7 +15,7 @@ def main_update(stdin: str) -> tuple[str, str] | None:
 
 def commits_fit_the_schema(p: Push) -> str | None:
     bad = unparsed(p.log, p.known)
-    return "these commits do not fit the commit-message schema (ops/core/commit/shapes.py):\n" + "\n".join(bad) + "\nReword them (git commit --amend, or git rebase) and push again." if bad else None
+    return "these commits do not fit the commit-message schema (kernel/commit/shapes.py):\n" + "\n".join(bad) + "\nReword them (git commit --amend, or git rebase) and push again." if bad else None
 
 
 RUN_FILE = re.compile(r"trials/([^/]+)/runs/[^/]+/calls\.jsonl")

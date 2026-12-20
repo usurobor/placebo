@@ -4,9 +4,9 @@ import posixpath
 import re
 from typing import Callable
 
-from ops.core.shapes import Shape, Text
-from ops.core.step import Rejected
-from ops.core.tree import FileText, Tree
+from legacy.shapes import Shape, Text
+from legacy.step import Rejected
+from legacy.tree import FileText, Tree
 
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 NUMBER = re.compile(r"\b\d+(?:[.,]\d+)*\b")

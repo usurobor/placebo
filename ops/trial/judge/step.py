@@ -1,8 +1,8 @@
 """Pure: the judge step: one small model reads a task, a reply and a question, and says PASS or FAIL."""
 from typing import Literal, Self, assert_never
 
-from ops.core.shapes import Shape, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step
+from legacy.shapes import Shape, wire_of
+from legacy.step import Accepted, Meta, Rejected, Settings, Step
 
 
 class JudgeOutput(Shape):

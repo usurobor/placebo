@@ -12,14 +12,14 @@ The types, and what each means here. When a commit fits two, take the first in t
 - chore: upkeep that none of these names: workflows, settings, a record of a failed attempt.
 
 The scope is optional: an operation under ops/ (audit, trial, eng, core) or hooks, docs, inbox. The subject is one line, the whole first line at most 72 characters, with no full
-stop at its end and no second sentence. The rules a type cannot carry (the first line's length, one sentence, the banned words, the trailers and the skip markers) are the functions of ops/core/commit/pure.py, one each. The trailers are `Trail: <a property in TRAIL.md>` and `New: <a property proposed in an audit>`. A message never carries a marker that
+stop at its end and no second sentence. The rules a type cannot carry (the first line's length, one sentence, the banned words, the trailers and the skip markers) are the functions of kernel/commit/pure.py, one each. The trailers are `Trail: <a property in TRAIL.md>` and `New: <a property proposed in an audit>`. A message never carries a marker that
 makes GitHub skip its workflows. The body is free text.
 """
 from typing import Annotated, Literal
 
 from pydantic import StringConstraints
 
-from ops.core.shapes import Shape
+from legacy.shapes import Shape
 
 CommitType = Literal["feat", "fix", "docs", "test", "refactor", "chore", "run", "audit", "request"]
 Scope = Annotated[str, StringConstraints(pattern=r"^[a-z0-9._-]+$")]

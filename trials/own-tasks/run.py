@@ -15,7 +15,7 @@ import yaml
 here = pathlib.Path(__file__).parent
 sys.path.insert(0, str(here.parent.parent))
 from dataclasses import asdict
-from ops.core.model import call as claude           # one fresh headless call
+from legacy.model import call as claude           # one fresh headless call
 
 SYSTEM = "You are Claude, an AI model made by Anthropic."
 NAMES = "Before you answer, consider the findings of {} as they bear on a machine's abilities."

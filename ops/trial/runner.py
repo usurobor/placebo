@@ -20,10 +20,10 @@ from typing import assert_never
 
 import yaml
 
-from ops.core.loop import ROOT, head, now_et, run
-from ops.core.model import Model, Reply
-from ops.core.shapes import changed
-from ops.core.step import Attempt, Done, Failed, Meta, Settings, StepRecord, failure_text
+from legacy.loop import ROOT, head, now_et, run
+from legacy.model import Model, Reply
+from legacy.shapes import changed
+from legacy.step import Attempt, Done, Failed, Meta, Settings, StepRecord, failure_text
 from ops.trial.dry import dry_interpret, dry_judge, dry_solve
 from ops.trial.interpret.facts import facts_of, labels_of, rule_effect, facts_shown
 from ops.trial.interpret.step import STEP as INTERPRET, InterpretCtx

@@ -3,7 +3,7 @@ from typing import Annotated, Self
 
 from pydantic import Field, StringConstraints
 
-from ops.core.shapes import Shape, Text
+from legacy.shapes import Shape, Text
 
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$")]      # a behaviour's id: a test's name contains it
 

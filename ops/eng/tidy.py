@@ -2,7 +2,7 @@
 (the hook guarantees every test on main passes), a request branch whose tip is in main."""
 import pathlib
 
-from ops.core.edits import test_defs
+from legacy.edits import test_defs
 from ops.eng.code.step import Branch, failing_test, resolved
 from ops.eng.git import git, run
 

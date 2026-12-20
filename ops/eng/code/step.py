@@ -7,13 +7,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Self
 
-from ops.core import edits, trail
-from ops.core.commit.pure import problems, render as message_of
-from ops.core.commit.shapes import Commit, CommitType, Subject
-from ops.core.edits import Edit
-from ops.core.shapes import Shape, Text, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step
-from ops.core.tree import FileText, Files, TestRunner, Tree
+from legacy import edits, trail
+from kernel.commit.pure import problems, render as message_of
+from kernel.commit.shapes import Commit, CommitType, Subject
+from legacy.edits import Edit
+from legacy.shapes import Shape, Text, wire_of
+from legacy.step import Accepted, Meta, Rejected, Settings, Step
+from legacy.tree import FileText, Files, TestRunner, Tree
 from ops.eng.pure import failures, unmet, within
 from ops.eng.shapes import Design
 
@@ -45,7 +45,7 @@ class CodeCtx:
 
 def fix_ok(path: str) -> bool:
     """A fix may change code and operations, never the tests, their fixtures or the evidence."""
-    return path.split("/")[0] in ("tools", "ops") and path != "tools/test_tools.py" and "fixtures" not in path.split("/")
+    return path.split("/")[0] in ("tools", "ops", "kernel", "legacy", "core") and path != "tools/test_tools.py" and "fixtures" not in path.split("/")
 
 
 def design_ok(design: Design) -> Callable[[str], bool]:
@@ -58,7 +58,7 @@ def design_ok(design: Design) -> Callable[[str], bool]:
 
 
 def doc_ok(path: str) -> bool:
-    return path.endswith(".md") and path.split("/")[0] != "ops"
+    return path.endswith(".md") and path.split("/")[0] not in ("ops", "kernel", "legacy", "core")
 
 
 def commit_of(out: CodeOutput) -> Commit:
@@ -100,7 +100,7 @@ def render(out: CodeOutput, checked: CodeChecked, meta: Meta) -> Files:
 STEP = Step(
     name="code",
     package="ops.eng.code",
-    settings=Settings(model="sonnet", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=60, files=("TRAIL.md", "ops/eng/CONVENTIONS.md")),
+    settings=Settings(model="sonnet", tools=("Read", "Glob", "Grep"), cwd="repo", max_turns=60, files=("TRAIL.md", "CONVENTIONS.md")),
     output=wire_of(CodeOutput, CodeOutput.example(), CodeOutput.model_json_schema),
     checked=CodeChecked, verify=verify, render=render)
 

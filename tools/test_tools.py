@@ -30,21 +30,21 @@ from ops.eng.pure import next_action                                            
 from ops.eng.shapes import Behaviour, BranchState, Design, DesignRecord, DoCode, DoDesign, DoRedesign, DoTest, GiveUp, Land, Spent  # noqa: E402
 from ops.eng.code.step import Branch, failing_test, resolved                   # noqa: E402
 from ops.eng.code import step as code                                              # noqa: E402
-from ops.core import loop, trail                                                   # noqa: E402
-from ops.core.commit import pure as commit_msg, read                                  # noqa: E402
-from ops.core.commit.shapes import Commit, CommitType, Known                    # noqa: E402
-from ops.core.push import gather, pure as push_pure                                      # noqa: E402
-from ops.core.push.shapes import Push, Pushed, Touch                            # noqa: E402
-from ops.core.rules import Rejection, check                                       # noqa: E402
-from ops.core.edits import Edit                                                    # noqa: E402
-from ops.core.model import CallFailed, Model, Reply                                # noqa: E402
+from legacy import loop, trail                                                   # noqa: E402
+from kernel.commit import pure as commit_msg, read                                  # noqa: E402
+from kernel.commit.shapes import Commit, CommitType, Known                    # noqa: E402
+from kernel.push import gather, pure as push_pure                                      # noqa: E402
+from kernel.push.shapes import Push, Pushed, Touch                            # noqa: E402
+from core.rules import Rejection, check                                       # noqa: E402
+from legacy.edits import Edit                                                    # noqa: E402
+from legacy.model import CallFailed, Model, Reply                                # noqa: E402
 from ops.eng.design import step as design_step                                      # noqa: E402
 from ops.eng.test import step as reproduce                                          # noqa: E402
-from ops.core.shapes import Shape, Wire, wire_of                                   # noqa: E402
-from ops.core.step import Accepted, Done, Failed, Meta, Rejected, Settings, Step, StepRecord, rerender  # noqa: E402
-from ops.core.operate import read_tree                                           # noqa: E402
-from ops.core.testrun import runner_in                                             # noqa: E402
-from ops.core.tree import FileText                                                # noqa: E402
+from legacy.shapes import Shape, Wire, wire_of                                   # noqa: E402
+from legacy.step import Accepted, Done, Failed, Meta, Rejected, Settings, Step, StepRecord, rerender  # noqa: E402
+from legacy.operate import read_tree                                           # noqa: E402
+from legacy.testrun import runner_in                                             # noqa: E402
+from legacy.tree import FileText                                                # noqa: E402
 from ops.trial import dry as dry_replies, results, run_folder, runner, score                              # noqa: E402
 from ops.trial.interpret import step as interpret                                  # noqa: E402
 from ops.trial.judge import step as judge                                          # noqa: E402
@@ -58,6 +58,7 @@ from ops.trial.settings import Comparison as SettingsComparison, JsonForm, TextF
 from ops.trial.solve import step as solve                                          # noqa: E402
 
 PRIME = ROOT / "trials" / "prime"
+CODE_DIRS = ("ops", "kernel", "legacy", "core")      # every folder of Python the structural tests walk
 RUN_1916 = ROOT / "ops" / "trial" / "fixtures" / "prime" / "runs" / "2026-12-18-1916"      # a copy of a stored cut-down run; the original is on branch test/runs-2026-12-18
 
 
@@ -567,7 +568,7 @@ def test_tool_solver_keeps_its_settings() -> None:
 
 
 def test_every_commit_after_the_marker_parses() -> None:
-    """The commits since the one that introduced the schema (ops/core/commit/MARKER) fit it, Trail lines included; a clone without the marker checks the commits it has."""
+    """The commits since the one that introduced the schema (kernel/commit/MARKER) fit it, Trail lines included; a clone without the marker checks the commits it has."""
     log = subprocess.run(["git", "-C", str(ROOT), "log", read.LOG, read.since(ROOT) + "HEAD"], capture_output=True, text=True).stdout
     assert not (bad := commit_msg.unparsed(log, read.known(ROOT))), "\n".join(bad)
 
@@ -659,7 +660,7 @@ def test_missing_required_field_names_file_and_field() -> None:
 def test_every_module_is_one_kind() -> None:
     """Every module under ops/, and tools/push.py start its docstring with Shapes, Pure or Effects. A Shapes or Pure module imports no module that does input or
     output and no Effects module, calls no `open`, `print`, `.read_text`, `.write_text`, uses `random` only as a seeded `random.Random(seed)`; a Shapes module holds no function."""
-    paths = [p for p in sorted((ROOT / "ops").rglob("*.py")) if "runs" not in p.parts and p.stat().st_size] + [ROOT / "tools" / "push.py"]
+    paths = [p for top in CODE_DIRS for p in sorted((ROOT / top).rglob("*.py")) if "runs" not in p.parts and p.stat().st_size] + [ROOT / "tools" / "push.py"]
     trees = {".".join(p.relative_to(ROOT).with_suffix("").parts).removesuffix(".__init__"): ast.parse(p.read_text()) for p in paths}
     kinds = {n: (re.match(r"(Shapes|Pure|Effects)\b", ast.get_docstring(t) or "") or [""])[0] for n, t in trees.items()}      # a local lookup table
     assert all(kinds.values()), f"the docstring must start with Shapes, Pure or Effects: {[n for n, k in kinds.items() if not k]}"
@@ -684,7 +685,7 @@ def test_every_module_is_one_kind() -> None:
 
 
 def test_instructions_carry_no_header() -> None:
-    for p in sorted((ROOT / "ops").rglob("instruction.md")):
+    for p in [p for top in CODE_DIRS for p in sorted((ROOT / top).rglob("instruction.md"))]:
         assert not p.read_text().startswith("---"), f"{p.relative_to(ROOT)} starts with a settings header; settings are typed values in step.py"
 
 
@@ -692,14 +693,14 @@ def test_instructions_carry_no_header() -> None:
 
 def test_the_loop_names_no_operation() -> None:
     for name in ("loop.py", "step.py", "model.py", "operate.py"):
-        text = (ROOT / "ops" / "core" / name).read_text().lower()
+        text = (ROOT / "legacy" / name).read_text().lower()
         assert not [w for w in ("audit", "solve", "trial", "judge", "interpret", "reproduce") if w in text], name
 
 
 def test_only_model_py_calls_a_model() -> None:
     callers = [str(p.relative_to(ROOT)) for p in sorted(ROOT.rglob("*.py")) if "runs" not in p.relative_to(ROOT).parts
                and '"claude"' in p.read_text() and p.name != "test_tools.py"]
-    assert callers == ["ops/core/model.py"], f"files that call `claude`: {callers}"
+    assert callers == ["legacy/model.py"], f"files that call `claude`: {callers}"
 
 
 def test_replay_6_audit_property_missing_or_unknown() -> None:
@@ -750,7 +751,7 @@ def test_audit_md_has_no_broken_link() -> None:
 
 
 def test_hook_tests_do_not_see_git_variables() -> None:
-    from ops.core.push import gather
+    from kernel.push import gather
     with unittest.mock.patch.dict(os.environ, {"GIT_DIR": "x"}):
         env = gather.clean_env()
     assert "GIT_DIR" not in env
@@ -910,12 +911,13 @@ def sandbox(tmp: str, reply: dict[str, object], token: bool = True) -> tuple[pat
     work.mkdir()
     mini_repo(str(work), defect=True)
     (work / ".gitignore").write_text("__pycache__/\n")
-    for f in ("tools/push.py", "hooks/pre-push", "hooks/commit-msg", "pyproject.toml"):
-        (work / f).parent.mkdir(exist_ok=True)
+    for f in ("tools/push.py", "kernel/hooks/pre-push", "kernel/hooks/commit-msg", "pyproject.toml", "CONVENTIONS.md"):
+        (work / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / f, work / f)
-    shutil.copytree(ROOT / "ops", work / "ops", ignore=shutil.ignore_patterns("runs", "fixtures", "__pycache__"))
+    for top in CODE_DIRS:
+        shutil.copytree(ROOT / top, work / top, ignore=shutil.ignore_patterns("runs", "fixtures", "__pycache__"), dirs_exist_ok=True)
     for c in (["init", "-q", "-b", "main"], ["config", "user.name", "t"], ["config", "user.email", "t@t"], ["remote", "add", "origin", str(origin)], ["add", "-A"], ["commit", "-qm", "chore: green"],
-              ["push", "-q", "origin", "main"], ["config", "core.hooksPath", "hooks"]):
+              ["push", "-q", "origin", "main"], ["config", "core.hooksPath", "kernel/hooks"]):
         assert git(work, *c, env=env).returncode == 0, c
     return work, origin, env
 
@@ -1159,7 +1161,7 @@ def conforming(message: str) -> str:
 
 
 def test_each_push_rule_and_what_the_tests_decide() -> None:
-    from ops.core.push.shapes import Allow, Green, Red, Refuse
+    from kernel.push.shapes import Allow, Green, Red, Refuse
     red = Red(fails=("FAIL test_a - x",))
     refused = push_pure.decide(red)
     assert isinstance(push_pure.decide(Green()), Allow) and isinstance(refused, Refuse) and "FAIL test_a - x" in refused.reasons[0]
@@ -1432,7 +1434,7 @@ WRONG_FIX: dict[str, object] = {**FIX_REPLY, "edits": [{"file": "tools/calc.py",
 
 
 def test_three_attempts_make_three_calls() -> None:
-    from ops.core.step import Settings
+    from legacy.step import Settings
     from ops.eng import drive as eng_drive
     assert Settings().rounds == 2 and eng_drive.code_step().settings.rounds == 3
     with tempfile.TemporaryDirectory() as tmp:      # eng's code rounds on a request branch

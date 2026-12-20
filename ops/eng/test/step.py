@@ -5,13 +5,13 @@ from typing import Annotated, Self
 
 from pydantic import Field
 
-from ops.core import edits
-from ops.core.commit.pure import render as message_of
-from ops.core.commit.shapes import Commit
-from ops.core.edits import FAIL, Edit
-from ops.core.shapes import Shape, Text, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step
-from ops.core.tree import FileText, Files, TestRunner, Tree
+from legacy import edits
+from kernel.commit.pure import render as message_of
+from kernel.commit.shapes import Commit
+from legacy.edits import FAIL, Edit
+from legacy.shapes import Shape, Text, wire_of
+from legacy.step import Accepted, Meta, Rejected, Settings, Step
+from legacy.tree import FileText, Files, TestRunner, Tree
 from ops.eng.shapes import Design
 
 

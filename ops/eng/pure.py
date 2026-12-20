@@ -2,8 +2,8 @@
 import re
 
 from ops.eng import attempts
-from ops.core.edits import test_defs
-from ops.core.tree import FileText, Tree
+from legacy.edits import test_defs
+from legacy.tree import FileText, Tree
 from ops.eng.shapes import Action, BranchState, Design, DoCode, DoDesign, DoRedesign, DoTest, GiveUp, Land
 
 def next_action(s: BranchState) -> Action:
@@ -43,9 +43,9 @@ def within(touches: tuple[str, ...], path: str) -> bool:
 
 
 def counted(path: str) -> bool:
-    """The tracked code the budget counts: tools/, hooks/ and ops/ without runs, JSON, the tests and their fixtures."""
+    """The tracked code the budget counts: tools/, kernel/, legacy/, core/ and ops/ without runs, JSON, the tests and their fixtures."""
     parts = path.split("/")
-    return parts[0] in ("tools", "hooks", "ops") and not {"runs", "fixtures"} & set(parts) and path != "tools/test_tools.py" and not path.endswith(".json")
+    return parts[0] in ("tools", "kernel", "legacy", "core", "ops") and not {"runs", "fixtures"} & set(parts) and path != "tools/test_tools.py" and not path.endswith(".json")
 
 
 def code_of(tree: Tree) -> frozenset[FileText]:

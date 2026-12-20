@@ -3,7 +3,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field
 
-from ops.core.shapes import Shape, Text
+from legacy.shapes import Shape, Text
 
 PredictionVerdict = Literal["held", "missed", "not tested"]
 

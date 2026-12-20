@@ -4,11 +4,11 @@ import pathlib
 import sys
 from typing import Sequence, assert_never
 
-from ops.core.loop import ROOT, now_et, run
-from ops.core.model import Model
-from ops.core.shapes import Shape
-from ops.core.step import Chk, Ctx, Done, Failed, Out, Step, failure_text
-from ops.core.tree import FileText, Files, Tree
+from legacy.loop import ROOT, now_et, run
+from legacy.model import Model
+from legacy.shapes import Shape
+from legacy.step import Chk, Ctx, Done, Failed, Out, Step, failure_text
+from legacy.tree import FileText, Files, Tree
 
 SKIP = {".git", "__pycache__", ".mypy_cache"}
 

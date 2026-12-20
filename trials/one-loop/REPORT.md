@@ -1,6 +1,6 @@
 # One loop: report
 
-Audit, change and the trial's solver all run on [`tools/step.py`](../../ops/core/loop.py) with four files each; 12 of the 14 predictions held, 1 missed (the line count, 1,101 against 800 to 1,000) and 1 held for code only (the fifth file), so the pattern holds in the code, though the one real change run reached only its "no edit" outcome.
+Audit, change and the trial's solver all run on [`tools/step.py`](../../legacy/loop.py) with four files each; 12 of the 14 predictions held, 1 missed (the line count, 1,101 against 800 to 1,000) and 1 held for code only (the fifth file), so the pattern holds in the code, though the one real change run reached only its "no edit" outcome.
 
 Written 19 Dec 2026 against [PLAN.md](PLAN.md) and [PREDICTIONS.md](PREDICTIONS.md), which were not edited.
 
@@ -8,7 +8,7 @@ Written 19 Dec 2026 against [PLAN.md](PLAN.md) and [PREDICTIONS.md](PREDICTIONS.
 
 | # | Predicted | Measured | |
 |---|---|---|---|
-| 1 | `step.py` names an operation 0 times | 0 matches for `audit`, `change`, `solve`, `trial` in [`tools/step.py`](../../ops/core/loop.py); enforced by `test_step_names_no_operation` in [`tools/test_tools.py`](../../tools/test_tools.py). The test first failed on `.resolve()`, which contains "solve"; replaced by `.absolute()` | held |
+| 1 | `step.py` names an operation 0 times | 0 matches for `audit`, `change`, `solve`, `trial` in [`tools/step.py`](../../legacy/loop.py); enforced by `test_step_names_no_operation` in [`tools/test_tools.py`](../../tools/test_tools.py). The test first failed on `.resolve()`, which contains "solve"; replaced by `.absolute()` | held |
 | 2 | 1 operation needs a file beyond four: the trial | Code: the trial only, its runner [`trials/one-loop/run.py`](run.py) (62 lines, outside `ops/`). Data: [`ops/change/REQUEST.md`](../../ops/code/REQUEST.md) is a fifth file in `ops/change/`, the request the task required. `ops/audit/` and `ops/solve/` hold four files (`ls ops/*`) | held for code; one data file extra |
 | 3 | 800 to 1,000 lines | `cat tools/*.py $(git ls-files 'ops/**') \| wc -l` gives 1101: [`tools/*.py`](../../tools/) 898 (of which [`test_tools.py`](../../tools/test_tools.py) 275, up from 90, and `step.py` 153), `ops/` 203 including 4 lines of stored records and the request. The runner adds 62 outside the count. Before: 589 | missed |
 | 4 | 1 new dependency: `cue`, pinned | `cue` v0.17.1 via `cue-lang/setup-cue@v1.0.1` in [check.yml](../../.github/workflows/check.yml), [audit.yml](https://github.com/usurobor/placebo/blob/b49e18e/.github/workflows/audit.yml), [change.yml](https://github.com/usurobor/placebo/blob/b49e18e/.github/workflows/change.yml), [trial.yml](../../.github/workflows/trial.yml). Nothing else is new (standard library, PyYAML, `claude`) | held |

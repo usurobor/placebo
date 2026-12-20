@@ -3,12 +3,12 @@ import posixpath
 import re
 from typing import Self
 
-from ops.core import trail
-from ops.core.commit.pure import render as message_of
-from ops.core.commit.shapes import Commit
-from ops.core.shapes import Shape, Text, wire_of
-from ops.core.step import Accepted, Meta, Rejected, Settings, Step
-from ops.core.tree import FileText, Files, Tree
+from legacy import trail
+from kernel.commit.pure import render as message_of
+from kernel.commit.shapes import Commit
+from legacy.shapes import Shape, Text, wire_of
+from legacy.step import Accepted, Meta, Rejected, Settings, Step
+from legacy.tree import FileText, Files, Tree
 
 
 class Finding(Shape):

@@ -5,7 +5,7 @@ import random
 from dataclasses import dataclass
 from typing import Callable, Literal, assert_never
 
-from ops.core.shapes import Shape
+from legacy.shapes import Shape
 from ops.trial.settings import Call, IntegerTask, Number, NumberTask, Task, Trial
 
 Verdict = Literal["none", "closer", "further"]

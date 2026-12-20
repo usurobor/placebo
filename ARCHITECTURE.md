@@ -4,7 +4,7 @@ This document explains the parts of the repository that do work, how each is ask
 
 ## The whole in one paragraph
 
-placebo has three operations: **trial**, **audit** and **eng**. Each is a Python package under `ops/`, started by a change in git, run by a GitHub workflow, and finished by a commit. An operation never calls another; each reads the repository and writes to it. Inside an operation, the work that needs judgment is done in **steps**: one model call each, where the model fills in a form and a script checks the result. A shared package, `ops/core`, holds what every operation uses. Two git hooks guard what reaches main.
+placebo has three operations: **trial**, **audit** and **eng**. Each is a Python package under `ops/`, started by a change in git, run by a GitHub workflow, and finished by a commit. An operation never calls another; each reads the repository and writes to it. Inside an operation, the work that needs judgment is done in **steps**: one model call each, where the model fills in a form and a script checks the result. A shared package, `legacy`, holds what the operations still use. Two git hooks, in `kernel/hooks`, guard what reaches main.
 
 ## The three operations
 
@@ -30,7 +30,7 @@ The three are asked in three different ways. That is a known gap; see "What is n
 | eng | test | Sonnet | Failing tests, one per behaviour | They fail, and each behaviour has one |
 | eng | code | Sonnet, with read tools | Edits to files | The tests pass; nothing outside the design's paths or in the tests is touched; the budget holds |
 
-Every step has the same shape, defined once in [`ops/core/step.py`](ops/core/step.py): an instruction (a markdown file in the step's own folder), settings, the form as a typed class, a check and a renderer. One loop, [`ops/core/loop.py`](ops/core/loop.py), runs any step: build the input, call the model, read the reply as the form, check it, send a rejected reply back once with the reason, store a record of all of it. Only [`ops/core/model.py`](ops/core/model.py) calls a model.
+Every step has the same shape, defined once in [`legacy/step.py`](legacy/step.py): an instruction (a markdown file in the step's own folder), settings, the form as a typed class, a check and a renderer. One loop, [`legacy/loop.py`](legacy/loop.py), runs any step: build the input, call the model, read the reply as the form, check it, send a rejected reply back once with the reason, store a record of all of it. Only [`legacy/model.py`](legacy/model.py) calls a model.
 
 ## What a model never does
 
@@ -38,24 +38,26 @@ It never computes, and it never writes to the repository. Its reply is a single 
 
 ## What guards main
 
-- **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list ([`ops/core/commit/shapes.py`](ops/core/commit/shapes.py)). A message that does not fit is refused, with the reason and an example.
+- **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list ([`kernel/commit/shapes.py`](kernel/commit/shapes.py)). A message that does not fit is refused, with the reason and an example.
 - **The pre-push hook.** A push to main runs the tests. Red refuses the push, with the failing test lines. It also refuses a commit that changes a stored record under any `runs/` folder, a run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
 - **The check on GitHub.** The same tests on GitHub's machine, on every push to main. Red there is reported as a failed run, with the failing test lines.
 - **No operation by name.** The code that guards main knows no operation. Until 20 December 2026 a red push, and a red main, woke eng for a repair; that wiring was removed because the guard must name no operation. eng still runs by hand or by its own workflow, with its own limit of three attempts ([`ops/eng/attempts.py`](ops/eng/attempts.py)).
 
-Push with `python3 tools/push.py`. Switch the hooks on once per clone with `git config core.hooksPath hooks`.
+Push with `python3 tools/push.py`. Switch the hooks on once per clone with `git config core.hooksPath kernel/hooks`.
 
 ## Where things are
 
 ```
-ops/core/      shared: the loop, the model call, shapes, the hooks' logic (commit/, push/), the limit
-ops/trial/     the trial operation; solve/, judge/, interpret/ and report/ inside it
-ops/audit/     the audit operation
-ops/eng/       the eng operation; design/, test/ and code/ inside it
-hooks/         two three-line scripts that hand over to ops/core
+kernel/        the code that guards main: kernel/commit and kernel/push, and the two git hooks in kernel/hooks
+ops/           the operations: trial/, audit/ and eng/; solve/, judge/, interpret/, report/, design/, test/ and code/ inside them
+core/          what operations will know; today only core/rules.py
+legacy/        the machinery the operations still run on: the loop, the model call, shapes, edits, the tree
 tools/         the tests (test_tools.py) and the push command
 trials/        one folder per trial: settings, plan, predictions, runs
+CONVENTIONS.md how Python is written here
 ```
+
+`legacy/` holds the machinery the trial and eng operations still run on and is emptied as each is rewritten. Operations still import `kernel.commit` to write commit messages, which breaks the rule "nothing uses kernel" until `core/commit.py` exists. `ops/core/reproduce/` and `ops/code/` hold only old run records and stay where they are.
 
 Every Python file says in its first line whether it holds shapes, pure functions or effects, and a test holds it to that.
 

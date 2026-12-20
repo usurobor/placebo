@@ -2,7 +2,7 @@
 import sys
 from typing import assert_never
 
-from ops.core.push.shapes import Action, Allow, Refuse
+from kernel.push.shapes import Action, Allow, Refuse
 
 
 def carry_out(action: Action) -> int:

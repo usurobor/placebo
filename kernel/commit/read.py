@@ -2,11 +2,11 @@
 import pathlib
 import subprocess
 
-from ops.core import trail
-from ops.core.commit.shapes import Known
+from legacy import trail
+from kernel.commit.shapes import Known
 
-AREAS = ("hooks", "docs", "inbox")
-MARKER = "ops/core/commit/MARKER"      # the hash of the commit that introduced the schema; earlier history is not held to it
+AREAS = ("hooks", "docs", "inbox", "core", "kernel", "legacy")
+MARKER = "kernel/commit/MARKER"      # the hash of the commit that introduced the schema; earlier history is not held to it
 LOG = "--format=%h%x00%B%x01"
 
 

@@ -1,7 +1,7 @@
 """Shapes: the repository's files as a value, so that checks over files stay pure; what a step hands back to be written; the outcome of a test run."""
 from typing import Callable
 
-from ops.core.shapes import Shape
+from legacy.shapes import Shape
 
 
 class FileText(Shape):

@@ -1,7 +1,7 @@
 """Pure: a rule is a small named function from a value to nothing (it holds) or the reason it does not. `check` runs a tuple of rules over a value and returns every rejection, not the first."""
 from typing import Callable, TypeVar
 
-from ops.core.shapes import Shape
+from legacy.shapes import Shape
 
 T = TypeVar("T")
 
