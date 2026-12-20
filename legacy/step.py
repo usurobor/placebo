@@ -5,7 +5,7 @@ from typing import Callable, Generic, Literal, TypeVar
 
 from pydantic import JsonValue
 
-from core.guard import Rejected as Rejected      # re-exported: every import of it from here keeps working
+from core.commit import Rejected as Rejected      # re-exported: every import of it from here keeps working
 from legacy.shapes import Shape, Wire
 from legacy.tree import FileText
 

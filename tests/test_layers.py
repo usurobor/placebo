@@ -230,3 +230,32 @@ def test_the_judge_of_an_operation_refuses_what_it_names() -> None:
     assert judge(allowed) == []
     assert judge("import ops.x.findings\nimport collections.abc") == []
     assert judge("import collections") != []
+
+
+# ---- the one list of core's public names ----------------------------------------------------------------------------------------------------------------------------
+
+def listed_names() -> tuple[dict[str, tuple[str, str]], list[str], str]:
+    """From the section "What `core` gives" of ARCHITECTURE.md: the rows `| `module.name` | who | why |` as {module.name: (who, why)}, the names listed twice, and the section's text."""
+    text = (ROOT / "ARCHITECTURE.md").read_text()
+    section = text[text.index("### What `core` gives"):text.index("### The life of a run")]
+    rows = re.findall(r"^\| `(\w+\.\w+)` \|([^|]*)\|(.*)\|\s*$", section, re.M)
+    names = [name for name, _, _ in rows]
+    return {name: (who.strip(), why.strip()) for name, who, why in rows}, sorted({n for n in names if names.count(n) > 1}), section
+
+
+def exported_names() -> list[str]:
+    import importlib
+    return [f"{m}.{n}" for m in facades() for n in importlib.import_module(f"core.{m}").__all__]
+
+
+def test_the_list_in_architecture_is_the_all_of_the_facades_with_a_reason_for_each_name() -> None:
+    listed, twice, section = listed_names()
+    exported = exported_names()
+    assert not twice, f"listed more than once in ARCHITECTURE.md: {twice}"
+    assert not sorted(set(exported) - set(listed)), f"exported and not listed in ARCHITECTURE.md, 'What core gives': {sorted(set(exported) - set(listed))}"
+    assert not sorted(set(listed) - set(exported)), f"listed in ARCHITECTURE.md and not exported: {sorted(set(listed) - set(exported))}"
+    assert not (empty := [n for n, (who, why) in listed.items() if not who or not why]), f"a name with no user or no reason in ARCHITECTURE.md: {empty}"
+    stated = re.search(r"`core` has (\d+) public names", section)
+    assert stated and int(stated.group(1)) == len(exported), f"ARCHITECTURE.md says {stated and stated.group(1)} public names; core exports {len(exported)}"
+    for question in ("What can the caller not do today", "one step of a sequence", "What is removed or merged"):
+        assert question in section, f"the three questions of a new name: {question!r} is missing"

@@ -2,7 +2,7 @@
 import re
 from typing import assert_never
 
-from core.guard import Commit, parse as core_parse
+from core.commit import Commit, from_text
 from kernel.commit.rules import parse, unparsed
 from kernel.push.shapes import Action, Allow, Green, Push, Pushed, Red, Refuse, Tests, Touch
 
@@ -33,7 +33,7 @@ def pushed_commits(log: str, files: str) -> tuple[Pushed, ...]:
     touched = [(lines[0], lines[1:]) for record in files.split("\x01") if (lines := record.strip().splitlines())]
     out = []
     for sha, message in messages:
-        c = core_parse(message)
+        c = from_text(message)
         out.append(Pushed(sha=sha, type=c.type if isinstance(c, Commit) else None, scope=c.scope if isinstance(c, Commit) else None,
                           touches=touches_of([l for s, ls in touched if s == sha for l in ls])))
     return tuple(out)

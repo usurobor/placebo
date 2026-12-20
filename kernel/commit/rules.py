@@ -2,8 +2,9 @@
 from functools import wraps
 from typing import Callable
 
-from core.guard import (Commit, Message, Rejected, Rejection, build, check, first_line_fits, fits_the_types, header_form, lay_out, read, render, second_line_is_blank, skip_marker,
-                        subject_is_not_a_banned_word, subject_is_one_sentence, trailer_is_in_the_block, trailer_key_is_allowed)
+from core import commit
+from core.commit import Rejected
+from core.guard import Message, Rejection, rejections_of_message
 from core.shape import Shape
 
 
@@ -31,26 +32,28 @@ def bound(rule: Callable[[Message, Known], str | None], known: Known) -> Callabl
     return wraps(rule)(lambda m: rule(m, known))
 
 
-def rules(known: Known) -> tuple[Callable[[Message], str | None], ...]:
-    return (skip_marker, header_form, first_line_fits, subject_is_one_sentence, subject_is_not_a_banned_word, second_line_is_blank, bound(scope_exists, known),
-            trailer_key_is_allowed, bound(trail_is_a_property, known), trailer_is_in_the_block, fits_the_types)
+# The order in which the rules of the schema are reported: the nine of `core.guard` and these two (`scope_exists`, `trail_is_a_property`) among them.
+ORDER = ("skip_marker", "header_form", "first_line_fits", "subject_is_one_sentence", "subject_is_not_a_banned_word", "second_line_is_blank", "scope_exists",
+         "trailer_key_is_allowed", "trail_is_a_property", "trailer_is_in_the_block", "fits_the_types")
 
 
 def rejections(text: str, known: Known) -> tuple[Rejection, ...]:
-    return check(rules(known), read(text))
+    """Every rule the message breaks, in the order of `ORDER`: the nine that need only the message, from core, and the two that need the repository."""
+    found = rejections_of_message(text, also=(bound(scope_exists, known), bound(trail_is_a_property, known)))
+    return tuple(sorted(found, key=lambda r: ORDER.index(r.rule)))
 
 
-def parse(text: str, known: Known) -> Commit | Rejected:
+def parse(text: str, known: Known) -> commit.Commit | Rejected:
     """The typed value, or every reason it is refused, naming the line at fault."""
     if bad := rejections(text, known):
         return Rejected("\n".join(f"{r.rule}: {r.reason}" for r in bad))
-    c = build(read(text))
-    assert isinstance(c, Commit)
+    c = commit.from_text(text)
+    assert isinstance(c, commit.Commit)
     return c
 
 
 def example() -> str:
-    return render(Commit(type="fix", scope="hooks", subject="refuse a push whose commits do not parse", body="The hook ran after the push was fixed.", trail=("checked",)))
+    return commit.to_text(commit.Commit(type="fix", scope="hooks", subject="refuse a push whose commits do not parse", body="The hook ran after the push was fixed.", trail=("checked",)))
 
 
 def unparsed(log: str, known: Known) -> tuple[str, ...]:

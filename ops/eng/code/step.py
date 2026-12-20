@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Self
 
 from core import trail
-from core.commit import Commit, CommitType, Subject, problems, render as message_of
+from core.commit import Commit, CommitType, Subject, to_text as message_of, why_not_a_message
 from legacy import edits
 from legacy.edits import Edit
 from legacy.shapes import Shape, Text, wire_of
@@ -73,7 +73,7 @@ def verify(out: CodeOutput, ctx: CodeCtx) -> Accepted[CodeChecked] | Rejected:
     bad = [p for p in out.properties if p not in trail.properties(ctx.tree.text("TRAIL.md") or "")]
     if bad:
         return Rejected(f"properties not in TRAIL.md: {bad}")
-    if broken := problems(commit_of(out)):
+    if broken := why_not_a_message(commit_of(out)):
         return Rejected(f"the commit message breaks the schema: {broken}")
     new = edits.apply(ctx.tree, out.edits, design_ok(ctx.design) if ctx.design else fix_ok if ctx.fix else doc_ok)
     if isinstance(new, Rejected):

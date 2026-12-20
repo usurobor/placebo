@@ -16,7 +16,7 @@ stop at its end and no second sentence. The rules a type cannot carry (the first
 makes GitHub skip its workflows. The body is free text.
 """
 import re
-from typing import Annotated, Literal, get_args
+from typing import Annotated, Callable, Literal, get_args
 
 from pydantic import StringConstraints, ValidationError
 
@@ -120,13 +120,14 @@ _RULES = (skip_marker, header_form, first_line_fits, subject_is_one_sentence, su
          trailer_key_is_allowed, trailer_is_in_the_block, fits_the_types)
 
 
-def _rejections(text: str) -> tuple[Rejection, ...]:
-    return check(_RULES, read(text))
+def rejections_of_message(text: str, also: tuple[Callable[[Message], str | None], ...] = ()) -> tuple[Rejection, ...]:
+    """Every rule the message breaks, nine rules that need nothing but the message, in this order, then those of `also`: rules of the caller over the message read once (the kernel's, which know the repository)."""
+    return check((*_RULES, *also), read(text))
 
 
-def parse(text: str) -> Commit | Rejected:
-    """The typed value, or every reason it is refused, naming the line at fault."""
-    if bad := _rejections(text):
+def from_text(text: str) -> Commit | Rejected:
+    """The typed value of the text of a commit message, or every reason it is refused, naming the line at fault."""
+    if bad := rejections_of_message(text):
         return Rejected("\n".join(f"{r.rule}: {r.reason}" for r in bad))
     c = build(read(text))
     assert isinstance(c, Commit)
@@ -138,14 +139,14 @@ def lay_out(c: Commit) -> str:
     return "\n\n".join(p for p in (first, c.body.strip(), "\n".join([f"Trail: {x}" for x in c.trail] + [f"New: {x}" for x in c.new])) if p) + "\n"
 
 
-def problems(c: Commit) -> str:
-    """Why a value cannot be a commit message, or "" (the names it holds are not checked against the repository)."""
-    return "; ".join(f"{r.rule}: {r.reason}" for r in _rejections(lay_out(c)))
+def why_not_a_message(c: Commit) -> str:
+    """Why a value cannot be the text of a commit message, or "" (the names it holds are not checked against the repository)."""
+    return "; ".join(f"{r.rule}: {r.reason}" for r in rejections_of_message(lay_out(c)))
 
 
-def render(c: Commit) -> str:
-    """The message of a commit. A value that breaks a rule raises: the script that built it is broken."""
-    if bad := problems(c):
+def to_text(c: Commit) -> str:
+    """The text of the message of a commit. A value that breaks a rule raises: the script that built it is broken."""
+    if bad := why_not_a_message(c):
         raise ValueError("a commit message that breaks the schema: " + bad)
     return lay_out(c)
 

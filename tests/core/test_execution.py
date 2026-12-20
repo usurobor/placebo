@@ -172,7 +172,7 @@ def test_row_running_and_a_failure_returned_or_a_raise_writes_the_failed_entry_a
     folder = out.record_path.removesuffix("/record.jsonl")
     assert called(stubs["add"]) == [(tmp_path, (folder,))] and stubs["commit"].call_count == 1  # type: ignore[attr-defined]
     (root, message), = called(stubs["commit"])
-    assert root == tmp_path and not isinstance(commit.parse(str(message)), commit.Rejected) and str(message).startswith("chore(audit): a run that committed nothing, record only")
+    assert root == tmp_path and not isinstance(commit.from_text(str(message)), commit.Rejected) and str(message).startswith("chore(audit): a run that committed nothing, record only")
 
 
 def test_an_operation_that_returns_neither_a_change_nor_a_failure_is_a_failed_run(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:

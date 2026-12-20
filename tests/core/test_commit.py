@@ -14,15 +14,24 @@ def test_a_type_outside_the_list_is_refused_naming_the_types() -> None:
     assert isinstance(why, str) and "the type is one of feat, fix" in why
 
 
-def test_parse_of_a_message_that_breaks_a_rule_is_rejected_with_the_rule_and_the_line() -> None:
-    result = commit.parse("feat: " + "x" * 80)
+def test_from_text_of_a_message_that_breaks_a_rule_is_rejected_with_the_rule_and_the_line() -> None:
+    result = commit.from_text("feat: " + "x" * 80)
     assert isinstance(result, Rejected) and "first_line_fits" in result.reason and "line 1" in result.reason
 
 
-def test_parse_of_a_good_message_gives_the_typed_commit() -> None:
-    assert commit.parse("fix(audit): say it once\n\nwhy\n\nTrail: linked\n") == Commit(type="fix", scope="audit", subject="say it once", body="why", trail=("linked",))
+def test_from_text_of_a_good_message_gives_the_typed_commit() -> None:
+    assert commit.from_text("fix(audit): say it once\n\nwhy\n\nTrail: linked\n") == Commit(type="fix", scope="audit", subject="say it once", body="why", trail=("linked",))
 
 
-def test_render_of_a_commit_that_breaks_a_rule_raises_and_names_the_rule() -> None:
+def test_to_text_of_a_commit_that_breaks_a_rule_raises_and_names_the_rule() -> None:
     with pytest.raises(ValueError, match="breaks the schema.*first_line_fits"):
-        commit.render(Commit(type="feat", subject="x" * 80))
+        commit.to_text(Commit(type="feat", subject="x" * 80))
+
+
+def test_the_rejections_of_a_message_are_the_nine_rules_in_order_then_those_the_caller_adds() -> None:
+    def always(m: commit.Message) -> str | None:
+        return "a repository rule"
+    found = commit.rejections_of_message("wip: x [skip ci]", also=(always,))
+    assert [r.rule for r in found] == ["skip_marker", "fits_the_types", "always"]
+    assert commit.rejections_of_message("feat: a thing") == ()
+    assert commit.why_not_a_message(Commit(type="feat", subject="x" * 80)).startswith("first_line_fits: ") and commit.why_not_a_message(Commit(type="feat", subject="a thing")) == ""

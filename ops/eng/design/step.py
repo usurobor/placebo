@@ -1,7 +1,7 @@
 """Pure: the design step of eng: a model with read tools, asked first how the language or the field usually does this, returns the design that the tests and the code are derived from."""
 from dataclasses import dataclass
 
-from core.commit import Commit, render as message_of
+from core.commit import Commit, to_text as message_of
 from legacy.shapes import Shape, wire_of
 from legacy.step import Accepted, Meta, Rejected, Settings, Step
 from legacy.tree import FileText, Files

@@ -4,8 +4,7 @@ import argparse
 import pathlib
 import sys
 
-from core.guard import Commit, render
-from core.guard import Rejected
+from core.commit import Commit, Rejected, to_text
 from kernel.commit.read import known
 from kernel.commit.rules import example, parse
 
@@ -25,7 +24,7 @@ if a.cmd == "check":
     if isinstance(bad := parse(text, known(ROOT)), Rejected):
         sys.exit(f"commit refused:\n{bad.reason}\nA valid message:\n\n{example()}\nThe types and what each means: core/_commit.py")
 else:
-    text = render(Commit(type=a.type, scope=a.scope, subject=a.subject, body=a.body, trail=tuple(a.trail)))
+    text = to_text(Commit(type=a.type, scope=a.scope, subject=a.subject, body=a.body, trail=tuple(a.trail)))
     if isinstance(bad := parse(text, known(ROOT)), Rejected):
         sys.exit(bad.reason)
     sys.stdout.write(text)

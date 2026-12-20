@@ -212,7 +212,7 @@ def _commit_change(ex: Execution, said: _Said) -> _Next:
     assert said.change is not None
     change, root = said.change, Path(ex.root)
     try:
-        message = commit.render(change.message)
+        message = commit.to_text(change.message)
     except ValueError as e:
         why = f"the commit message was refused: {e}"
         return _Next(_Event.COMMIT_REFUSED, said.model_copy(update={"written": why, "shown": why}))
@@ -245,7 +245,7 @@ def _write_failed(ex: Execution, said: _Said) -> _Next:
     _append(_FailedEntry(reason=said.written))
     root = Path(ex.root)
     try:
-        message = commit.render(commit.Commit(type="chore", scope=ex.name, subject=_SUBJECT_RECORD_ONLY))
+        message = commit.to_text(commit.Commit(type="chore", scope=ex.name, subject=_SUBJECT_RECORD_ONLY))
     except ValueError as e:
         return _record_refused(said, f"the record's commit message cannot be made: {e}")
     for step, result in (("add", lambda: git.add(root, (ex.folder,))), ("commit", lambda: git.commit(root, message))):

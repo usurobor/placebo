@@ -1101,7 +1101,7 @@ def test_every_commit_type_and_some_valid_messages_parse() -> None:
     for text in ("fix(hooks): refuse a bad push\n\nWhy it failed.\n\nTrail: fair\n", "run(prime): records of run 2026-12-19-0959\n", "audit: 2 findings\n\nTrail: fair\nTrail: linked\nNew: vague\n",
                  "docs(core): say it once\n\nA body\nof two lines, with a Note: inside.\n"):
         c = commit_msg.parse(text, KNOWN)
-        assert isinstance(c, Commit) and core_commit.render(c) == text, (text, c)
+        assert isinstance(c, Commit) and core_commit.to_text(c) == text, (text, c)
 
 
 def test_each_commit_rule_rejects_its_fault_naming_the_line() -> None:
@@ -1109,7 +1109,7 @@ def test_each_commit_rule_rejects_its_fault_naming_the_line() -> None:
     faults = {"skip_marker": "fix(core): x [skip ci]", "header_form": "wip", "first_line_fits": "feat: " + "x" * 70, "subject_is_one_sentence": "feat: Add a thing. Then another",
               "subject_is_not_a_banned_word": "feat: update", "second_line_is_blank": "feat: x\nbody", "scope_exists": "feat(nope): x", "trailer_key_is_allowed": "feat: x\n\nSigned-off-by: a",
               "trail_is_a_property": "feat: hi\n\nTrail: nothing", "trailer_is_in_the_block": "feat: x\n\nbody\nTrail: fair", "fits_the_types": "wip: x"}
-    assert set(faults) == {r.__name__ for r in commit_msg.rules(KNOWN)}, "a rule without a test"
+    assert set(faults) == set(commit_msg.ORDER), "a rule without a test"
     for rule, text in faults.items():
         assert rule in {r.rule for r in commit_msg.rejections(text, KNOWN)}, (rule, text)
     for text, line in {"fix(core): x [skip ci]": "line 1", "feat: x\n\nbody\n\nskip-checks: true": "line 5", "feat: x\n\nbody [CI SKIP]": "line 3", "feat: x\n\nTrail: bad": "line 3",
@@ -1118,9 +1118,16 @@ def test_each_commit_rule_rejects_its_fault_naming_the_line() -> None:
         assert isinstance(r, Rejected) and line in r.reason, (text, r)
 
 
+def test_the_commit_rules_are_reported_in_one_order_whichever_layer_they_come_from() -> None:
+    """Rules of core and of the kernel meet in one list, reported in the order of `ORDER`."""
+    found = [r.rule for r in commit_msg.rejections("feat(nope): update\nbody\n\nSigned-off-by: a\nTrail: nothing", KNOWN)]
+    assert found == ["subject_is_not_a_banned_word", "second_line_is_blank", "scope_exists", "trailer_key_is_allowed", "trail_is_a_property"]
+    assert found == sorted(found, key=commit_msg.ORDER.index)
+
+
 def conforming(message: str) -> str:
     """A message a script built must parse; returns it."""
-    assert isinstance(core_commit.parse(message), Commit), message
+    assert isinstance(core_commit.from_text(message), Commit), message
     return message
 
 

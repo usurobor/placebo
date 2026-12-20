@@ -105,10 +105,10 @@ def test_the_report_marks_a_proposed_new_property_and_omits_the_clean_section_wh
 
 def test_the_message_has_the_audit_type_the_counts_and_one_trail_line_per_found_finding() -> None:
     c = (*checked_two(), *findings.marked(out(finding(property="fair"), finding(property="vague", new_property="vague")), TREE))
-    text = commit.render(findings.message(c))
+    text = commit.to_text(findings.message(c))
     assert text.splitlines()[0] == "audit: 3 findings, 1 left out, against TRAIL.md"
-    assert text.endswith("\n\nTrail: linked\nTrail: fair\nNew: vague\n") and not isinstance(commit.parse(text), commit.Rejected)
+    assert text.endswith("\n\nTrail: linked\nTrail: fair\nNew: vague\n") and not isinstance(commit.from_text(text), commit.Rejected)
 
 
 def test_the_message_with_no_findings_is_one_line() -> None:
-    assert commit.render(findings.message(())) == "audit: 0 findings, 0 left out, against TRAIL.md\n"
+    assert commit.to_text(findings.message(())) == "audit: 0 findings, 0 left out, against TRAIL.md\n"

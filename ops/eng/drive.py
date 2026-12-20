@@ -10,7 +10,7 @@ from typing import assert_never
 
 from ops.eng import attempts
 from ops.eng.attempts import halt_line
-from core.commit import Commit, parse, render
+from core.commit import Commit, from_text, to_text
 from legacy.loop import ROOT, now_et
 from legacy.model import Model
 from legacy.operate import Args, operate, read_tree
@@ -38,7 +38,7 @@ def tree_at(root: pathlib.Path, rev: str) -> Tree:
 def log_of(root: pathlib.Path) -> list[tuple[str, Commit | None]]:
     """The branch's commits since main, newest first, each message read as a commit (None: it does not parse)."""
     records = (r.strip().partition("\x00") for r in git(root, "log", "origin/main..HEAD", "--format=%H%x00%B%x01").split("\x01"))
-    return [(sha, c if isinstance(c := parse(msg.strip()), Commit) else None) for sha, _, msg in records if sha]
+    return [(sha, c if isinstance(c := from_text(msg.strip()), Commit) else None) for sha, _, msg in records if sha]
 
 
 def is_halt(c: Commit | None) -> bool:
@@ -91,7 +91,7 @@ def attempt(root: pathlib.Path, name: str, step: Step[Out, Ctx, Chk, Files], ctx
         asked.write_text(extra)
         rc = operate(step, ctx, Args(extra=str(asked), runs=str(runs), message=str(message), fix=False), model, root)
         rec = StepRecord.model_validate_json((runs / "record.jsonl").read_text())
-        commit(root, message.read_text() if rc == 0 else render(Commit(type="chore", scope="eng", subject=f"the {step.name} step failed, record only",
+        commit(root, message.read_text() if rc == 0 else to_text(Commit(type="chore", scope="eng", subject=f"the {step.name} step failed, record only",
                                                                        body=f"What went wrong, in the step's words: {(rec.error or '')[:600]}")))
     return rec
 
@@ -115,7 +115,7 @@ def give_up(root: pathlib.Path, branch: str, step: str, tried: int, reason: str)
     why = " ".join(reason.split())[:200]
     line = f"{branch}: {why}" if step == "eng" else halt_line(f"the {step} step ({why})", tried, branch)
     if step != "eng":
-        commit(root, render(Commit(type="chore", scope="eng", subject=f"halted: the {step} step failed after {tried} attempts", body=line)))
+        commit(root, to_text(Commit(type="chore", scope="eng", subject=f"halted: the {step} step failed after {tried} attempts", body=line)))
     print(line)
     if os.environ.get("GITHUB_ACTIONS"):
         print(f"::error::{line}", file=sys.stderr)

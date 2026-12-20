@@ -6,7 +6,7 @@ from typing import Annotated, Self
 from pydantic import Field
 
 from legacy import edits
-from core.commit import Commit, render as message_of
+from core.commit import Commit, to_text as message_of
 from legacy.edits import FAIL, Edit
 from legacy.shapes import Shape, Text, wire_of
 from legacy.step import Accepted, Meta, Rejected, Settings, Step

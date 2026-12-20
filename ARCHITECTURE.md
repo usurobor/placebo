@@ -23,7 +23,7 @@ Seven principles hold the layers in place.
 4. **An operation is an ordinary program.** It has no declared sequence of steps. Where it needs a model it calls `llm.generate`; everything else is a plain function. The review at the end of each block judges this.
 5. **An `infra` call is one call in and one account out.** It never asks twice. A call to git or to the model's command returns a value for every outcome; a file write that fails raises. Tests hold this against the real tool: captured outputs of the `claude` command, real git in a temporary repository, real files.
 
-6. **`core` is a facade: it exposes a name only when code outside `core` needs it, and every exposed call returns `core`'s own types.** The modules that work are named with an underscore and are `core`'s alone. The public modules only re-export, each with an `__all__`, and each name in it has a user outside `core` and `tests`. The layer tests are the judge ([`tests/test_layers.py`](tests/test_layers.py)).
+6. **`core` is a facade: it exposes a name only when code outside `core` needs it, and every exposed call returns `core`'s own types.** The modules that work are named with an underscore and are `core`'s alone. The public modules only re-export, each with an `__all__`, and each name in it has a user outside `core` and `tests` and a written reason in [What `core` gives](#what-core-gives). The layer tests are the judge ([`tests/test_layers.py`](tests/test_layers.py)).
 
 7. **The order of what happens in a life with stages is one table of states and transitions in `core`.** Each effect belongs to one row, and what an operation means stays ordinary functions: the machine models order and lifecycle only. The failure this replaces is the `Step` machinery, now in `legacy/`: each piece of work became a declared `Step` with its own record, and none of it did anything a function call did not.
 
@@ -46,31 +46,53 @@ It is given the repository's files, the commit they are at and when the run bega
 
 ### What `core` gives
 
-An operation is given an `Execution`: the request, the `files` (the repository's tracked files as a read-only mapping from path to text), the `head` (the commit they are at) and `started` (when the run began, with its time zone, New York), all read once when the run began. It returns a `Change` (the `files` to write, a mapping from path to new text, and the commit `message` as a `Commit` value) or a `Failed` (a `reason`). It does not read or write the repository itself. `core` has three audiences, and each has its own public modules, which only re-export. Everything else in `core` is a module named with an underscore (`core/_execution.py`, `core/_llm.py`, ...) that no code outside `core` and `tests` imports. A name is in an `__all__` when someone outside has a use for it, given here in a few words.
+An operation is given an `Execution`: the request, the `files` (the repository's tracked files as a read-only mapping from path to text), the `head` (the commit they are at) and `started` (when the run began, with its time zone, New York), all read once when the run began. It returns a `Change` (the `files` to write, a mapping from path to new text, and the commit `message` as a `Commit` value) or a `Failed` (a `reason`). It does not read or write the repository itself. `core` has 23 public names, and this section is the one place that lists them: each name once, with who needs it and why. A test ([`tests/test_layers.py`](tests/test_layers.py)) compares the three lists with the `__all__` of every public module and with the count in this sentence: a name exported and not listed, a name listed and not exported, or a name with no user or no reason fails it.
+
+A new name answers three questions in writing, in the change that adds it:
+
+1. What can the caller not do today, in the caller's own words?
+2. Is the caller asking for one step of a sequence that `core` should own?
+3. What is removed or merged in the same change? State the number of public names before and after.
+
+Everything else in `core` is a module named with an underscore (`core/_execution.py`, `core/_llm.py`, ...) that no code outside `core` and `tests` imports.
 
 **For an operation** (`from core import llm`, then `llm.generate(...)`):
 
-| Module | Names | Why they are exposed |
+| Name | Who needs it | Why |
 |---|---|---|
-| `llm` | `generate`, `describe`, `Failed` | ask a model for a reply in a set form and get the reply or the reason; put the form of the reply in the prompt; tell a refusal from an answer |
-| `execution` | `Execution`, `Change`, `Failed` | what the run gives (request, files, head); what an operation returns: a change or a reason |
-| `commit` | `Commit`, `CommitType`, `Subject`, `parse`, `problems`, `render` | the typed message in `Change.message`; the old eng operation also parses and renders its own |
-| `trail` | `properties` | the property names in TRAIL.md |
-| `shape` | `Shape`, `Text` | the base of an operation's own shapes |
+| `llm.generate` | audit | ask a model for a reply in a set form, with a check, and get the reply or the reason; `may_read_files` lets it read the repository |
+| `llm.describe` | audit | put the form of the reply, with an example, in the prompt |
+| `llm.Failed` | audit | tell a refusal from an answer |
+| `execution.Execution` | audit, the kernel | what the run gives: the request, the files as a mapping from path to text, the head, and when it started |
+| `execution.Change` | audit, the kernel | what an operation returns when it has a result: the files to write, and the commit message |
+| `execution.Failed` | audit, the kernel | what an operation returns when it has none: the reason |
+| `commit.Commit` | audit, eng, the kernel | the typed commit message: in `Change.message`, and what the hook and the push guard read |
+| `commit.CommitType` | eng | the type of a message, to write one |
+| `commit.Subject` | eng | the subject of a message, to write one |
+| `commit.Rejected` | the kernel, legacy | what `from_text` returns when the text breaks a rule |
+| `commit.from_text` | eng, the kernel | the text of a message read as a `Commit`, or the reasons it is refused |
+| `commit.to_text` | eng, the kernel | a `Commit` written as the text of a message; a value that breaks a rule raises |
+| `commit.why_not_a_message` | eng | whether a `Commit` can be written, before it is: the reasons, or an empty text |
+| `trail.properties` | audit, eng, the kernel | the property names in TRAIL.md |
+| `shape.Shape` | audit, the kernel | the base of an operation's own shapes |
+| `shape.Text` | audit | a shape's text field that may not be empty |
 
 **For a kernel** (`from core import start`):
 
-| Module | Names | Why they are exposed |
+| Name | Who needs it | Why |
 |---|---|---|
-| `start` | `Environment`, `run`, `Outcome` | what a kernel establishes; the one call that takes a run through its life; what it says of the run, for the kernel to print |
+| `start.Environment` | the kernel | what a kernel establishes before a run: the repository, the remote, the request |
+| `start.run` | the kernel | the one call that takes a run through its life |
+| `start.Outcome` | the kernel | what it says of the run, for the kernel to print |
 
 **For the guards** (the commit-message hook and the push guard under `kernel/commit` and `kernel/push`):
 
-| Module | Names | Why they are exposed |
+| Name | Who needs it | Why |
 |---|---|---|
-| `guard` | `Commit`, `Message`, `parse`, `render`, `read`, `build`, `lay_out` | read a message once, as a value, and write one; the kernel adds its own rules to the nine of the schema |
-| `guard` | `skip_marker`, `header_form`, `first_line_fits`, `subject_is_one_sentence`, `subject_is_not_a_banned_word`, `second_line_is_blank`, `trailer_key_is_allowed`, `trailer_is_in_the_block`, `fits_the_types` | the nine rules of the schema, one function each, which the hook reports in order |
-| `guard` | `check`, `Rejection`, `Rejected` | run rules over a value and return every rejection; the shape of one rejection; the refusal of a parse |
+| `guard.rejections_of_message` | the commit-message hook | every rule a message breaks: the nine that need only the message, then the kernel's own, which know the repository |
+| `guard.Message` | the commit-message hook | the message read once, which the kernel's own rules are written over |
+| `guard.Rejection` | the guards | one rejection: the rule that said no, and why |
+| `guard.check` | the push guard | run rules of its own over a value and return every rejection |
 
 `legacy` and `tools` take what they need from these modules and have no module of their own: a piece of `core` that only `legacy` wanted moved into `legacy`.
 
