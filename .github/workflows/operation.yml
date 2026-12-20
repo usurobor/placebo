@@ -1,7 +1,8 @@
 name: operation
 # Runs an operation that is started by a request: a change to ops/<name>/REQUEST.md runs `python3 -m kernel run <name>`.
-# The kernel starts the operation, and core commits and pushes what it publishes together with the run's record, in one commit;
-# a run that published nothing leaves its record, committed and pushed the same way. The workflow is red when the run did not succeed.
+# The kernel starts the operation. What the operation publishes is committed by core; at the end of the run core commits the run's record as one commit of its own
+# and pushes both (a run that published nothing pushes the record alone). If main moved meanwhile, the push is rebased and tried once more; when that also fails the run
+# leaves no trace in main and says nothing more, so the workflow's own log is then the only account. The workflow is red when the run did not succeed.
 # Also runs by hand (Actions, operation, Run workflow) with the operation's name.
 on:
   workflow_dispatch:
@@ -19,7 +20,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 80      # one run may make two model calls of up to 1800 seconds each (60 minutes), and the pre-push hook runs both test suites on each push
     env:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
