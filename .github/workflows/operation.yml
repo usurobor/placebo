@@ -7,7 +7,7 @@ name: operation
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [test/audit-current-2026-12-21, test/audit-candidate-2026-12-21]
     paths: ['ops/*/requests/**']
 permissions:
   contents: write
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 80      # one run may make two model calls of up to 1800 seconds each (60 minutes), and the pre-push hook runs both test suites on each push
+    timeout-minutes: 120     # one run may make two model calls of up to 1800 seconds each (60 minutes), and the pre-push hook runs both test suites on each push
     env:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:

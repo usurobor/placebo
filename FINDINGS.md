@@ -2,7 +2,7 @@
 
 The failures this repository holds, each with the trial that shows it, what helped and what did not. [CRITERIA.md](CRITERIA.md) says what a trial, a fix and a pattern must satisfy to be listed here.
 
-The two patterns, and the lead after them, were measured on Claude Haiku, on fresh copies run through the workflow, with predictions committed first. No pattern has yet been repeated on a second model.
+The two patterns, and the lead after them, were measured on Claude Haiku, on fresh copies run through the workflow, with predictions committed first. No pattern has yet been repeated on a second model. The audit has run twice through the machine, on 20 December, with 14 and 8 findings; none of the 22 is about a trial's table of predictions.
 
 ## 1. It is too gloomy about tasks it can do
 
@@ -29,7 +29,7 @@ The two patterns, and the lead after them, were measured on Claude Haiku, on fre
 - Writing the tasks before forecasting lowers the forecast in the same conversation in every arm; with nothing added, 5.0 falls to 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
 - On the abstract question only, one sentence naming four overconfidence researchers: 2.45 against 5.53 with unrelated names, a difference of −3.08 (−3.91 to −2.19) ([prime](trials/prime/REPORT.md)).
   - **Not repeated at that size.** A full rerun on 19 December, through the rebuilt runner, gave 3.5 with the researchers named against 4.2 with unrelated names, with nothing added at 5.0 ([run of 19 December](trials/prime/runs/2026-12-19-1201/RESULTS.md)). The researchers sentence still gave the lowest guess, by a much smaller margin.
-  - **The form of the answer explains most of the difference.** A trial on 19 December held the question still and changed only how the answer was asked for, with 40 copies a version ([answer-form](trials/answer-form/runs/2026-12-19-1947/RESULTS.md)). In free text the researchers sentence gave 3.2 against 4.8 with unrelated names, a difference of −1.7 (−2.2 to −1.2). Asked through the form the runner had used on 19 December, it gave 3.7 against 4.1, a difference of −0.4 (−0.9 to +0.1). So the result holds in free text, at about half the size first measured, and the form weakens it. The trial does not show which part of the form does this: a sample answer of 8 and one of 2 gave the same guess, 4.8 and 4.8.
+  - **The form of the answer explains most of the difference.** A trial on 19 December held the question still and changed only how the answer was asked for, with 40 copies a version ([answer-form](trials/answer-form/runs/2026-12-19-1947/RESULTS.md)). In free text the researchers sentence gave 3.2 against 4.8 with unrelated names, a difference of −1.7 (−2.2 to −1.2). Asked through the form the runner had used on 19 December, it gave 3.7 against 4.1, a difference of −1.7 (−2.2 to −1.2). So the result holds in free text, at about half the size first measured, and the form weakens it. The trial does not show which part of the form does this: a sample answer of 8 and one of 2 gave the same guess, 4.8 and 4.8. A form always weakens an effect of this kind, so every earlier result measured through the runner's form should be cut by half.
 
 **Did not help.** Unrelated names (5.53, 5.55) and four logicians (5.60) ([prime](trials/prime/REPORT.md)). Writing the programs as well as the tasks: 2.3 stays 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
 

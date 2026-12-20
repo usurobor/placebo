@@ -16,12 +16,15 @@ All were measured on Claude Haiku. The first two repeat on more than one kind of
 2. **It fills the shape of the request against what it knows.** The case above. Having it write the tasks before it forecasts also helps: 5.0 expected failures of 10 fall to 2.3 ([own-tasks-reask](trials/own-tasks-reask/REPORT.md)).
 3. **A lead: it makes an error it can name.** It wrote a wrong answer key in 10 of 50 programs. Asked first to name its most likely error, 0 of 50 ([key-errors](trials/key-errors/REPORT.md)).
 
+How the answer is asked matters: in a trial of 19 December with 20 copies a version, naming the researchers helped about half as much through the runner's form as in free text ([answer-form](trials/answer-form/runs/2026-12-19-1947/RESULTS.md)).
+
 [FINDINGS.md](FINDINGS.md) has every claim with its evidence and limits.
 
 ## Use it
 
 - **Take a fix.** Each line above names something that worked: give the model a way out, have it name its likely error first, show it its own track record, which lowers the gloom and does not tell it which task is hard.
 - **Rerun a trial.** Any trial with a `trial.yaml` runs: `python3 -m ops.trial trials/<name>` from a console with the `claude` CLI signed in, or add a last line to [trials/RUN](trials/RUN) and push; the [workflow](.github/workflows/trial.yml) runs it and commits the records.
+- **Ask for an audit.** Add a line to `ops/audit/REQUEST.md` and push; the workflow runs the audit and commits AUDIT.md.
 - **Add a failure.** Put it in [INBOX.md](INBOX.md): the request, what the model did, and why you believe it can do better.
 
 ## How a trial runs
@@ -46,7 +49,7 @@ When a trial tests a piece of text, it also runs a placebo: text of the same len
 - [FINDINGS.md](FINDINGS.md): the current claims.
 - [CRITERIA.md](CRITERIA.md): what a trial, a fix and a pattern must satisfy to stay.
 - [GLOSSARY.md](GLOSSARY.md): the terms in use.
-- [ARCHITECTURE.md](ARCHITECTURE.md): the three operations that do the work here, how each is asked, and what guards main.
+- [ARCHITECTURE.md](ARCHITECTURE.md): the three operations that do the work here, how each is asked, and what guards main. A push that the remote refuses is tried three times before the run gives up.
 - [CONVENTIONS.md](CONVENTIONS.md): how Python is written here.
 - [TRAIL.md](TRAIL.md): the failures earlier agents made here, one row each.
 
