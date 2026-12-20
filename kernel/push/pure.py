@@ -39,16 +39,13 @@ def pushed_commits(log: str, files: str) -> tuple[Pushed, ...]:
     return tuple(out)
 
 
-RETIRED = ("ops/code/", "ops/core/reproduce/")      # TEMPORARY, removed in the next push: the one removal of the records of retired operations (20 Dec 2026)
-
-
 def run_folders_are_not_edited(p: Push) -> str | None:
     """A commit may add files under a `runs/` folder; it may not modify or delete a file that exists there: a run folder is evidence. One exception, by path: a run folder's RESULTS.md and
     its charts (*.svg) are rendered from the records and may change (not be deleted).
     Run folders were removed from main once, on 2026-12-19, in commit 5dfd3fd518d366a8ce33909db0fb06e84869bff9: sixteen cut-down test runs, kept on branch test/runs-2026-12-18 at commit
     6cae372e104df1f92a41b92b9934a8057cf8a59f. That commit came before this rule and breaks it by design; the rule looks only at commits pushed after it."""
     bad = [f"{c.sha}: {t.status} {t.path}" for c in p.commits for t in c.touches
-           if t.status != "A" and not (t.status == "D" and t.path.startswith(RETIRED)) and "runs" in t.path.split("/")[:-1] and not (t.status == "M" and (t.path.endswith("/RESULTS.md") or t.path.endswith(".svg")))]
+           if t.status != "A" and "runs" in t.path.split("/")[:-1] and not (t.status == "M" and (t.path.endswith("/RESULTS.md") or t.path.endswith(".svg")))]
     return "a commit changes or deletes a file under a runs/ folder, which is evidence (only RESULTS.md and charts may change):\n" + "\n".join(bad) if bad else None
 
 

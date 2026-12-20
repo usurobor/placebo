@@ -1166,14 +1166,6 @@ def test_a_push_rule_refuses_a_change_to_a_run_folder_except_its_report_and_char
         assert why and bad in why, bad
 
 
-def test_a_push_rule_lets_the_records_of_two_retired_operations_be_deleted_once() -> None:      # TEMPORARY, removed with the exception in the next push
-    rule = push_pure.run_folders_are_not_edited
-    for ok in ("D ops/code/runs/2026-12-18-1841/record.jsonl", "D ops/core/reproduce/runs/2026-12-18-2102/record.jsonl"):
-        assert rule(pushed("chore", None, ok)) is None, ok
-    for bad in ("M ops/code/runs/2026-12-18-1841/record.jsonl", "D ops/audit/runs/2026-12-18-1837/record.jsonl", "D ops/core/other/runs/x/record.jsonl", "D trials/prime/runs/x/calls.jsonl"):
-        assert rule(pushed("chore", None, bad)), bad
-
-
 def test_a_push_rule_wants_a_run_commit_for_a_new_run_folder() -> None:
     rule = push_pure.a_run_folder_comes_from_a_run_commit
     new = "A trials/prime/runs/2026-12-20-0900/calls.jsonl"
