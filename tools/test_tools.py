@@ -29,14 +29,14 @@ from ops.eng.pure import next_action                                            
 from ops.eng.shapes import Behaviour, BranchState, Design, DesignRecord, DoCode, DoDesign, DoRedesign, DoTest, GiveUp, Land, Spent  # noqa: E402
 from ops.eng.code.step import Branch, failing_test, resolved                   # noqa: E402
 from ops.eng.code import step as code                                              # noqa: E402
-from core import commit as core_commit, execution as core_execution, trail                                      # noqa: E402
+from core import commit as core_commit, trail                                      # noqa: E402
 from legacy import loop                                                   # noqa: E402
 from kernel.commit import read, rules as commit_msg                                  # noqa: E402
 from core.commit import Commit, CommitType                    # noqa: E402
 from kernel.commit.rules import Known                    # noqa: E402
 from kernel.push import gather, pure as push_pure                                      # noqa: E402
 from kernel.push.shapes import Push, Pushed, Touch                            # noqa: E402
-from core.rules import Rejection, check                                       # noqa: E402
+from core.guard import Rejection, check                                       # noqa: E402
 from legacy.edits import Edit                                                    # noqa: E402
 from legacy.model import CallFailed, Model, Reply                                # noqa: E402
 from ops.eng.design import step as design_step                                      # noqa: E402
@@ -1086,9 +1086,7 @@ def test_stored_records_fit_the_record_shape() -> None:
     n = 0
     for p in sorted((ROOT / "ops").glob("*/runs/*/record.jsonl")) + sorted((ROOT / "ops").glob("*/*/runs/*/record.jsonl")):
         first = p.read_text().splitlines()[0]
-        if '"kind":"started"' in first:      # a record of the run on core: one entry per line
-            core_execution._ENTRY.validate_json(first)
-        else:
+        if '"kind":"started"' not in first:      # a record of the run on core is one entry per line, checked in tests/core
             StepRecord.model_validate_json(first)
         n += 1
     assert n >= 6      # was 9 before the records of two retired operations were removed (20 Dec 2026)

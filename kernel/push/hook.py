@@ -3,7 +3,7 @@ from kernel.push.act import carry_out
 from kernel.push.gather import push_facts, tests_of
 from kernel.push.pure import PUSH_RULES, decide, main_update
 from kernel.push.shapes import Allow, Refuse
-from core.rules import check
+from core.guard import check
 
 
 def hook(stdin: str) -> int:

@@ -4,9 +4,9 @@ import re
 from typing import Self
 
 from core import trail
-from core.commit import Commit, render
+from core.commit import Commit
+from core.files import FileText, Files
 from core.shape import Shape, Text
-from core.tree import FileText, Tree
 
 
 class Finding(Shape):
@@ -37,18 +37,18 @@ def squash(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def quote_found(tree: Tree, f: Finding) -> bool:
+def quote_found(files: Files, f: Finding) -> bool:
     path = posixpath.normpath(f.quote_file)
-    text = None if path.startswith("/") or path.startswith("..") else tree.text(path)
+    text = None if path.startswith("/") or path.startswith("..") else files.text(path)
     return text is not None and squash(f.quote) in squash(text)
 
 
-def problem(out: AuditOutput, tree: Tree) -> str | None:
+def problem(out: AuditOutput, files: Files) -> str | None:
     """Why the whole output is refused: a finding names a file that is not in the repository, or a property that is neither a row of TRAIL.md nor declared as new. None when it is accepted."""
-    known = trail.properties(tree.text("TRAIL.md") or "")
+    known = trail.properties(files.text("TRAIL.md") or "")
     for f in out.findings:
         path = posixpath.normpath(f.file)
-        if path.startswith(("/", "..")) or tree.text(path) is None:
+        if path.startswith(("/", "..")) or files.text(path) is None:
             return f"file {f.file!r} is not a file of the repository, written from its root"
         if f.new_property is not None and (f.new_property != f.property or f.new_property in known):
             return f"new_property {f.new_property!r} must equal property {f.property!r} and not be a row of TRAIL.md"
@@ -57,9 +57,9 @@ def problem(out: AuditOutput, tree: Tree) -> str | None:
     return None
 
 
-def marked(out: AuditOutput, tree: Tree) -> tuple[CheckedFinding, ...]:
+def marked(out: AuditOutput, files: Files) -> tuple[CheckedFinding, ...]:
     """Each finding with whether its quotation is in the file it names."""
-    return tuple(CheckedFinding(**f.model_dump(), found=quote_found(tree, f)) for f in out.findings)
+    return tuple(CheckedFinding(**f.model_dump(), found=quote_found(files, f)) for f in out.findings)
 
 
 def escaped(text: str) -> str:
@@ -84,8 +84,8 @@ def report(out: AuditOutput, checked: tuple[CheckedFinding, ...], when: str, com
     return FileText(path="AUDIT.md", text=head + "\n".join(body) + "\n")
 
 
-def message(checked: tuple[CheckedFinding, ...]) -> str:
+def message(checked: tuple[CheckedFinding, ...]) -> Commit:
     good = [f for f in checked if f.found]
     news = sorted({f.new_property for f in good if f.new_property})
-    return render(Commit(type="audit", subject=f"{len(good)} findings, {len(checked) - len(good)} left out, against TRAIL.md",
-                         trail=tuple(f.property for f in good if not f.new_property), new=tuple(news)))
+    return Commit(type="audit", subject=f"{len(good)} findings, {len(checked) - len(good)} left out, against TRAIL.md",
+                         trail=tuple(f.property for f in good if not f.new_property), new=tuple(news))

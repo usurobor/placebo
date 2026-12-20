@@ -96,6 +96,16 @@ def test_kernel_still_names_lists_only_files_that_still_name_an_operation() -> N
     assert not gone, f"no longer naming an operation: remove from KERNEL_STILL_NAMES: {gone}"
 
 
+def outside_core(*roots: str) -> list[str]:
+    """The tracked Python files that are neither core's own nor a test: the users of core."""
+    return [p for p in tracked(".py") if not p.startswith(("core/", "tests/")) and (not roots or p.split("/")[0] in roots or p in roots)]
+
+
+def facades() -> list[str]:
+    """The public modules of core: every module of core/ whose name does not start with an underscore."""
+    return sorted(p.removeprefix("core/").removesuffix(".py") for p in tracked(".py") if p.startswith("core/") and p != "core/__init__.py" and not p.split("/")[1].startswith("_"))
+
+
 def taken_from_core(path: str) -> set[tuple[str, str]]:
     """(core module, name) for every name a file takes from a core module: `from core.x import y`, and `x.y` where `x` came in by `from core import x`."""
     tree = ast.parse((ROOT / path).read_text(), filename=path)
@@ -112,16 +122,52 @@ def taken_from_core(path: str) -> set[tuple[str, str]]:
     return taken
 
 
-def test_what_ops_and_kernel_take_from_core_is_in_its_all() -> None:
+def test_nothing_outside_core_and_tests_imports_a_private_module_of_core() -> None:
+    found = [f"{p}: {w}" for p in outside_core() for m, w in imports(p) if m.startswith("core._")]
+    assert not found, "a core module whose name starts with an underscore is core's own:\n" + "\n".join(sorted(set(found)))
+
+
+def test_what_code_outside_core_takes_from_core_is_in_the_all_of_a_facade() -> None:
     import importlib
-    found = [(p, m, n) for p in tracked(".py") if p.split("/")[0] in ("ops", "kernel") for m, n in sorted(taken_from_core(p))]
-    assert found, "no use of core found under ops/ and kernel/"
-    outside = [f"{p}: core.{m}.{n} is not in core/{m}.py's __all__" for p, m, n in found if n not in importlib.import_module(f"core.{m}").__all__]
+    found = [(p, m, n) for p in outside_core() for m, n in sorted(taken_from_core(p))]
+    assert found, "no use of core found outside core/ and tests/"
+    outside = [f"{p}: core.{m}.{n} is not in the __all__ of core/{m}.py" for p, m, n in found if m not in facades() or n not in importlib.import_module(f"core.{m}").__all__]
     assert not outside, "\n".join(outside)
 
 
-def test_every_name_in_a_core_all_exists() -> None:
+def test_every_name_in_the_all_of_a_facade_has_a_user_outside_core_and_tests() -> None:
     import importlib
-    modules = [p.removeprefix("core/").removesuffix(".py") for p in tracked(".py") if p.startswith("core/") and p != "core/__init__.py"]
-    missing = [f"core.{m}: {n}" for m in modules for n in importlib.import_module(f"core.{m}").__all__ if not hasattr(importlib.import_module(f"core.{m}"), n)]
+    used = {taken for p in outside_core() for taken in taken_from_core(p)}
+    unused = [f"core.{m}: {n}" for m in facades() for n in importlib.import_module(f"core.{m}").__all__ if (m, n) not in used]
+    assert not unused, "a facade exposes a name only with a user outside core and tests:\n" + "\n".join(unused)
+
+
+def test_every_name_in_the_all_of_a_facade_exists() -> None:
+    import importlib
+    missing = [f"core.{m}: {n}" for m in facades() for n in importlib.import_module(f"core.{m}").__all__ if not hasattr(importlib.import_module(f"core.{m}"), n)]
     assert not missing, missing
+
+
+def test_every_facade_only_re_exports() -> None:
+    """A facade is imports and one `__all__`, and nothing else: no function, no class, no value of its own."""
+    for m in facades():
+        body = ast.parse((ROOT / f"core/{m}.py").read_text()).body
+        other = [type(n).__name__ for n in body if not (isinstance(n, (ast.ImportFrom, ast.Assign)) or isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))]
+        assert not other, f"core/{m}.py holds more than imports and __all__: {other}"
+
+
+# The files that sit on top of core and must not reach below it. The next commit removes the git calls of kernel/github.py (the bot identity, and the diff of the push event); until then it is the one exception.
+ABOVE_INFRA = ("kernel/cli.py", "kernel/github.py", "kernel/launch.py", "kernel/load.py", "kernel/asked.py")
+STILL_IMPORTS_INFRA = ("kernel/github.py",)
+
+
+def test_the_audit_and_the_kernel_run_files_import_no_infra() -> None:
+    files = [p for p in tracked(".py") if p.startswith("ops/audit/") or p in ABOVE_INFRA]
+    assert set(ABOVE_INFRA) <= set(files)
+    found = sorted(f"{p}: {w}" for p in files if p not in STILL_IMPORTS_INFRA for w in uses(p, "infra"))
+    assert not found, "these reach below core:\n" + "\n".join(found)
+
+
+def test_still_imports_infra_lists_only_files_that_still_import_infra() -> None:
+    gone = [p for p in STILL_IMPORTS_INFRA if not uses(p, "infra")]
+    assert not gone, f"no longer importing infra: remove from STILL_IMPORTS_INFRA: {gone}"

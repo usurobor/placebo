@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from core import execution
+from core import _execution as execution
 
 
 @pytest.fixture(autouse=True)

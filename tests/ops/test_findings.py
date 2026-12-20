@@ -1,12 +1,12 @@
 import pytest
 
-from core import commit
-from core.tree import FileText, Tree
+from core import _commit as commit
+from core.files import FileText, Files
 from ops.audit import findings
 from ops.audit.findings import AuditOutput, CheckedFinding, Finding
 
 TRAIL = "| Property | Broken before |\n|---|---|\n| linked | a link led nowhere |\n| fair | a comparison was not |\n"
-TREE = Tree(files=(FileText(path="TRAIL.md", text=TRAIL), FileText(path="README.md", text="See  the\nfigure 85% of runs here.\n"), FileText(path="a/b.md", text="x")))
+TREE = Files(tracked=(FileText(path="TRAIL.md", text=TRAIL), FileText(path="README.md", text="See  the\nfigure 85% of runs here.\n"), FileText(path="a/b.md", text="x")))
 
 
 def finding(**kw: object) -> Finding:
@@ -68,7 +68,7 @@ def test_marked_looks_in_the_file_the_quotation_names_and_not_the_file_of_the_fi
 def checked_two() -> tuple[CheckedFinding, ...]:
     link = "See [F](../FINDINGS.md) for more."
     return findings.marked(out(finding(sentence=link, quote="[F](../FINDINGS.md)", quote_file="FINDINGS.md"), finding(quote="not in the file")),
-                           TREE.with_files((FileText(path="FINDINGS.md", text="a [F](../FINDINGS.md) b"),)))
+                           Files(tracked=(*TREE.tracked, FileText(path="FINDINGS.md", text="a [F](../FINDINGS.md) b"))))
 
 
 def test_the_report_opens_by_saying_what_was_found_and_does_not_claim_verification() -> None:
@@ -106,10 +106,10 @@ def test_the_report_marks_a_proposed_new_property_and_omits_the_clean_section_wh
 
 def test_the_message_has_the_audit_type_the_counts_and_one_trail_line_per_found_finding() -> None:
     c = (*checked_two(), *findings.marked(out(finding(property="fair"), finding(property="vague", new_property="vague")), TREE))
-    text = findings.message(c)
+    text = commit.render(findings.message(c))
     assert text.splitlines()[0] == "audit: 3 findings, 1 left out, against TRAIL.md"
     assert text.endswith("\n\nTrail: linked\nTrail: fair\nNew: vague\n") and not isinstance(commit.parse(text), commit.Rejected)
 
 
 def test_the_message_with_no_findings_is_one_line() -> None:
-    assert findings.message(()) == "audit: 0 findings, 0 left out, against TRAIL.md\n"
+    assert commit.render(findings.message(())) == "audit: 0 findings, 0 left out, against TRAIL.md\n"

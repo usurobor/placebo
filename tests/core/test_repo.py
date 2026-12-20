@@ -4,8 +4,8 @@ from unittest.mock import create_autospec
 
 import pytest
 
-from core import repo
-from core.tree import FileText, Tree
+from core import _repo as repo
+from core._files import FileText
 from infra import git
 
 from conftest import make_repo
@@ -13,10 +13,6 @@ from conftest import make_repo
 
 def refused(why: str) -> git.Failed:
     return git.Failed(code=1, stderr=why)
-
-
-def test_nothing_of_repo_is_offered_to_an_operation() -> None:
-    assert repo.__all__ == []
 
 
 def test_read_gives_the_tracked_text_files_and_leaves_out_missing_non_text_and_oversized(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -30,7 +26,7 @@ def test_read_gives_the_tracked_text_files_and_leaves_out_missing_non_text_and_o
     (tmp_path / "sub").mkdir()      # a submodule shows up in the list as a folder
     monkeypatch.setattr(git, "tracked", create_autospec(git.tracked, return_value=("a.txt", "bin", "big", "d/b.py", "gone", "limit", "sub")))
     t = repo.read(tmp_path)
-    assert [f.path for f in t.files] == ["a.txt", "d/b.py", "limit"]
+    assert [f.path for f in t.tracked] == ["a.txt", "d/b.py", "limit"]
     assert t.text("d/b.py") == "b\n" and t.text("bin") is None and t.text("untracked") is None
 
 
@@ -38,13 +34,6 @@ def test_read_when_git_cannot_list_the_files_raises_because_the_run_cannot_go_on
     monkeypatch.setattr(git, "tracked", create_autospec(git.tracked, return_value=refused("not a git repository")))
     with pytest.raises(RuntimeError, match="not a git repository"):
         repo.read(tmp_path)
-
-
-def test_the_tree_shapes_are_the_ones_legacy_uses() -> None:
-    from legacy import tree
-    assert tree.Tree is Tree and tree.FileText is FileText
-    t = Tree(files=(FileText(path="a", text="1"),))
-    assert t.with_files((FileText(path="a", text="2"), FileText(path="b", text="3"))).text("a") == "2"
 
 
 def test_head_is_the_short_hash_asked_of_git(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:

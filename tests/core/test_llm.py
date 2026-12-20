@@ -3,9 +3,9 @@ from unittest.mock import create_autospec
 
 import pytest
 
-from core import execution, llm
-from core.llm import Answer, Failed
-from core.shape import Shape
+from core import _execution as execution, _llm as llm
+from core._llm import Answer, Failed
+from core._shape import Shape
 from infra import claude
 
 import captured

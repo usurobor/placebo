@@ -1,10 +1,9 @@
-"""Pure: what a commit message may name only if the repository holds it: a scope, a property of TRAIL.md. The eleven rules of the schema, in the order they are reported: the nine of `core.commit` and these two."""
+"""Pure: what a commit message may name only if the repository holds it: a scope, a property of TRAIL.md. The eleven rules of the schema, in the order they are reported: the nine of `core.guard` and these two."""
 from functools import wraps
 from typing import Callable
 
-from core.commit import (Commit, Message, build, first_line_fits, fits_the_types, header_form, lay_out, read, render, second_line_is_blank, skip_marker, subject_is_not_a_banned_word,
-                         subject_is_one_sentence, trailer_is_in_the_block, trailer_key_is_allowed)
-from core.rules import Rejected, Rejection, check
+from core.guard import (Commit, Message, Rejected, Rejection, build, check, first_line_fits, fits_the_types, header_form, lay_out, read, render, second_line_is_blank, skip_marker,
+                        subject_is_not_a_banned_word, subject_is_one_sentence, trailer_is_in_the_block, trailer_key_is_allowed)
 from core.shape import Shape
 
 

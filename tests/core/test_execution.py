@@ -8,9 +8,9 @@ from collections.abc import Callable
 
 import pytest
 
-from core import commit, execution
-from core.execution import AcceptedEntry, CalledEntry, ChangedEntry, Change, Failed, RejectedEntry, _CommittedEntry, _FailedEntry, _PublishedEntry, _StartedEntry
-from core.tree import FileText
+from core import _commit as commit, _execution as execution
+from core._execution import AcceptedEntry, CalledEntry, ChangedEntry, Change, Failed, RejectedEntry, _CommittedEntry, _FailedEntry, _PublishedEntry, _StartedEntry
+from core._files import FileText
 from infra import fs, git
 
 import captured
@@ -48,10 +48,10 @@ def test_start_makes_the_current_execution_and_its_first_entry(tmp_path: pathlib
 
 def test_an_operation_is_given_the_files_and_the_head_read_once_when_the_run_begins(tmp_path: pathlib.Path) -> None:
     ex = started(tmp_path)
-    assert ex.tree.files == (FileText(path="README.md", text="hello\n"),)
+    assert ex.files.tracked == (FileText(path="README.md", text="hello\n"),)
     assert ex.head == subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=tmp_path, capture_output=True, text=True).stdout.strip()
     (tmp_path / "README.md").write_text("changed later\n")
-    assert execution.current().tree.text("README.md") == "hello\n"      # read once
+    assert execution.current().files.text("README.md") == "hello\n"      # read once
 
 
 def test_a_run_in_a_folder_git_cannot_list_does_not_begin(tmp_path: pathlib.Path) -> None:
@@ -105,7 +105,7 @@ def test_current_with_none_started_says_to_call_start_first() -> None:
         execution.current()
 
 
-def change(*files: FileText, message: str = "feat(audit): a result") -> Change:
+def change(*files: FileText, message: commit.Commit = commit.Commit(type="feat", scope="audit", subject="a result")) -> Change:
     return Change(files=files or (FileText(path="AUDIT.md", text="report\n"),), message=message)
 
 
@@ -186,7 +186,7 @@ def test_row_committing_and_the_commit_made_is_committed_with_nothing_pushed_wit
     stubs = stub_git(monkeypatch)
     out = run_with(tmp_path, lambda this: change())
     assert out.final_state is execution.State.COMMITTED and out.shown_reason is None
-    assert called(stubs["commit"]) == [(tmp_path, "feat(audit): a result")]      # the operation's message, as given
+    assert called(stubs["commit"]) == [(tmp_path, "feat(audit): a result\n")]      # the operation's message, rendered
     for name in ("push", "pull_rebase"):
         stubs[name].assert_not_called()  # type: ignore[attr-defined]
 
@@ -209,6 +209,23 @@ def test_row_committing_and_the_commit_refused_unstages_and_restores_then_fails_
     assert str(last[1]).startswith("chore(audit): a run that committed nothing, record only")      # the record alone
     if which == "commit":
         assert len(called(stubs["commit"])) == 2
+
+
+def test_a_message_that_breaks_the_schema_fails_the_run_like_a_refused_commit_and_writes_nothing(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch)
+    out = run_with(tmp_path, lambda this: change(message=commit.Commit(type="feat", subject="x" * 80)))
+    assert out.final_state is execution.State.RECORDED and out.shown_reason is not None and "the commit message was refused" in out.shown_reason and "first_line_fits" in out.shown_reason
+    assert not (tmp_path / "AUDIT.md").exists() and kinds(out, tmp_path) == ["started", "failed"]
+    assert [c[1] for c in called(stubs["commit"])] == ["chore(op): a run that committed nothing, record only\n"]      # the record alone
+
+
+def test_stored_records_fit_the_entry_shape() -> None:
+    root = pathlib.Path(__file__).resolve().parents[2]
+    first_lines = [p.read_text().splitlines()[0] for p in sorted((root / "ops").glob("*/runs/*/record.jsonl"))]
+    started = [l for l in first_lines if '"kind":"started"' in l]
+    assert started
+    for line in started:
+        execution._ENTRY.validate_json(line)
 
 
 def test_row_committing_and_the_commit_refused_says_what_could_not_be_undone(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,20 +1,19 @@
 """Effects: the repository's files as a run uses them: read them as a value, write a change, put a change back. Offered to no operation: an operation is given the files and returns its change, and `execution` does the rest."""
 from pathlib import Path
 
-from core.tree import FileText, Tree
+from core._files import FileText, Files
 from infra import fs, git
 
-__all__: list[str] = []
 _MAX_CHARS = 2_000_000
 
 
-def read(root: Path) -> Tree:
+def read(root: Path) -> Files:
     """The files git tracks under `root`. A file that is missing, not text or over 2,000,000 characters is left out."""
     paths = git.tracked(root)
     if isinstance(paths, git.Failed):
         raise RuntimeError(f"git could not list the files of {root}: {git.said(paths)}")
     texts = ((p, fs.read(root / p)) for p in paths)
-    return Tree(files=tuple(FileText(path=p, text=t) for p, t in texts if isinstance(t, str) and len(t) <= _MAX_CHARS))
+    return Files(tracked=tuple(FileText(path=p, text=t) for p, t in texts if isinstance(t, str) and len(t) <= _MAX_CHARS))
 
 
 def head(root: Path) -> str:

@@ -2,9 +2,8 @@
 from dataclasses import dataclass
 from typing import Callable, TypeVar
 
-from core.shape import Shape
+from core._shape import Shape
 
-__all__ = ["Rejected", "Rejection", "check"]
 _T = TypeVar("_T")
 
 

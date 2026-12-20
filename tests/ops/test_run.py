@@ -6,22 +6,23 @@ from unittest.mock import create_autospec
 import pytest
 
 from core import execution, llm
-from core.tree import FileText, Tree
+from core._llm import Answer
+from core.files import FileText, Files
 from ops.audit import findings, run as audit_run
 from ops.audit.findings import AuditOutput, Finding
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TRAIL = "| Property | How it failed |\n|---|---|\n| linked | a link led nowhere |\n"
-TREE = Tree(files=(FileText(path="TRAIL.md", text=TRAIL + "\n"), FileText(path="README.md", text="the figure 85% of runs")))
-THIS = execution.Execution(id="i", name="audit", root="/nowhere", folder="ops/audit/runs/i", tree=TREE, head="abc1234")
+TREE = Files(tracked=(FileText(path="TRAIL.md", text=TRAIL + "\n"), FileText(path="README.md", text="the figure 85% of runs")))
+THIS = execution.Execution(id="i", name="audit", root="/nowhere", folder="ops/audit/runs/i", files=TREE, head="abc1234")
 
 
 def finding(quote: str) -> Finding:
     return Finding(file="README.md", property="linked", sentence="Wrong.", quote=quote, quote_file="README.md")
 
 
-def answer(*fs: Finding, turns: int | None = 7, cost: float | None = 0.12345) -> llm.Answer[AuditOutput]:
-    return llm.Answer(value=AuditOutput(findings=fs, clean=("GLOSSARY.md",)), attempts=1, cost_usd=cost, turns=turns, models=("m",))
+def answer(*fs: Finding, turns: int | None = 7, cost: float | None = 0.12345) -> Answer[AuditOutput]:
+    return Answer(value=AuditOutput(findings=fs, clean=("GLOSSARY.md",)), attempts=1, cost_usd=cost, turns=turns, models=("m",))
 
 
 def stand_in(monkeypatch: pytest.MonkeyPatch, generated: object) -> Any:

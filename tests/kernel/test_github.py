@@ -4,7 +4,8 @@ import subprocess
 
 import pytest
 
-from core import execution
+from core import start
+from core._execution import State
 from kernel import github
 
 PACKAGE = "fakeops"
@@ -104,20 +105,20 @@ def test_a_manual_run_asks_for_the_name_given_as_input(repo: pathlib.Path) -> No
 
 # ---- main ----------------------------------------------------------------------------------------------------------
 
-def stand_in_for_core(monkeypatch: pytest.MonkeyPatch, reasons: dict[str, str | None]) -> list[tuple[str, execution.Environment]]:
-    given: list[tuple[str, execution.Environment]] = []
+def stand_in_for_core(monkeypatch: pytest.MonkeyPatch, reasons: dict[str, str | None]) -> list[tuple[str, start.Environment]]:
+    given: list[tuple[str, start.Environment]] = []
 
-    def run(operation: object, *, name: str, env: execution.Environment) -> execution.Outcome:
+    def run(operation: object, *, name: str, env: start.Environment) -> start.Outcome:
         given.append((name, env))
-        return execution.Outcome(final_state=execution.State.PUSHED, shown_reason=reasons.get(name), record_path=f"{PACKAGE}/{name}/runs/x/record.jsonl")
-    monkeypatch.setattr(execution, "run", run)
+        return start.Outcome(final_state=State.PUSHED, shown_reason=reasons.get(name), record_path=f"{PACKAGE}/{name}/runs/x/record.jsonl")
+    monkeypatch.setattr(start, "run", run)
     return given
 
 
 def test_main_makes_the_call_the_cli_makes_with_the_remote_origin_and_the_last_line_of_the_request(repo: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     given = stand_in_for_core(monkeypatch, {})
     assert github.main({"GITHUB_EVENT_NAME": "workflow_dispatch", "INPUT_OP": "good"}, repo, PACKAGE) == 0
-    assert given == [("good", execution.Environment(root=str(repo), remote="origin", request="ask good", operations=PACKAGE))]
+    assert given == [("good", start.Environment(root=str(repo), remote="origin", request="ask good", operations=PACKAGE))]
     assert capsys.readouterr().out == f"good: succeeded; record: {PACKAGE}/good/runs/x/record.jsonl\n"
     configured = [subprocess.run(["git", "-C", str(repo), "config", "--local", "--get", k], capture_output=True, text=True).stdout.strip() for k in ("user.name", "user.email")]
     assert configured == ["github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com"]
@@ -143,9 +144,9 @@ def test_main_writes_each_line_to_the_summary_file_when_there_is_one_and_exits_1
 
 
 def test_main_without_a_summary_variable_writes_no_file_and_a_core_failure_goes_to_stderr_and_the_summary(repo: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    def broken(operation: object, **kw: object) -> execution.Outcome:
+    def broken(operation: object, **kw: object) -> start.Outcome:
         raise OSError("disk full")
-    monkeypatch.setattr(execution, "run", broken)
+    monkeypatch.setattr(start, "run", broken)
     summary = repo / "summary.md"
     assert github.main({"GITHUB_EVENT_NAME": "workflow_dispatch", "INPUT_OP": "good"}, repo, PACKAGE) == 1
     assert not summary.exists() and capsys.readouterr().err == "good: core failed: OSError: disk full\n"

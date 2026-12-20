@@ -1,8 +1,8 @@
 import pytest
 
-from core import commit
-from core.commit import Commit
-from core.rules import Rejected
+from core import _commit as commit
+from core._commit import Commit
+from core._rules import Rejected
 
 
 def test_a_first_line_that_is_not_a_header_has_no_typed_value() -> None:

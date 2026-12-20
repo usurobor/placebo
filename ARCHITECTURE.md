@@ -15,15 +15,17 @@ placebo has three operations: **trial**, **audit** and **eng**. Each is started 
 | `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules and hand back only its own types. It also owns the life of a run: its record, its one commit and its push | `infra` | which operations exist |
 | `infra` | Thin wrappers named after the outside tool: `claude`, `git`, `fs`. One call in, one faithful account of what happened out | nothing of ours | what placebo is |
 
-Six principles hold the layers in place.
+Seven principles hold the layers in place.
 
 1. **Each layer is a boundary of knowledge.** The last column of the table is the rule. A test, [`tests/test_layers.py`](tests/test_layers.py), reads every import and fails on one that crosses a line. Knowledge can also leak through a string, a path or an assumption, which no import test sees; the review at the end of each block of work looks for that.
 2. **Uses point downward.** Nothing uses `kernel`. No operation uses another. The same test holds both.
-3. **Core provides capabilities. An operation owns the meaning of its work. The kernel owns the conditions under which work is admitted.** A commit message shows the split: whether it is well formed is `core`'s question ([`core/commit.py`](core/commit.py)), and whether this repository admits it now is the kernel's ([`kernel/commit/rules.py`](kernel/commit/rules.py)).
+3. **Core provides capabilities. An operation owns the meaning of its work. The kernel owns the conditions under which work is admitted.** A commit message shows the split: whether it is well formed is `core`'s question ([`core/_commit.py`](core/_commit.py)), and whether this repository admits it now is the kernel's ([`kernel/commit/rules.py`](kernel/commit/rules.py)).
 4. **An operation is an ordinary program.** It has no declared sequence of steps. Where it needs a model it calls `llm.generate`; everything else is a plain function. The review at the end of each block judges this.
 5. **An `infra` call is one call in and one account out.** It never asks twice. A call to git or to the model's command returns a value for every outcome; a file write that fails raises. Tests hold this against the real tool: captured outputs of the `claude` command, real git in a temporary repository, real files.
 
-6. **The order of what happens in a life with stages is one table of states and transitions in `core`.** Each effect belongs to one row, and what an operation means stays ordinary functions: the machine models order and lifecycle only. The failure this replaces is the `Step` machinery, now in `legacy/`: each piece of work became a declared `Step` with its own record, and none of it did anything a function call did not.
+6. **`core` is a facade: it exposes a name only when code outside `core` needs it, and every exposed call returns `core`'s own types.** The modules that work are named with an underscore and are `core`'s alone. The public modules only re-export, each with an `__all__`, and each name in it has a user outside `core` and `tests`. The layer tests are the judge ([`tests/test_layers.py`](tests/test_layers.py)).
+
+7. **The order of what happens in a life with stages is one table of states and transitions in `core`.** Each effect belongs to one row, and what an operation means stays ordinary functions: the machine models order and lifecycle only. The failure this replaces is the `Step` machinery, now in `legacy/`: each piece of work became a declared `Step` with its own record, and none of it did anything a function call did not.
 
 ### What an operation reads like
 
@@ -31,36 +33,52 @@ This is the audit, shortened by two lines ([`ops/audit/run.py`](ops/audit/run.py
 
 ```python
 def run(this: execution.Execution) -> execution.Change | execution.Failed:
-    answer = llm.generate(prompt_for(this.tree.text("TRAIL.md") or ""), output=AuditOutput, model=MODEL,
+    answer = llm.generate(prompt_for(this.files.text("TRAIL.md") or ""), output=AuditOutput, model=MODEL,
                           tools=("Read", "Glob", "Grep"), max_turns=110, in_repo=True, attempts=2,
-                          check=lambda a: findings.problem(a, this.tree))
+                          check=lambda a: findings.problem(a, this.files))
     if isinstance(answer, llm.Failed):
         return execution.Failed(reason=answer.reason)
-    checked = findings.marked(answer.value, this.tree)
+    checked = findings.marked(answer.value, this.files)
     report = findings.report(answer.value, checked, when, this.head, MODEL, ...)
     return execution.Change(files=(report,), message=findings.message(checked))
 ```
 
-It is given the repository's files and the commit they are at, asks a model for findings in a set form, and returns the report it wants written, with the commit message that says what it found. Or it returns the reason it has no report. It does not call git; `core` writes the files and commits them.
+It is given the repository's files and the commit they are at, asks a model for findings in a set form, and returns the report it wants written, with the commit message, as a value, that says what it found. Or it returns the reason it has no report. It does not call git and does not write the message out; `core` writes the files, renders and checks the message, and commits.
 
-### What `core` gives an operation
+### What `core` gives
 
-An operation is given an `Execution`: the request, the `tree` (the files git tracks) and the `head` (the commit they are at), read once when the run began. It returns a `Change` (the `files` to write, and the commit `message`) or a `Failed` (a `reason`). It does not read or write the repository itself. Each module of `core` lists in `__all__` what code outside `core` calls, and the types those calls take or return. Everything else in a module starts with an underscore, or is used by another `core` module alone. [`tests/test_layers.py`](tests/test_layers.py) fails when an operation or the kernel takes a name that is not in the list.
+An operation is given an `Execution`: the request, the `files` (the repository's tracked files, asked one question: `this.files.text(path)`) and the `head` (the commit they are at), read once when the run began. It returns a `Change` (the `files` to write, and the commit `message` as a `Commit` value) or a `Failed` (a `reason`). It does not read or write the repository itself. `core` has three audiences, and each has its own public modules, which only re-export. Everything else in `core` is a module named with an underscore (`core/_execution.py`, `core/_llm.py`, ...) that no code outside `core` and `tests` imports. A name is in an `__all__` when someone outside has a use for it, given here in a few words.
 
-| Module | `__all__` | What it does |
+**For an operation** (`from core import llm`, then `llm.generate(...)`):
+
+| Module | Names | Why they are exposed |
 |---|---|---|
-| `llm` | `generate`, `describe`, `Answer`, `Failed` | `generate(prompt, output=…, check=…)` sends the prompt exactly as given, reads the reply as `output`, runs `check`, and asks once more with the reason when the reply is refused. A call that failed is never repeated. It returns an `Answer` or a `Failed`. `describe(output, example)` gives the text that tells a model the form of its reply, for an operation to put in its own prompt |
-| `repo` | (none) | Reads the files and the head for a run, writes a change and puts it back. Used by `execution` alone; an operation is given the result and returns its change |
-| `execution` | `Change`, `Environment`, `Execution`, `Failed`, `Outcome`, `RECORD`, `State`, `run` | The facts of the current run and its record: every call with its full receipt, every rejection, the paths of the change. `Change(files, message)` and `Failed(reason)` are what an operation returns; `Failed` is one shape of its own because `llm.Failed` also carries the calls made and their cost, which an operation's failure has not. `Environment(root, remote, request, operations)` is what a kernel establishes. `run(operation, name=…, env=…)` takes a run through its whole life, as the machine below, and returns its `Outcome`; the folder of its record is `<operations>/<name>/runs/<id>`, derived here. The kernel calls only `run` |
-| `commit` | `Commit`, `CommitType`, `Subject`, `Message`, `parse`, `render`, `problems`, `read`, `build`, `lay_out` and the nine rules of the message schema | A commit message as a value: one function to read it, one to write it, and one per rule. The kernel adds the two rules that need the repository |
-| `rules` | `check`, `Rejection`, `Rejected` | Runs a tuple of rules over a value and returns every rejection |
-| `shape` | `Shape`, `Text`, `explain` | The base of every shape, and a validation error told in words |
-| `tree` | `Tree`, `FileText` | The repository's files as a value |
-| `trail` | `properties` | The property names in the first column of TRAIL.md |
+| `llm` | `generate`, `describe`, `Failed` | ask a model for a reply in a set form and get the reply or the reason; put the form of the reply in the prompt; tell a refusal from an answer |
+| `execution` | `Execution`, `Change`, `Failed` | what the run gives (request, files, head); what an operation returns: a change or a reason |
+| `files` | `Files`, `FileText` | `Files.text(path)` reads a tracked file; `FileText` is a file an operation wants written |
+| `commit` | `Commit`, `CommitType`, `Subject`, `parse`, `problems`, `render` | the typed message in `Change.message`; the old eng operation also parses and renders its own |
+| `trail` | `properties` | the property names in TRAIL.md |
+| `shape` | `Shape`, `Text` | the base of an operation's own shapes |
+
+**For a kernel** (`from core import start`):
+
+| Module | Names | Why they are exposed |
+|---|---|---|
+| `start` | `Environment`, `run`, `Outcome` | what a kernel establishes; the one call that takes a run through its life; what it says of the run, for the kernel to print |
+
+**For the guards** (the commit-message hook and the push guard under `kernel/commit` and `kernel/push`):
+
+| Module | Names | Why they are exposed |
+|---|---|---|
+| `guard` | `Commit`, `Message`, `parse`, `render`, `read`, `build`, `lay_out` | read a message once, as a value, and write one; the kernel adds its own rules to the nine of the schema |
+| `guard` | `skip_marker`, `header_form`, `first_line_fits`, `subject_is_one_sentence`, `subject_is_not_a_banned_word`, `second_line_is_blank`, `trailer_key_is_allowed`, `trailer_is_in_the_block`, `fits_the_types` | the nine rules of the schema, one function each, which the hook reports in order |
+| `guard` | `check`, `Rejection`, `Rejected` | run rules over a value and return every rejection; the shape of one rejection; the refusal of a parse |
+
+`legacy` and `tools` take what they need from these modules and have no module of their own: a piece of `core` that only `legacy` wanted moved into `legacy`.
 
 ### The life of a run
 
-A run is a state machine in [`core/execution.py`](core/execution.py). Its states and moves are one table, and each effect happens on the move it belongs to, so neither the kernel above nor an operation below orders them. An effect that finds something out, a commit or a push, hands on the event that follows. A run makes one commit: the operation's files and the run's record folder together, or, when it failed, the record alone.
+A run is a state machine in [`core/_execution.py`](core/_execution.py). Its states and moves are one table, and each effect happens on the move it belongs to, so neither the kernel above nor an operation below orders them. An effect that finds something out, a commit or a push, hands on the event that follows. A run makes one commit: the operation's files and the run's record folder together, or, when it failed, the record alone.
 
 | From | Event | To | Effect of the move |
 |---|---|---|---|
@@ -83,7 +101,7 @@ A pair of state and event that is not in the table raises. The record accepts a 
 A kernel, after building the environment, is one call and a print (`kernel/launch.py`):
 
 ```python
-outcome = execution.run(operation, name=name, env=env)
+outcome = start.run(operation, name=name, env=env)
 shown = outcome.shown_reason
 print(f"{name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {outcome.record_path}")
 ```
@@ -100,7 +118,7 @@ A run given no remote commits and pushes nothing.
 
 ## The two kernels
 
-A kernel establishes the environment of a run and hands over: where the repository is, which remote if any, and the request text. It knows no operation and orders no workflow; `core` does that, in the machine above. Both kernels make the same call, `execution.run(operation, name=…, env=Environment(…))` (through `kernel/launch.py`), and print the same line.
+A kernel establishes the environment of a run and hands over: where the repository is, which remote if any, and the request text. It knows no operation and orders no workflow; `core` does that, in the machine above. Both kernels make the same call, `start.run(operation, name=…, env=start.Environment(…))` (through `kernel/launch.py`), and print the same line.
 
 The command-line kernel, `kernel/cli.py`, runs one operation on the local repository: one run is one tick of the repository's state, and its one commit stays local. It names no remote unless asked with `--push`.
 
@@ -137,12 +155,12 @@ Switch the hooks on once per clone with `git config core.hooksPath kernel/hooks`
 
 ## How the system comes to trust its parts
 
-Four principles, each from a failure of 18 to 20 December, when three operations were built at once on a shared construct that none of them had yet used for real.
+Four principles (8 to 11), each from a failure of 18 to 20 December, when three operations were built at once on a shared construct that none of them had yet used for real.
 
-7. **Bottom first. A layer is trusted when the next one can be built without reading inside it.** Two tests of that. Replace the layer with a stand-in that returns the same values, and everything above behaves the same. And a fresh agent, given only the layer's public contract and examples, can write a working user of it.
-8. **Every promise names its evidence.** There are four kinds: a test against the real effect, a test against a stand-in, a test run on a `test/` branch, and real use. A promise with only a stand-in behind it is unproven. On 19 December every test passed while the system failed three times, because the tests ran against stand-ins of things nobody had checked against the real tool.
-9. **A record is sound and complete.** Everything in it happened, and everything that happened is in it. What could not be established is recorded as unknown, never as zero or as success. The old model call could return a successful empty reply when the command had exited with an error; `infra/claude.py` now returns one of five outcomes, with the exit code and the full output kept in every case.
-10. **A model is a worker or the subject**, as stated above. The old shared construct added an instruction, a form and a sample answer to every call, including the calls a trial was measuring.
+8. **Bottom first. A layer is trusted when the next one can be built without reading inside it.** Two tests of that. Replace the layer with a stand-in that returns the same values, and everything above behaves the same. And a fresh agent, given only the layer's public contract and examples, can write a working user of it.
+9. **Every promise names its evidence.** There are four kinds: a test against the real effect, a test against a stand-in, a test run on a `test/` branch, and real use. A promise with only a stand-in behind it is unproven. On 19 December every test passed while the system failed three times, because the tests ran against stand-ins of things nobody had checked against the real tool.
+10. **A record is sound and complete.** Everything in it happened, and everything that happened is in it. What could not be established is recorded as unknown, never as zero or as success. The old model call could return a successful empty reply when the command had exited with an error; `infra/claude.py` now returns one of five outcomes, with the exit code and the full output kept in every case.
+11. **A model is a worker or the subject**, as stated above. The old shared construct added an instruction, a form and a sample answer to every call, including the calls a trial was measuring.
 
 A further rule of method: every property has a named way of judging whether it holds. A hook, a test or a type judges it wherever that is reliable. What is left is entrusted to a named judge on a named occasion: the audit, the review at the end of a block of work, or the maintainer at a packet. A sentence in a file that hopes to be read has no judge.
 
@@ -153,7 +171,7 @@ kernel/          load.py finds an operation, cli.py and github.py are the two ke
 ops/audit/       run.py (the program), findings.py (its pure functions), instruction.md, REQUEST.md, runs/
 ops/trial/       the trial operation, on legacy
 ops/eng/         the eng operation, on legacy, suspended
-core/            llm.py, execution.py (what an operation calls; it also holds the state machine of a run), repo.py (files and head, used by execution alone); commit.py, rules.py, shape.py, tree.py, trail.py
+core/            public facades that only re-export: llm, execution, files, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine of a run), _repo, _files, _commit, _rules, _shape, _trail
 infra/           claude.py, git.py, fs.py
 legacy/          the loop, the old model call, shapes and edits that the trial and eng still run on
 tests/           the pytest suite: infra/, core/, ops/, kernel/, integration/, test_layers.py, and captures/ (real outputs of the claude command)

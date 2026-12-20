@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from core import execution
+from core import start
 from kernel import launch, load
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,7 +27,7 @@ def main(argv: Sequence[str], root: Path = ROOT, package: str = "ops") -> int:
     if args.command == "list":
         print("\n".join(load.names(root, package)))
         return 0
-    done = launch.launch(args.name, execution.Environment(root=str(root), remote=args.push, request=args.request, operations=package))
+    done = launch.launch(args.name, start.Environment(root=str(root), remote=args.push, request=args.request, operations=package))
     print(done.line, file=sys.stderr if done.on_stderr else sys.stdout)
     return 0 if done.succeeded else 1
 

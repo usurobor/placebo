@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from core import execution
+from core import start
 from core.shape import Shape
 from infra import fs, git
 from kernel import asked, launch, load
@@ -84,7 +84,7 @@ def main(environ: Mapping[str, str], root: Path = ROOT, package: str = "ops") ->
             return 1
     ok = True
     for name in names:
-        done = launch.launch(name, execution.Environment(root=str(root), remote=REMOTE, request=_request_of(root, package, name), operations=package))
+        done = launch.launch(name, start.Environment(root=str(root), remote=REMOTE, request=_request_of(root, package, name), operations=package))
         _say(done.line, done.on_stderr, summary)
         ok = ok and done.succeeded
     return 0 if ok else 1
