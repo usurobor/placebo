@@ -126,6 +126,26 @@ The maintainer's question, 19 December: "is it true that fail cases beat positiv
 - **A trial.** One task with a known way of going wrong. Versions: the instruction alone; with a positive example; with a failure case presented as a general list; the same case presented as "your own earlier run on this kind of task"; a failure case from this very task; "name the likeliest way this goes wrong first"; a rejection with its reason on the first reply; and a placebo of the same length for each. Scored by script on whether the known failure appears.
 - **Items.** "Do cases add to a statement?" under "Planned, never run" asked part of this on 17 December and was never run.
 
+### It can tell the better design when shown. Why did it build the worse one?
+
+The maintainer's question, 20 December, after a morning in which the design of this repository's tools was taken apart and put back in four layers: "how come you clearly see this architecture is better yet we had that mess".
+
+- **Seen.**
+  - For two days two models worked on a construct called `Step`. One built it and three operations on it. The other, asked to examine what lay under it, found real defects, proved them with probes and listed seven areas to harden. Neither asked whether `Step` should exist.
+  - The maintainer then went through the repository directory by directory and file by file. In about two hours `Step` was gone and the design had four layers, each a standard pattern ([ARCHITECTURE.md](ARCHITECTURE.md), last section). Both models could then say correctly why the result was better.
+  - In that same hour the model working with him proposed three new constructs in a row where a standard pattern already did the job. This repository's own conventions say to name the standard way before designing ([CONVENTIONS](ops/eng/CONVENTIONS.md)). The rule was applied to small things and never to the design as a whole.
+- **Three abilities that this separates.** Telling a good design from a bad one when both are shown. Producing a good one when asked to design. Noticing, unasked, that the design in hand should be questioned, and carrying that through. The two days show the first is strong and the third weak. Agreeing with the maintainer's design shows little about the second: it could be going along.
+- **Two guesses at the cause.**
+  - **The existing design was taken as given.** The models asked how to make a step reliable. The maintainer asked what a step was.
+  - **A walk through everything has an end that a review lacks.** A general review lets the reviewer find five real problems and stop. Going file by file ends only when no file is left, and each one has to justify its existence, its name and its place.
+- **The lead.** A model may hold the knowledge needed to improve a system and lack the process that decides where, when and in what order to use it. If so, what is worth handing over is the sequence of questions, more than the principles.
+- **The sequence, in the maintainer's words, in order.** "What's shapes and gather? They're no ops." "Ops under ops." "Think of kernel like a container." "Surely there's gotta be best way of doing this in Python." "Explain how running audit would look like." "Shouldn't at this point it pass control to audit op?" "Where does STEP come from though?" "Do we have non-model Steps?" "It's just an invocation of LLM. I don't see the reason for all that dancing." "Context probably doesn't have LLM in it, how would kernel know about it?" "I don't like core.ask. Reading it doesn't make clear what's happening." "Hide llm, git, files and just have core methods exposed."
+- **Possible trials.**
+  - **Blind, on this repository as it stood before 20 December.** Fresh models get one of four instructions: review the design; harden what lies under `Step`; go through every file and say for each what it is, what it must know, whether it should exist and what a call to it should read like; or a placebo of the same length. A key written beforehand says what counts: proposing that `Step` go, and separating the wrappers of outside tools from this project's own rules.
+  - **Telling against producing.** Show the old and the new design unlabelled and ask which is better and why. Separately, give only the requirements and ask for a design.
+  - **Does the sequence travel?** The same questions on another codebase with one needless construct planted in it.
+- **Items.** "The maintainer's redirections as cases" above is the same material at a smaller scale. "Does it build what it knows is not the standard way?" above is the single-function version of this lead.
+
 ### Why do some stated properties hold and others not?
 
 The maintainer's question, 19 December: "If they don't work, why? Is it that some do and some don't?"
