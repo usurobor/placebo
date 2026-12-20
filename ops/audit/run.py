@@ -14,7 +14,8 @@ def run(this: execution.Execution) -> execution.Succeeded:
 
 
 def ask_the_model(this: execution.Execution) -> Reply:
-    if isinstance(asked := ask_for_findings(this), llm.Failed):
+    asked = ask_for_findings(this)
+    if isinstance(asked, llm.Failed):
         raise execution.Fault(asked.reason)
     return asked
 

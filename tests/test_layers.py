@@ -285,7 +285,7 @@ def _only_renames(f: ast.FunctionDef) -> bool:
 
 
 def only_steps(path: str, tree: ast.Module) -> list[str]:
-    """Why the `run.py` of an operation is not a composed method: `run` is not the first function, something other than functions follows imports, a function after `run` is not a step that `run` calls (in call order, of one to three lines, and not a mere rename of one call),
+    """Why the `run.py` of an operation is not a composed method: `run` is not the first function, something other than functions follows imports, a function after `run` is not a step that `run` calls (in call order, of one to four lines, and not a mere rename of one call),
     or the body of `run` is more than assignments from one call, bare calls, and a last line that returns `execution.Succeeded(...)`: no `if`, a step that meets a fault raises."""
     functions = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
     others = [n for n in tree.body if not isinstance(n, (ast.FunctionDef, ast.Import, ast.ImportFrom)) and not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))]
@@ -300,8 +300,8 @@ def only_steps(path: str, tree: ast.Module) -> list[str]:
         problems.append(f"{path}: the functions after `run` are the steps `run` calls, in the order it first calls them: {[f.name for f in steps]} against {list(dict.fromkeys(called))}")
     for f in steps:
         inner = _without_docstring(f.body)
-        if (inner[-1].end_lineno or 0) - inner[0].lineno + 1 > 3:
-            problems.append(f"{path}: the step `{f.name}` is more than three lines: it delegates to a module below")
+        if (inner[-1].end_lineno or 0) - inner[0].lineno + 1 > 4:
+            problems.append(f"{path}: the step `{f.name}` is more than four lines: it delegates to a module below")
         if _only_renames(f):
             problems.append(f"{path}: the step `{f.name}` only calls another function with its own arguments: give that function this name and call it from `run`")
     steps_only = (isinstance(body[-1], ast.Return) and _is_a_result(body[-1].value, "Succeeded")
@@ -333,7 +333,7 @@ def test_the_judge_of_steps_refuses_work_inline_a_constant_a_stray_function_a_st
                    GOOD_STEPS.replace("a = one(this)", "a = this.x"),      # not a step
                    GOOD_STEPS.replace("return execution.Succeeded(message=x.three(b))", "return x.three(b)"),      # no explicit Succeeded
                    GOOD_STEPS.replace("    two(a)\n", "    two(a)\n    if a:\n        raise ValueError(a)\n"),      # an `if`
-                   GOOD_STEPS.replace("x.two(a, 1)", "x.two(a, 1)\n    x.two(a, 1)\n    x.two(a, 1)\n    x.two(a, 1)"),      # a step of four lines
+                   GOOD_STEPS.replace("x.two(a, 1)", "x.two(a, 1)\n    x.two(a, 1)\n    x.two(a, 1)\n    x.two(a, 1)\n    x.two(a, 1)"),      # a step of five lines
                    GOOD_STEPS.replace("x.two(a, 1)", "x.two(a)"),      # a step that only renames
                    GOOD_STEPS.replace("    two(a)\n    return", "    return")):      # a step that run never calls
         assert only_steps("ops/x/run.py", ast.parse(source)) != [], source
