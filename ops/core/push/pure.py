@@ -48,16 +48,21 @@ def head_is_the_pushed_commit_and_the_tree_is_clean(r: Red) -> str | None:
 RUN_FILE = re.compile(r"trials/([^/]+)/runs/[^/]+/calls\.jsonl")
 
 
+def touches_of(lines: list[str]) -> tuple[Touch, ...]:
+    """The files of one commit from `--name-status` lines (`S<tab>path`) and `--numstat` lines (`added<tab>deleted<tab>path`, `-` for a binary file)."""
+    added = {p: 0 if a == "-" else int(a) for l in lines if l.count("\t") == 2 for a, _, p in (l.split("\t", 2),)}
+    return tuple(Touch(status=s, path=p, added=added.get(p, 0)) for l in lines if l.count("\t") == 1 for s, _, p in (l.partition("\t"),))
+
+
 def pushed_commits(log: str, files: str) -> tuple[Pushed, ...]:
-    """The commits of a push with the files each changed. `log` is `git log --format=%h%x00%B%x01`; `files` is `git log --no-renames --name-status --format=%x01%h` over the same range."""
+    """The commits of a push with the files each changed. `log` is `git log --format=%h%x00%B%x01`; `files` is `git log --no-renames --name-status --format=%x01%h` followed by the same with `--numstat` (git prints only one of the two in a single call), over the same range."""
     messages = [(sha, message) for record in log.split("\x01") if (sha := record.strip().partition("\x00")[0]) for message in (record.strip().partition("\x00")[2],)]
-    touched = [(lines[0], tuple(Touch(status=s, path=path) for line in lines[1:] if line.strip() for s, _, path in (line.partition("\t"),)))
-               for record in files.split("\x01") if (lines := record.strip().splitlines())]
+    touched = [(lines[0], lines[1:]) for record in files.split("\x01") if (lines := record.strip().splitlines())]
     out = []
     for sha, message in messages:
         c = parse(message, None)
         out.append(Pushed(sha=sha, type=c.type if isinstance(c, Commit) else None, scope=c.scope if isinstance(c, Commit) else None,
-                          touches=next((t for s, t in touched if s == sha), ())))
+                          touches=touches_of([l for s, ls in touched if s == sha for l in ls])))
     return tuple(out)
 
 

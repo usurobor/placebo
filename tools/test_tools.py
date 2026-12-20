@@ -33,7 +33,7 @@ from ops.eng.code import step as code                                           
 from ops.core import loop, trail                                                   # noqa: E402
 from ops.core.commit import pure as commit_msg, read                                  # noqa: E402
 from ops.core.commit.shapes import Commit, CommitType, Known                    # noqa: E402
-from ops.core.push import pure as push_pure                                      # noqa: E402
+from ops.core.push import gather, pure as push_pure                                      # noqa: E402
 from ops.core.push.shapes import Push, Pushed, Touch                            # noqa: E402
 from ops.core.rules import Rejection, check                                       # noqa: E402
 from ops.core.edits import Edit                                                    # noqa: E402
@@ -1250,6 +1250,27 @@ def test_each_push_rule_and_what_the_tests_decide() -> None:
 def pushed(type: str | None, scope: str | None, *touches: str) -> Push:
     """A push of one commit; each touch is `<status> <path>`."""
     return Push(sha="a", log="", known=KNOWN, commits=(Pushed(sha="abc1234", type=type, scope=scope, touches=tuple(Touch(status=t[0], path=t[2:]) for t in touches)),))
+
+
+def test_push_facts_count_the_lines_each_touch_added() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = pathlib.Path(tmp)
+        for c in (["init", "-q", "-b", "main"], ["config", "user.name", "t"], ["config", "user.email", "t@t"]):
+            assert git(repo, *c).returncode == 0
+        (repo / "gone.txt").write_text("a\nb\n")
+        (repo / "new.txt").write_text("x\n")
+        git(repo, "add", "-A"), git(repo, "commit", "-qm", "chore: first")
+        (repo / "new.txt").write_text("x\n1\n2\n3\n")
+        (repo / "gone.txt").unlink()
+        git(repo, "add", "-A"), git(repo, "commit", "-qm", "chore: second")
+        sha, old = (git(repo, "rev-parse", r).stdout.strip() for r in ("HEAD", "HEAD~1"))
+        before = os.getcwd()
+        os.chdir(repo)
+        try:
+            facts = gather.push_facts(sha, old)
+        finally:
+            os.chdir(before)
+    assert {(t.path, t.status, t.added) for t in facts.commits[0].touches} == {("new.txt", "M", 3), ("gone.txt", "D", 0)}
 
 
 def test_a_push_rule_refuses_a_change_to_a_run_folder_except_its_report_and_charts() -> None:

@@ -4,9 +4,10 @@ from ops.core.shapes import Shape
 
 
 class Touch(Shape):
-    """One file a commit changed: git's status letter (A added, M modified, D deleted) and the path."""
+    """One file a commit changed: git's status letter (A added, M modified, D deleted), the path, and the lines it added there (0 for a binary file)."""
     status: str
     path: str
+    added: int = 0
 
 
 class Pushed(Shape):

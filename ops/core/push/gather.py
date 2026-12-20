@@ -25,7 +25,7 @@ def clean_env() -> dict[str, str]:
 def push_facts(sha: str, old: str) -> Push:
     rev = f"{old}..{sha}" if old.strip("0") else since(ROOT) + sha      # a new main: only the commits the schema covers
     log = git("log", LOG, rev).stdout
-    return Push(sha=sha, log=log, known=known(ROOT), commits=pushed_commits(log, git("log", "--no-renames", "--name-status", "--format=%x01%h", rev).stdout))
+    return Push(sha=sha, log=log, known=known(ROOT), commits=pushed_commits(log, "".join(git("log", "--no-renames", f, "--format=%x01%h", rev).stdout for f in ("--name-status", "--numstat"))))
 
 
 def tests_of(sha: str) -> Tests:
