@@ -97,14 +97,21 @@ class _PublishedEntry(_CommittedEntry):
     kind: Literal["published"] = "published"      # type: ignore[assignment]
 
 
+class _FaultedEntry(_Entry):
+    kind: Literal["faulted"] = "faulted"
+    reason: str      # the fault of this attempt; the run goes on with another
+    attempt: int      # the number of the attempt that met it, from 1
+
+
 class _FailedEntry(_Entry):
     kind: Literal["failed"] = "failed"
     reason: str
 
 
-_AnyEntry = _StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | WroteEntry | ChangedEntry | _CommittedEntry | _PublishedEntry | _FailedEntry
+_AnyEntry = _StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | WroteEntry | ChangedEntry | _FaultedEntry | _CommittedEntry | _PublishedEntry | _FailedEntry
 _ENTRY = reader(Annotated[_AnyEntry, Field(discriminator="kind")])
 RECORD = "record.jsonl"
+MOST_ATTEMPTS_IN_A_RUN = 3      # a fault is tried again until this many attempts have been made in all; a bug is not tried again
 _SUBJECT_RECORD_ONLY = "a run that committed nothing, record only"
 
 _current: contextvars.ContextVar[Execution | None] = contextvars.ContextVar("execution", default=None)
@@ -164,8 +171,14 @@ def write_file(path: str, text: str) -> None:
 
 
 def _written() -> tuple[str, ...]:
-    """The files the run wrote so far, each once, in the order first written: core remembers them in the record."""
-    return tuple(dict.fromkeys(e.path for e in _entries() if isinstance(e, WroteEntry)))
+    """The files the attempt wrote so far, each once, in the order first written: core remembers them in the record. What an earlier attempt wrote was put back when it faulted, so only what follows the last fault counts."""
+    this_attempt: list[WroteEntry] = []
+    for e in _entries():
+        if isinstance(e, _FaultedEntry):
+            this_attempt.clear()
+        elif isinstance(e, WroteEntry):
+            this_attempt.append(e)
+    return tuple(dict.fromkeys(e.path for e in this_attempt))
 
 
 def _append(entry: _AnyEntry) -> None:
@@ -203,7 +216,9 @@ class _Event(enum.Enum):
     DECLINE_COMMITTED = enum.auto()
     DECLINE_NOT_COMMITTED = enum.auto()
     OPERATION_SUCCEEDED = enum.auto()
-    OPERATION_FAILED = enum.auto()      # it raised Fault, or any other exception
+    OPERATION_FAULTED = enum.auto()      # it raised Fault, and attempts are left
+    OPERATION_FAULTED_LAST_TIME = enum.auto()      # it raised Fault, and this was the last attempt
+    OPERATION_FAILED = enum.auto()      # it raised any other exception: a bug
     COMMIT_MADE = enum.auto()
     COMMIT_REFUSED = enum.auto()
     RECORD_COMMITTED = enum.auto()
@@ -222,6 +237,7 @@ class Outcome(Shape):
     final_state: State      # where the request's part of the waking ended
     shown_reason: str | None      # what the operation returned, or `Type: message` of what it raised, or why a commit, a push or a pull failed; None when the request was answered and pushed
     record_path: str      # relative to the repository root; "" when the request made no run (it named no operation, or the waking stopped)
+    attempts: int = 1      # how many times the operation was called for this request: more than 1 means it faulted and was tried again
 
 
 class _Request(Shape):
@@ -237,6 +253,7 @@ class _Said(Shape):
     succeeded: Succeeded | None = None      # what the operation returned, when it succeeded
     written: str = ""      # for the record when the run fails: the reason, or the traceback of a raise
     shown: str | None = None      # for the person: the reason, or `Type: message`
+    attempt: int = 1      # the number of the attempt being made, or the last one made
     outcomes: tuple[Outcome, ...] = ()      # one for each request answered so far in this waking
 
 
@@ -289,18 +306,21 @@ def _sync(life: _Life, said: _Said) -> _Next:
     return _Next(event, fresh.model_copy(update={"request": asked[0]}))
 
 
-def _what_the_operation_said(operation: Operation, ex: Execution) -> tuple[_Event, _Said]:
+def _what_the_operation_said(operation: Operation, ex: Execution, attempt: int) -> tuple[_Event, _Said]:
     try:
         result = operation(ex)
         match result:
             case Succeeded():
-                return _E.OPERATION_SUCCEEDED, _Said(succeeded=result)
+                return _E.OPERATION_SUCCEEDED, _Said(succeeded=result, attempt=attempt)
             case _ as never:      # the type checker proves this unreachable; a value of another type raises here and is recorded as a raise
                 assert_never(never)
     except Fault as e:      # a fault of the outside world: the reason is the record and what is shown, with no traceback
-        return _E.OPERATION_FAILED, _Said(written=str(e), shown=str(e))
+        if attempt < MOST_ATTEMPTS_IN_A_RUN:
+            return _E.OPERATION_FAULTED, _Said(written=str(e), shown=str(e), attempt=attempt)
+        gave_up = f"{attempt} attempts were made, and the last one met this fault: {e}"
+        return _E.OPERATION_FAULTED_LAST_TIME, _Said(written=gave_up, shown=gave_up, attempt=attempt)
     except Exception as e:
-        return _E.OPERATION_FAILED, _Said(written=traceback.format_exc(), shown=f"{type(e).__name__}: {e}")      # the record keeps the traceback, once
+        return _E.OPERATION_FAILED, _Said(written=traceback.format_exc(), shown=f"{type(e).__name__}: {e}", attempt=attempt)      # the record keeps the traceback, once
 
 
 def _own_files(files: Mapping[str, str], operation_folder: str) -> dict[str, str]:
@@ -320,10 +340,25 @@ def _begin_the_run(life: _Life, said: _Said) -> _Next:
                    own_files=_own_files(files, f"{life.env.operations}/{request.operation}"), head=repo.head(root), started=started, request=request.text)
     _current.set(ex)
     _append(_StartedEntry(name=ex.name, request=ex.request, request_path=request.path))
+    return _call_the_operation(life, said.model_copy(update={"ex": ex, "attempt": 1}))
+
+
+def _call_the_operation(life: _Life, said: _Said) -> _Next:
+    """Call the operation with the run's one `Execution`, the same on every attempt: the operation is not told which attempt it is. What it said is the event that follows."""
+    ex, request = _the(said)
     operation = life.load(request.operation)
     assert operation is not None      # the move into RUNNING was made because the sync found it
-    event, found = _what_the_operation_said(operation, ex)
+    event, found = _what_the_operation_said(operation, ex, said.attempt)
     return _Next(event, found.model_copy(update={"request": request, "ex": ex, "outcomes": said.outcomes}))
+
+
+def _try_again(life: _Life, said: _Said) -> _Next:
+    """The operation faulted and attempts are left: put back every file this attempt wrote, note the fault with the number of the attempt, and call the operation again. If the files cannot be put back the run fails, and that move says why."""
+    ex, _ = _the(said)
+    if repo.put_back(Path(ex.root), _written()) is not None:
+        return _Next(_E.OPERATION_FAILED, said)
+    note(_FaultedEntry(reason=said.written, attempt=said.attempt))
+    return _call_the_operation(life, said.model_copy(update={"attempt": said.attempt + 1}))
 
 
 def _commit_succeeded(life: _Life, said: _Said) -> _Next:
@@ -462,6 +497,8 @@ _TRANSITIONS: dict[tuple[State, _Event], _Row] = {
     (_S.DECLINING, _E.DECLINE_COMMITTED): _Row(_S.DECLINED, _push),
     (_S.DECLINING, _E.DECLINE_NOT_COMMITTED): _Row(_S.IDLE, _put_the_request_back, ends=True),
     (_S.RUNNING, _E.OPERATION_SUCCEEDED): _Row(_S.COMMITTING, _commit_succeeded),
+    (_S.RUNNING, _E.OPERATION_FAULTED): _Row(_S.RUNNING, _try_again),
+    (_S.RUNNING, _E.OPERATION_FAULTED_LAST_TIME): _Row(_S.FAILED, _put_back_what_the_run_wrote),
     (_S.RUNNING, _E.OPERATION_FAILED): _Row(_S.FAILED, _put_back_what_the_run_wrote),
     (_S.COMMITTING, _E.COMMIT_MADE): _Row(_S.COMMITTED, _push),
     (_S.COMMITTING, _E.COMMIT_REFUSED): _Row(_S.FAILED, _undo_the_change),
@@ -483,7 +520,7 @@ def _after(state: State, event: _Event) -> _Row:
 
 def _outcome(state: State, said: _Said) -> Outcome:
     request, ex = said.request, said.ex
-    return Outcome(name=request.operation if request else "", request_path=request.path if request else "", final_state=state, shown_reason=said.shown, record_path=f"{ex.folder}/{RECORD}" if ex else "")
+    return Outcome(name=request.operation if request else "", request_path=request.path if request else "", final_state=state, shown_reason=said.shown, record_path=f"{ex.folder}/{RECORD}" if ex else "", attempts=said.attempt)
 
 
 def _live(state: State, event: _Event, life: _Life, said: _Said) -> tuple[State, _Said]:

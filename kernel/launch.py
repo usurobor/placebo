@@ -36,4 +36,5 @@ def _account(outcome: start.Outcome) -> Line:
     if not outcome.name:      # the waking stopped before it took a request
         return Line(text=f"stopped: {shown}", succeeded=False, on_stderr=True)
     record = f"; record: {outcome.record_path}" if outcome.record_path else ""
-    return Line(text=f"{outcome.name}: {'succeeded' if shown is None else f'stopped: {shown}'}{record}", succeeded=shown is None, on_stderr=False)
+    done = "succeeded" if outcome.attempts == 1 else f"succeeded after {outcome.attempts} attempts"
+    return Line(text=f"{outcome.name}: {done if shown is None else f'stopped: {shown}'}{record}", succeeded=shown is None, on_stderr=False)

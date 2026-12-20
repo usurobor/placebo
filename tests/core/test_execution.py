@@ -9,7 +9,7 @@ from collections.abc import Callable
 import pytest
 
 from core import _commit as commit, _execution as execution
-from core._execution import AcceptedEntry, CalledEntry, Fault, ChangedEntry, RejectedEntry, Succeeded, WroteEntry, _CommittedEntry, _FailedEntry, _PublishedEntry, _StartedEntry
+from core._execution import AcceptedEntry, CalledEntry, Fault, ChangedEntry, RejectedEntry, Succeeded, WroteEntry, _CommittedEntry, _FailedEntry, _FaultedEntry, _PublishedEntry, _StartedEntry
 from infra import fs, git
 
 import captured
@@ -142,6 +142,16 @@ def failing(reason: str) -> Op:
     return op
 
 
+def breaking(reason: str) -> Op:
+    """An operation that has a bug: it raises something that is not a `Fault`."""
+    def op(this: execution.Execution) -> Succeeded:
+        raise ValueError(reason)
+    return op
+
+
+GAVE_UP = "3 attempts were made, and the last one met this fault: "
+
+
 def repo_asked(tmp_path: pathlib.Path, *requests: tuple[str, str, str]) -> None:
     """A repository with one commit that holds README.md and the request files (operation, file name, text); by default one request for `op`."""
     make_repo(tmp_path, {"README.md": "hello\n", **{f"ops/{name}/requests/{file}": text for name, file, text in (requests or (("op", "a.md", "do it"),))}})
@@ -215,7 +225,7 @@ def test_row_syncing_and_a_request_is_pending_begins_a_run_with_the_request_text
     seen: list[object] = []
     def op(this: execution.Execution) -> Succeeded:
         seen.append((execution._state.get(), this.request, this.name, [e.kind for e in execution._entries()], (tmp_path / this.folder / "record.jsonl").exists()))
-        raise Fault("x")
+        raise ValueError("x")
     repo_asked(tmp_path, ("op", "a.md", "the whole\ntext of it\n"))
     [outcome] = wake(tmp_path, lambda n: op)
     assert seen == [(execution.State.RUNNING, "the whole\ntext of it\n", "op", ["started"], True)]      # the request is the whole text of its file
@@ -270,16 +280,90 @@ def test_row_running_and_a_fault_or_an_unexpected_raise_writes_the_failed_entry_
         raise Fault("not today")
     out = run_with(tmp_path, op, name="audit")
     entry = json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])
-    assert kinds(out, tmp_path) == ["started", "failed"] and out.final_state is execution.State.RECORDED
+    assert out.final_state is execution.State.RECORDED
     if fails == "an unexpected raise":
+        assert kinds(out, tmp_path) == ["started", "failed"]      # a bug is not tried again
         assert out.shown_reason == "ValueError: it broke" and "Traceback" in entry["reason"] and "ValueError: it broke" in entry["reason"]      # the record keeps the traceback, the person the short text
     else:
-        assert out.shown_reason == "not today" and entry["reason"] == "not today" and "Traceback" not in entry["reason"]      # no traceback for a fault
+        assert kinds(out, tmp_path) == ["started", "faulted", "faulted", "failed"]      # the third fault ends the run
+        assert out.shown_reason == GAVE_UP + "not today" and entry["reason"] == GAVE_UP + "not today" and "Traceback" not in entry["reason"]      # no traceback for a fault
     folder = out.record_path.removesuffix("/record.jsonl")
     assert called(stubs["add"]) == [(tmp_path, ("ops/audit/requests/a.md", folder))] and stubs["commit"].call_count == 1  # type: ignore[attr-defined]
     assert not (tmp_path / "ops/audit/requests/a.md").exists()
     (root, message), = called(stubs["commit"])
     assert root == tmp_path and not isinstance(commit.from_text(str(message)), commit.Rejected) and str(message).startswith("chore(audit): a run that committed nothing, record only")
+
+
+def faulting_then(times: int, then: Op, seen: list[object] | None = None) -> Op:
+    """An operation that writes a file and raises a fault the first `times` calls, and then does `then`. `seen` collects what each call was given."""
+    calls = 0
+    def op(this: execution.Execution) -> Succeeded:
+        nonlocal calls
+        calls += 1
+        if seen is not None:
+            seen.append((this, execution._state.get(), tuple(e.kind for e in execution._entries())))
+        if calls <= times:
+            execution.write_file("README.md", f"written by call {calls}\n")
+            execution.write_file(f"only-{calls}.md", "x\n")
+            raise Fault(f"fault {calls}")
+        return then(this)
+    return op
+
+
+def test_the_most_attempts_in_a_run_is_three() -> None:
+    assert execution.MOST_ATTEMPTS_IN_A_RUN == 3
+
+
+def test_row_running_and_a_fault_with_attempts_left_puts_back_the_files_notes_the_fault_and_calls_the_operation_again(tmp_path: pathlib.Path) -> None:
+    seen: list[object] = []
+    out = run_with(tmp_path, faulting_then(2, changing(), seen), name="audit")
+    assert [(state, kinds_then) for _, state, kinds_then in seen] == [(execution.State.RUNNING, ("started",)), (execution.State.RUNNING, ("started", "wrote", "wrote", "faulted")),
+                                                                       (execution.State.RUNNING, ("started", "wrote", "wrote", "faulted", "wrote", "wrote", "faulted"))]      # each call is made in RUNNING, after the fault was noted
+    faulted = [json.loads(l) for l in (tmp_path / out.record_path).read_text().splitlines() if '"faulted"' in l]
+    assert [(e["reason"], e["attempt"]) for e in faulted] == [("fault 1", 1), ("fault 2", 2)]
+    assert out.final_state is execution.State.COMMITTED and out.shown_reason is None and out.attempts == 3
+
+
+def test_row_running_and_a_fault_with_attempts_left_gives_the_operation_the_same_things_each_time(tmp_path: pathlib.Path) -> None:
+    seen: list[object] = []
+    run_with(tmp_path, faulting_then(2, changing(), seen), name="audit")
+    [first, second, third] = [this for this, _, _ in seen]  # type: ignore[misc]
+    assert first == second == third      # the same id, files, own files, head, request and start time: nothing says which attempt it is
+
+
+def test_row_running_and_the_third_fault_goes_to_failed_with_the_reason_of_three_attempts(tmp_path: pathlib.Path) -> None:
+    out = run_with(tmp_path, faulting_then(3, changing()), name="audit")
+    assert out.final_state is execution.State.RECORDED and out.attempts == 3
+    assert out.shown_reason == "3 attempts were made, and the last one met this fault: fault 3"
+    assert kinds(out, tmp_path) == ["started", "wrote", "wrote", "faulted", "wrote", "wrote", "faulted", "wrote", "wrote", "failed"]
+    assert json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])["reason"] == out.shown_reason
+    assert (tmp_path / "README.md").read_text() == "hello\n" and tracked(tmp_path) == sorted(["README.md", out.record_path]) and commits(tmp_path) == 2
+
+
+def test_row_running_and_a_bug_on_the_second_attempt_is_not_tried_again(tmp_path: pathlib.Path) -> None:
+    calls: list[int] = []
+    def op(this: execution.Execution) -> Succeeded:
+        calls.append(len(calls) + 1)
+        if len(calls) == 1:
+            raise Fault("fault 1")
+        raise ValueError("it broke")
+    out = run_with(tmp_path, op, name="audit")
+    assert calls == [1, 2] and kinds(out, tmp_path) == ["started", "faulted", "failed"]
+    assert out.shown_reason == "ValueError: it broke" and "Traceback" in json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])["reason"] and out.attempts == 2
+
+
+def test_a_file_written_by_an_attempt_that_faulted_is_not_committed_when_a_later_attempt_succeeds_without_it(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch)
+    seen_by_the_next: list[bool] = []
+    def later(this: execution.Execution) -> Succeeded:
+        seen_by_the_next.append((tmp_path / "only-1.md").exists() or (tmp_path / "only-2.md").exists() or (tmp_path / "README.md").read_text() != "hello\n")
+        execution.write_file("AUDIT.md", "report\n")
+        return Succeeded(message=commit.Commit(type="feat", scope="audit", subject="a result"))
+    out = run_with(tmp_path, faulting_then(2, later), name="audit")
+    assert seen_by_the_next == [False]      # when it began, nothing of the earlier attempts was left
+    folder = out.record_path.removesuffix("/record.jsonl")
+    assert called(stubs["add"]) == [(tmp_path, ("AUDIT.md", "ops/audit/requests/a.md", folder))]
+    assert json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])["paths"] == ["AUDIT.md"]
 
 
 def test_a_failed_run_removes_its_request_in_the_record_only_commit(tmp_path: pathlib.Path) -> None:
@@ -354,7 +438,7 @@ def test_row_failed_and_the_record_committed_is_recorded_and_pushes_only_with_a_
     stubs = stub_git(monkeypatch)
     states: list[object] = []
     monkeypatch.setattr(git, "push", lambda *a: (states.append(execution._state.get()), git.Done())[1])
-    out = run_with(tmp_path, failing("no"), remote=remote)
+    out = run_with(tmp_path, breaking("no"), remote=remote)
     assert stubs["commit"].call_count == 1  # type: ignore[attr-defined]      # committed whether or not there is a remote
     assert out.final_state is (execution.State.PUSHED if remote else execution.State.RECORDED)
     assert states == ([execution.State.RECORDED] if remote else [])      # the push comes after the commit
@@ -363,10 +447,10 @@ def test_row_failed_and_the_record_committed_is_recorded_and_pushes_only_with_a_
 @pytest.mark.parametrize("which", ["add", "commit", "message"])
 def test_row_failed_and_the_record_not_committed_puts_the_request_back_notes_it_in_the_uncommitted_record_and_ends_the_waking(which: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     stubs = stub_git(monkeypatch, **({} if which == "message" else {which: refused(f"{which} refused")}))
-    out = run_with(tmp_path, failing("no"), remote="origin", name="Not A Scope" if which == "message" else "op")
+    out = run_with(tmp_path, breaking("no"), remote="origin", name="Not A Scope" if which == "message" else "op")
     last = json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])
     assert out.final_state is execution.State.FAILED and kinds(out, tmp_path) == ["started", "failed", "failed"]
-    assert out.shown_reason is not None and out.shown_reason.startswith("no; ") and last["reason"] in out.shown_reason
+    assert out.shown_reason is not None and out.shown_reason.startswith("ValueError: no; ") and last["reason"] in out.shown_reason
     assert (f"{which} refused" in last["reason"]) if which != "message" else ("commit message cannot be made" in last["reason"])
     stubs["push"].assert_not_called()  # type: ignore[attr-defined]      # nothing was committed, so nothing is pushed
     if which == "message":
@@ -378,7 +462,7 @@ def test_row_failed_and_the_record_not_committed_puts_the_request_back_notes_it_
 def test_a_request_file_that_cannot_be_put_back_is_said_in_the_record(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     stub_git(monkeypatch, commit=refused("commit refused"))
     monkeypatch.setattr(execution.repo, "put_back", lambda root, paths: "cannot restore it" if paths == ("ops/op/requests/a.md",) else None)
-    out = run_with(tmp_path, failing("no"))
+    out = run_with(tmp_path, breaking("no"))
     assert json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])["reason"].endswith("(and the request file could not be put back: cannot restore it)")
 
 
@@ -401,8 +485,8 @@ def test_a_push_accepted_after_one_rebase_is_pushed(tmp_path: pathlib.Path, monk
 @pytest.mark.parametrize("from_a_change", [True, False])
 def test_row_committed_or_recorded_and_push_refused_twice_ends_the_waking_without_a_third_try(from_a_change: bool, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     stubs = stub_git(monkeypatch, push=(refused("first"), refused("second")))
-    out = run_with(tmp_path, (changing()) if from_a_change else failing("no"), remote="origin")
-    assert out.final_state is execution.State.PUSH_REFUSED and out.shown_reason == ("the push was refused twice" if from_a_change else "no; the push was refused twice")
+    out = run_with(tmp_path, (changing()) if from_a_change else breaking("no"), remote="origin")
+    assert out.final_state is execution.State.PUSH_REFUSED and out.shown_reason == ("the push was refused twice" if from_a_change else "ValueError: no; the push was refused twice")
     assert stubs["push"].call_count == 2 and stubs["pull_rebase"].call_count == 2  # type: ignore[attr-defined]      # sync, one rebase, and no sync after
     assert kinds(out, tmp_path)[-1] == ("changed" if from_a_change else "failed")      # nothing is written after the commit
     assert execution._state.get() is execution.State.IDLE
@@ -468,7 +552,7 @@ def test_the_table_has_the_rows_that_the_architecture_names() -> None:
     doc = (pathlib.Path(__file__).resolve().parents[2] / "ARCHITECTURE.md").read_text()
     table = doc[doc.index("| From | Event | To | Effect of the move |"):doc.index("`COMMITTED` means")]
     froms = [re.findall(r"`(\w+)`", row.split("|")[1]) for row in table.splitlines()[2:] if row.startswith("|")]
-    assert sum(len(f) for f in froms) == len(execution._TRANSITIONS) == 25      # one row of the table, or one state of a row that several share, for each move in the code
+    assert sum(len(f) for f in froms) == len(execution._TRANSITIONS) == 27      # one row of the table, or one state of a row that several share, for each move in the code
     assert {s for f in froms for s in f} == {s.name for s, _ in execution._TRANSITIONS}
 
 
@@ -603,7 +687,8 @@ def test_a_run_that_writes_and_then_fails_leaves_every_file_as_it_was_and_commit
             raise ValueError("it broke")
         raise Fault("not today")
     out = run_with(tmp_path, op, name="audit")
-    assert out.final_state is execution.State.RECORDED and kinds(out, tmp_path) == ["started", "wrote", "wrote", "failed"]
+    once = ["wrote", "wrote"]
+    assert out.final_state is execution.State.RECORDED and kinds(out, tmp_path) == (["started", *once, "failed"] if fails == "an unexpected raise" else ["started", *once, "faulted", *once, "faulted", *once, "failed"])
     assert (tmp_path / "README.md").read_text() == "hello\n" and not (tmp_path / "new/AUDIT.md").exists() and staged(tmp_path) == ""
     assert tracked(tmp_path) == sorted(["README.md", out.record_path]) and commits(tmp_path) == 2
     show = subprocess.run(["git", "show", "--name-status", "--format=%s", "HEAD"], cwd=tmp_path, capture_output=True, text=True).stdout.split("\n")

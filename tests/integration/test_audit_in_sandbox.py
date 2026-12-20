@@ -45,9 +45,10 @@ def test_the_audit_asks_the_model_once_with_the_prompt_it_always_built_and_the_r
 
 
 def test_a_model_that_never_gives_a_valid_reply_leaves_the_record_alone_in_the_commit(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    done = run_in_sandbox(audit.run, REPOSITORY, ["not json", "still not json"], tmp_path=tmp_path, monkeypatch=monkeypatch)
+    done = run_in_sandbox(audit.run, REPOSITORY, ["not json", "still not json"] * 3, tmp_path=tmp_path, monkeypatch=monkeypatch)
     [commit] = done.commits
-    assert done.outcome.shown_reason is not None and list(commit.files) == [done.outcome.record_path] and len(done.calls) == 2
+    assert done.outcome.shown_reason is not None and list(commit.files) == [done.outcome.record_path] and len(done.calls) == 6      # two model calls in each of three attempts
+    assert done.outcome.shown_reason.startswith("3 attempts were made, and the last one met this fault: ")
     failed = json.loads(commit.files[done.outcome.record_path].splitlines()[-1])
     assert failed["kind"] == "failed" and failed["reason"] == done.outcome.shown_reason and "Traceback" not in failed["reason"]      # a failed model call is a fault, not a crash
 
@@ -67,9 +68,9 @@ def writes_then(outcome: str) -> Callable[[execution.Execution], execution.Succe
 def test_an_operation_that_writes_a_file_and_then_fails_leaves_it_as_it_was_and_commits_the_record_alone(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     done = run_in_sandbox(writes_then("fails"), REPOSITORY, [], tmp_path=tmp_path, monkeypatch=monkeypatch)
     [commit] = done.commits
-    assert done.outcome.shown_reason == "not today" and list(commit.files) == [done.outcome.record_path]
+    assert done.outcome.shown_reason == "3 attempts were made, and the last one met this fault: not today" and list(commit.files) == [done.outcome.record_path]
     assert (done.root / "README.md").read_text() == REPOSITORY["README.md"] and not (done.root / "AUDIT.md").exists()
-    assert [json.loads(l)["kind"] for l in commit.files[done.outcome.record_path].splitlines()] == ["started", "wrote", "wrote", "failed"]
+    assert [json.loads(l)["kind"] for l in commit.files[done.outcome.record_path].splitlines()] == ["started", "wrote", "wrote", "faulted", "wrote", "wrote", "faulted", "wrote", "wrote", "failed"]
 
 
 @pytest.mark.parametrize("path", ["ops/audit/runs/x/record.jsonl", "ops/audit/requests/b.md", "../outside.md", "/tmp/outside.md"])

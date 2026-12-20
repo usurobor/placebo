@@ -71,6 +71,13 @@ def outcome(name: str = "good", shown: str | None = None, record: str = "fakeops
     return start.Outcome(name=name, request_path=f"{PACKAGE}/{name}/requests/a.md", final_state=State.PUSHED, shown_reason=shown, record_path=record)
 
 
+def test_a_run_that_succeeded_after_faults_says_how_many_attempts_it_took_and_exits_0(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    stand_in_for_core(monkeypatch, (outcome().model_copy(update={"attempts": 3}), outcome()))
+    lines = launch.wake(start.Environment(root="x", remote=None))
+    assert [l.text for l in lines] == ["good: succeeded after 3 attempts; record: fakeops/good/runs/x/record.jsonl", "good: succeeded; record: fakeops/good/runs/x/record.jsonl"]
+    assert launch.say(lines) == 0
+
+
 def stand_in_for_core(monkeypatch: pytest.MonkeyPatch, outcomes: tuple[start.Outcome, ...]) -> list[tuple[start.Environment, Loader]]:
     given: list[tuple[start.Environment, Loader]] = []
     def run_until_idle(env: start.Environment, load: Loader) -> tuple[start.Outcome, ...]:
@@ -155,10 +162,10 @@ def test_a_refusal_and_a_raise_are_answered_by_the_record_alone_and_exit_1(local
     assert kernel_main.main([], local, PACKAGE) == 1
     [refused] = records(local, "refuses")
     [raised] = records(local, "raises")
-    assert [e["kind"] for e in refused] == ["started", "failed"] and refused[1]["reason"] == "not today"
+    assert [e["kind"] for e in refused] == ["started", "faulted", "faulted", "failed"] and refused[1]["reason"] == "not today" and refused[3]["reason"] == "3 attempts were made, and the last one met this fault: not today"
     assert "Traceback" in str(raised[1]["reason"])
     out = capsys.readouterr().out
-    assert "raises: stopped: ValueError: it broke; record:" in out and "refuses: stopped: not today; record:" in out
+    assert "raises: stopped: ValueError: it broke; record:" in out and "refuses: stopped: 3 attempts were made, and the last one met this fault: not today; record:" in out
     assert not list((local / PACKAGE).glob("*/requests/*.md"))      # both were taken, though both failed
 
 
