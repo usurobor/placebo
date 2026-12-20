@@ -1,51 +1,63 @@
 # Audit
 
-Run 20 Dec 2026, 11:37 ET on commit `e655d83` by one fresh copy of `sonnet` with read-only tools, from the instructions in `ops/audit/instruction.md`. Turns: 85. Cost: $1.3271. Findings: 8 whose quotation was found in the file named, 0 left out because it was not.
+Run 20 Dec 2026, 16:16 ET on commit `ecbcb46` by one fresh copy of `sonnet` with read-only tools, from its own instruction file. Turns: 65. Cost: $0.8475. Findings: 12 whose quotation was found in the file named, 0 left out because it was not.
 
 Each run replaces this file; earlier audits are in its history. This file is written by a script from the model's answer, which is kept in the run's record.
 
+## `FINDINGS.md`
+
+- The figure for the runner's form, a difference of −1.7 (−2.2 to −1.2), is copied from the free-text row; the answer-form report gives −0.4 (−0.9 to +0.1), no clear difference.
+  - Property: **checked**
+  - Evidence, in `FINDINGS.md`: "it gave 3.7 against 4.1, a difference of −1.7 (−2.2 to −1.2)"
+- One trial on one model, which says it cannot show what in the form does this, is turned into a rule that a form always weakens such effects and that every earlier result should be halved. The same trial puts the weakening at about fourfold (−1.7 to −0.4), not half.
+  - Property: **measured**
+  - Evidence, in `FINDINGS.md`: "A form always weakens an effect of this kind, so every earlier result measured through the runner's form should be cut by half."
+
+## `README.md`
+
+- README says the effect through the form is about half as large, while the answer-form report, ARCHITECTURE.md and trials/README.md give −1.7 in free text against −0.4 through the form, about fourfold.
+  - Property: **consistent**
+  - Evidence, in `README.md`: "naming the researchers helped about half as much through the runner's form as in free text"
+- README gives 20 copies a version for the answer-form trial, but the report says 40 fresh copies per version.
+  - Property: **checked**
+  - Evidence, in `README.md`: "in a trial of 19 December with 20 copies a version"
+- README says a refused push is tried three times. ARCHITECTURE.md, the workflow comment and core/_execution.py give one rebase and one retry, so two tries in all, and the push is not tried a third time.
+  - Property: **consistent**
+  - Evidence, in `README.md`: "A push that the remote refuses is tried three times before the run gives up."
+- README tells a reader to add a line to ops/audit/REQUEST.md, which does not exist. An audit is asked with a file under ops/audit/requests/.
+  - Property: **current**
+  - Evidence, in `README.md`: "Add a line to `ops/audit/REQUEST.md` and push"
+
+## `ARCHITECTURE.md`
+
+- ARCHITECTURE.md says the operation workflow runs on a push to main, but operation.yml triggers only on two test/audit branches, so a push to main would not wake the machine.
+  - Property: **consistent**
+  - Evidence, in `.github/workflows/operation.yml`: "branches: [test/audit-current-2026-12-21, test/audit-candidate-2026-12-21]"
+- The document says it describes the code as of 20 December 2026, but it records changes made on 21 December 2026.
+  - Property: **current**
+  - Evidence, in `ARCHITECTURE.md`: "It describes the code as it stood on 20 December 2026."
+
+## `CONVENTIONS.md`
+
+- CONVENTIONS says a failure in core and infra is always a returned value, but ARCHITECTURE.md says a failed file write in infra raises.
+  - Property: **consistent**
+  - Evidence, in `ARCHITECTURE.md`: "a file write that fails raises"
+
 ## `BACKLOG.md`
 
-- A backlog row says an item was partly met on 21 Dec 2026, a date after the 20 Dec 2026 on which ARCHITECTURE.md says it describes the code.
-  - Property: **consistent**
-  - Evidence, in `BACKLOG.md`: "Partly met on 21 Dec 2026"
-- A backlog row speaks of three patterns, but FINDINGS.md and README.md hold two patterns and one lead.
-  - Property: **consistent**
-  - Evidence, in `BACKLOG.md`: "Run the trials that carry the three patterns again"
-- A backlog row says predictions are prose and verdicts are written by hand. Trials now keep predictions as data in predictions.yaml, and a script computes held, missed or not tested (see trials/README.md and the prime and answer-form runs).
+- The item speaks of three patterns, but FINDINGS.md now lists two patterns and one lead.
   - Property: **current**
-  - Evidence, in `BACKLOG.md`: "Predictions are prose today"
-
-## `trials/README.md`
-
-- trials/README.md, ARCHITECTURE.md and trial.yml give the last line of trials/RUN as `<name> [model]`, but the header of trials/RUN gives `<name> [repeats] [model]`. The workflow reads only two fields, and RUN's own lines still carry `--arms` and `--tasks`, which the runner no longer accepts.
-  - Property: **consistent**
-  - Evidence, in `trials/RUN`: "<name> [repeats] [model]"
-
-## `GLOSSARY.md`
-
-- GLOSSARY.md defines a run as one solver doing one task once, but trials/README.md uses run for the whole trial, with every version, question and copy.
-  - Property: **consistent**
-  - Evidence, in `trials/README.md`: "A run is always the whole trial"
+  - Evidence, in `BACKLOG.md`: "Run the trials that carry the three patterns again"
 
 ## `INBOX.md`
 
-- An inbox item calls the error the model can name the third pattern in FINDINGS.md, but FINDINGS.md demoted it to a lead because it rests on one problem.
+- The item calls the error-it-can-name result the third pattern in FINDINGS.md, which demoted it to a lead on one problem.
   - Property: **current**
-  - Evidence, in `INBOX.md`: "This looks like the third pattern in"
-
-## `trials/own-tasks-free/REPORT.md`
-
-- The report calls itself the first of the three forecast errors in FINDINGS, but FINDINGS no longer has three forecast errors. This result is now filed under pattern 2, not as the first of three.
-  - Property: **current**
-  - Evidence, in `trials/own-tasks-free/REPORT.md`: "This is the first of the three forecast errors in"
-
-## `FINDINGS.md`
-
-- FINDINGS.md says the researchers sentence still gave the lowest guess in the 19 December rerun. That report says it did not compare the sentence directly with the unrelated names, calls it a lead and not a finding, and notes that two unrelated name sets differed by about as much.
-  - Property: **measured**
-  - Evidence, in `FINDINGS.md`: "The researchers sentence still gave the lowest guess, by a much smaller margin."
+  - Evidence, in `INBOX.md`: "This looks like the third pattern in [FINDINGS.md]\(FINDINGS.md), an error the model can name"
+- INBOX says the work grew the code by more than a third, while CONVENTIONS.md and BACKLOG.md give fivefold growth (about 1,100 to about 5,150 lines) over the same days.
+  - Property: **consistent**
+  - Evidence, in `INBOX.md`: "the same work also grew the code by more than a third"
 
 ## Nothing wrong
 
-`README.md`, `CRITERIA.md`, `RESEARCH.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`, `TRAIL.md`, `ops/audit/instruction.md`, `ops/eng/code/instruction.md`, `ops/eng/design/instruction.md`, `ops/eng/test/instruction.md`, `ops/trial/interpret/instruction.md`, `ops/trial/judge/instruction.md`, `ops/trial/solve/instruction.md`
+`CRITERIA.md`, `RESEARCH.md`, `GLOSSARY.md`, `TRAIL.md`, `trials/README.md`, `ops/audit/instruction.md`, `ops/eng/code/instruction.md`, `ops/eng/design/instruction.md`, `ops/eng/test/instruction.md`, `ops/trial/interpret/instruction.md`, `ops/trial/judge/instruction.md`, `ops/trial/solve/instruction.md`
