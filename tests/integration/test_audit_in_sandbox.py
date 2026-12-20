@@ -6,6 +6,7 @@ from collections.abc import Callable
 import pytest
 
 from core import _llm, execution, files
+from core.commit import Commit
 from ops.audit import ask, findings, report, run as audit
 
 from repos import ROOT
@@ -47,17 +48,19 @@ def test_a_model_that_never_gives_a_valid_reply_leaves_the_record_alone_in_the_c
     done = run_in_sandbox(audit.run, REPOSITORY, ["not json", "still not json"], tmp_path=tmp_path, monkeypatch=monkeypatch)
     [commit] = done.commits
     assert done.outcome.shown_reason is not None and list(commit.files) == [done.outcome.record_path] and len(done.calls) == 2
+    failed = json.loads(commit.files[done.outcome.record_path].splitlines()[-1])
+    assert failed["kind"] == "failed" and failed["reason"] == done.outcome.shown_reason and "Traceback" not in failed["reason"]      # a failed model call is a fault, not a crash
 
 
-def writes_then(outcome: str) -> Callable[[execution.Execution], execution.Succeeded | execution.Failed]:
+def writes_then(outcome: str) -> Callable[[execution.Execution], execution.Succeeded]:
     """An operation that writes a tracked file and a new one, then fails (`outcome` "fails"), or tries a write core refuses (`outcome` is the path)."""
-    def operation(this: execution.Execution) -> execution.Succeeded | execution.Failed:
+    def operation(this: execution.Execution) -> execution.Succeeded:
         files.write("README.md", "rewritten\n")
         files.write("AUDIT.md", "report\n")
         if outcome == "fails":
-            return execution.Failed(reason="not today")
+            raise execution.Fault("not today")
         files.write(outcome, "x")
-        return execution.Failed(reason="unreachable")
+        return execution.Succeeded(message=Commit(type="feat", scope="audit", subject="unreachable"))
     return operation
 
 

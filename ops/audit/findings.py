@@ -56,7 +56,7 @@ def reason_refused(out: AuditOutput, files: Mapping[str, str]) -> str | None:
     return None
 
 
-def check_quotations(reply: Reply, files: Mapping[str, str]) -> tuple[CheckedFinding, ...]:
+def get_findings(reply: Reply, files: Mapping[str, str]) -> tuple[CheckedFinding, ...]:
     """Each finding of the reply with whether its quotation is in the file it names."""
     return tuple(CheckedFinding(**f.model_dump(), quote_found=quotation_is_in_file(files, f)) for f in reply.value.findings)
 

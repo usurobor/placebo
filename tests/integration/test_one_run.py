@@ -21,17 +21,17 @@ def fake_claude(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, result:
     script_claude(tmp_path, monkeypatch, [result])
 
 
-def page_operation(message: Commit) -> Callable[[execution.Execution], execution.Succeeded | execution.Failed]:
-    def operation(this: execution.Execution) -> execution.Succeeded | execution.Failed:
+def page_operation(message: Commit) -> Callable[[execution.Execution], execution.Succeeded]:
+    def operation(this: execution.Execution) -> execution.Succeeded:
         answer = llm.generate("Give a title.\n\n" + llm.describe(Page), output=Page, model="haiku")
         if isinstance(answer, llm.Failed):
-            return execution.Failed(reason=answer.reason)
+            raise execution.Fault(answer.reason)
         files.write("page.md", f"# {answer.value.title}\n")
         return execution.Succeeded(message=message)
     return operation
 
 
-def wake(work: pathlib.Path, operation: Callable[[execution.Execution], execution.Succeeded | execution.Failed], remote: str | None) -> start.Outcome:
+def wake(work: pathlib.Path, operation: Callable[[execution.Execution], execution.Succeeded], remote: str | None) -> start.Outcome:
     [outcome] = start.run_until_idle(start.Environment(root=str(work), remote=remote), lambda name: operation if name == "core" else None)
     return outcome
 

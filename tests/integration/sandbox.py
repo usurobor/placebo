@@ -103,7 +103,7 @@ def request_path(name: str, file: str = "ask.md") -> str:
     return f"ops/{name}/requests/{file}"
 
 
-def run_in_sandbox(operation: Callable[[execution.Execution], execution.Succeeded | execution.Failed], files: Mapping[str, str], replies: Sequence[str], *,
+def run_in_sandbox(operation: Callable[[execution.Execution], execution.Succeeded], files: Mapping[str, str], replies: Sequence[str], *,
                    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, name: str = "audit", request: str = "", requests: Mapping[str, str] | None = None) -> Sandboxed:
     """Wake the machine as a kernel does, in a fresh repository holding `files` and the request files `requests` (path to text; by default one file asking `name` with the text `request`),
     with the model answering with `replies` in turn. `operation` is what the name `name` stands for; any other name is no operation. Nothing is pulled or pushed."""

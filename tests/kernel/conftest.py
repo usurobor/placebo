@@ -16,7 +16,7 @@ def fake(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[pa
     files = {
         "__init__.py": "",
         "good/__init__.py": "", "good/run.py": "from core import execution, files\nfrom core.commit import Commit\n\ndef run(this):\n    open('seen.txt', 'w').write(this.name + '|' + this.request)\n    files.write('done.txt', 'done\\n')\n    return execution.Succeeded(message=Commit(type='feat', scope='core', subject='done'))\n",
-        "refuses/__init__.py": "", "refuses/run.py": "from core import execution\n\ndef run(this):\n    return execution.Failed(reason='not today')\n",
+        "refuses/__init__.py": "", "refuses/run.py": "from core import execution\n\ndef run(this):\n    raise execution.Fault('not today')\n",
         "raises/__init__.py": "", "raises/run.py": "def run(this):\n    raise ValueError('it broke')\n",
         "norun/__init__.py": "", "norun/run.py": "x = 1\n",
         "brokenimport/__init__.py": "", "brokenimport/run.py": "import not_a_module_anywhere\n",

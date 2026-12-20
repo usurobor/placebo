@@ -68,7 +68,7 @@ def escape_links(text: str) -> str:
     return text.replace("](", r"]\(")
 
 
-def commit_for(findings: tuple[CheckedFinding, ...]) -> Commit:
+def commit_message(findings: tuple[CheckedFinding, ...]) -> Commit:
     kept = kept_of(findings)
     news = sorted({f.new_property for f in kept if f.new_property})
     return Commit(type="audit", subject=f"{len(kept)} findings, {len(findings) - len(kept)} left out, against {TRAIL}",

@@ -52,9 +52,8 @@ class Succeeded(Shape):
     message: commit.Commit      # the typed message: this module renders and checks it when it commits, and a message that breaks the schema fails the run like a refused commit
 
 
-class Failed(Shape):
-    """What an operation returns when it could not do its work: the reason, which the record keeps and the run prints. Every file it wrote is put back as it was."""
-    reason: str
+class Fault(Exception):
+    """A fault of the outside world: the model call timed out, the process died, the model gave no usable reply. Nobody in an operation can deal with it, so a step that meets one raises `Fault(reason)` and the run stops there. The reason is what the record keeps and the run prints, with no traceback, and every file the run wrote is put back as it was. A bug is any other exception."""
 
 
 def _now() -> datetime:
@@ -215,7 +214,7 @@ class _Event(enum.Enum):
     DECLINE_COMMITTED = enum.auto()
     DECLINE_NOT_COMMITTED = enum.auto()
     OPERATION_SUCCEEDED = enum.auto()
-    OPERATION_FAILED = enum.auto()      # it returned a Failed, or raised
+    OPERATION_FAILED = enum.auto()      # it raised Fault, or any other exception
     COMMIT_MADE = enum.auto()
     COMMIT_REFUSED = enum.auto()
     RECORD_COMMITTED = enum.auto()
@@ -252,7 +251,7 @@ class _Said(Shape):
     outcomes: tuple[Outcome, ...] = ()      # one for each request answered so far in this waking
 
 
-Operation = Callable[[Execution], Succeeded | Failed]
+Operation = Callable[[Execution], Succeeded]
 Loader = Callable[[str], Operation | None]      # an operation's name to the operation; None: there is no such operation
 
 
@@ -307,10 +306,10 @@ def _what_the_operation_said(operation: Operation, ex: Execution) -> tuple[_Even
         match result:
             case Succeeded():
                 return _E.OPERATION_SUCCEEDED, _Said(succeeded=result)
-            case Failed(reason=reason):
-                return _E.OPERATION_FAILED, _Said(written=reason, shown=reason)
             case _ as never:      # the type checker proves this unreachable; a value of another type raises here and is recorded as a raise
                 assert_never(never)
+    except Fault as e:      # a fault of the outside world: the reason is the record and what is shown, with no traceback
+        return _E.OPERATION_FAILED, _Said(written=str(e), shown=str(e))
     except Exception as e:
         return _E.OPERATION_FAILED, _Said(written=traceback.format_exc(), shown=f"{type(e).__name__}: {e}")      # the record keeps the traceback, once
 
