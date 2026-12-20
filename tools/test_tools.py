@@ -59,7 +59,7 @@ from ops.trial.settings import Comparison as SettingsComparison, JsonForm, TextF
 from ops.trial.solve import step as solve                                          # noqa: E402
 
 PRIME = ROOT / "trials" / "prime"
-CODE_DIRS = ("ops", "kernel", "legacy", "core", "infra")      # every folder of Python the structural tests walk
+CODE_DIRS = ("ops", "kernel", "legacy", "core", "infra", "base")      # every folder of Python the structural tests walk
 RUN_1916 = ROOT / "ops" / "trial" / "fixtures" / "prime" / "runs" / "2026-12-18-1916"      # a copy of a stored cut-down run; the original is on branch test/runs-2026-12-18
 
 
@@ -572,6 +572,13 @@ def test_every_commit_after_the_marker_parses() -> None:
     """The commits since the one that introduced the schema (kernel/commit/MARKER) fit it, Trail lines included; a clone without the marker checks the commits it has."""
     log = subprocess.run(["git", "-C", str(ROOT), "log", read.LOG, read.since(ROOT) + "HEAD"], capture_output=True, text=True).stdout
     assert not (bad := commit_msg.unparsed(log, read.known(ROOT))), "\n".join(bad)
+
+
+def test_every_layer_of_the_code_is_a_scope_a_commit_may_name() -> None:
+    """The scopes come from `read.AREAS` and the operations under ops/: `base`, the layer below infra, is one, and so is each folder of CODE_DIRS that is a layer."""
+    scopes = read.known(ROOT).scopes
+    assert {"base", "infra", "core", "kernel", "legacy"} <= scopes
+    assert isinstance(commit_msg.parse("refactor(base): pure libraries are wrapped in one layer", read.known(ROOT)), Commit)
 
 
 def test_trial_files_fit_the_shapes() -> None:

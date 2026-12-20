@@ -2,10 +2,8 @@
 import json
 from typing import Callable, Generic, TypeVar, assert_never
 
-from pydantic import ValidationError
-
+from base.shape import Invalid, Shape
 from core import _execution as execution
-from core._shape import Shape, explain
 from infra import claude
 
 _T = TypeVar("_T", bound=Shape)
@@ -57,10 +55,22 @@ def _failure_of(outcome: claude.Outcome) -> str | None:
             assert_never(never)
 
 
+def explain(e: Invalid) -> str:
+    """One line per problem: where it is in the value and what is wrong there."""
+    lines = []
+    for x in e.errors(include_url=False):      # a list of dictionaries: pydantic's own error report
+        if x["type"] == "json_invalid":
+            return f"the reply is not one JSON value: {x['msg']}"
+        where = ".".join(str(p) for p in x["loc"]) or "(the whole reply)"
+        got = "" if x["type"] in ("missing", "extra_forbidden") else f" (got {json.dumps(x['input'], ensure_ascii=False)[:80]})"
+        lines.append(f"- `{where}`: {x['msg']}{got}")
+    return "the reply does not fit the shape:\n" + "\n".join(lines[:30])
+
+
 def _read_reply(text: str, output: type[_T]) -> _T | str:
     try:
         return output.model_validate_json(text, strict=True)
-    except ValidationError as e:
+    except Invalid as e:
         return explain(e)
 
 

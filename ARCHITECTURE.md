@@ -4,16 +4,19 @@ This document explains the parts of the repository that do work, what each may k
 
 ## The whole in one paragraph
 
-placebo has three operations: **trial**, **audit** and **eng**. Each is asked for by a change in git, run by a GitHub workflow, and answered by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask, the repository's files to read and one way to change a file. An operation does not touch git. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which establishes the environment, wakes the machine in `core`, prints what came of it, and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
+placebo has three operations: **trial**, **audit** and **eng**. Each is asked for by a change in git, run by a GitHub workflow, and answered by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask, the repository's files to read and one way to change a file. An operation does not touch git. `core` stands on `infra`, three thin wrappers over the outside tools, and both stand on `base`, which wraps the libraries that have no effects. Around all of it sits `kernel`, which establishes the environment, wakes the machine in `core`, prints what came of it, and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
 
-## Four layers
+## Five layers
 
 | Layer | Holds | May use | Must never need to know |
 |---|---|---|---|
 | `kernel` | What admits and guards, and nothing more: it establishes the environment, wakes the machine in `core` with a way to load the operations in `ops/`, catches what escapes, prints and exits, and judges every commit and push | everything below | how an operation does its work |
 | `ops` | The operations. Each is a `run` and its own pure functions | `core` only | how the tools work, or how it was started |
-| `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules and hand back only its own types. It also owns the life around a run: finding the next request in git, the run's record, its one commit and its push | `infra` | which operations exist |
-| `infra` | Thin wrappers named after the outside tool: `claude`, `git`, `fs`. One call in, one faithful account of what happened out | nothing of ours | what placebo is |
+| `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules and hand back only its own types. It also owns the life around a run: finding the next request in git, the run's record, its one commit and its push | `infra`, `base` | which operations exist |
+| `infra` | Thin wrappers named after the outside tool: `claude`, `git`, `fs`. One call in, one faithful account of what happened out | `base` | what placebo is |
+| `base` | Wrappers of the third-party libraries that have no effects: `shape` (pydantic) and `template` (jinja2). The one frozen, strict `Shape` and the few things a shape needs, under names of ours | the standard library and the library it wraps | placebo, any tool, or any layer above |
+
+`infra` wraps tools that have effects (a process, a file, the network) and gives a faithful account of each call. `base` wraps libraries that have none, so that no other layer imports a third-party library: a library is replaced in one place, and a layer above sets up no base class of its own. A module of `base` that imports no library does not belong there.
 
 Seven principles hold the layers in place.
 
@@ -66,7 +69,7 @@ Everything else in `core` is a module named with an underscore (`core/_execution
 | `execution.Execution` | audit, the kernel | what the run gives: the request (the whole text of its file), the files as a mapping from path to text, its own files as a mapping from a path relative to its folder to text (a field, not a name), the head, and when it started |
 | `execution.Succeeded` | audit, the kernel | what an operation returns when its run went well: the commit message that says what it found; the files it changed it wrote through `files.write` |
 | `execution.Fault` | audit | what an operation raises when the outside world fails it (a model call timed out, no usable reply): the reason, which the record keeps and the run prints with no traceback; the files it wrote are put back. It replaces `execution.Failed`, which an operation returned |
-| `template.render` | audit | a template's text and a data value in, text out (Jinja2 behind it): a name the data lacks is an error, nothing is escaped, the layout reads as the text it makes; the caller gives the template text, and nothing is read from disk |
+| `template.render` | audit | a template's text and a data value in, text out (Jinja2 behind it, through `base`): a name the data lacks is an error, nothing is escaped, the layout reads as the text it makes; the caller gives the template text, and nothing is read from disk |
 | `files.write` | audit | put text into a file of the repository, the path from its root, while the run is running; core refuses a path outside the repository or under `.git`, `runs/` or `requests/`, notes the write in the record, remembers the path and commits it with the run |
 | `commit.Commit` | audit, eng, the kernel | the typed commit message: in `Succeeded.message`, and what the hook and the push guard read |
 | `commit.CommitType` | eng | the type of a message, to write one |
@@ -192,7 +195,7 @@ A model is either a worker or the subject. When it is the subject of a trial, it
 
 - **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list. A message that does not fit is refused, with the reason and an example.
 - **The pre-push hook.** A push to main runs both test suites. Red refuses the push and names the failing tests. It also refuses a commit that changes a stored record under any `runs/` folder, a trial's run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
-- **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `infra`, `core`, the audit and the kernel's own run files (`cli`, `github`, `launch`, `load`) must be reached by a test, or the check fails.
+- **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `base`, `infra`, `core`, the audit and the kernel's own run files (`cli`, `github`, `launch`, `load`) must be reached by a test, or the check fails.
 - **No operation by name.** Until 20 December 2026 a red push woke eng for a repair. That wiring was removed, because what guards main must know no operation.
 
 Switch the hooks on once per clone with `git config core.hooksPath kernel/hooks`. Push with `python3 tools/push.py` or a plain `git push`.
@@ -215,10 +218,11 @@ kernel/          load.py finds an operation, cli.py and github.py are the two ke
 ops/audit/       run.py (`run`, the steps), ask.py (the question to the model), findings.py and report.py (the pure modules below it), instruction.md and report.md.j2 (files that ship with the audit, which it reads from its own files), requests/ (the pending requests, normally none), runs/
 ops/trial/       the trial operation, on legacy
 ops/eng/         the eng operation, on legacy, suspended
-core/            public facades that only re-export: llm, execution, files, template, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine), _repo, _commit, _rules, _shape, _template, _trail
+core/            public facades that only re-export: llm, execution, files, template, commit, trail, shape (for an operation), start (for a kernel), guard (for the guards); the working modules are `_`-named: _llm, _execution (it holds the state machine), _repo, _commit, _rules, _template, _trail
+base/            shape.py (pydantic: `Shape`, `Text` and what a shape needs), template.py (jinja2: `render`); imports a library and nothing of ours
 infra/           claude.py, git.py, fs.py
 legacy/          the loop, the old model call, shapes and edits that the trial and eng still run on
-tests/           the pytest suite: infra/, core/, ops/, kernel/, integration/, test_layers.py, and captures/ (real outputs of the claude command)
+tests/           the pytest suite: base/, infra/, core/, ops/, kernel/, integration/, test_layers.py, and captures/ (real outputs of the claude command)
 tools/           test_tools.py (the older suite, for kernel's guards and for legacy) and push.py
 trials/          one folder per trial: settings, plan, predictions, runs
 ```

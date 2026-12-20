@@ -18,15 +18,13 @@ makes GitHub skip its workflows. The body is free text.
 import re
 from typing import Annotated, Callable, Literal, get_args
 
-from pydantic import StringConstraints, ValidationError
-
+from base.shape import Invalid, Shape, matches
 from core._rules import Rejected, Rejection, check
-from core._shape import Shape
 
 CommitType = Literal["feat", "fix", "docs", "test", "refactor", "chore", "run", "audit", "request"]
-_Scope = Annotated[str, StringConstraints(pattern=r"^[a-z0-9._-]+$")]
-Subject = Annotated[str, StringConstraints(pattern=r"^\S([^\n]*[^\s.])?$")]      # one line, no space at either end, no full stop at its end
-_Line = Annotated[str, StringConstraints(pattern=r"^[^\n]+$")]
+_Scope = Annotated[str, matches(r"^[a-z0-9._-]+$")]
+Subject = Annotated[str, matches(r"^\S([^\n]*[^\s.])?$")]      # one line, no space at either end, no full stop at its end
+_Line = Annotated[str, matches(r"^[^\n]+$")]
 
 
 class Message(Shape):
@@ -108,7 +106,7 @@ def build(m: Message) -> Commit | str:
     try:
         return Commit(type=kind, scope=scope, subject=subject, body="\n".join(m.lines[2:m.start]).strip(),      # type: ignore[arg-type]
                       trail=tuple(v for _, k, v in m.trailers if k == "Trail"), new=tuple(v for _, k, v in m.trailers if k == "New"))
-    except ValidationError as e:
+    except Invalid as e:
         return "; ".join(f"line 1: {_SAID.get(str(x['loc'][0]), x['msg'])}" for x in e.errors(include_url=False))
 
 

@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from typing import Callable, TypeVar
 
-from core._shape import Shape
+from base.shape import Shape
 
 _T = TypeVar("_T")
 

@@ -7,24 +7,13 @@ import traceback
 from collections.abc import Callable, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
-from types import MappingProxyType
 from typing import Annotated, Literal, NamedTuple, assert_never
 from zoneinfo import ZoneInfo
 
-from pydantic import AfterValidator, AwareDatetime, Field, TypeAdapter
-
+from base.shape import Aware, Field, ReadOnlyTexts, Shape, reader
 from core import _commit as commit, _repo as repo
-from core._shape import Shape
 from infra import claude, fs, git
 
-
-
-def _read_only(files: Mapping[str, str]) -> Mapping[str, str]:
-    """A private copy that cannot be written to: a path to the text of that file."""
-    return MappingProxyType(dict(files))
-
-
-_Files = Annotated[Mapping[str, str], AfterValidator(_read_only)]
 
 
 class Environment(Shape):
@@ -40,10 +29,10 @@ class Execution(Shape):
     name: str      # a label from the caller, the operation's name; this module attaches no meaning to it
     root: str      # the repository folder
     folder: str      # relative to root: where this run's record goes
-    files: _Files      # the files git tracks at the start of the run: path to text
-    own_files: _Files      # the tracked text files of this operation's folder, except `runs/` and `requests/`: path relative to that folder to text
+    files: ReadOnlyTexts      # the files git tracks at the start of the run: path to text
+    own_files: ReadOnlyTexts      # the tracked text files of this operation's folder, except `runs/` and `requests/`: path relative to that folder to text
     head: str      # the short hash of the commit those files are at
-    started: AwareDatetime      # when the run began, in New York
+    started: Aware      # when the run began, in New York
     request: str = ""      # the whole text of the request file this run answers
 
 
@@ -114,7 +103,7 @@ class _FailedEntry(_Entry):
 
 
 _AnyEntry = _StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | WroteEntry | ChangedEntry | _CommittedEntry | _PublishedEntry | _FailedEntry
-_ENTRY: TypeAdapter[_AnyEntry] = TypeAdapter(Annotated[_AnyEntry, Field(discriminator="kind")])
+_ENTRY = reader(Annotated[_AnyEntry, Field(discriminator="kind")])
 RECORD = "record.jsonl"
 _SUBJECT_RECORD_ONLY = "a run that committed nothing, record only"
 

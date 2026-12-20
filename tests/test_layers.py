@@ -1,4 +1,4 @@
-"""The layers may use only what lies below them (ARCHITECTURE.md, "Where this is going: four layers"), read from every tracked file's imports."""
+"""The layers may use only what lies below them (ARCHITECTURE.md, "Five layers"), read from every tracked file's imports."""
 import ast
 import pathlib
 import re
@@ -11,6 +11,9 @@ STILL_ON_LEGACY = ("trial", "eng")
 
 # The files of kernel/ that still name an operation (whole word). This tuple may only shrink: the kernel must know no operation by name.
 KERNEL_STILL_NAMES = ("kernel/commit/read.py", "kernel/commit/rules.py", "kernel/push/pure.py")
+
+THIRD_PARTY = ("pydantic", "jinja2", "yaml")      # the libraries that only `base` imports, of the layers; see test_no_layer_but_base_imports_a_third_party_library
+OURS = ("base", "infra", "core", "kernel", "ops", "legacy", "tools", "trials", "tests")
 
 SERVICES = ("llm", "execution", "files")     # core's service modules: called through the module, `from core import llm`
 
@@ -48,14 +51,16 @@ def op_of(path: str) -> str | None:
 def broken(path: str) -> list[str]:
     top, op = path.split("/")[0], op_of(path)
     found = []
+    if top == "base":
+        found += [(w, "base imports nothing of ours: it holds a library and knows nothing above it") for m, w in imports(path) if m.split(".")[0] in OURS and m.split(".")[0] != "base"]
     if top == "infra":
         found += [(w, "infra imports nothing of ours above it") for w in uses(path, "ops", "core", "kernel", "legacy")]
     if top == "kernel":
         found += [(w, "the kernel imports no legacy: legacy is the trial's and eng's, and the kernel judges them from outside") for w in uses(path, "legacy")]
     if top == "core":
-        found += [(w, "core imports only infra") for w in uses(path, "ops", "kernel", "legacy")]
+        found += [(w, "core imports only infra and base") for w in uses(path, "ops", "kernel", "legacy")]
     if op:
-        found += [(w, f"ops/{op} imports only core") for w in uses(path, "kernel", "infra")]
+        found += [(w, f"ops/{op} imports only core") for w in uses(path, "kernel", "infra", "base")]
         found += [(w, f"ops/{op} imports no other operation") for m, w in imports(path) if m.startswith("ops.") and m.split(".")[1] != op]
         if op not in STILL_ON_LEGACY:
             found += [(w, f"ops/{op} imports legacy only while it is in STILL_ON_LEGACY") for w in uses(path, "legacy")]
@@ -167,8 +172,46 @@ ABOVE_INFRA = ("kernel/cli.py", "kernel/github.py", "kernel/launch.py", "kernel/
 def test_the_audit_and_the_kernel_run_files_import_no_infra() -> None:
     files = [p for p in tracked(".py") if p.startswith("ops/audit/") or p in ABOVE_INFRA]
     assert set(ABOVE_INFRA) <= set(files)
-    found = sorted(f"{p}: {w}" for p in files for w in uses(p, "infra"))
+    found = sorted(f"{p}: {w}" for p in files for w in uses(p, "infra", "base"))
     assert not found, "these reach below core:\n" + "\n".join(found)
+
+
+# ---- base wraps the libraries that have no effects, and only base imports them ----------------------------------------------------------------------------------
+
+# Named exceptions, which are not moved in this task and import a library directly: `legacy/`, `ops/trial`, `ops/eng`, `tools/` and `trials/`.
+# Everything else that is code of a layer (`infra/`, `core/`, `kernel/`) gets shapes and rendering from `base`.
+LAYERS_WITHOUT_LIBRARIES = ("infra/", "core/", "kernel/")
+# What base may not reach: it has no effects of its own (no files, no processes, no network, no clock, no chance).
+NO_EFFECTS_IN_BASE = ("os", "sys", "pathlib", "subprocess", "shutil", "tempfile", "io", "socket", "urllib", "http", "time", "datetime", "random", "importlib")
+
+
+def base_modules() -> list[str]:
+    return [p for p in tracked(".py") if p.startswith("base/") and p != "base/__init__.py"]      # `__init__.py` is empty: the package, not a module that wraps
+
+
+def test_no_layer_but_base_imports_a_third_party_library() -> None:
+    found = sorted(f"{p}: {w}" for p in tracked(".py") if p.startswith(LAYERS_WITHOUT_LIBRARIES) for w in uses(p, *THIRD_PARTY))
+    assert not found, "a library is imported by base alone; take it from base:\n" + "\n".join(found)
+
+
+def test_base_imports_the_standard_library_and_libraries_only_and_none_that_has_effects() -> None:
+    import sys
+    allowed = set(sys.stdlib_module_names) | set(THIRD_PARTY)
+    found = []
+    for p in base_modules():
+        for module, written in imports(p):
+            top = module.split(".")[0]
+            if top in NO_EFFECTS_IN_BASE:
+                found.append(f"{p}: {written}  (base has no effects: no files, processes, network or clock)")
+            elif top not in allowed and top != "base":
+                found.append(f"{p}: {written}  (base imports the standard library and the library it wraps, nothing else)")
+    assert not found, "\n".join(found)
+
+
+def test_every_module_of_base_imports_a_third_party_library() -> None:
+    assert base_modules(), "no module found under base/"
+    bare = [p for p in base_modules() if not uses(p, *THIRD_PARTY)]
+    assert not bare, f"base wraps a third-party library; a module that imports none does not belong here, put it in the layer that uses it: {bare}"
 
 
 # ---- the judge of an operation on core: it has no input or output of its own -----------------------------------------------------------------------------------------
@@ -176,7 +219,7 @@ def test_the_audit_and_the_kernel_run_files_import_no_infra() -> None:
 REFUSED_FOR_AN_OPERATION = {
     "os": "the environment and the files", "sys": "the process", "pathlib": "the files", "subprocess": "other programs", "shutil": "the files", "io": "streams",
     "importlib": "the files its own package holds (a file it needs is a tracked file, read from `this.files`)", "socket": "the network", "urllib": "the network", "http": "the network",
-    "time": "the clock (the run carries when it started)", "random": "chance", "infra": "the tools below core (ask `core`)", "legacy": "the old machinery", "kernel": "the layer above"}
+    "base": "the layer two below core (ask `core`)", "time": "the clock (the run carries when it started)", "random": "chance", "infra": "the tools below core (ask `core`)", "legacy": "the old machinery", "kernel": "the layer above"}
 ALLOWED_FOR_AN_OPERATION = frozenset({"__future__", "typing", "datetime", "zoneinfo", "re", "json", "dataclasses", "enum", "math", "textwrap", "itertools", "functools", "pydantic", "posixpath"})
 # `datetime` and `zoneinfo` for the types and for formatting a time the run carries; `posixpath` is string work on a path in a repository, with no access to a file.
 CLOCK_CALLS = frozenset({"now", "today", "utcnow"})

@@ -8,14 +8,10 @@ import uuid
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
+from base.shape import Field, Invalid, Json, Shape
 
 
-class Frozen(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-
-class Request(Frozen):
+class Request(Shape):
     prompt: str
     model: str
     tools: tuple[str, ...] = ()
@@ -25,28 +21,28 @@ class Request(Frozen):
     timeout: int = 600
 
 
-class Answered(Frozen):
+class Answered(Shape):
     tag: Literal["answered"] = "answered"
     text: str
 
 
-class ReportedError(Frozen):
+class ReportedError(Shape):
     tag: Literal["reported_error"] = "reported_error"
     message: str
     kind: str | None
 
 
-class TimedOut(Frozen):
+class TimedOut(Shape):
     tag: Literal["timed_out"] = "timed_out"
     seconds: int
 
 
-class ProcessFailure(Frozen):
+class ProcessFailure(Shape):
     tag: Literal["process_failure"] = "process_failure"
     detail: str
 
 
-class InvalidResponse(Frozen):
+class InvalidResponse(Shape):
     tag: Literal["invalid_response"] = "invalid_response"
     detail: str
 
@@ -54,7 +50,7 @@ class InvalidResponse(Frozen):
 Outcome = Annotated[Answered | ReportedError | TimedOut | ProcessFailure | InvalidResponse, Field(discriminator="tag")]      # `tag` makes a stored receipt read back as the same outcome
 
 
-class Reading(Frozen):
+class Reading(Shape):
     """What the process returned, understood."""
     outcome: Outcome
     cost_usd: float | None = None
@@ -62,7 +58,7 @@ class Reading(Frozen):
     models: tuple[str, ...] = ()
 
 
-class Receipt(Frozen):
+class Receipt(Shape):
     id: str
     started: datetime
     seconds: float
@@ -77,35 +73,38 @@ class Receipt(Frozen):
     models: tuple[str, ...]
 
 
-class Printed(BaseModel):
+class Printed(Shape):
     """The fields read from the JSON the command prints; the rest is ignored."""
-    model_config = ConfigDict(frozen=True, extra="ignore")
-    result: JsonValue = None
+    model_config = {"extra": "ignore"}
+    result: Json = None
     is_error: bool = False
     subtype: str | None = None
     num_turns: int | None = None
     total_cost_usd: float | None = None
-    modelUsage: dict[str, JsonValue] | None = None      # a dictionary because the command's own JSON is one; its keys are model names; null reads as no models
+    modelUsage: dict[str, Json] | None = None      # a dictionary because the command's own JSON is one; its keys are model names; null reads as no models
+
+
+def _reading_of(printed: Printed, outcome: Outcome) -> Reading:
+    return Reading(outcome=outcome, cost_usd=printed.total_cost_usd, turns=printed.num_turns, models=tuple(sorted(printed.modelUsage or {})))
 
 
 def read(exit_code: int, stdout: str, stderr: str) -> Reading:
     """Decide the outcome, cost, turns and models from what the process returned."""
     try:
         printed: Printed | None = Printed.model_validate_json(stdout)
-    except ValidationError:
+    except Invalid:
         printed = None
     if printed is None:
         if exit_code == 0:
             return Reading(outcome=InvalidResponse(detail="exit 0, but the output is not the command's JSON result: " + (stdout.strip()[:300] or "empty")))
         return Reading(outcome=ProcessFailure(detail=f"exit {exit_code}: " + ((stderr.strip() or stdout.strip())[:300] or "no output")))
-    facts = {"cost_usd": printed.total_cost_usd, "turns": printed.num_turns, "models": tuple(sorted(printed.modelUsage or {}))}
     if printed.is_error or (printed.subtype or "").startswith("error"):      # the subtype says error even when is_error is false and the exit is 0
-        return Reading(outcome=ReportedError(message=printed.result if isinstance(printed.result, str) else "", kind=printed.subtype), **facts)
+        return _reading_of(printed, ReportedError(message=printed.result if isinstance(printed.result, str) else "", kind=printed.subtype))
     if exit_code == 0:
         if isinstance(printed.result, str):
-            return Reading(outcome=Answered(text=printed.result), **facts)
-        return Reading(outcome=InvalidResponse(detail="exit 0, but the JSON result has no text `result`"), **facts)
-    return Reading(outcome=ProcessFailure(detail=f"exit {exit_code}: " + ((stderr.strip() or stdout.strip())[:300] or "no output")), **facts)
+            return _reading_of(printed, Answered(text=printed.result))
+        return _reading_of(printed, InvalidResponse(detail="exit 0, but the JSON result has no text `result`"))
+    return _reading_of(printed, ProcessFailure(detail=f"exit {exit_code}: " + ((stderr.strip() or stdout.strip())[:300] or "no output")))
 
 
 def command_of(r: Request) -> tuple[str, ...]:

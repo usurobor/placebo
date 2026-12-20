@@ -5,7 +5,7 @@ import pytest
 
 from core import _execution as execution, _llm as llm
 from core._llm import Answer, Failed
-from core._shape import Shape
+from base.shape import Shape
 from infra import claude
 
 import captured

@@ -2,24 +2,20 @@
 import pathlib
 import subprocess
 
-from pydantic import BaseModel, ConfigDict
+from base.shape import Shape
 
 
-class Frozen(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-
-class Failed(Frozen):
+class Failed(Shape):
     code: int      # -1: git could not be started
     stderr: str
     stdout: str = ""      # git says some refusals (nothing to commit) on its standard output
 
 
-class Done(Frozen):
+class Done(Shape):
     pass
 
 
-class Committed(Frozen):
+class Committed(Shape):
     sha: str
 
 

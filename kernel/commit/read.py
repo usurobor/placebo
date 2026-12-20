@@ -5,7 +5,7 @@ import subprocess
 from core import trail
 from kernel.commit.rules import Known
 
-AREAS = ("hooks", "docs", "inbox", "core", "kernel", "legacy", "infra", "tests")
+AREAS = ("hooks", "docs", "inbox", "core", "kernel", "legacy", "infra", "base", "tests")
 MARKER = "kernel/commit/MARKER"      # the hash of the commit that introduced the schema; earlier history is not held to it
 LOG = "--format=%h%x00%B%x01"
 

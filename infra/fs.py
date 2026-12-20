@@ -3,16 +3,15 @@ import os
 import pathlib
 import tempfile
 
-from pydantic import BaseModel, ConfigDict
+from base.shape import Shape
 
 
-class Missing(BaseModel):
-    model_config = ConfigDict(frozen=True)
+class Missing(Shape):
+    pass
 
 
-class NotText(BaseModel):
+class NotText(Shape):
     """The file is there, and its bytes are not UTF-8 text."""
-    model_config = ConfigDict(frozen=True)
 
 
 def read(path: pathlib.Path) -> str | Missing | NotText:

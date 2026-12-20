@@ -1,6 +1,6 @@
 [tool.mypy]
 strict = true
-files = ["ops", "tools", "kernel", "legacy", "core", "infra"]
+files = ["ops", "tools", "kernel", "legacy", "core", "infra", "base"]
 plugins = ["pydantic.mypy"]
 exclude = ["/runs/"]
 
@@ -13,4 +13,4 @@ testpaths = ["tests"]
 
 [tool.coverage.report]
 # The layers that have earned trust are the ones measured, on GitHub, by the check (pytest-cov --cov=.).
-include = ["infra/*", "core/*", "ops/audit/*", "kernel/load.py", "kernel/cli.py", "kernel/github.py", "kernel/launch.py"]
+include = ["base/*", "infra/*", "core/*", "ops/audit/*", "kernel/load.py", "kernel/cli.py", "kernel/github.py", "kernel/launch.py"]
