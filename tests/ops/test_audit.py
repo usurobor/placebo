@@ -222,3 +222,11 @@ def test_the_check_handed_to_generate_is_reason_refused(monkeypatch: pytest.Monk
     bad = AuditOutput(findings=(finding(file="NO-SUCH.md"),), clean=())
     assert check(bad) == findings.reason_refused(bad, TREE) and check(bad) is not None
     assert check(out(finding())) is None
+
+
+def test_the_instruction_that_ships_with_the_audit_has_its_questions() -> None:
+    """An empty instruction file once passed every test: the prompt was built from whatever the file held."""
+    import pathlib
+    text = (pathlib.Path(__file__).resolve().parents[2] / "ops" / "audit" / "instruction.md").read_text(encoding="utf-8")
+    assert len(text.split()) > 100 and text.count("?") >= 6, "ops/audit/instruction.md is empty or has lost its questions"
+
