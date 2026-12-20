@@ -50,7 +50,7 @@ Push with `python3 tools/push.py`. Switch the hooks on once per clone with `git 
 ```
 kernel/        the code that guards main: kernel/commit and kernel/push, and the two git hooks in kernel/hooks
 ops/           the operations: trial/, audit/ and eng/; solve/, judge/, interpret/, report/, design/, test/ and code/ inside them
-core/          what operations will know: shape.py, rules.py, trail.py and commit.py (what a commit message is)
+core/          what operations will know: shape.py, rules.py, trail.py and commit.py (what a commit message is); llm.py, repo.py and execution.py are built and tested, and no operation uses them yet
 infra/         the bottom layer: claude.py, git.py and fs.py, each one call and one account; nothing uses it yet. Its tests are in tests/infra, run by pytest
 legacy/        the machinery the operations still run on: the loop, the model call, shapes, edits, the tree
 tools/         the tests (test_tools.py) and the push command
