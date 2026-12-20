@@ -118,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     out = pathlib.Path(a.out) if a.out else (pathlib.Path(tempfile.mkdtemp()) / d.name if a.dry_run else d) / "runs" / stamp
     out.mkdir(parents=True)
     jobs = [(task, arm, rep) for task in t.tasks for arm in t.arm_ids() for rep in range(1, repeats + 1)]
-    random.Random(stamp).shuffle(jobs)
+    random.Random("dry run" if a.dry_run else stamp).shuffle(jobs)      # a dry run draws its canned replies in job order, so the order is fixed and the report is the same in every minute
     solve_n, judge_n = itertools.count(), itertools.count()
 
     def one(job: tuple[Task, str, int]) -> tuple[Call, list[StepRecord]]:
