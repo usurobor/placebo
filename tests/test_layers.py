@@ -232,9 +232,9 @@ EFFECTFUL_IN_CORE = frozenset({("llm", "generate")})      # the calls of core th
 
 
 def effects_outside_run(path: str, tree: ast.AST) -> list[str]:
-    """The calls of an effectful function of core made anywhere in a module of an operation except in its function `run`."""
+    """The calls of an effectful function of core made anywhere in a module of an operation except in the function `run` of its `run.py`."""
     modules = {(a.asname or a.name): a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.level == 0 and n.module == "core" for a in n.names}
-    run_nodes = {id(n) for top in getattr(tree, "body", []) if isinstance(top, ast.FunctionDef) and top.name == "run" for n in ast.walk(top)}
+    run_nodes = {id(n) for top in getattr(tree, "body", []) if isinstance(top, ast.FunctionDef) and top.name == "run" and path.endswith("/run.py") for n in ast.walk(top)}
     return [f"{path}: line {n.lineno}: `{n.value.id}.{n.attr}` is effectful and is called outside `run`" for n in ast.walk(tree)
             if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and (modules.get(n.value.id), n.attr) in EFFECTFUL_IN_CORE and id(n) not in run_nodes]
 
@@ -252,6 +252,7 @@ def test_the_judge_of_effects_refuses_a_call_outside_run_and_allows_one_in_run()
     outside = "from core import llm\ndef helper():\n    return llm.generate('p')\ndef run(this):\n    return llm.describe(1)\n"
     assert effects_outside_run("ops/x/run.py", ast.parse(inside)) == []
     assert len(effects_outside_run("ops/x/run.py", ast.parse(outside))) == 1
+    assert len(effects_outside_run("ops/x/prompt.py", ast.parse(inside))) == 2      # in another module even a function named `run` may not call it
 
 
 # ---- the one list of core's public names ----------------------------------------------------------------------------------------------------------------------------

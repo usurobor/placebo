@@ -4,13 +4,20 @@ import pathlib
 
 import pytest
 
-from ops.audit import run as audit
+from core import _llm
+from ops.audit import findings, prompt, run as audit
 
 from repos import ROOT
 from sandbox import run_in_sandbox
 
 TRAIL = "| Property | How it failed |\n|---|---|\n| linked | a link led nowhere |\n"
-REPOSITORY = {"TRAIL.md": TRAIL, "README.md": "the figure 85% of runs\n", f"ops/audit/{audit.INSTRUCTION}": (ROOT / "ops" / "audit" / audit.INSTRUCTION).read_text()}
+REPOSITORY = {"TRAIL.md": TRAIL, "README.md": "the figure 85% of runs\n", f"ops/audit/{prompt.INSTRUCTION}": (ROOT / "ops" / "audit" / prompt.INSTRUCTION).read_text()}
+
+
+def prompt_for_the_repository() -> str:
+    """What the audit has always sent: its instruction, the form of the reply with an example, and TRAIL.md."""
+    instruction = REPOSITORY[f"ops/audit/{prompt.INSTRUCTION}"].strip()
+    return "\n\n".join([instruction, _llm.describe(findings.AuditOutput, findings.AuditOutput.example()), "## TRAIL.md\n\n" + TRAIL.strip()])
 
 
 def reply(*quotes: str) -> str:
@@ -30,7 +37,7 @@ def test_the_audit_makes_one_commit_with_the_report_and_the_record(tmp_path: pat
 def test_the_audit_asks_the_model_once_with_the_prompt_it_always_built_and_the_repository_to_read(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     done = run_in_sandbox(audit.run, REPOSITORY, [reply("85% of runs")], tmp_path=tmp_path, monkeypatch=monkeypatch)
     [call] = done.calls
-    assert call.argv[call.argv.index("-p") + 1] == audit.prompt_for(REPOSITORY[f"ops/audit/{audit.INSTRUCTION}"], TRAIL)
+    assert call.argv[call.argv.index("-p") + 1] == prompt_for_the_repository()
     assert call.argv[call.argv.index("--tools") + 1] == "Read,Glob,Grep" and call.cwd == str(done.root)
 
 
