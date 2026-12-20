@@ -15,7 +15,7 @@ from core import commit
 from core.shape import Shape
 from infra import claude, fs, git
 
-__all__ = ["Environment", "Execution", "Outcome", "RECORD", "State", "run"]
+__all__ = ["Environment", "Execution", "Outcome", "RECORD", "State", "git_said", "run"]
 
 
 class Environment(Shape):

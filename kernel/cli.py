@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Sequence
 
 from core import execution
-from kernel import load
+from kernel import launch, load
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,19 +27,9 @@ def main(argv: Sequence[str], root: Path = ROOT, package: str = "ops") -> int:
     if args.command == "list":
         print("\n".join(load.names(root, package)))
         return 0
-    try:
-        operation = load.load(args.name, package)
-    except LookupError as e:
-        print(f"kernel: {e}", file=sys.stderr)
-        return 1
-    try:
-        outcome = execution.run(operation, name=args.name, env=execution.Environment(root=str(root), remote=args.push, request=args.request, operations=package))
-    except Exception as e:      # only what escaped core itself: the operation's own errors are caught inside the run
-        print(f"{args.name}: core failed: {type(e).__name__}: {e}", file=sys.stderr)
-        return 1
-    shown = outcome.shown_reason
-    print(f"{args.name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {outcome.record_path}")
-    return 0 if shown is None else 1
+    done = launch.launch(args.name, execution.Environment(root=str(root), remote=args.push, request=args.request, operations=package))
+    print(done.line, file=sys.stderr if done.on_stderr else sys.stdout)
+    return 0 if done.succeeded else 1
 
 
 if __name__ == "__main__":      # pragma: no cover  (reached only by running the file as a program; a subprocess test does that, and subprocesses are not measured)

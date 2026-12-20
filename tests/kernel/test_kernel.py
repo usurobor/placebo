@@ -1,8 +1,6 @@
 import json
 import pathlib
 import re
-import sys
-from collections.abc import Iterator
 
 import pytest
 
@@ -11,31 +9,6 @@ from kernel import cli as kernel_main, load
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACKAGE = "fakeops"
-
-
-@pytest.fixture
-def fake(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[pathlib.Path]:
-    """A temporary `fakeops` package of operations, importable for the length of the test."""
-    ops = tmp_path / PACKAGE
-    files = {
-        "__init__.py": "",
-        "good/__init__.py": "", "good/run.py": "def run(this):\n    open('seen.txt', 'w').write(this.name + '|' + this.request)\n    return None\n",
-        "refuses/__init__.py": "", "refuses/run.py": "def run(this):\n    return 'not today'\n",
-        "raises/__init__.py": "", "raises/run.py": "def run(this):\n    raise ValueError('it broke')\n",
-        "norun/__init__.py": "", "norun/run.py": "x = 1\n",
-        "brokenimport/__init__.py": "", "brokenimport/run.py": "import not_a_module_anywhere\n",
-        "Capital/__init__.py": "", "Capital/run.py": "def run(this):\n    return None\n",
-        "norunfile/__init__.py": "", "norunfile/other.py": "",
-    }
-    for name, text in files.items():
-        (ops / name).parent.mkdir(parents=True, exist_ok=True)
-        (ops / name).write_text(text)
-    monkeypatch.syspath_prepend(str(tmp_path))
-    monkeypatch.chdir(tmp_path)
-    yield tmp_path
-    for m in [m for m in sys.modules if m == PACKAGE or m.startswith(PACKAGE + ".")]:
-        del sys.modules[m]
-    execution._current.set(None)
 
 
 def records(root: pathlib.Path, name: str) -> list[list[dict[str, object]]]:

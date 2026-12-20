@@ -74,12 +74,12 @@ A run is a state machine in [`core/execution.py`](core/execution.py). Its states
 
 A pair of state and event that is not in the table raises. The record accepts a write only in `RUNNING` and in the entry of `FAILED`; in any other state `note` raises. A committed record therefore cannot change, and core enforces that itself.
 
-The kernel's `main`, after finding the operation, is one call and a print:
+A kernel, after building the environment, is one call and a print (`kernel/launch.py`):
 
 ```python
-outcome = execution.run(operation, name=args.name, env=execution.Environment(root=str(root), remote=args.push, request=args.request, operations=package))
+outcome = execution.run(operation, name=name, env=env)
 shown = outcome.shown_reason
-print(f"{args.name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {outcome.record_path}")
+print(f"{name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {outcome.record_path}")
 ```
 
 A run given no remote commits and pushes nothing; the record stays on disk.
@@ -91,6 +91,14 @@ A run given no remote commits and pushes nothing; the record stays on disk.
 | **audit** | Reads the documents and the code they describe, and lists what is wrong | Add a line to `ops/audit/REQUEST.md` and push to main | `AUDIT.md`, replaced each time, and a record under `ops/audit/runs/` | `core` |
 | **trial** | Asks fresh copies of a model each question, scores the replies, writes the report | Append a line `<trial> [model]` to `trials/RUN` and push. On main the run is real. On a branch named `test/…` it is a test and stays there | A folder `trials/<trial>/runs/<time>/` with every call, the settings used and `RESULTS.md` | `legacy` |
 | **eng** | Writes code from a request: a design, failing tests, then code. Not in use since 20 December, until its turn to be rewritten; its workflow still answers a push to a `request/…` branch | A commit of type `request` on a branch named `request/…` | Commits on the branch, then on main | `legacy` |
+
+## The two kernels
+
+A kernel establishes the environment of a run and hands over: where the repository is, which remote if any, and the request text. It knows no operation and orders no workflow; `core` does that, in the machine above. Both kernels make the same call, `execution.run(operation, name=…, env=Environment(…))` (through `kernel/launch.py`), and print the same line.
+
+The command-line kernel, `kernel/cli.py`, runs one operation on the local repository: one run is one tick of the repository's state. It names no remote unless asked with `--push`.
+
+The GitHub kernel, `kernel/github.py`, is GitHub Actions glue around that call. It reads GitHub's environment, works out which operations a push or a manual run asked for (the request files added or changed, or the name given), takes the last line of each request file as the request, and runs each with the remote `origin` and the github-actions bot as author. It writes each result line to the step summary and exits non-zero if any run did not succeed.
 
 By hand: `python3 -m kernel.cli run audit` (it pushes nothing unless given `--push origin`), `python3 -m ops.trial`, `python3 -m ops.eng`. `python3 -m kernel.cli list` names the operations the kernel can run.
 
@@ -116,7 +124,7 @@ A model is either a worker or the subject. When it is the subject of a trial, it
 
 - **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list. A message that does not fit is refused, with the reason and an example.
 - **The pre-push hook.** A push to main runs both test suites. Red refuses the push and names the failing tests. It also refuses a commit that changes a stored record under any `runs/` folder, a trial's run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
-- **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `infra`, `core`, the audit and the kernel's own run files must be reached by a test, or the check fails.
+- **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `infra`, `core`, the audit and the kernel's own run files (`cli`, `github`, `launch`, `asked`) must be reached by a test, or the check fails.
 - **No operation by name.** Until 20 December 2026 a red push woke eng for a repair. That wiring was removed, because what guards main must know no operation.
 
 Switch the hooks on once per clone with `git config core.hooksPath kernel/hooks`. Push with `python3 tools/push.py` or a plain `git push`.
@@ -135,7 +143,7 @@ A further rule of method: every property has a named way of judging whether it h
 ## Where things are
 
 ```
-kernel/          load.py and cli.py find an operation and hand it to core; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
+kernel/          load.py finds an operation, cli.py and github.py are the two kernels, launch.py and asked.py what they share and decide; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
 ops/audit/       run.py (the program), findings.py (its pure functions), instruction.md, REQUEST.md, runs/
 ops/trial/       the trial operation, on legacy
 ops/eng/         the eng operation, on legacy, suspended
