@@ -101,6 +101,26 @@ def test_read_exit_0_with_is_error_true_is_a_reported_error() -> None:
     assert r.outcome == ReportedError(message="bad", kind="x")
 
 
+@pytest.mark.parametrize("exit_code", [0, 1])
+def test_read_a_result_whose_subtype_is_an_error_is_a_reported_error_even_when_is_error_is_false(exit_code: int) -> None:
+    r = read(exit_code, json.dumps({"is_error": False, "subtype": "error_during_execution", "result": "it broke", "total_cost_usd": 0.5, "num_turns": 3}), "")
+    assert r.outcome == ReportedError(message="it broke", kind="error_during_execution")
+    assert (r.cost_usd, r.turns) == (0.5, 3)
+
+
+def test_read_a_subtype_error_without_a_text_result_has_an_empty_message() -> None:
+    assert read(0, json.dumps({"subtype": "error_max_turns"}), "").outcome == ReportedError(message="", kind="error_max_turns")
+
+
+def test_read_a_subtype_that_is_not_an_error_is_no_error() -> None:
+    assert read(0, json.dumps({"subtype": "success", "result": "hi"}), "").outcome == Answered(text="hi")
+
+
+def test_read_a_null_model_usage_is_no_models_and_not_an_invalid_response() -> None:
+    r = read(0, json.dumps({"result": "hi", "modelUsage": None}), "")
+    assert r.outcome == Answered(text="hi") and r.models == ()
+
+
 def test_read_unknown_cost_stays_none_never_zero() -> None:
     r = read(0, json.dumps({"result": "hi"}), "")
     assert r.outcome == Answered(text="hi") and (r.cost_usd, r.turns, r.models) == (None, None, ())

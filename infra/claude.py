@@ -85,7 +85,7 @@ class Printed(BaseModel):
     subtype: str | None = None
     num_turns: int | None = None
     total_cost_usd: float | None = None
-    modelUsage: dict[str, JsonValue] = {}      # a dictionary because the command's own JSON is one; its keys are model names
+    modelUsage: dict[str, JsonValue] | None = None      # a dictionary because the command's own JSON is one; its keys are model names; null reads as no models
 
 
 def read(exit_code: int, stdout: str, stderr: str) -> Reading:
@@ -98,8 +98,8 @@ def read(exit_code: int, stdout: str, stderr: str) -> Reading:
         if exit_code == 0:
             return Reading(outcome=InvalidResponse(detail="exit 0, but the output is not the command's JSON result: " + (stdout.strip()[:300] or "empty")))
         return Reading(outcome=ProcessFailure(detail=f"exit {exit_code}: " + ((stderr.strip() or stdout.strip())[:300] or "no output")))
-    facts = {"cost_usd": printed.total_cost_usd, "turns": printed.num_turns, "models": tuple(sorted(printed.modelUsage))}
-    if printed.is_error:
+    facts = {"cost_usd": printed.total_cost_usd, "turns": printed.num_turns, "models": tuple(sorted(printed.modelUsage or {}))}
+    if printed.is_error or (printed.subtype or "").startswith("error"):      # the subtype says error even when is_error is false and the exit is 0
         return Reading(outcome=ReportedError(message=printed.result if isinstance(printed.result, str) else "", kind=printed.subtype), **facts)
     if exit_code == 0:
         if isinstance(printed.result, str):
