@@ -10,7 +10,7 @@ from repos import ROOT
 from sandbox import run_in_sandbox
 
 TRAIL = "| Property | How it failed |\n|---|---|\n| linked | a link led nowhere |\n"
-REPOSITORY = {"TRAIL.md": TRAIL, "README.md": "the figure 85% of runs\n", audit.INSTRUCTION: (ROOT / audit.INSTRUCTION).read_text()}
+REPOSITORY = {"TRAIL.md": TRAIL, "README.md": "the figure 85% of runs\n", f"ops/audit/{audit.INSTRUCTION}": (ROOT / "ops" / "audit" / audit.INSTRUCTION).read_text()}
 
 
 def reply(*quotes: str) -> str:
@@ -30,7 +30,7 @@ def test_the_audit_makes_one_commit_with_the_report_and_the_record(tmp_path: pat
 def test_the_audit_asks_the_model_once_with_the_prompt_it_always_built_and_the_repository_to_read(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     done = run_in_sandbox(audit.run, REPOSITORY, [reply("85% of runs")], tmp_path=tmp_path, monkeypatch=monkeypatch)
     [call] = done.calls
-    assert call.argv[call.argv.index("-p") + 1] == audit.prompt_for(REPOSITORY[audit.INSTRUCTION], TRAIL)
+    assert call.argv[call.argv.index("-p") + 1] == audit.prompt_for(REPOSITORY[f"ops/audit/{audit.INSTRUCTION}"], TRAIL)
     assert call.argv[call.argv.index("--tools") + 1] == "Read,Glob,Grep" and call.cwd == str(done.root)
 
 

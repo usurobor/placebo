@@ -658,10 +658,18 @@ def test_missing_required_field_names_file_and_field() -> None:
         assert "trials/x/trial.yaml" in str(e) and "`arms`" in str(e) and "`tasks`" in str(e)
 
 
+def on_core(p: pathlib.Path) -> bool:
+    """A module of an operation that works through `core` and not `legacy`: tests/test_layers.py judges it (only `run` has effects), not the kinds of module."""
+    if p.relative_to(ROOT).parts[0] != "ops":
+        return False
+    tops = {(n.module or "").split(".")[0] for n in ast.walk(ast.parse(p.read_text())) if isinstance(n, ast.ImportFrom)} | {a.name.split(".")[0] for n in ast.walk(ast.parse(p.read_text())) if isinstance(n, ast.Import) for a in n.names}
+    return "core" in tops and "legacy" not in tops
+
+
 def test_every_module_is_one_kind() -> None:
-    """Every module under ops/, and tools/push.py start its docstring with Shapes, Pure or Effects. A Shapes or Pure module imports no module that does input or
+    """Every module under ops/ that is not on `core`, and tools/push.py start its docstring with Shapes, Pure or Effects. A Shapes or Pure module imports no module that does input or
     output and no Effects module, calls no `open`, `print`, `.read_text`, `.write_text`, uses `random` only as a seeded `random.Random(seed)`; a Shapes module holds no function."""
-    paths = [p for top in CODE_DIRS for p in sorted((ROOT / top).rglob("*.py")) if "runs" not in p.parts and p.stat().st_size] + [ROOT / "tools" / "push.py"]
+    paths = [p for top in CODE_DIRS for p in sorted((ROOT / top).rglob("*.py")) if "runs" not in p.parts and p.stat().st_size and not on_core(p)] + [ROOT / "tools" / "push.py"]
     trees = {".".join(p.relative_to(ROOT).with_suffix("").parts).removesuffix(".__init__"): ast.parse(p.read_text()) for p in paths}
     kinds = {n: (re.match(r"(Shapes|Pure|Effects)\b", ast.get_docstring(t) or "") or [""])[0] for n, t in trees.items()}      # a local lookup table
     assert all(kinds.values()), f"the docstring must start with Shapes, Pure or Effects: {[n for n, k in kinds.items() if not k]}"

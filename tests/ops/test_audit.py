@@ -1,0 +1,206 @@
+import pathlib
+from datetime import datetime
+from typing import Any
+from unittest.mock import create_autospec
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from core import _commit as commit, execution, llm
+from ops.audit import run as audit
+from ops.audit.run import AuditOutput, CheckedFinding, Finding
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+TRAIL_MD = "| Property | How it failed |\n|---|---|\n| linked | a link led nowhere |\n| fair | a comparison was not |\n"
+INSTRUCTION_MD = (ROOT / "ops" / "audit" / "instruction.md").read_text()
+TREE = {"TRAIL.md": TRAIL_MD, "README.md": "See  the\nfigure 85% of runs here.\n", "a/b.md": "x", "ops/audit/instruction.md": INSTRUCTION_MD}
+STARTED = datetime(2026, 12, 20, 9, 5, 59, tzinfo=ZoneInfo("America/New_York"))
+THIS = execution.Execution(id="i", name="audit", root="/nowhere", folder="ops/audit/runs/i", files=TREE, own_files={"instruction.md": INSTRUCTION_MD}, head="abc1234", started=STARTED)
+
+
+def finding(**kw: object) -> Finding:
+    base: dict[str, object] = dict(file="README.md", property="linked", sentence="It is wrong.", quote="85% of runs", quote_file="README.md")
+    return Finding(**{**base, **kw})  # type: ignore[arg-type]
+
+
+def out(*fs: Finding, clean: tuple[str, ...] = ()) -> AuditOutput:
+    return AuditOutput(findings=fs, clean=clean)
+
+
+def answer(value: AuditOutput | None = None, turns: int | None = 7, cost: float | None = 0.12345) -> llm.Answer[AuditOutput]:
+    return llm.Answer(value=value or out(clean=("GLOSSARY.md",)), attempts=1, cost_usd=cost, turns=turns, models=("m",))
+
+
+def report_of(value: AuditOutput, checked: tuple[CheckedFinding, ...], turns: int | None = 1, cost: float | None = 0.5, this: execution.Execution = THIS) -> str:
+    return audit.report(this, answer(value, turns, cost), checked)
+
+
+def stand_in(monkeypatch: pytest.MonkeyPatch, generated: object) -> Any:
+    stub = create_autospec(llm.generate, return_value=generated)
+    monkeypatch.setattr(llm, "generate", stub)
+    return stub
+
+
+# ---- reason_refused -------------------------------------------------------------------------------------------------
+
+def test_an_output_of_findings_that_name_real_files_and_known_properties_is_accepted() -> None:
+    assert audit.reason_refused(out(finding(), finding(file="a/b.md", property="fair")), TREE) is None
+    assert audit.reason_refused(out(), TREE) is None
+    assert audit.reason_refused(AuditOutput.example(), TREE) is None
+
+
+@pytest.mark.parametrize("path", ["NO-SUCH.md", "../README.md", "/README.md", "a/../../README.md"])
+def test_a_file_that_is_not_in_the_repository_refuses_the_whole_output(path: str) -> None:
+    why = audit.reason_refused(out(finding(), finding(file=path)), TREE)
+    assert why is not None and repr(path) in why and "not a file of the repository" in why
+
+
+def test_a_property_that_is_not_a_row_and_not_declared_refuses_the_output() -> None:
+    why = audit.reason_refused(out(finding(property="vague")), TREE)
+    assert why is not None and "'vague' is not a row of TRAIL.md and is not declared in new_property" in why
+
+
+def test_a_new_property_must_equal_the_property_and_not_be_a_row() -> None:
+    assert audit.reason_refused(out(finding(property="vague", new_property="vague")), TREE) is None
+    differs = audit.reason_refused(out(finding(property="vague", new_property="other")), TREE)
+    assert differs is not None and "must equal property 'vague'" in differs
+    row = audit.reason_refused(out(finding(property="linked", new_property="linked")), TREE)
+    assert row is not None and "not be a row of TRAIL.md" in row
+
+
+def test_the_first_reason_found_is_the_one_given() -> None:
+    why = audit.reason_refused(out(finding(property="vague"), finding(file="NO-SUCH.md")), TREE)
+    assert why is not None and "'vague'" in why
+
+
+# ---- with_quotation_checked -----------------------------------------------------------------------------------------
+
+def test_a_quotation_is_found_whatever_its_whitespace_and_missed_when_it_is_not_in_the_file() -> None:
+    got = audit.with_quotation_checked(out(finding(quote="See the figure 85%"), finding(quote="words in no file"), finding(quote="x", quote_file="a/b.md"),
+                                           finding(quote="x", quote_file="NO-SUCH.md"), finding(quote="x", quote_file="../README.md"), finding(quote="x", quote_file="/a/b.md")), TREE)
+    assert [f.quote_found for f in got] == [True, False, True, False, False, False]
+    assert all(isinstance(f, CheckedFinding) for f in got) and got[0].sentence == "It is wrong."
+
+
+def test_a_quotation_is_looked_for_in_the_file_it_names_and_not_the_file_of_the_finding() -> None:
+    assert audit.with_quotation_checked(out(finding(file="a/b.md", quote="85% of runs", quote_file="README.md")), TREE)[0].quote_found
+
+
+# ---- report ---------------------------------------------------------------------------------------------------------
+
+def checked_two() -> tuple[CheckedFinding, ...]:
+    link = "See [F](../FINDINGS.md) for more."
+    return audit.with_quotation_checked(out(finding(sentence=link, quote="[F](../FINDINGS.md)", quote_file="FINDINGS.md"), finding(quote="not in the file")),
+                                        {**TREE, "FINDINGS.md": "a [F](../FINDINGS.md) b"})
+
+
+def test_the_report_opens_by_saying_what_was_found_and_does_not_claim_verification() -> None:
+    text = report_of(out(clean=("GLOSSARY.md", "INBOX.md")), checked_two(), 51, 0.6189)
+    assert text.startswith("# Audit\n\nRun 20 Dec 2026, 09:05 ET on commit `abc1234` by one fresh copy of `sonnet` with read-only tools, "
+                           "from the instructions in `ops/audit/instruction.md`. Turns: 51. Cost: $0.6189. "
+                           "Findings: 1 whose quotation was found in the file named, 1 left out because it was not.\n\n"
+                           "Each run replaces this file; earlier audits are in its history. This file is written by a script from the model's answer, which is kept in the run's record.\n")
+    assert "verified" not in text.lower()
+
+
+def test_the_report_rounds_the_cost_to_four_places() -> None:
+    assert "Cost: $0.1235." in report_of(out(), (), 7, 0.12345)
+
+
+def test_the_report_says_unknown_for_a_turn_count_or_a_cost_that_is_none_and_never_zero() -> None:
+    head = report_of(out(), (), None, None).splitlines()[2]
+    assert "Turns: unknown. Cost: unknown. Findings:" in head and "$" not in head
+    assert "Turns: 4. Cost: unknown." in report_of(out(), (), 4, None)
+    assert "Turns: unknown. Cost: $0.0." in report_of(out(), (), None, 0.0)      # a known zero is still written as a number
+
+
+def test_the_report_names_the_instruction_file_where_the_run_has_it() -> None:
+    elsewhere = THIS.model_copy(update={"folder": "operations/x/runs/i"})
+    assert "from the instructions in `operations/x/instruction.md`" in report_of(out(), (), this=elsewhere)
+
+
+def test_the_report_lists_the_found_finding_with_its_link_escaped_and_leaves_the_unfound_one_out() -> None:
+    text = report_of(out(clean=("GLOSSARY.md", "INBOX.md")), checked_two())
+    assert "\n## `README.md`\n" in text and "- See [F]\\(../FINDINGS.md) for more.\n  - Property: **linked**\n" in text
+    assert '  - Evidence, in `FINDINGS.md`: "[F]\\(../FINDINGS.md)"' in text
+    assert "](" not in text and "not in the file" not in text
+    assert text.endswith("\n## Nothing wrong\n\n`GLOSSARY.md`, `INBOX.md`\n")
+
+
+def test_the_report_marks_a_proposed_new_property_and_omits_the_clean_section_when_nothing_is_clean() -> None:
+    c = audit.with_quotation_checked(out(finding(property="vague", new_property="vague")), TREE)
+    text = report_of(out(finding()), c)
+    assert "Property: **vague** (proposed new)" in text and "Nothing wrong" not in text
+    assert report_of(out(), (), 0, 0.0).startswith("# Audit\n")
+
+
+# ---- message --------------------------------------------------------------------------------------------------------
+
+def test_the_message_has_the_audit_type_the_counts_and_one_trail_line_per_found_finding() -> None:
+    c = (*checked_two(), *audit.with_quotation_checked(out(finding(property="fair"), finding(property="vague", new_property="vague")), TREE))
+    text = commit.to_text(audit.message(c))
+    assert text.splitlines()[0] == "audit: 3 findings, 1 left out, against TRAIL.md"
+    assert text.endswith("\n\nTrail: linked\nTrail: fair\nNew: vague\n") and not isinstance(commit.from_text(text), commit.Rejected)
+
+
+def test_the_message_with_no_findings_is_one_line() -> None:
+    assert commit.to_text(audit.message(())) == "audit: 0 findings, 0 left out, against TRAIL.md\n"
+
+
+# ---- run ------------------------------------------------------------------------------------------------------------
+
+def test_an_answer_is_returned_as_the_change_audit_md_with_its_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    given = answer(out(finding(), finding(quote="not in the file"), clean=("GLOSSARY.md",)))
+    stand_in(monkeypatch, given)
+    result = audit.run(THIS)
+    checked = audit.with_quotation_checked(given.value, TREE)
+    assert isinstance(result, execution.Change) and list(result.files) == ["AUDIT.md"] and result.message == audit.message(checked)
+    text = result.files["AUDIT.md"]
+    assert "Run 20 Dec 2026, 09:05 ET on commit `abc1234` by one fresh copy of `sonnet` with read-only tools" in text
+    assert "Turns: 7. Cost: $0.1235. Findings: 1 whose quotation was found in the file named, 1 left out because it was not." in text
+
+
+def test_a_call_that_reports_no_turns_or_cost_is_reported_as_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
+    stand_in(monkeypatch, answer(turns=None, cost=None))
+    result = audit.run(THIS)
+    assert isinstance(result, execution.Change) and "Turns: unknown. Cost: unknown." in result.files["AUDIT.md"]
+
+
+def test_a_failure_of_the_call_is_a_failure_with_its_reason_and_no_change(monkeypatch: pytest.MonkeyPatch) -> None:
+    stand_in(monkeypatch, llm.Failed(reason="the call timed out after 1800 seconds", attempts=1, cost_usd=None))
+    assert audit.run(THIS) == execution.Failed(reason="the call timed out after 1800 seconds")
+
+
+def test_audit_reads_the_files_its_own_files_and_the_head_it_is_given_and_nothing_else(monkeypatch: pytest.MonkeyPatch) -> None:
+    stub = stand_in(monkeypatch, answer())
+    result = audit.run(THIS.model_copy(update={"head": "fedcba9", "own_files": {"instruction.md": "Look.\n"}}))
+    assert isinstance(result, execution.Change) and "on commit `fedcba9`" in result.files["AUDIT.md"]
+    assert stub.call_args.args[0] == audit.prompt_for("Look.\n", TRAIL_MD)
+
+
+def test_the_model_may_read_the_files_with_the_turns_audit_has_always_used(monkeypatch: pytest.MonkeyPatch) -> None:
+    stub = stand_in(monkeypatch, answer())
+    audit.run(THIS)
+    stub.assert_called_once()
+    (prompt,), kw = stub.call_args
+    assert {k: kw[k] for k in ("output", "model", "may_read_files", "max_turns")} == dict(output=AuditOutput, model="sonnet", may_read_files=True, max_turns=110)
+    assert "attempts" not in kw      # the default of generate, two, is what audit has always used
+    assert prompt == audit.prompt_for(INSTRUCTION_MD, TRAIL_MD)
+
+
+def test_the_prompt_is_character_for_character_what_the_legacy_step_built() -> None:
+    from legacy import step as legacy_step
+    from legacy.shapes import wire_of
+    instruction = INSTRUCTION_MD.strip()
+    form = wire_of(AuditOutput, AuditOutput.example(), AuditOutput.model_json_schema).shown()
+    old = legacy_step.build_input(instruction, form, (legacy_step.FileText(path="TRAIL.md", text=TRAIL_MD + "\n"),), "")
+    assert audit.prompt_for(INSTRUCTION_MD, TRAIL_MD + "\n") == old
+
+
+def test_the_check_handed_to_generate_is_reason_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    stub = stand_in(monkeypatch, answer())
+    audit.run(THIS)
+    check = stub.call_args.kwargs["check"]
+    bad = AuditOutput(findings=(finding(file="NO-SUCH.md"),), clean=())
+    assert check(bad) == audit.reason_refused(bad, TREE) and check(bad) is not None
+    assert check(out(finding())) is None

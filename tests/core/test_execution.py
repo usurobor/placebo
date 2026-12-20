@@ -66,6 +66,15 @@ def test_an_operation_is_given_the_files_and_the_head_read_once_when_the_run_beg
     assert execution.current().files["README.md"] == "hello\n"      # read once
 
 
+def test_an_operation_is_given_its_own_files_by_path_from_its_folder_without_its_runs_and_requests(tmp_path: pathlib.Path) -> None:
+    make_repo(tmp_path, {"README.md": "r", "ops/op/instruction.md": "do", "ops/op/sub/a.txt": "a", "ops/op/runs/x/record.jsonl": "{}", "ops/op/requests/a.md": "ask",
+                         "ops/other/instruction.md": "not mine", "ops/opus/b.md": "not mine either"})
+    found = execution._begin_the_run(life_of(tmp_path), execution._Said(request=request_for()))
+    assert found.said.ex is not None and dict(found.said.ex.own_files) == {"instruction.md": "do", "sub/a.txt": "a"}
+    with pytest.raises(TypeError):
+        found.said.ex.own_files["x"] = "y"  # type: ignore[index]
+
+
 def test_a_waking_in_a_folder_git_cannot_list_begins_no_run(tmp_path: pathlib.Path) -> None:
     with pytest.raises(RuntimeError, match="could not list the files"):
         execution.run_until_idle(execution.Environment(root=str(tmp_path), remote=None), lambda name: None)

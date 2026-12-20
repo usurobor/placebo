@@ -220,10 +220,38 @@ def test_the_judge_of_an_operation_refuses_what_it_names() -> None:
                         ("import yaml", "not on the list"), ("from core import _execution", "only the facades"), ("from core._llm import generate", "only the facades"),
                         ("open('f')", "`open`"), ("from datetime import datetime\ndatetime.now()", "clock"), ("from datetime import date\ndate.today()", "clock")):
         assert any(why in f for f in judge(source)), (source, judge(source))
-    allowed = "from __future__ import annotations\nimport re\nfrom collections.abc import Mapping\nfrom core import llm\nfrom core.shape import Shape\nfrom ops.x import findings\nfrom datetime import datetime\n"
+    allowed = "from __future__ import annotations\nimport re\nfrom collections.abc import Mapping\nfrom core import llm\nfrom core.shape import Shape\nfrom ops.x import other\nfrom datetime import datetime\n"
     assert judge(allowed) == []
     assert judge("import ops.x.findings\nimport collections.abc") == []
     assert judge("import collections") != []
+
+
+# ---- in an operation on core, only `run` has effects through core -----------------------------------------------------------------------------------------------------
+
+EFFECTFUL_IN_CORE = frozenset({("llm", "generate")})      # the calls of core that reach outside: a model. Every other name core gives an operation is pure.
+
+
+def effects_outside_run(path: str, tree: ast.AST) -> list[str]:
+    """The calls of an effectful function of core made anywhere in a module of an operation except in its function `run`."""
+    modules = {(a.asname or a.name): a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.level == 0 and n.module == "core" for a in n.names}
+    run_nodes = {id(n) for top in getattr(tree, "body", []) if isinstance(top, ast.FunctionDef) and top.name == "run" for n in ast.walk(top)}
+    return [f"{path}: line {n.lineno}: `{n.value.id}.{n.attr}` is effectful and is called outside `run`" for n in ast.walk(tree)
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and (modules.get(n.value.id), n.attr) in EFFECTFUL_IN_CORE and id(n) not in run_nodes]
+
+
+def test_in_an_operation_on_core_only_run_calls_an_effectful_function_of_core() -> None:
+    found = []
+    for p in tracked(".py"):
+        if op_of(p) and op_of(p) not in STILL_ON_LEGACY:
+            found += effects_outside_run(p, ast.parse((ROOT / p).read_text(), filename=p))
+    assert not found, "every function of an operation except `run` is pure:\n" + "\n".join(found)
+
+
+def test_the_judge_of_effects_refuses_a_call_outside_run_and_allows_one_in_run() -> None:
+    inside = "from core import llm\ndef run(this):\n    return llm.generate('p', check=lambda a: llm.generate('q'))\n"
+    outside = "from core import llm\ndef helper():\n    return llm.generate('p')\ndef run(this):\n    return llm.describe(1)\n"
+    assert effects_outside_run("ops/x/run.py", ast.parse(inside)) == []
+    assert len(effects_outside_run("ops/x/run.py", ast.parse(outside))) == 1
 
 
 # ---- the one list of core's public names ----------------------------------------------------------------------------------------------------------------------------

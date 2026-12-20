@@ -35,12 +35,13 @@ class Environment(Shape):
 
 
 class Execution(Shape):
-    """What an operation is given: the files of the repository and the commit they are at, read once when the run began, when the run began, and the request."""
+    """What an operation is given: the files of the repository, its own files, and the commit they are at, read once when the run began, when the run began, and the request."""
     id: str
     name: str      # a label from the caller, the operation's name; this module attaches no meaning to it
     root: str      # the repository folder
     folder: str      # relative to root: where this run's record goes
     files: _Files      # the files git tracks at the start of the run: path to text
+    own_files: _Files      # the tracked text files of this operation's folder, except `runs/` and `requests/`: path relative to that folder to text
     head: str      # the short hash of the commit those files are at
     started: AwareDatetime      # when the run began, in New York
     request: str = ""      # the whole text of the request file this run answers
@@ -277,13 +278,21 @@ def _what_the_operation_said(operation: Operation, ex: Execution) -> tuple[_Even
         return _E.OPERATION_FAILED, _Said(written=traceback.format_exc(), shown=f"{type(e).__name__}: {e}")      # the record keeps the traceback, once
 
 
+def _own_files(files: Mapping[str, str], operation_folder: str) -> dict[str, str]:
+    """The files of an operation's folder that ship with it, by path relative to the folder; its records and requests are not its own."""
+    return {p.removeprefix(operation_folder + "/"): t for p, t in files.items()
+            if p.startswith(operation_folder + "/") and not p.removeprefix(operation_folder + "/").startswith(("runs/", "requests/"))}
+
+
 def _begin_the_run(life: _Life, said: _Said) -> _Next:
     """Read the files and the head, make the run folder, write the started entry, then call the operation. The run's id is the time in New York and six random hex characters, so two runs in one second never share a folder."""
     assert said.request is not None
     request, started = said.request, datetime.now(ZoneInfo("America/New_York"))
     id = f"{started.strftime('%Y-%m-%d-%H%M%S')}-{secrets.token_hex(3)}"
     root = Path(life.env.root)
-    ex = Execution(id=id, name=request.operation, root=life.env.root, folder=f"{life.env.operations}/{request.operation}/runs/{id}", files=repo.read(root), head=repo.head(root), started=started, request=request.text)
+    files = repo.read(root)
+    ex = Execution(id=id, name=request.operation, root=life.env.root, folder=f"{life.env.operations}/{request.operation}/runs/{id}", files=files,
+                   own_files=_own_files(files, f"{life.env.operations}/{request.operation}"), head=repo.head(root), started=started, request=request.text)
     _current.set(ex)
     _append(_StartedEntry(name=ex.name, request=ex.request, request_path=request.path))
     operation = life.load(request.operation)
