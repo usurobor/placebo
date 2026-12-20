@@ -5,6 +5,7 @@ Only its test run is made cheap: the copy has no `tests/` folder and a `tools/te
 The test run is judged by GitHub's check and by the hook on the real repository; here the point is that the rules refuse what they refuse."""
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 
@@ -21,7 +22,8 @@ def sh(cwd: pathlib.Path, *a: str) -> str:
 
 def copy_of_the_tracked_files(work: pathlib.Path) -> None:
     for p in subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0"):
-        if p and not p.startswith("tests/") and (ROOT / p).is_file():      # a file removed from the working tree and not yet committed is not copied
+        asks = re.fullmatch(r"ops/[^/]+/requests/.+", p) is not None      # a request pending in this repository is not the test's to answer
+        if p and not asks and not p.startswith("tests/") and (ROOT / p).is_file():      # a file removed from the working tree and not yet committed is not copied
             (work / p).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / p, work / p)
     (work / "tools" / "test_tools.py").write_text(NO_TESTS)
