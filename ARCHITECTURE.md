@@ -21,7 +21,7 @@ Five principles hold the layers in place.
 2. **Uses point downward.** Nothing uses `kernel`. No operation uses another. The same test holds both.
 3. **Core provides capabilities. An operation owns the meaning of its work. The kernel owns the conditions under which work is admitted.** A commit message shows the split: whether it is well formed is `core`'s question ([`core/commit.py`](core/commit.py)), and whether this repository admits it now is the kernel's ([`kernel/commit/rules.py`](kernel/commit/rules.py)).
 4. **An operation is an ordinary program.** It has no declared sequence of steps. Where it needs a model it calls `llm.generate`; everything else is a plain function. The review at the end of each block judges this.
-5. **An `infra` call is one call in and one account out.** It never asks twice and never raises for something the tool did. Tests hold this against the real tool: captured outputs of the `claude` command, real git in a temporary repository, real files.
+5. **An `infra` call is one call in and one account out.** It never asks twice. A call to git or to the model's command returns a value for every outcome; a file write that fails raises. Tests hold this against the real tool: captured outputs of the `claude` command, real git in a temporary repository, real files.
 
 ### What an operation reads like
 
@@ -50,7 +50,7 @@ It reads the repository, asks a model for findings in a set form, and publishes 
 | `llm.generate(prompt, output=…, check=…)` | Sends the prompt exactly as given. Reads the reply as `output`, runs `check`, and asks once more with the reason when the reply is refused. A call that failed is never repeated. Returns an answer or a failure |
 | `llm.describe(output, example)` | The text that tells a model the form of its reply, for an operation to put in its own prompt |
 | `repo.read()` | The files git tracks, as a value |
-| `repo.publish(files, message)` | Writes the files, commits them with the run's record, and pushes when the run was given a remote. Whole or not at all |
+| `repo.publish(files, message)` | Writes the files and commits them. The run's record is committed once, at the end, and both are pushed then when the run was given a remote |
 | `execution` | The facts of the current run, and its record: every call with its full receipt, every rejection, what was published |
 
 ## The three operations
@@ -84,7 +84,7 @@ A model is either a worker or the subject. When it is the subject of a trial, it
 ## What guards main
 
 - **The commit-message hook.** Every message has the form `type(scope): subject`, with the type from a fixed list. A message that does not fit is refused, with the reason and an example.
-- **The pre-push hook.** A push to main runs both test suites. Red refuses the push and names the failing tests. It also refuses a commit that changes a stored record under any `runs/` folder, a run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
+- **The pre-push hook.** A push to main runs both test suites. Red refuses the push and names the failing tests. It also refuses a commit that changes a stored record under any `runs/` folder, a trial's run folder that arrives in anything but a `run` commit, and a message that tells GitHub to skip its check.
 - **The check on GitHub.** The same tests on GitHub's machine, on every push to main, plus a measure of coverage: every line and branch of `infra`, `core`, the audit and the kernel's loader must be reached by a test, or the check fails.
 - **No operation by name.** Until 20 December 2026 a red push woke eng for a repair. That wiring was removed, because what guards main must know no operation.
 
@@ -124,4 +124,6 @@ trials/          one folder per trial: settings, plan, predictions, runs
 - **The audit's own judgment has known gaps.** It accepts a file listed as clean that does not exist, and a finding that contradicts its own quotation. Its report now says how many findings had their quotation found, and no longer calls them verified.
 - **Two suites run side by side.** `tests/` covers the new layers fully. `tools/test_tools.py` covers the kernel's guards and `legacy`, and shrinks as `legacy` does.
 - **The model's write-up of a trial is rejected often.** A rejected one still gets its report, with its title and figures by script.
+- **The audit's record cannot be turned back into AUDIT.md by a script.** The old test of that was dropped with the old audit.
+- **A commit that adds more than 40 lines states no reason yet.** CONVENTIONS says it should, and no hook asks for it.
 - **Old records.** The records of two retired operations were removed on 20 December 2026 and remain at https://github.com/usurobor/placebo/tree/da54c4a16d2737fc5565ebf3badd9b52e06019d1/ops/code and https://github.com/usurobor/placebo/tree/da54c4a16d2737fc5565ebf3badd9b52e06019d1/ops/core/reproduce.
