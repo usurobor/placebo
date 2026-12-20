@@ -115,28 +115,36 @@ def test_the_kernel_knows_no_operation_by_name() -> None:
     assert hits == []
 
 
-def ending(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    from core import repo
-    calls: list[str] = []
-    monkeypatch.setattr(execution, "fail", lambda reason: calls.append(f"fail:{reason}"))
-    monkeypatch.setattr(execution, "commit_record", lambda: calls.append("commit_record"))
-    monkeypatch.setattr(repo, "push", lambda remote: calls.append(f"push:{remote}"))  # type: ignore[arg-type,return-value]
-    return calls
+def test_the_kernel_hands_the_loaded_operation_and_the_arguments_to_core_and_exits_by_the_outcome(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    given: list[tuple[object, dict[str, object]]] = []
+    def stand_in(operation: object, **kw: object) -> execution.Outcome:
+        given.append((operation, kw))
+        return execution.Outcome(final_state=execution.State.PUSHED, shown_reason=None, record_path="fakeops/good/runs/x/record.jsonl")
+    monkeypatch.setattr(execution, "run", stand_in)
+    assert kernel_main.main(["run", "good", "--push", "origin", "--request", "please"], fake, PACKAGE) == 0
+    [(operation, kw)] = given
+    assert operation is load.load("good", PACKAGE)
+    assert kw == dict(name="good", root=str(fake), runs="fakeops/good/runs", request="please", remote="origin")
+    assert capsys.readouterr().out == "good: succeeded; record: fakeops/good/runs/x/record.jsonl\n"
 
 
-def test_a_run_given_a_remote_ends_with_the_record_committed_and_then_pushed_to_it(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    calls = ending(monkeypatch)
-    assert kernel_main.main(["run", "good", "--push", "origin"], fake, PACKAGE) == 0
-    assert calls == ["commit_record", "push:origin"]
+def test_a_stopped_outcome_is_printed_with_its_reason_and_exits_1(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setattr(execution, "run", lambda operation, **kw: execution.Outcome(final_state=execution.State.FAILED, shown_reason="not today", record_path="r"))
+    assert kernel_main.main(["run", "refuses"], fake, PACKAGE) == 1
+    assert capsys.readouterr().out == "refuses: stopped: not today; record: r\n"
 
 
-def test_a_failed_run_writes_its_failure_before_the_record_is_committed(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    calls = ending(monkeypatch)
-    assert kernel_main.main(["run", "refuses", "--push", "origin"], fake, PACKAGE) == 1
-    assert calls == ["fail:not today", "commit_record", "push:origin"]
+def test_a_run_without_a_remote_gives_core_none(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    given: list[dict[str, object]] = []
+    monkeypatch.setattr(execution, "run", lambda operation, **kw: (given.append(kw), execution.Outcome(final_state=execution.State.SUCCEEDED, shown_reason=None, record_path="r"))[1])
+    kernel_main.main(["run", "good"], fake, PACKAGE)
+    assert given[0]["remote"] is None and given[0]["request"] == ""
 
 
-def test_a_run_without_a_remote_commits_and_pushes_nothing(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    calls = ending(monkeypatch)
-    assert kernel_main.main(["run", "good"], fake, PACKAGE) == 0
-    assert calls == []
+def test_what_escapes_core_itself_is_printed_to_stderr_and_exits_1(fake: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    def broken(operation: object, **kw: object) -> execution.Outcome:
+        raise OSError("disk full")
+    monkeypatch.setattr(execution, "run", broken)
+    assert kernel_main.main(["run", "good"], fake, PACKAGE) == 1
+    captured = capsys.readouterr()
+    assert captured.out == "" and "good: core failed: OSError: disk full" in captured.err

@@ -1,7 +1,7 @@
 name: operation
 # Runs an operation that is started by a request: a change to ops/<name>/REQUEST.md runs `python3 -m kernel run <name>`.
-# The kernel starts the operation. What the operation commits it commits with `repo.commit`; at the end the kernel closes the run (`execution.close` commits the run's record as one commit of its own)
-# and pushes both with `repo.push` (a run that committed nothing pushes the record alone). If main moved meanwhile, the push is rebased and tried once more; when that also fails the run
+# The kernel hands the operation to `execution.run`. What the operation commits it commits with `repo.commit`; at the end core commits the run's record as one commit of its own
+# and pushes both (a run that committed nothing pushes the record alone). If main moved meanwhile, the push is rebased and tried once more; when that also fails the run
 # leaves no trace in main and says nothing more, so the workflow's own log is then the only account. The workflow is red when the run did not succeed.
 # Also runs by hand (Actions, operation, Run workflow) with the operation's name.
 on:

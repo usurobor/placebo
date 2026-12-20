@@ -4,15 +4,15 @@ This document explains the parts of the repository that do work, what each may k
 
 ## The whole in one paragraph
 
-placebo has three operations: **trial**, **audit** and **eng**. Each is started by a change in git, run by a GitHub workflow, and finished by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask and a repository to read and commit to. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which finds an operation, starts it and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
+placebo has three operations: **trial**, **audit** and **eng**. Each is started by a change in git, run by a GitHub workflow, and finished by a commit. An operation is an ordinary program. It knows one thing besides itself, `core`, which gives it a model to ask and a repository to read and commit to. `core` stands on `infra`, three thin wrappers over the outside tools. Around all of it sits `kernel`, which finds an operation, hands it to `core`, catches what escapes, and judges every commit and push. The audit runs on these layers today. The trial and eng still run on the machinery that came before, kept in `legacy` until each is rewritten.
 
 ## Four layers
 
 | Layer | Holds | May use | Must never need to know |
 |---|---|---|---|
-| `kernel` | What runs and guards: it finds the operations in `ops/`, starts one, and judges every commit and push | everything below | how an operation does its work |
+| `kernel` | What admits and guards, and nothing more: it finds the operations in `ops/`, hands one to `core`, catches what escapes, prints and exits, and judges every commit and push | everything below | how an operation does its work |
 | `ops` | The operations. Each is a `run` and its own pure functions | `core` only | how the tools work, or how it was started |
-| `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules and hand back only its own types | `infra` | which operations exist |
+| `core` | The only thing an operation knows. Its methods wrap the calls below, apply this project's rules and hand back only its own types. It also owns the life of a run: its record, its commit and its push | `infra` | which operations exist |
 | `infra` | Thin wrappers named after the outside tool: `claude`, `git`, `fs`. One call in, one faithful account of what happened out | nothing of ours | what placebo is |
 
 Five principles hold the layers in place.
@@ -50,25 +50,39 @@ Each module of `core` lists in `__all__` what code outside `core` calls, and the
 | Module | `__all__` | What it does |
 |---|---|---|
 | `llm` | `generate`, `describe`, `Answer`, `Failed` | `generate(prompt, output=…, check=…)` sends the prompt exactly as given, reads the reply as `output`, runs `check`, and asks once more with the reason when the reply is refused. A call that failed is never repeated. It returns an `Answer` or a `Failed`. `describe(output, example)` gives the text that tells a model the form of its reply, for an operation to put in its own prompt |
-| `repo` | `read`, `head`, `commit`, `push`, `Tree`, `FileText`, `Committed`, `Pushed`, `Failed` | `read()` gives the files git tracks, as a `Tree`. `head()` names the current commit. `commit(files, message)` writes the files and commits them, and pushes nothing. `push(remote)` pushes HEAD to that remote, with one rebase and one more try when the remote refuses; the kernel calls it |
-| `execution` | `Execution`, `start`, `fail`, `commit_record`, `RECORD` | The facts of the current run and its record: every call with its full receipt, every rejection, what was committed. `start` begins a run, `fail(reason)` writes a failure into the record, and `commit_record()` commits the record folder once, as the last write. The kernel calls all three |
+| `repo` | `read`, `head`, `commit`, `Tree`, `FileText`, `Committed`, `Failed` | `read()` gives the files git tracks, as a `Tree`. `head()` names the current commit. `commit(files, message)` writes the files and commits them, and pushes nothing |
+| `execution` | `Execution`, `Outcome`, `State`, `run`, `RECORD` | The facts of the current run and its record: every call with its full receipt, every rejection, what was committed. `run(operation, name=…, root=…, runs=…, request=…, remote=…)` takes a run through its whole life, as the machine below, and returns its `Outcome`. The kernel calls only `run` |
 | `commit` | `Commit`, `CommitType`, `Subject`, `Message`, `parse`, `render`, `problems`, `read`, `build`, `lay_out` and the nine rules of the message schema | A commit message as a value: one function to read it, one to write it, and one per rule. The kernel adds the two rules that need the repository |
 | `rules` | `check`, `Rejection`, `Rejected` | Runs a tuple of rules over a value and returns every rejection |
 | `shape` | `Shape`, `Text`, `explain` | The base of every shape, and a validation error told in words |
 | `tree` | `Tree`, `FileText` | The repository's files as a value |
 | `trail` | `properties` | The property names in the first column of TRAIL.md |
 
-The kernel ends every run with these lines ([`kernel/__main__.py`](kernel/__main__.py)):
+### The life of a run
+
+A run is a state machine in [`core/execution.py`](core/execution.py). Its states and moves are one table, and each effect happens on the move it belongs to, so neither the kernel above nor an operation below orders them.
+
+| From | Event | To | On entering |
+|---|---|---|---|
+| (start) | the run begins | `RUNNING` | make the run folder, write the started entry |
+| `RUNNING` | the operation returned nothing | `SUCCEEDED` | nothing |
+| `RUNNING` | the operation returned a reason, or raised | `FAILED` | write the failed entry (a raise: the traceback is the record, `Type: message` is what is shown) |
+| `SUCCEEDED` or `FAILED` | a remote was given | `RECORDED` | commit the record folder as one commit |
+| `RECORDED` | the push was accepted, first try or after one rebase | `PUSHED` | nothing |
+| `RECORDED` | the push was refused twice, or the rebase failed | `PUSH_REFUSED` | nothing: the record is committed and may not change |
+| `SUCCEEDED` or `FAILED` | no remote | stays | nothing: the run is over |
+
+A pair of state and event that is not in the table raises. The record accepts a write only in `RUNNING` and in the entry of `FAILED`; in any other state `note` raises. A committed record therefore cannot change, and core enforces that itself.
+
+The kernel's `main`, after finding the operation, is one call and a print:
 
 ```python
-if error:
-    execution.fail(error)        # write the failure into the record
-if args.push:
-    execution.commit_record()    # commit the record, once
-    repo.push(args.push)         # push to that remote
+outcome = execution.run(operation, name=args.name, root=str(root), runs=f"{package}/{args.name}/runs", request=args.request, remote=args.push)
+shown = outcome.shown_reason
+print(f"{args.name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {outcome.record_path}")
 ```
 
-A run given no remote commits and pushes nothing from the kernel; the record stays on disk.
+A run given no remote commits and pushes nothing; the record stays on disk.
 
 ## The three operations
 
@@ -121,11 +135,11 @@ A further rule of method: every property has a named way of judging whether it h
 ## Where things are
 
 ```
-kernel/          load.py and __main__.py find and run an operation; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
+kernel/          load.py and __main__.py find an operation and hand it to core; commit/ and push/ judge commits and pushes; hooks/ holds git's two hooks
 ops/audit/       run.py (the program), findings.py (its pure functions), instruction.md, REQUEST.md, runs/
 ops/trial/       the trial operation, on legacy
 ops/eng/         the eng operation, on legacy, suspended
-core/            llm.py, repo.py, execution.py (what an operation calls); commit.py, rules.py, shape.py, tree.py, trail.py
+core/            llm.py, repo.py, execution.py (what an operation calls; execution also holds the state machine of a run); commit.py, rules.py, shape.py, tree.py, trail.py
 infra/           claude.py, git.py, fs.py
 legacy/          the loop, the old model call, shapes and edits that the trial and eng still run on
 tests/           the pytest suite: infra/, core/, ops/, kernel/, integration/, test_layers.py, and captures/ (real outputs of the claude command)

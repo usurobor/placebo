@@ -1,4 +1,4 @@
-"""Effects: the repository as a value, committing a result (write the files, commit them) and pushing the run's commits. The run's record is committed once, at the end, by `execution.commit_record`."""
+"""Effects: the repository as a value, committing a result (write the files, commit them). Pushing, and committing the run's record, belong to the life of a run, in `execution`."""
 from pathlib import Path
 
 from core import execution
@@ -6,16 +6,12 @@ from core.shape import Shape
 from core.tree import FileText as FileText, Tree as Tree      # defined in a Shapes module so that pure legacy code can import them
 from infra import fs, git
 
-__all__ = ["Committed", "Failed", "FileText", "Pushed", "Tree", "commit", "head", "push", "read"]
+__all__ = ["Committed", "Failed", "FileText", "Tree", "commit", "head", "read"]
 _MAX_CHARS = 2_000_000
 
 
 class Committed(Shape):
     sha: str
-
-
-class Pushed(Shape):
-    """The push was accepted by the remote."""
 
 
 class Failed(Shape):
@@ -42,8 +38,8 @@ def head() -> str:
 
 
 def commit(files: tuple[FileText, ...], message: str) -> Committed | Failed:
-    """Write the files (empty text removes one), stage exactly those paths and commit them. Does not touch the run's record and does not push; `execution.commit_record` commits the record and `push` pushes.
-    A failure is returned, not noted: whoever closes the run reports it, once."""
+    """Write the files (empty text removes one), stage exactly those paths and commit them. Does not touch the run's record and does not push; `execution.run` commits the record and pushes.
+    A failure is returned, not noted: the operation returns its reason, and the run reports it, once."""
     root = Path(execution.current().root)
     for f in files:
         if f.text:
@@ -59,19 +55,3 @@ def commit(files: tuple[FileText, ...], message: str) -> Committed | Failed:
         return Failed(reason=f"git commit failed: {execution.git_said(committed)}")
     execution.note(execution.CommittedEntry(paths=paths))
     return Committed(sha=committed.sha)
-
-
-def push(remote: str) -> Pushed | Failed:
-    """Push HEAD to the remote, which carries every commit of the run. A push the remote refuses is rebased once and tried again.
-    A failure is returned, never raised, and not noted: the record is already committed and may not change."""
-    root = Path(execution.current().root)
-    first = git.push(root, remote, "HEAD")
-    if isinstance(first, git.Done):
-        return Pushed()
-    rebased = git.pull_rebase(root, remote)
-    if isinstance(rebased, git.Failed):
-        return Failed(reason=f"git push was refused ({execution.git_said(first)}) and the rebase failed: {execution.git_said(rebased)}")
-    again = git.push(root, remote, "HEAD")
-    if isinstance(again, git.Failed):
-        return Failed(reason=f"git push was refused again after a rebase: {execution.git_said(again)}")
-    return Pushed()

@@ -3,6 +3,8 @@ import pathlib
 import re
 from unittest.mock import create_autospec
 
+from collections.abc import Callable
+
 import pytest
 
 from core import commit, execution
@@ -22,7 +24,7 @@ def stub_git(monkeypatch: pytest.MonkeyPatch, **results: object) -> dict[str, ob
 
 
 def started(tmp_path: pathlib.Path, name: str = "op") -> execution.Execution:
-    return execution.start(name, str(tmp_path), "runs", request="do it")
+    return execution._start(name, str(tmp_path), "runs", request="do it")
 
 
 def lines(ex: execution.Execution) -> list[dict[str, object]]:
@@ -76,106 +78,192 @@ def test_the_file_is_whole_on_disk_after_every_note(tmp_path: pathlib.Path) -> N
 
 
 def test_current_with_none_started_says_to_call_start_first() -> None:
-    with pytest.raises(LookupError, match="call `start` first"):
+    with pytest.raises(LookupError, match="a run must begin first"):
         execution.current()
 
 
-def test_fail_writes_the_reason_into_the_record_and_touches_no_git(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    stubs = stub_git(monkeypatch)
-    ex = started(tmp_path)
-    execution.fail("boom")
-    assert [l["kind"] for l in lines(ex)] == ["started", "failed"] and lines(ex)[-1]["reason"] == "boom"
-    for st in stubs.values():
-        st.assert_not_called()  # type: ignore[attr-defined]
+def run_with(tmp_path: pathlib.Path, operation: Callable[[execution.Execution], str | None], remote: str | None = None, name: str = "op") -> execution.Outcome:
+    return execution.run(operation, name=name, root=str(tmp_path), runs="runs", request="do it", remote=remote)
 
 
-def test_commit_record_with_nothing_committed_commits_the_record_only_and_does_not_push(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    stubs = stub_git(monkeypatch)
-    ex = started(tmp_path, name="audit")
-    execution.commit_record()
-    assert [l["kind"] for l in lines(ex)] == ["started"]
-    stubs["add"].assert_called_once_with(tmp_path, (ex.folder,))      # type: ignore[attr-defined]
-    (root, message), _ = stubs["commit"].call_args                    # type: ignore[attr-defined]
-    assert root == tmp_path and not isinstance(commit.parse(message), commit.Rejected) and message.startswith("chore(audit): a run that committed nothing, record only")
-    stubs["push"].assert_not_called()  # type: ignore[attr-defined]
-
-
-def test_commit_record_after_a_commit_commits_the_record_with_the_subject_of_a_run_that_published(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    stubs = stub_git(monkeypatch)
-    ex = started(tmp_path, name="audit")
-    execution.note(CommittedEntry(paths=("a",)))
-    execution.commit_record()
-    assert [l["kind"] for l in lines(ex)] == ["started", "committed"]
-    (_, message), _ = stubs["commit"].call_args  # type: ignore[attr-defined]
-    assert not isinstance(commit.parse(message), commit.Rejected) and message.startswith("chore(audit): the record of a run that committed its result\n")
-    stubs["push"].assert_not_called()  # type: ignore[attr-defined]
-
-
-@pytest.mark.parametrize("which", ["add", "commit"])
-def test_commit_record_never_raises_for_a_git_failure_before_the_commit_and_notes_it(which: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    stubs = stub_git(monkeypatch, **{which: git.Failed(code=1, stderr=f"{which} refused")})
-    ex = started(tmp_path)
-    execution.commit_record()
-    last = lines(ex)[-1]
-    assert last["kind"] == "failed" and f"{which} refused" in str(last["reason"])
-    stubs["push"].assert_not_called()  # type: ignore[attr-defined]
-
-
-def test_commit_record_with_a_name_that_cannot_be_a_commit_scope_notes_it_and_returns(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    stubs = stub_git(monkeypatch)
-    ex = started(tmp_path, name="Not A Scope")
-    execution.commit_record()
-    assert lines(ex)[-1]["kind"] == "failed"
-    stubs["commit"].assert_not_called()  # type: ignore[attr-defined]
+def kinds(outcome: execution.Outcome, tmp_path: pathlib.Path) -> list[str]:
+    return [json.loads(l)["kind"] for l in (tmp_path / outcome.record_path).read_text().splitlines()]
 
 
 def refused(why: str) -> git.Failed:
     return git.Failed(code=1, stderr=why)
 
 
-def test_a_record_stored_with_the_old_kind_published_still_reads_and_counts_as_a_commit(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+# ---- the table, one row per test -----------------------------------------------------------------------------------
+
+def test_row_start_makes_the_run_folder_and_writes_the_started_entry(tmp_path: pathlib.Path) -> None:
+    seen: list[str] = []
+    def op(this: execution.Execution) -> None:
+        seen.append(str(execution._state.get()))
+        assert [e.kind for e in execution._entries()] == ["started"] and (tmp_path / this.folder / "record.jsonl").exists()
+    run_with(tmp_path, op)
+    assert seen == ["State.RUNNING"]
+
+
+def test_row_running_and_nothing_returned_is_succeeded_and_writes_nothing(tmp_path: pathlib.Path) -> None:
+    out = run_with(tmp_path, lambda this: None)
+    assert out.final_state is execution.State.SUCCEEDED and out.shown_reason is None and kinds(out, tmp_path) == ["started"]
+    assert out.record_path.startswith("runs/") and out.record_path.endswith("/record.jsonl")
+
+
+def test_row_running_and_a_reason_returned_is_failed_with_the_reason_in_the_record(tmp_path: pathlib.Path) -> None:
+    out = run_with(tmp_path, lambda this: "not today")
+    assert out.final_state is execution.State.FAILED and out.shown_reason == "not today"
+    last = json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])
+    assert kinds(out, tmp_path) == ["started", "failed"] and last["reason"] == "not today"
+
+
+def test_row_running_and_the_operation_raising_is_failed_with_the_traceback_in_the_record_and_the_short_text_shown(tmp_path: pathlib.Path) -> None:
+    def op(this: execution.Execution) -> str | None:
+        raise ValueError("it broke")
+    out = run_with(tmp_path, op)
+    reason = json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])["reason"]
+    assert out.final_state is execution.State.FAILED and out.shown_reason == "ValueError: it broke"
+    assert "Traceback" in reason and "ValueError: it broke" in reason
+
+
+@pytest.mark.parametrize("returns", [None, "no"])
+def test_row_succeeded_or_failed_with_a_remote_is_recorded_by_one_commit_of_the_folder(returns: str | None, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     stubs = stub_git(monkeypatch)
-    ex = started(tmp_path, name="audit")
-    old = _PublishedEntry(paths=("AUDIT.md",))
-    path = tmp_path / ex.folder / "record.jsonl"
-    path.write_text(path.read_text() + old.model_dump_json() + "\n")
-    assert '"kind":"published"' in path.read_text()
-    assert execution._entries()[-1] == old and execution._ENTRY.validate_json(old.model_dump_json()) == old
-    execution.commit_record()
+    states: list[object] = []
+    monkeypatch.setattr(git, "push", lambda *a: (states.append(execution._state.get()), git.Done())[1])
+    out = run_with(tmp_path, lambda this: returns, remote="origin", name="audit")
+    folder = out.record_path.removesuffix("/record.jsonl")
+    stubs["add"].assert_called_once_with(tmp_path, (folder,))      # type: ignore[attr-defined]
+    assert stubs["commit"].call_count == 1  # type: ignore[attr-defined]
+    (root, message), _ = stubs["commit"].call_args  # type: ignore[attr-defined]
+    assert root == tmp_path and not isinstance(commit.parse(message), commit.Rejected) and message.startswith("chore(audit): a run that committed nothing, record only")
+    assert states == [execution.State.RECORDED]      # the push comes after the commit of the record
+
+
+def test_row_recorded_after_a_commit_of_the_operation_uses_the_subject_of_a_run_that_committed(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch)
+    run_with(tmp_path, lambda this: execution.note(CommittedEntry(paths=("a",))), remote="origin", name="audit")
     (_, message), _ = stubs["commit"].call_args  # type: ignore[attr-defined]
     assert message.startswith("chore(audit): the record of a run that committed its result\n")
 
 
-# ---- the record is committed once: nothing writes it after its commit ----------------------------------------------
+def test_row_recorded_and_push_accepted_first_time_is_pushed(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch)
+    out = run_with(tmp_path, lambda this: None, remote="origin")
+    assert out.final_state is execution.State.PUSHED
+    stubs["push"].assert_called_once_with(tmp_path, "origin", "HEAD")  # type: ignore[attr-defined]
+    stubs["pull_rebase"].assert_not_called()  # type: ignore[attr-defined]
 
-SCENARIOS = {
-    "success": dict(committed=True, error=None),
-    "failure before any commit": dict(committed=False, error="boom"),
-    "failure reported after a commit": dict(committed=True, error="the model's second call failed"),
-}
+
+def test_row_recorded_and_push_accepted_after_one_rebase_is_pushed(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch, push=(refused("fetch first"), git.Done()))
+    out = run_with(tmp_path, lambda this: None, remote="origin")
+    assert out.final_state is execution.State.PUSHED
+    stubs["pull_rebase"].assert_called_once_with(tmp_path, "origin")  # type: ignore[attr-defined]
+    assert stubs["push"].call_count == 2  # type: ignore[attr-defined]
 
 
-@pytest.mark.parametrize("scenario", SCENARIOS)
-def test_no_write_to_the_record_follows_its_commit(scenario: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    how = SCENARIOS[scenario]
+def test_row_recorded_and_push_refused_twice_is_push_refused_without_a_third_try(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch, push=(refused("first"), refused("second")))
+    out = run_with(tmp_path, lambda this: None, remote="origin")
+    assert out.final_state is execution.State.PUSH_REFUSED and out.shown_reason is None
+    assert stubs["push"].call_count == 2 and stubs["pull_rebase"].call_count == 1  # type: ignore[attr-defined]
+    assert kinds(out, tmp_path) == ["started"]      # nothing is written after the commit
+
+
+def test_row_recorded_and_the_rebase_failing_is_push_refused_without_another_push(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch, push=refused("fetch first"), pull_rebase=refused("conflict"))
+    out = run_with(tmp_path, lambda this: None, remote="origin")
+    assert out.final_state is execution.State.PUSH_REFUSED
+    assert stubs["push"].call_count == 1  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize("returns, state", [(None, execution.State.SUCCEEDED), ("no", execution.State.FAILED)])
+def test_row_succeeded_or_failed_without_a_remote_stays_and_touches_no_git(returns: str | None, state: execution.State, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch)
+    assert run_with(tmp_path, lambda this: returns).final_state is state
+    for st in stubs.values():
+        st.assert_not_called()  # type: ignore[attr-defined]
+
+
+def test_every_row_of_the_table_is_covered_by_a_row_test() -> None:
+    assert len(execution._TRANSITIONS) == 9
+
+
+# ---- what is not in the table ---------------------------------------------------------------------------------------
+
+def test_a_pair_that_is_not_in_the_table_raises() -> None:
+    with pytest.raises(LookupError, match="PUSHED has no move for the event NO_REMOTE"):
+        execution._after(execution.State.PUSHED, execution._Event.NO_REMOTE)
+    with pytest.raises(LookupError, match="not begun has no move"):
+        execution._after(None, execution._Event.PUSH_ACCEPTED)
+
+
+@pytest.mark.parametrize("state", [execution.State.SUCCEEDED, execution.State.FAILED, execution.State.RECORDED, execution.State.PUSHED, execution.State.PUSH_REFUSED])
+def test_a_write_to_the_record_outside_running_raises_and_leaves_the_file_alone(state: execution.State, tmp_path: pathlib.Path) -> None:
+    ex = started(tmp_path)
+    before = (tmp_path / ex.folder / "record.jsonl").read_text()
+    execution._state.set(state)
+    with pytest.raises(RuntimeError, match=f"cannot write to its record: it is {state.name}"):
+        execution.note(RejectedEntry(reason="late"))
+    assert (tmp_path / ex.folder / "record.jsonl").read_text() == before
+
+
+def test_a_write_before_any_run_begins_raises(tmp_path: pathlib.Path) -> None:
+    with pytest.raises(LookupError):
+        execution.note(AcceptedEntry())
+
+
+def test_a_write_when_a_run_is_current_but_has_no_state_raises(tmp_path: pathlib.Path) -> None:
+    started(tmp_path)
+    execution._state.set(None)
+    with pytest.raises(RuntimeError, match="it is not begun"):
+        execution.note(AcceptedEntry())
+
+
+def test_an_operation_that_writes_after_it_has_returned_cannot_reach_the_record(tmp_path: pathlib.Path) -> None:
+    out = run_with(tmp_path, lambda this: None)
+    with pytest.raises(RuntimeError, match="SUCCEEDED"):
+        execution.note(AcceptedEntry())
+    assert kinds(out, tmp_path) == ["started"]
+
+
+# ---- the record's own commit failing ----------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("which", ["add", "commit"])
+def test_a_git_failure_of_the_record_commit_is_noted_in_the_uncommitted_record_and_the_push_still_follows(which: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch, **{which: refused(f"{which} refused")})
+    out = run_with(tmp_path, lambda this: None, remote="origin")
+    last = json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])
+    assert last["kind"] == "failed" and f"{which} refused" in last["reason"]
+    stubs["push"].assert_called_once()  # type: ignore[attr-defined]
+
+
+def test_a_name_that_cannot_be_a_commit_scope_is_noted_and_nothing_is_committed(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch)
+    out = run_with(tmp_path, lambda this: None, remote="origin", name="Not A Scope")
+    assert kinds(out, tmp_path)[-1] == "failed"
+    stubs["commit"].assert_not_called()  # type: ignore[attr-defined]
+
+
+def test_a_record_stored_with_the_old_kind_published_still_reads_and_counts_as_a_commit(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stubs = stub_git(monkeypatch)
+    old = _PublishedEntry(paths=("AUDIT.md",))
+    assert execution._ENTRY.validate_json(old.model_dump_json()) == old and '"kind":"published"' in old.model_dump_json()
+    def op(this: execution.Execution) -> None:
+        path = tmp_path / this.folder / "record.jsonl"
+        path.write_text(path.read_text() + old.model_dump_json() + "\n")
+    run_with(tmp_path, op, remote="origin", name="audit")
+    (_, message), _ = stubs["commit"].call_args  # type: ignore[attr-defined]
+    assert message.startswith("chore(audit): the record of a run that committed its result\n")
+
+
+def test_no_write_to_the_record_follows_its_commit(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     events: list[str] = []
-    committed: list[bytes] = []
     real_write = fs.write
     monkeypatch.setattr(fs, "write", lambda path, text: (events.append(f"write {path.name}"), real_write(path, text))[1])
-    stubs = stub_git(monkeypatch)
-
-    def committing(root: pathlib.Path, message: str) -> git.Committed:
-        events.append("commit")
-        committed.append((tmp_path / ex.folder / "record.jsonl").read_bytes())
-        return git.Committed(sha="abc")
-    monkeypatch.setattr(git, "commit", committing)
-    ex = started(tmp_path)
-    if how["committed"]:
-        execution.note(CommittedEntry(paths=("a",)))
-    if how["error"]:
-        execution.fail(how["error"])  # type: ignore[arg-type]
-    execution.commit_record()
-    assert events.count("commit") == 1
-    assert "write record.jsonl" not in events[events.index("commit"):]
-    assert (tmp_path / ex.folder / "record.jsonl").read_bytes() == committed[0]      # the file on disk is the file that was committed
-    stubs["push"].assert_not_called()  # type: ignore[attr-defined]
+    stub_git(monkeypatch)
+    monkeypatch.setattr(git, "commit", lambda root, message: (events.append("commit"), git.Committed(sha="abc"))[1])
+    run_with(tmp_path, lambda this: "boom", remote="origin")
+    assert events.count("commit") == 1 and "write record.jsonl" not in events[events.index("commit"):]

@@ -1,11 +1,10 @@
-"""Effects: python3 -m kernel list | run <name> [--push REMOTE] [--request TEXT]: find an operation in ops/, run it, write its record and push."""
+"""Effects: python3 -m kernel list | run <name> [--push REMOTE] [--request TEXT]: find an operation in ops/ and hand it to core."""
 import argparse
 import sys
-import traceback
 from pathlib import Path
 from typing import Sequence
 
-from core import execution, repo
+from core import execution
 from kernel import load
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,18 +32,13 @@ def main(argv: Sequence[str], root: Path = ROOT, package: str = "ops") -> int:
     except LookupError as e:
         print(f"kernel: {e}", file=sys.stderr)
         return 1
-    ex = execution.start(args.name, str(root), runs=f"{package}/{args.name}/runs", request=args.request)
-    record = f"{ex.folder}/{execution.RECORD}"
     try:
-        error = shown = operation(ex)
-    except Exception as e:
-        error, shown = traceback.format_exc(), f"{type(e).__name__}: {e}"      # the record keeps the traceback, once
-    if error:
-        execution.fail(error)      # write the failure into the record
-    if args.push:
-        execution.commit_record()      # commit the record, once
-        repo.push(args.push)      # push to that remote
-    print(f"{args.name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {record}")
+        outcome = execution.run(operation, name=args.name, root=str(root), runs=f"{package}/{args.name}/runs", request=args.request, remote=args.push)
+    except Exception as e:      # only what escaped core itself: the operation's own errors are caught inside the run
+        print(f"{args.name}: core failed: {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    shown = outcome.shown_reason
+    print(f"{args.name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {outcome.record_path}")
     return 0 if shown is None else 1
 
 

@@ -4,14 +4,14 @@ from unittest.mock import create_autospec
 import pytest
 
 from core import execution, repo
-from core.repo import Committed, Failed, FileText, Pushed, Tree
+from core.repo import Committed, Failed, FileText, Tree
 from infra import git
 
 import captured
 
 
 def started(tmp_path: pathlib.Path) -> execution.Execution:
-    return execution.start("op", str(tmp_path), "runs")
+    return execution._start("op", str(tmp_path), "runs")
 
 
 def stub(monkeypatch: pytest.MonkeyPatch, name: str, *results: object) -> object:
@@ -92,7 +92,7 @@ def test_a_commit_refused_is_failed_notes_nothing_and_publishes_nothing(tmp_path
     started(tmp_path)
     result = repo.commit((FileText(path="a", text="a"),), "feat: a")
     assert isinstance(result, Failed) and "hook said no" in result.reason
-    assert [e.kind for e in execution._entries()] == ["started"]      # the caller reports the failure, once, to `execution.fail`
+    assert [e.kind for e in execution._entries()] == ["started"]      # the caller reports the failure, once, by `execution.run`
 
 
 def test_an_add_refused_is_failed_and_commits_nothing(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -102,44 +102,6 @@ def test_an_add_refused_is_failed_and_commits_nothing(tmp_path: pathlib.Path, mo
     assert isinstance(result, Failed) and "pathspec" in result.reason
     g["commit"].assert_not_called()  # type: ignore[attr-defined]
     assert [e.kind for e in execution._entries()] == ["started"]
-
-
-# ---- push ----------------------------------------------------------------------------------------------------
-
-def test_push_sends_head_to_the_remote_it_is_given(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    g = land(monkeypatch)
-    started(tmp_path)
-    assert repo.push("origin") == Pushed()
-    g["push"].assert_called_once_with(tmp_path, "origin", "HEAD")  # type: ignore[attr-defined]
-    g["pull_rebase"].assert_not_called()  # type: ignore[attr-defined]
-
-
-def test_a_push_refused_once_is_rebased_and_pushed_again(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    push = stub(monkeypatch, "push", refused("fetch first"), git.Done())
-    rebase = stub(monkeypatch, "pull_rebase", git.Done())
-    started(tmp_path)
-    assert repo.push("origin") == Pushed()
-    rebase.assert_called_once_with(tmp_path, "origin")  # type: ignore[attr-defined]
-    assert push.call_count == 2  # type: ignore[attr-defined]
-
-
-def test_a_push_refused_twice_is_failed_without_a_third_try_and_nothing_is_noted(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    push = stub(monkeypatch, "push", refused("first"), refused("second"))
-    rebase = stub(monkeypatch, "pull_rebase", git.Done())
-    started(tmp_path)
-    result = repo.push("origin")
-    assert isinstance(result, Failed) and "second" in result.reason
-    assert push.call_count == 2 and rebase.call_count == 1  # type: ignore[attr-defined]
-    assert [e.kind for e in execution._entries()] == ["started"]
-
-
-def test_a_rebase_that_fails_is_failed_and_not_followed_by_another_push(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    push = stub(monkeypatch, "push", refused("fetch first"))
-    stub(monkeypatch, "pull_rebase", refused("conflict"))
-    started(tmp_path)
-    result = repo.push("origin")
-    assert isinstance(result, Failed) and "fetch first" in result.reason and "conflict" in result.reason
-    assert push.call_count == 1  # type: ignore[attr-defined]
 
 
 # ---- head ----------------------------------------------------------------------------------------------------

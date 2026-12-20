@@ -16,7 +16,7 @@ class Page(Shape):
     title: str
 
 
-def test_start_generate_commit_record_push_lands_the_file_and_the_record_in_the_remote(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_one_run_lands_the_file_and_the_record_in_the_remote(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     bare, work = repository_with_remote(tmp_path)
     bin_ = tmp_path / "bin"
     assert sh(work, "config", "core.hooksPath") == "kernel/hooks"      # the real commit-msg and pre-push hooks judge every commit and push below
@@ -31,19 +31,20 @@ def test_start_generate_commit_record_push_lands_the_file_and_the_record_in_the_
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setenv("PATH", f"{bin_}:{os.environ['PATH']}")
 
-    ex = execution.start("core", str(work), "runs", request="make a page")
-    answer = llm.generate("Give a title.\n\n" + llm.describe(Page), output=Page, model="haiku")
-    assert isinstance(answer, llm.Answer)
-    committed = repo.commit((repo.FileText(path="page.md", text=f"# {answer.value.title}\n"),), "feat(core): a page with its title")
-    assert isinstance(committed, repo.Committed) and sh(bare, "rev-list", "--count", "main") == "1"      # nothing is pushed by commit
-    execution.commit_record()
-    assert sh(bare, "rev-list", "--count", "main") == "1"      # nor by commit_record
-    assert repo.push("origin") == repo.Pushed()
+    def operation(this: execution.Execution) -> str | None:
+        answer = llm.generate("Give a title.\n\n" + llm.describe(Page), output=Page, model="haiku")
+        assert isinstance(answer, llm.Answer)
+        committed = repo.commit((repo.FileText(path="page.md", text=f"# {answer.value.title}\n"),), "feat(core): a page with its title")
+        assert isinstance(committed, repo.Committed) and sh(bare, "rev-list", "--count", "main") == "1"      # nothing is pushed by commit
+        return None
+
+    outcome = execution.run(operation, name="core", root=str(work), runs="runs", request="make a page", remote="origin")
+    assert outcome.final_state is execution.State.PUSHED and outcome.shown_reason is None
 
     assert sh(bare, "rev-parse", "main") == sh(work, "rev-parse", "HEAD")
     assert sh(bare, "show", "main:page.md") == "# Hello"
     assert sh(bare, "log", "-2", "--format=%s", "main").splitlines() == ["chore(core): the record of a run that committed its result", "feat(core): a page with its title"]
-    record = sh(bare, "show", f"main:{ex.folder}/record.jsonl")
+    record = sh(bare, "show", f"main:{outcome.record_path}")
     assert [json.loads(l)["kind"] for l in record.splitlines()] == ["started", "called", "accepted", "committed"]
-    assert (work / ex.folder / "record.jsonl").read_text().strip() == record      # the committed record is the one on disk
+    assert (work / outcome.record_path).read_text().strip() == record      # the committed record is the one on disk
     assert sh(bare, "rev-list", "--count", "main") == "3"

@@ -28,7 +28,7 @@ def calls(monkeypatch: pytest.MonkeyPatch, *receipts: claude.Receipt) -> object:
 
 
 def run_in(tmp_path: pathlib.Path) -> None:
-    execution.start("op", str(tmp_path), "runs")
+    execution._start("op", str(tmp_path), "runs")
 
 
 def sent(stub: object) -> list[claude.Request]:
@@ -154,7 +154,7 @@ def test_the_other_settings_reach_the_request(tmp_path: pathlib.Path, monkeypatc
 
 def test_generate_without_a_started_execution_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
     calls(monkeypatch, captured.answered(GOOD))
-    with pytest.raises(LookupError, match="start"):
+    with pytest.raises(LookupError, match="must begin"):
         llm.generate("ask", output=Item, model="m")
 
 
