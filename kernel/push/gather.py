@@ -27,12 +27,16 @@ def push_facts(sha: str, old: str) -> Push:
 
 
 def tests_of(sha: str) -> Tests:
-    """Run the tests on the pushed commit in a copy."""
+    """Run the tests on the pushed commit in a copy: tools/test_tools.py, and pytest when the tree has a tests/ folder."""
     with tempfile.TemporaryDirectory() as tmp:
-        git("worktree", "add", "--detach", tmp + "/tree", sha)
-        r = subprocess.run([sys.executable, "tools/test_tools.py"], cwd=tmp + "/tree", env=clean_env(), capture_output=True, text=True)
-        git("worktree", "remove", "--force", tmp + "/tree")
-    if r.returncode == 0:
-        return Green()
+        tree = pathlib.Path(tmp) / "tree"
+        git("worktree", "add", "--detach", str(tree), sha)
+        r = subprocess.run([sys.executable, "tools/test_tools.py"], cwd=tree, env=clean_env(), capture_output=True, text=True)
+        p = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q"], cwd=tree, env=clean_env(), capture_output=True, text=True) if (tree / "tests").is_dir() else None
+        git("worktree", "remove", "--force", str(tree))
     out = r.stdout + r.stderr
-    return Red(fails=tuple(l for l in out.splitlines() if l.startswith("FAIL")) or ("FAIL (the test run crashed)\n" + out[-500:],))
+    fails = (tuple(l for l in out.splitlines() if l.startswith("FAIL")) or ("FAIL (the test run crashed)\n" + out[-500:],)) if r.returncode else ()
+    if p is not None and p.returncode:
+        text = p.stdout + p.stderr
+        fails += tuple(l for l in text.splitlines() if l.startswith("FAILED") or l.startswith("ERROR")) or ("FAIL (pytest crashed)\n" + text[-500:],)
+    return Red(fails=fails) if fails else Green()

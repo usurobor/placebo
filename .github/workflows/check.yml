@@ -22,3 +22,10 @@ jobs:
           cat /tmp/test.out
           echo "::error title=tests failed::$(grep -v '^ok' /tmp/test.out | head -c 3000 | sed ':a;N;$!ba;s/\n/%0A/g')"
           exit 1
+      - name: Pytest
+        run: |
+          pip install --quiet pytest
+          python3 -m pytest tests -q > /tmp/pytest.out 2>&1 && { cat /tmp/pytest.out; exit 0; }
+          cat /tmp/pytest.out
+          echo "::error title=pytest failed::$(grep -E '^(FAILED|ERROR)' /tmp/pytest.out | head -c 3000 | sed ':a;N;$!ba;s/\n/%0A/g')"
+          exit 1

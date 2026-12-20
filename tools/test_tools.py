@@ -954,6 +954,18 @@ def test_bare_push_of_a_red_main_is_refused() -> None:
         assert git(work, "log", "-1", "--format=%s").stdout == "test: a test that fails\n"      # nothing was committed in answer
 
 
+def test_push_is_refused_when_a_pytest_test_fails_and_the_refusal_names_it() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work, origin, env = sandbox(tmp, FIX_REPLY)
+        (work / "tests").mkdir()
+        (work / "tests" / "test_sample.py").write_text("def test_it_is_two() -> None:\n    assert 1 + 1 == 3\n")
+        git(work, "add", "-A", env=env)
+        git(work, "commit", "-qm", "test: a pytest test that fails", env=env)
+        before = git(origin, "rev-parse", "main").stdout
+        r = subprocess.run(["python3", "tools/push.py"], cwd=work, capture_output=True, text=True, env=env)
+        assert r.returncode != 0 and git(origin, "rev-parse", "main").stdout == before and "push refused" in r.stderr and "test_it_is_two" in r.stderr, r.stderr
+
+
 def test_the_limit_on_attempts_has_one_home() -> None:
     from ops.eng import attempts
     from ops.eng import drive as eng_drive
