@@ -87,5 +87,5 @@ def report(out: AuditOutput, checked: tuple[CheckedFinding, ...], when: str, com
 def message(checked: tuple[CheckedFinding, ...]) -> str:
     good = [f for f in checked if f.found]
     news = sorted({f.new_property for f in good if f.new_property})
-    return render(Commit(type="audit", subject=f"{len(good)} findings, {len(checked) - len(good)} unverified, against TRAIL.md",
+    return render(Commit(type="audit", subject=f"{len(good)} findings, {len(checked) - len(good)} left out, against TRAIL.md",
                          trail=tuple(f.property for f in good if not f.new_property), new=tuple(news)))

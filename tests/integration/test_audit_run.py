@@ -59,7 +59,7 @@ def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_rem
     assert head == sh(work, "rev-parse", "HEAD")
     report = sh(bare, "show", "main:AUDIT.md")
     assert "Findings: 1 whose quotation was found in the file named, 1 left out because it was not." in report
-    assert sh(bare, "log", "-1", "--format=%s", "main") == "audit: 1 findings, 1 unverified, against TRAIL.md"
+    assert sh(bare, "log", "-1", "--format=%s", "main") == "audit: 1 findings, 1 left out, against TRAIL.md"
     assert sh(bare, "rev-list", "--count", "main") == "2"      # the report and the record are one commit
     [record] = sh(bare, "ls-tree", "-r", "--name-only", "main", "--", "ops/audit/runs").splitlines()[-1:]
     assert record.endswith("/record.jsonl") and record.startswith("ops/audit/runs/")
