@@ -1,8 +1,8 @@
 You are auditing this repository. Change nothing. Your working directory is the repository root.
 
-Start by following AGENTS.md. Do not open AUDIT.md: it holds an earlier audit, and this one must stand on its own.
+Start by reading TRAIL.md (below), ARCHITECTURE.md and CONVENTIONS.md. Do not open AUDIT.md: it holds an earlier audit, and this one must stand on its own.
 
-Then audit these files: README.md, FINDINGS.md, CRITERIA.md, RESEARCH.md, GLOSSARY.md, INBOX.md, BACKLOG.md, AGENTS.md, TRAIL.md, trials/README.md, every `instruction.md` under ops/, and the REPORT.md of each trial that FINDINGS.md cites.
+Then audit these files: README.md, FINDINGS.md, CRITERIA.md, RESEARCH.md, GLOSSARY.md, INBOX.md, BACKLOG.md, ARCHITECTURE.md, CONVENTIONS.md, TRAIL.md, trials/README.md, every `instruction.md` under ops/, and the REPORT.md of each trial that FINDINGS.md cites.
 
 Do three things.
 

@@ -1,0 +1,32 @@
+"""Effects: the audit: a model with read-only tools checks the repository against TRAIL.md, and the report of the findings whose quotation is in the file named is published."""
+from datetime import datetime
+from importlib import resources
+from zoneinfo import ZoneInfo
+
+from core import execution, llm, repo
+from ops.audit import findings
+from ops.audit.findings import AuditOutput
+
+MODEL = "sonnet"
+
+
+def instruction() -> str:
+    return resources.files("ops.audit").joinpath("instruction.md").read_text(encoding="utf-8").strip()
+
+
+def prompt_for(trail_md: str) -> str:
+    return "\n\n".join([instruction(), llm.describe(AuditOutput, AuditOutput.example()), "## TRAIL.md\n\n" + trail_md.strip()])
+
+
+def run(this: execution.Execution) -> str | None:
+    """Audit the repository. Returns None when the report was published, or the reason it was not."""
+    tree = repo.read()
+    answer = llm.generate(prompt_for(tree.text("TRAIL.md") or ""), output=AuditOutput, model=MODEL, tools=("Read", "Glob", "Grep"), max_turns=110,
+                          in_repo=True, attempts=2, check=lambda a: findings.problem(a, tree))
+    if isinstance(answer, llm.Failure):
+        return answer.reason
+    checked = findings.marked(answer.value, tree)
+    when = datetime.now(ZoneInfo("America/New_York")).strftime("%d %b %Y, %H:%M ET")
+    report = findings.report(answer.value, checked, when, repo.head(), MODEL, answer.turns or 0, round(answer.cost_usd or 0.0, 4))
+    published = repo.publish((report,), findings.message(checked))
+    return published.reason if isinstance(published, repo.Failed) else None

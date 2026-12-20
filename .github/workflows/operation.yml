@@ -1,7 +1,7 @@
 name: operation
-# Runs an operation that is started by a request: a change to ops/<name>/REQUEST.md runs `python3 -m ops.<name>`
-# and commits what it hands back (the files, the record under ops/<name>/runs/, and the commit message).
-# A step that failed leaves its record, which is committed and pushed with tools/push.py; the workflow is red when the step failed.
+# Runs an operation that is started by a request: a change to ops/<name>/REQUEST.md runs `python3 -m kernel run <name>`.
+# The kernel starts the operation, and core commits and pushes what it publishes together with the run's record, in one commit;
+# a run that published nothing leaves its record, committed and pushed the same way. The workflow is red when the run did not succeed.
 # Also runs by hand (Actions, operation, Run workflow) with the operation's name.
 on:
   workflow_dispatch:
@@ -40,10 +40,10 @@ jobs:
           if [ "${{ github.event_name }}" = push ]; then
             ops=$( (git diff --name-only "$BEFORE" "$GITHUB_SHA" -- 'ops/*/REQUEST.md' || git diff --name-only HEAD~1 HEAD -- 'ops/*/REQUEST.md') | cut -d/ -f2 | tr '\n' ' ')
           else ops="$INPUT_OP"; fi
-          for op in $ops; do [ -f "ops/$op/__main__.py" ] || { echo "::error::no operation ops/$op"; exit 1; }; done
+          for op in $ops; do [ -f "ops/$op/run.py" ] || { echo "::error::no operation ops/$op"; exit 1; }; done
           [ -n "$ops" ] || { echo "::error::no request file changed"; exit 1; }
           echo "ops=$ops" >> "$GITHUB_OUTPUT"
-      - name: Step, then commit what it hands back
+      - name: Run the operations
         env:
           OPS: ${{ steps.pick.outputs.ops }}
         run: |
@@ -51,13 +51,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           status=0
           for op in $OPS; do
-            rm -f /tmp/msg
-            failed=0
-            python3 -m "ops.$op" --message /tmp/msg || failed=1
-            git add -A
-            [ -s /tmp/msg ] || python3 -m kernel.commit render --type chore --scope "$op" --subject "the step failed, record only" > /tmp/msg
-            cat /tmp/msg >> "$GITHUB_STEP_SUMMARY"
-            git commit -qF /tmp/msg && git pull -q --rebase && python3 tools/push.py
-            [ "$failed" = 1 ] && status=1
+            line=$(python3 -m kernel run "$op" --push origin --request "$(tail -n 1 "ops/$op/REQUEST.md")") || status=1
+            echo "$line" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           exit $status

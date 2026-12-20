@@ -4,17 +4,17 @@ This document explains the parts of the repository that do work, how each is ask
 
 ## The whole in one paragraph
 
-placebo has three operations: **trial**, **audit** and **eng**. Each is a Python package under `ops/`, started by a change in git, run by a GitHub workflow, and finished by a commit. An operation never calls another; each reads the repository and writes to it. Inside an operation, the work that needs judgment is done in **steps**: one model call each, where the model fills in a form and a script checks the result. A shared package, `legacy`, holds what the operations still use. Two git hooks, in `kernel/hooks`, guard what reaches main.
+placebo has three operations: **trial**, **audit** and **eng**. Each is a Python package under `ops/`, started by a change in git, run by a GitHub workflow, and finished by a commit. An operation never calls another; each reads the repository and writes to it. Inside an operation, the work that needs judgment is done in **steps**: one model call each, where the model fills in a form and a script checks the result. The audit is the first operation on the new layers (`core`, `infra`, `kernel`; see the last section) and its model call is one call to `core.llm`; the trial and eng still run on `legacy`, a shared package that holds what they use. Two git hooks, in `kernel/hooks`, guard what reaches main.
 
 ## The three operations
 
 | Operation | What it does | How you ask | What it leaves |
 |---|---|---|---|
 | **trial** | Runs a trial: asks fresh copies of a model each question, scores the replies, writes the report | Append a line `<trial> [model]` to `trials/RUN` and push. On main the run is a real one. On a branch named `test/…` it is a test and stays there | A folder `trials/<trial>/runs/<time>/` with every call, the settings used and `RESULTS.md` |
-| **audit** | Reads the documents and the code they describe, and lists what is wrong | Add a line to `ops/audit/REQUEST.md` and push to main | `AUDIT.md`, replaced each time; the commit carries one `Trail:` line per finding |
+| **audit** | Reads the documents and the code they describe, and lists what is wrong | Add a line to `ops/audit/REQUEST.md` and push to main; the workflow runs `python3 -m kernel run audit` | `AUDIT.md`, replaced each time; the commit carries one `Trail:` line per finding |
 | **eng** | Writes code: designs, writes failing tests, makes them pass | Push a commit of type `request` to a branch named `request/…`, with what you want in its message. | Commits on the branch, then on main; the design is kept in `ops/eng/runs/<name>/` |
 
-Each can also be run by hand as `python3 -m ops.trial`, `python3 -m ops.audit` or `python3 -m ops.eng`.
+Each can also be run by hand: `python3 -m ops.trial`, `python3 -m ops.eng`, and `python3 -m kernel run audit` (it pushes nothing unless given `--push origin`; `python3 -m kernel list` names the operations that run this way).
 
 The three are asked in three different ways. That is a known gap; see "What is not unified" below.
 
@@ -25,7 +25,7 @@ The three are asked in three different ways. That is a known gap; see "What is n
 | trial | solve | the trial's (Haiku so far) | One answer: a number or a text | It is in range |
 | trial | judge | the trial's | Pass or fail on one reply | The form |
 | trial | interpret | Sonnet | What the result means, as text that points at computed facts | No digit of its own, no unknown fact, no word saying which way a result went |
-| audit | audit | Sonnet, with read tools | Findings, each with a property and a quote | The quote is in the file it names |
+| audit | one call, `llm.generate` | Sonnet, with read tools | Findings, each with a property and a quote | The quote is in the file it names |
 | eng | design | Opus, with read tools | The behaviours that must hold, the smallest build, what to delete, a line budget, the paths it may touch | The form; later, the budget and the paths against the code |
 | eng | test | Sonnet | Failing tests, one per behaviour | They fail, and each behaviour has one |
 | eng | code | Sonnet, with read tools | Edits to files | The tests pass; nothing outside the design's paths or in the tests is touched; the budget holds |
@@ -48,10 +48,10 @@ Push with `python3 tools/push.py`. Switch the hooks on once per clone with `git 
 ## Where things are
 
 ```
-kernel/        the code that guards main: kernel/commit and kernel/push, and the two git hooks in kernel/hooks
-ops/           the operations: trial/, audit/ and eng/; solve/, judge/, interpret/, report/, design/, test/ and code/ inside them
-core/          what operations will know: shape.py, rules.py, trail.py and commit.py (what a commit message is); llm.py, repo.py and execution.py are built and tested, and no operation uses them yet
-infra/         the bottom layer: claude.py, git.py and fs.py, each one call and one account; nothing uses it yet. Its tests are in tests/infra, run by pytest
+kernel/        finds an operation in ops/ and runs it (load.py, __main__.py); the code that guards main: kernel/commit and kernel/push, and the two git hooks in kernel/hooks
+ops/           the operations: trial/, audit/ and eng/; solve/, judge/, interpret/, report/, design/, test/ and code/ inside them. audit runs on core: run.py (its effects), findings.py (its pure functions), instruction.md; the trial and eng still run on legacy
+core/          what operations will know: shape.py, rules.py, trail.py and commit.py (what a commit message is); llm.py, repo.py and execution.py are what the audit runs on; the trial and eng do not use them yet
+infra/         the bottom layer: claude.py, git.py and fs.py, each one call and one account; core uses it. Its tests are in tests/infra, run by pytest
 legacy/        the machinery the operations still run on: the loop, the model call, shapes, edits, the tree
 tools/         the tests (test_tools.py) and the push command
 trials/        one folder per trial: settings, plan, predictions, runs
@@ -64,9 +64,9 @@ Every Python file says in its first line whether it holds shapes, pure functions
 
 ## What is not unified
 
-- **How an operation is asked.** A line in a file for a trial, a line in another file for an audit, a commit on a branch for eng. The intended design is one rule for all of them: each operation, when woken, restores what it is responsible for that does not hold.
+- **How an operation is asked.** A line in a file for a trial, a line in `ops/audit/REQUEST.md` for an audit, a commit on a branch for eng. The intended design is one rule for all of them: each operation, when woken, restores what it is responsible for that does not hold.
 - **Writing.** No operation writes the documents; people and assistants do, and the audit checks them.
-- **Instructions.** `AGENTS.md` still exists and the audit's instruction still points at it. The rest has moved into the operations.
+- **Instructions.** `AGENTS.md` still exists and is being retired; the audit's instruction points at TRAIL.md, ARCHITECTURE.md and CONVENTIONS.md. The rest has moved into the operations.
 
 ## Known weak points
 

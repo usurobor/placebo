@@ -24,13 +24,12 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ops.audit import step as audit                                                # noqa: E402
 from ops.eng.drive import drive                                                    # noqa: E402
 from ops.eng.pure import next_action                                               # noqa: E402
 from ops.eng.shapes import Behaviour, BranchState, Design, DesignRecord, DoCode, DoDesign, DoRedesign, DoTest, GiveUp, Land, Spent  # noqa: E402
 from ops.eng.code.step import Branch, failing_test, resolved                   # noqa: E402
 from ops.eng.code import step as code                                              # noqa: E402
-from core import commit as core_commit, trail                                      # noqa: E402
+from core import commit as core_commit, execution as core_execution, trail                                      # noqa: E402
 from legacy import loop                                                   # noqa: E402
 from kernel.commit import read, rules as commit_msg                                  # noqa: E402
 from core.commit import Commit, CommitType                    # noqa: E402
@@ -234,7 +233,7 @@ def test_report_without_interpretation_json_regenerates_unchanged() -> None:
 
 
 def fixture(name: str) -> str:
-    folder = {"audit": "ops/audit", "code": "ops/eng/code", "interpret": "ops/trial/interpret"}[name.split("-")[0]]
+    folder = {"code": "ops/eng/code", "interpret": "ops/trial/interpret"}[name.split("-")[0]]
     return (ROOT / folder / "fixtures" / name).read_text()
 
 
@@ -349,7 +348,7 @@ def test_interpret_fixtures_fit_the_shape() -> None:
 
 def test_examples_are_valid_and_a_missing_field_is_named() -> None:
     """The example shown to the model is a valid reply; the same value with a required field removed is rejected, naming the field."""
-    wires: list[Wire[object]] = [audit.STEP.output, code.STEP.output, reproduce.STEP.output, design_step.STEP.output, interpret.STEP.output, judge.step_for("haiku").output, solve.WIRE]   # type: ignore[list-item]
+    wires: list[Wire[object]] = [code.STEP.output, reproduce.STEP.output, design_step.STEP.output, interpret.STEP.output, judge.step_for("haiku").output, solve.WIRE]   # type: ignore[list-item]
     for w in wires:
         good = json.loads(w.adapter.dump_json(w.example))
         assert w.read(json.dumps(good))[0] is not None
@@ -703,53 +702,6 @@ def test_only_model_py_calls_a_model() -> None:
     callers = [str(p.relative_to(ROOT)) for p in sorted(ROOT.rglob("*.py")) if not {"runs", "tests"} & set(p.relative_to(ROOT).parts)
                and '"claude"' in p.read_text() and p.name != "test_tools.py"]
     assert callers == ["infra/claude.py", "legacy/model.py"], f"files that call `claude`: {callers}"
-
-
-def test_replay_6_audit_property_missing_or_unknown() -> None:
-    """Replay of the log bug: a finding with no property, or a property that is not a row of TRAIL.md and not declared, stops the run."""
-    value, why = audit.STEP.output.read(fixture("audit-missing-property.json"))
-    assert value is None and "`findings.0.property`" in str(why)
-    out = audit.AuditOutput.model_validate_json(fixture("audit-unknown-property.json"))
-    assert "not a row of TRAIL.md" in rejected(audit.verify(out, read_tree(ROOT)))
-    declared = out.model_copy(update={"findings": (out.findings[0].model_copy(update={"new_property": "vague"}),)})      # declared as a proposal: accepted, and rendered as New:
-    v = audit.verify(declared, read_tree(ROOT))
-    assert isinstance(v, Accepted) and "New: vague" in conforming(audit.render(declared, v.checked, loop_meta()).message)
-
-
-def test_replay_7_audit_quote_not_in_file() -> None:
-    out = audit.AuditOutput.model_validate_json(fixture("audit-bad-quote.json"))
-    v = audit.verify(out, read_tree(ROOT))
-    assert isinstance(v, Accepted) and [f.found for f in v.checked.findings] == [True, False]
-    rendered = audit.render(out, v.checked, loop_meta())
-    assert "1 verified, 1 unverified" in rendered.files[0].text and "words that are in no file" not in rendered.files[0].text
-    assert rendered.message.count("Trail: ") == 1
-
-
-def a_finding(file: str) -> audit.Finding:
-    return audit.Finding(file=file, property="linked", sentence="See [F](../../FINDINGS.md).", quote="[F](../../FINDINGS.md)", quote_file="FINDINGS.md")
-
-
-def test_audit_rejects_finding_file_not_in_tree() -> None:
-    for path in ("../../FINDINGS.md", "NO-SUCH-FILE.md"):
-        out = audit.AuditOutput(findings=(a_finding(path),), clean=())
-        assert path in rejected(audit.verify(out, read_tree(ROOT))), path
-
-
-def test_audit_accepts_finding_file_in_tree() -> None:
-    tree = read_tree(ROOT)
-    good = audit.AuditOutput(findings=(a_finding("FINDINGS.md"),), clean=())
-    assert isinstance(audit.verify(good, tree), Accepted)
-    assert isinstance(audit.verify(audit.AuditOutput.example(), tree), Accepted)
-    assert isinstance(audit.verify(audit.AuditOutput(findings=(a_finding("NO-SUCH-FILE.md"),), clean=()), tree), Rejected)
-
-
-def test_audit_md_has_no_broken_link() -> None:
-    f = audit.CheckedFinding(**a_finding("FINDINGS.md").model_dump(), found=True)
-    out = audit.AuditOutput(findings=(f,), clean=())
-    text = audit.render(out, audit.AuditChecked(findings=(f,)), loop_meta()).files[0].text
-    assert "[F]" in text
-    bad = [t for t in re.findall(r"\]\(([^)\s]+)\)", text) if not re.match(r"[a-z]+:", t) and not t.startswith("#") and not (ROOT / t.split("#")[0]).exists()]
-    assert not bad, bad
 
 
 def test_hook_tests_do_not_see_git_variables() -> None:
@@ -1122,22 +1074,14 @@ def test_solve_scorer_reads_the_reply() -> None:
     assert solve.WIRE.read('{"value": true}')[0] is None and solve.WIRE.read('{"value": 4.5}')[0] is None
 
 
-def test_replay_10_audit_md_regenerates_from_stored_json() -> None:
-    records = [r for r in sorted((ROOT / "ops" / "audit" / "runs").glob("*/record.jsonl")) if "output" in json.loads(r.read_text().splitlines()[0])]
-    if not records:
-        print("skipped: no stored audit record yet")
-        return
-    stored = json.loads(records[-1].read_text().splitlines()[0])
-    assert isinstance(stored["output"], dict)
-    stored["output"].pop("numbers_checked", None)      # earlier audits stored a count the model made up; the shape no longer has it
-    again = rerender(audit.STEP, StepRecord.model_validate_json(json.dumps(stored))).files[0].text
-    assert again == re.sub(r" Numbers checked: \d+\.", "", (ROOT / "AUDIT.md").read_text()), "AUDIT.md differs from the one regenerated from the latest stored record"
-
-
 def test_stored_records_fit_the_record_shape() -> None:
     n = 0
     for p in sorted((ROOT / "ops").glob("*/runs/*/record.jsonl")) + sorted((ROOT / "ops").glob("*/*/runs/*/record.jsonl")):
-        StepRecord.model_validate_json(p.read_text().splitlines()[0])
+        first = p.read_text().splitlines()[0]
+        if '"kind":"started"' in first:      # a record of the run on core: one entry per line
+            core_execution.ENTRY.validate_json(first)
+        else:
+            StepRecord.model_validate_json(first)
         n += 1
     assert n >= 9
 
