@@ -1083,7 +1083,7 @@ def test_stored_records_fit_the_record_shape() -> None:
         else:
             StepRecord.model_validate_json(first)
         n += 1
-    assert n >= 9
+    assert n >= 6      # was 9 before the records of two retired operations were removed (20 Dec 2026)
 
 
 KNOWN = Known(properties=frozenset({"fair", "linked"}), scopes=frozenset({"audit", "eng", "core", "hooks"}), trials=frozenset({"prime"}))

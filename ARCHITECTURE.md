@@ -58,7 +58,7 @@ trials/        one folder per trial: settings, plan, predictions, runs
 CONVENTIONS.md how Python is written here
 ```
 
-`legacy/` holds the machinery the trial and eng operations still run on and is emptied as each is rewritten. `ops/core/reproduce/` and `ops/code/` hold only old run records and stay where they are.
+`legacy/` holds the machinery the trial and eng operations still run on and is emptied as each is rewritten. The records of two retired operations, `ops/code/` and `ops/core/reproduce/`, were removed on 20 Dec 2026 and remain at https://github.com/usurobor/placebo/tree/da54c4a16d2737fc5565ebf3badd9b52e06019d1/ops/code and https://github.com/usurobor/placebo/tree/da54c4a16d2737fc5565ebf3badd9b52e06019d1/ops/core/reproduce.
 
 Every Python file says in its first line whether it holds shapes, pure functions or effects, and a test holds it to that.
 
@@ -73,7 +73,6 @@ Every Python file says in its first line whether it holds shapes, pure functions
 - The model's interpretation of a trial is rejected often: 5 of 8 full runs on 19 December. A rejected one still gets its report, without the model's part.
 - The code only grows: about 5,150 lines on 19 December, from about 1,100 three days before. Nothing in the system removes anything yet.
 - Tests pass where a push is made and can fail on GitHub's machine. That has made main red three times; eng repaired the last one itself.
-- `ops/code/` holds only old records and one old request file. Records are not deleted, so the folder stays.
 
 ## Where this is going: four layers
 
