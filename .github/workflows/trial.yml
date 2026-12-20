@@ -4,8 +4,9 @@ name: trial
 # - or a push that changes trials/RUN, whose last line names the trial: "<name> [model]": the whole trial, as its settings state it
 #   On main that is a real run. On a branch named test/** it is a test of the machinery: the same whole trial, its run folder committed to that branch and never to main.
 #   A trial with a run.py of its own runs that; any other runs through `python3 -m ops.trial`.
-# A step whose script raised leaves failure.md in the run folder and `python3 -m ops.trial` exits 3. The run is committed and pushed with tools/push.py.
-# The workflow is red when the interpret step was rejected twice (the run is kept). A last step, `python3 -m ops.trial --pending`, finishes any run folder that has records and no report.
+# A step whose script raised leaves failure.md in the run folder and `python3 -m ops.trial` exits 3. The run folder, failure.md included, is still committed and pushed with tools/push.py,
+# and then the workflow ends red with one ::error line naming the trial and the file. Nothing repairs the run: the failure is for a person to read.
+# The workflow is also red when the interpret step was rejected twice (the run is kept). A last step, `python3 -m ops.trial --pending`, finishes any run folder that has records and no report.
 on:
   push:
     branches: [main, "test/**"]
@@ -41,6 +42,7 @@ jobs:
           case "$trial" in ""|*[!a-zA-Z0-9._-]*) echo "::error::no valid trial name"; exit 1;; esac
           echo "trial=$trial" >> "$GITHUB_OUTPUT"; echo "model=$model" >> "$GITHUB_OUTPUT"
       - name: Run
+        id: run
         env:
           TRIAL: ${{ steps.pick.outputs.trial }}
           MODEL: ${{ steps.pick.outputs.model }}
@@ -55,7 +57,8 @@ jobs:
           else
             python3 -m ops.trial "trials/$TRIAL" "${args[@]}" || rc=$?
           fi
-          [ "$rc" = 0 ] || [ "$rc" = 3 ] || exit "$rc"      # 3: a step failed for good; the next steps commit the run and trigger the reproduce step
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          [ "$rc" = 0 ] || [ "$rc" = 3 ] || exit "$rc"      # 3: a step's script raised; the next steps commit the run, and the step "A crashed script fails the workflow" then ends it red
       - name: Commit the run
         if: always() && steps.pick.outputs.trial != ''
         env:
@@ -69,6 +72,15 @@ jobs:
           git add "$latest"
           python3 -m kernel.commit render --type run --scope "$TRIAL" --subject "records of run $(basename "$latest")" > /tmp/rmsg
           git commit -qF /tmp/rmsg && git pull -q --rebase origin "$GITHUB_REF_NAME" && python3 tools/push.py      # pushes HEAD: the branch the workflow is on
+      - name: A crashed script fails the workflow
+        if: always() && steps.pick.outputs.trial != ''
+        env:
+          TRIAL: ${{ steps.pick.outputs.trial }}
+          RC: ${{ steps.run.outputs.rc }}
+        run: |
+          latest=$(ls -d "trials/$TRIAL"/runs/*/ 2>/dev/null | sort | tail -1)
+          [ "$RC" = 3 ] || { [ -n "$latest" ] && [ -e "$latest/failure.md" ]; } || exit 0
+          echo "::error::The script of trial $TRIAL raised: see ${latest:-trials/$TRIAL/runs/<run>/}failure.md"; exit 1
       - name: A rejected interpret step fails the workflow
         if: always() && steps.pick.outputs.trial != ''
         env:
