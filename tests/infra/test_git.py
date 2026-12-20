@@ -155,26 +155,6 @@ def test_short_head_is_a_prefix_of_the_full_hash(tmp_path: pathlib.Path) -> None
     assert isinstance(short, str) and 4 <= len(short) < len(c.sha) and c.sha.startswith(short)
 
 
-def test_dirty_sees_new_modified_and_staged_files_under_a_path_and_nothing_else(tmp_path: pathlib.Path) -> None:
-    root = repo(tmp_path / "r")
-    (root / "run").mkdir()
-    commit_file(root, "run/a.txt")
-    commit_file(root, "other.txt")
-    assert git.dirty(root, "run") is False
-    (root / "other.txt").write_text("changed")
-    assert git.dirty(root, "run") is False
-    (root / "run" / "a.txt").write_text("changed")
-    assert git.dirty(root, "run") is True
-    assert git.add(root, ("run",)) == Done() and git.dirty(root, "run") is True      # staged, not committed
-    assert isinstance(git.commit(root, "c"), Committed) and git.dirty(root, "run") is False
-    (root / "run" / "new.txt").write_text("n")
-    assert git.dirty(root, "run") is True
-
-
-def test_dirty_in_a_folder_that_is_not_a_repository_is_failed(tmp_path: pathlib.Path) -> None:
-    assert isinstance(git.dirty(tmp_path, "x"), Failed)
-
-
 def test_a_missing_git_program_is_a_failure_and_not_an_exception(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PATH", str(tmp_path))      # a folder with no git in it
     result = git.call(tmp_path, "status")

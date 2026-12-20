@@ -2,41 +2,20 @@
 import json
 import os
 import pathlib
-import shutil
 import stat
 import subprocess
 import sys
 
 from core import trail
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-CAPTURES = ROOT / "tests" / "captures"
+from repos import CAPTURES, repository_with_remote, sh
 
-
-def sh(cwd: pathlib.Path, *a: str) -> str:
-    r = subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
-    return r.stdout.strip()
-
-
-def copy_of_the_tracked_files(work: pathlib.Path) -> None:
-    for p in subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0"):
-        if p and (ROOT / p).is_file():      # a file removed from the working tree and not yet committed is not copied
-            (work / p).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / p, work / p)
 
 
 def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_remote(tmp_path: pathlib.Path) -> None:
-    bare, work, bin_ = tmp_path / "origin.git", tmp_path / "work", tmp_path / "bin"
-    sh(tmp_path, "init", "-q", "--bare", "-b", "main", str(bare))
-    work.mkdir()
-    copy_of_the_tracked_files(work)
-    for a in (("init", "-q", "-b", "main"), ("config", "user.name", "t"), ("config", "user.email", "t@t"), ("config", "commit.gpgsign", "false"), ("remote", "add", "origin", str(bare))):
-        sh(work, *a)
-    sh(work, "add", "-A")
-    sh(work, "commit", "-q", "-m", "chore: start")
-    sh(work, "push", "-q", "origin", "main")
-    assert subprocess.run(["git", "config", "core.hooksPath"], cwd=work, capture_output=True).stdout == b""      # the hooks are not enabled here
+    bare, work = repository_with_remote(tmp_path)
+    bin_ = tmp_path / "bin"
+    assert sh(work, "config", "core.hooksPath") == "kernel/hooks"      # the real commit-msg and pre-push hooks judge every commit and push below
 
     prop = sorted(trail.words((work / "TRAIL.md").read_text()))[0]
     found = dict(file="TRAIL.md", property=prop, sentence="One sentence.", quote="Trail of failures", quote_file="TRAIL.md")
@@ -59,10 +38,30 @@ def test_the_kernel_runs_the_audit_and_the_report_and_the_record_land_in_the_rem
     assert head == sh(work, "rev-parse", "HEAD")
     report = sh(bare, "show", "main:AUDIT.md")
     assert "Findings: 1 whose quotation was found in the file named, 1 left out because it was not." in report
-    assert sh(bare, "log", "-1", "--format=%s", "main") == "audit: 1 findings, 1 left out, against TRAIL.md"
-    assert sh(bare, "rev-list", "--count", "main") == "2"      # the report and the record are one commit
-    [record] = sh(bare, "ls-tree", "-r", "--name-only", "main", "--", "ops/audit/runs").splitlines()[-1:]
+    assert sh(bare, "log", "-1", "--format=%s", "main~1") == "audit: 1 findings, 1 left out, against TRAIL.md"
+    assert sh(bare, "log", "-2", "--format=%s", "main").splitlines()[0] == "chore(audit): the record of a run that published"
+    assert sh(bare, "rev-list", "--count", "main") == "3"      # the start, the report, and the record in a commit of its own
+    assert sh(bare, "diff-tree", "--no-commit-id", "--name-only", "-r", "main~1") == "AUDIT.md"
+    [record] = sh(bare, "diff-tree", "--no-commit-id", "--name-only", "-r", "main").splitlines()
     assert record.endswith("/record.jsonl") and record.startswith("ops/audit/runs/")
     kinds = [json.loads(l)["kind"] for l in sh(bare, "show", f"main:{record}").splitlines()]
     assert kinds == ["started", "called", "accepted", "published"]
+    assert sh(work, "show", f"HEAD:{record}") == (work / record).read_text().strip()      # the committed record is the one on disk
     assert sh(work, "status", "--porcelain", "--", "ops/audit/runs") == ""
+
+
+def test_the_hooks_of_the_temporary_repository_do_refuse_what_the_push_rules_refuse(tmp_path: pathlib.Path) -> None:
+    """The proof that the test above is not vacuous: a changed record in a repository like that one is refused by its pre-push hook."""
+    bare, work = repository_with_remote(tmp_path)
+    record = work / "ops" / "audit" / "runs" / "x" / "record.jsonl"
+    record.parent.mkdir(parents=True)
+    record.write_text("one\n")
+    sh(work, "add", "-A")
+    sh(work, "commit", "-q", "-m", "chore(audit): a record")
+    sh(work, "push", "-q", "origin", "main")
+    record.write_text("one\ntwo\n")
+    sh(work, "commit", "-q", "-am", "chore(audit): a record, amended")
+    refused = subprocess.run(["git", "push", "origin", "main"], cwd=work, capture_output=True, text=True)
+    assert refused.returncode != 0 and "under a runs/ folder" in refused.stderr
+    bad_message = subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "not a schema message"], cwd=work, capture_output=True, text=True)
+    assert bad_message.returncode != 0

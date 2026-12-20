@@ -21,13 +21,9 @@ def stub(monkeypatch: pytest.MonkeyPatch, name: str, *results: object) -> object
 
 
 def land(monkeypatch: pytest.MonkeyPatch, **given: object) -> dict[str, object]:
-    """git stand-ins that succeed unless a test says otherwise (a tuple is the successive results)."""
-    defaults: dict[str, object] = {"add": git.Done(), "commit": git.Committed(sha="c1"), "push": git.Done(), "pull_rebase": git.Done(), "head": "c2"}
-    out = {}
-    for name, d in defaults.items():
-        r = given.get(name, d)
-        out[name] = stub(monkeypatch, name, *(r if isinstance(r, tuple) else (r,)))
-    return out
+    """git stand-ins that succeed unless a test says otherwise."""
+    defaults: dict[str, object] = {"add": git.Done(), "commit": git.Committed(sha="c1"), "push": git.Done(), "pull_rebase": git.Done()}
+    return {name: stub(monkeypatch, name, given.get(name, d)) for name, d in defaults.items()}
 
 
 def refused(why: str) -> git.Failed:
@@ -68,77 +64,44 @@ def test_the_tree_shapes_are_the_ones_legacy_uses() -> None:
 
 # ---- publish -------------------------------------------------------------------------------------------------
 
-def test_publish_writes_and_removes_files_adds_those_paths_and_the_record_folder_and_commits(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_publish_writes_and_removes_files_stages_exactly_those_paths_and_commits(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (tmp_path / "old.txt").write_text("old")
     (tmp_path / "keep.txt").write_text("keep")
     g = land(monkeypatch)
     ex = started(tmp_path)
     result = repo.publish((FileText(path="new/n.txt", text="n"), FileText(path="old.txt", text="")), "feat: a thing")
-    assert result == Published(sha="c1", pushed=False)
+    assert result == Published(sha="c1")
     assert (tmp_path / "new" / "n.txt").read_text() == "n" and not (tmp_path / "old.txt").exists() and (tmp_path / "keep.txt").read_text() == "keep"
-    g["add"].assert_called_once_with(tmp_path, ("new/n.txt", "old.txt", ex.folder))  # type: ignore[attr-defined]
+    g["add"].assert_called_once_with(tmp_path, ("new/n.txt", "old.txt"))  # type: ignore[attr-defined]
     g["commit"].assert_called_once_with(tmp_path, "feat: a thing")  # type: ignore[attr-defined]
     last = execution.entries()[-1]
     assert isinstance(last, execution.PublishedEntry) and last.paths == ("new/n.txt", "old.txt")
-    assert "published" in (tmp_path / ex.folder / "record.jsonl").read_text()      # on disk before the commit was made
+    assert ex.folder not in str(g["add"].call_args)  # type: ignore[attr-defined]      # the record is not staged here
 
 
-def test_publish_without_push_to_pushes_nothing(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_publish_never_pushes_even_when_the_run_has_a_remote(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     g = land(monkeypatch)
-    started(tmp_path)
-    assert repo.publish((FileText(path="a", text="a"),), "feat: a") == Published(sha="c1", pushed=False)
+    started(tmp_path, push_to="origin")
+    assert repo.publish((FileText(path="a", text="a"),), "feat: a") == Published(sha="c1")
     g["push"].assert_not_called()  # type: ignore[attr-defined]
     g["pull_rebase"].assert_not_called()  # type: ignore[attr-defined]
 
 
-def test_publish_with_push_to_pushes_head_there(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    g = land(monkeypatch)
-    started(tmp_path, push_to="origin")
-    assert repo.publish((FileText(path="a", text="a"),), "feat: a") == Published(sha="c1", pushed=True)
-    g["push"].assert_called_once_with(tmp_path, "origin", "HEAD")  # type: ignore[attr-defined]
-    g["pull_rebase"].assert_not_called()  # type: ignore[attr-defined]
-
-
-def test_a_push_refused_once_is_rebased_and_pushed_again_and_the_sha_is_the_rebased_one(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    g = land(monkeypatch, push=(refused("fetch first"), git.Done()))
-    started(tmp_path, push_to="origin")
-    assert repo.publish((FileText(path="a", text="a"),), "feat: a") == Published(sha="c2", pushed=True)
-    g["pull_rebase"].assert_called_once_with(tmp_path, "origin")  # type: ignore[attr-defined]
-    assert g["push"].call_count == 2  # type: ignore[attr-defined]
-
-
-def test_a_push_refused_twice_is_failed_with_the_last_reason(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    g = land(monkeypatch, push=(refused("first"), refused("second")))
-    started(tmp_path, push_to="origin")
-    result = repo.publish((FileText(path="a", text="a"),), "feat: a")
-    assert isinstance(result, Failed) and "second" in result.reason
-    assert g["push"].call_count == 2 and g["pull_rebase"].call_count == 1  # type: ignore[attr-defined]
-    assert isinstance(execution.entries()[-1], execution.FailedEntry)
-
-
-def test_a_rebase_that_fails_is_failed_and_pushes_no_more(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    g = land(monkeypatch, push=refused("fetch first"), pull_rebase=refused("conflict in a"))
-    started(tmp_path, push_to="origin")
-    result = repo.publish((FileText(path="a", text="a"),), "feat: a")
-    assert isinstance(result, Failed) and "conflict in a" in result.reason
-    assert g["push"].call_count == 1  # type: ignore[attr-defined]
-
-
-def test_a_commit_refused_is_failed_and_noted_and_nothing_is_pushed(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    g = land(monkeypatch, commit=git.Failed(code=1, stderr="hook said no", stdout=""))
+def test_a_commit_refused_is_failed_notes_nothing_and_publishes_nothing(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    land(monkeypatch, commit=git.Failed(code=1, stderr="hook said no", stdout=""))
     started(tmp_path, push_to="origin")
     result = repo.publish((FileText(path="a", text="a"),), "feat: a")
     assert isinstance(result, Failed) and "hook said no" in result.reason
-    last = execution.entries()[-1]
-    assert isinstance(last, execution.FailedEntry) and "hook said no" in last.reason
-    g["push"].assert_not_called()  # type: ignore[attr-defined]
+    assert [e.kind for e in execution.entries()] == ["started"]      # the caller reports the failure, once, to `end`
 
 
-def test_an_add_refused_is_failed(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_an_add_refused_is_failed_and_commits_nothing(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     g = land(monkeypatch, add=refused("pathspec"))
     started(tmp_path)
-    assert isinstance(repo.publish((FileText(path="a", text="a"),), "feat: a"), Failed)
+    result = repo.publish((FileText(path="a", text="a"),), "feat: a")
+    assert isinstance(result, Failed) and "pathspec" in result.reason
     g["commit"].assert_not_called()  # type: ignore[attr-defined]
+    assert [e.kind for e in execution.entries()] == ["started"]
 
 
 # ---- head ----------------------------------------------------------------------------------------------------

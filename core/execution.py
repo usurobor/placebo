@@ -65,7 +65,7 @@ AnyEntry = StartedEntry | CalledEntry | RejectedEntry | AcceptedEntry | Publishe
 ENTRY: TypeAdapter[AnyEntry] = TypeAdapter(Annotated[AnyEntry, Field(discriminator="kind")])
 RECORD = "record.jsonl"
 SUBJECT_NOTHING = "a run that published nothing, record only"
-SUBJECT_AFTER = "the record of a run, after its result"
+SUBJECT_PUBLISHED = "the record of a run that published"
 
 _current: contextvars.ContextVar[Execution | None] = contextvars.ContextVar("execution", default=None)
 
@@ -111,32 +111,30 @@ def git_said(f: git.Failed) -> str:
     return " ".join(s for s in (f.stderr.strip(), f.stdout.strip()) if s) or f"git exited with {f.code}"
 
 
-def land_the_record(ex: Execution) -> None:
-    """Commit the run folder and push it, when it has changes that are not committed. A refusal is noted, not raised."""
+def land_the_record(ex: Execution, remote: str) -> None:
+    """Commit the run's record folder as one commit of its own and push HEAD, which carries the run's published commit too. A push the remote refuses is rebased once and tried again.
+    Nothing is written to the record after its commit: what goes wrong from there on is told to no one, because a committed record may not change (the pre-push hook refuses it)."""
     root = Path(ex.root)
-    changed = git.dirty(root, ex.folder)
-    if isinstance(changed, git.Failed):
-        return note(FailedEntry(reason=f"git status of the record failed: {git_said(changed)}"))
-    if not changed:
-        return
     published = any(isinstance(e, PublishedEntry) for e in entries())
     try:
-        message = commit.render(commit.Commit(type="chore", scope=ex.name, subject=SUBJECT_AFTER if published else SUBJECT_NOTHING))
+        message = commit.render(commit.Commit(type="chore", scope=ex.name, subject=SUBJECT_PUBLISHED if published else SUBJECT_NOTHING))
     except ValueError as e:
         return note(FailedEntry(reason=f"the record's commit message cannot be made: {e}"))
-    for step, result in (("add", lambda: git.add(root, (ex.folder,))), ("commit", lambda: git.commit(root, message)), ("push", lambda: git.push(root, ex.push_to or "", "HEAD"))):
+    for step, result in (("add", lambda: git.add(root, (ex.folder,))), ("commit", lambda: git.commit(root, message))):
         done = result()
         if isinstance(done, git.Failed):
-            return note(FailedEntry(reason=f"git {step} of the record failed: {git_said(done)}"))
+            return note(FailedEntry(reason=f"git {step} of the record failed: {git_said(done)}"))      # not committed: the record may still be written
+    if isinstance(git.push(root, remote, "HEAD"), git.Failed) and isinstance(git.pull_rebase(root, remote), git.Done):
+        git.push(root, remote, "HEAD")
 
 
 def end(error: str | None = None) -> None:
-    """Called once by whoever started the run. A record with changes that no commit holds yet is committed here and pushed, when the run has a remote."""
+    """Called once by whoever started the run. Notes the error, if any. When the run has a remote, commits the record once and pushes (see `land_the_record`); without one, commits and pushes nothing."""
     ex = current()
     try:
         if error is not None:
             note(FailedEntry(reason=error))
         if ex.push_to is not None:
-            land_the_record(ex)
+            land_the_record(ex, ex.push_to)
     finally:
         _current.set(None)

@@ -41,12 +41,6 @@ def tracked(root: pathlib.Path) -> tuple[str, ...] | Failed:
     return r if isinstance(r, Failed) else tuple(sorted(p for p in r.stdout.split("\0") if p))
 
 
-def dirty(root: pathlib.Path, path: str) -> bool | Failed:
-    """True when git sees a change under `path` that is not committed: modified, staged or new."""
-    r = call(root, "status", "--porcelain", "--", path)
-    return r if isinstance(r, Failed) else bool(r.stdout.strip())
-
-
 def add(root: pathlib.Path, paths: tuple[str, ...]) -> Done | Failed:
     r = call(root, "add", "--", *paths)
     return r if isinstance(r, Failed) else Done()

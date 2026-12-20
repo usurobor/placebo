@@ -96,12 +96,12 @@ def test_run_refusal_notes_the_reason_and_exits_1(fake: pathlib.Path, capsys: py
         execution.current()
 
 
-def test_run_exception_notes_the_traceback_then_the_error_and_exits_1(fake: pathlib.Path) -> None:
+def test_run_exception_notes_the_traceback_once_and_exits_1(fake: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert kernel_main.main(["run", "raises"], fake, PACKAGE) == 1
     [record] = records(fake, "raises")
-    assert [e["kind"] for e in record] == ["started", "failed", "failed"]
+    assert [e["kind"] for e in record] == ["started", "failed"]
     assert "Traceback" in str(record[1]["reason"]) and "ValueError: it broke" in str(record[1]["reason"])
-    assert record[2]["reason"] == "ValueError: it broke"
+    assert "raises: stopped: ValueError: it broke; record:" in capsys.readouterr().out
     with pytest.raises(LookupError):
         execution.current()
 

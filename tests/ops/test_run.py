@@ -26,7 +26,7 @@ def answer(*fs: Finding, turns: int | None = 7, cost: float | None = 0.12345) ->
 
 def stand_in(monkeypatch: pytest.MonkeyPatch, generated: object, published: object = None) -> dict[str, Any]:
     stubs = {"generate": create_autospec(llm.generate, return_value=generated), "read": create_autospec(repo.read, return_value=TREE),
-             "publish": create_autospec(repo.publish, return_value=published or repo.Published(sha="s", pushed=True)), "head": create_autospec(repo.head, return_value="abc1234")}
+             "publish": create_autospec(repo.publish, return_value=published or repo.Published(sha="s")), "head": create_autospec(repo.head, return_value="abc1234")}
     monkeypatch.setattr(llm, "generate", stubs["generate"])
     for name in ("read", "publish", "head"):
         monkeypatch.setattr(repo, name, stubs[name])

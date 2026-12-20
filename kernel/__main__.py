@@ -36,13 +36,12 @@ def main(argv: Sequence[str], root: Path = ROOT, package: str = "ops") -> int:
     ex = execution.start(args.name, str(root), runs=f"{package}/{args.name}/runs", request=args.request, push_to=args.push)
     record = f"{ex.folder}/{execution.RECORD}"
     try:
-        error = operation(ex)
+        error = shown = operation(ex)
     except Exception as e:
-        execution.note(execution.FailedEntry(reason=traceback.format_exc()))
-        error = f"{type(e).__name__}: {e}"
+        error, shown = traceback.format_exc(), f"{type(e).__name__}: {e}"      # the record keeps the traceback, once
     execution.end(error)
-    print(f"{args.name}: {'succeeded' if error is None else f'stopped: {error}'}; record: {record}")
-    return 0 if error is None else 1
+    print(f"{args.name}: {'succeeded' if shown is None else f'stopped: {shown}'}; record: {record}")
+    return 0 if shown is None else 1
 
 
 if __name__ == "__main__":      # pragma: no cover  (reached only by running the file as a program; a subprocess test does that, and subprocesses are not measured)
