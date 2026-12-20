@@ -18,12 +18,14 @@ jobs:
       - run: npm install --global --silent @anthropic-ai/claude-code
       - name: Capture
         run: |
+          set +e      # every case is kept, whatever its exit code
           mkdir -p captures && cd captures
+          out=$PWD
           claude --version > version.txt 2>&1 || true
           base="--max-turns 1 --output-format json --tools= --disallowedTools mcp__* --disable-slash-commands --no-session-persistence"
           one() {  # name, then the command; keeps stdout, stderr and the exit code
             name=$1; shift
-            ( cd "$(mktemp -d)" && "$@" > "$OLDPWD/$name.stdout" 2> "$OLDPWD/$name.stderr"; echo $? > "$OLDPWD/$name.exit" )
+            ( cd "$(mktemp -d)"; "$@" > "$out/$name.stdout" 2> "$out/$name.stderr"; echo $? > "$out/$name.exit" )
           }
           one answered            claude -p "Reply with the single word ok." --model haiku $base
           one answered-system     claude -p "Reply with the single word ok." --model haiku $base --system-prompt "You are Claude, an AI model made by Anthropic."
@@ -34,7 +36,7 @@ jobs:
           one no-token            env -u CLAUDE_CODE_OAUTH_TOKEN claude -p "Reply with the single word ok." --model haiku $base
           one bad-token           env CLAUDE_CODE_OAUTH_TOKEN=not-a-real-token claude -p "Reply with the single word ok." --model haiku $base
           one empty-prompt        claude -p "" --model haiku $base
-          grep -l "$CLAUDE_CODE_OAUTH_TOKEN" * && { echo "a capture holds the token"; exit 1; } || true
+          if grep -lF "$CLAUDE_CODE_OAUTH_TOKEN" *; then echo "a capture holds the token"; exit 1; fi
           ls -la
       - name: Commit the captures to this branch
         run: |
