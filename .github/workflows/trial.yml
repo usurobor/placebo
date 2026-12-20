@@ -45,7 +45,7 @@ jobs:
           TRIAL: ${{ steps.pick.outputs.trial }}
           MODEL: ${{ steps.pick.outputs.model }}
         run: |
-          pip install --quiet pyyaml pydantic mypy types-PyYAML      # the hook runs the tests, and the first test is mypy --strict
+          pip install --quiet pyyaml pydantic mypy types-PyYAML pytest      # the hook runs the tests, and the first test is mypy --strict
           npm install --global --silent @anthropic-ai/claude-code
           args=(); rc=0
           [ -n "$MODEL" ] && args+=(--model "$MODEL")
