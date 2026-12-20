@@ -45,10 +45,10 @@ def test_an_answer_is_published_once_as_audit_md_with_its_message(monkeypatch: p
     assert "Turns: 7. Cost: $0.1235. Findings: 1 whose quotation was found in the file named, 1 left out because it was not." in text
 
 
-def test_a_call_that_reports_no_turns_or_cost_is_reported_as_zero(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_call_that_reports_no_turns_or_cost_is_reported_as_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
     stubs = stand_in(monkeypatch, answer(turns=None, cost=None))
     assert audit_run.run(THIS) is None
-    assert "Turns: 0. Cost: $0.0." in stubs["publish"].call_args[0][0][0].text
+    assert "Turns: unknown. Cost: unknown." in stubs["publish"].call_args[0][0][0].text
 
 
 def test_a_failure_of_the_call_publishes_nothing_and_is_the_reason(monkeypatch: pytest.MonkeyPatch) -> None:

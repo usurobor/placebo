@@ -66,13 +66,13 @@ def escaped(text: str) -> str:
     return text.replace("](", "]" + chr(92) + "(")      # a quoted link must not become a link in AUDIT.md
 
 
-def report(out: AuditOutput, checked: tuple[CheckedFinding, ...], when: str, commit: str, model: str, turns: int, cost: float) -> FileText:
+def report(out: AuditOutput, checked: tuple[CheckedFinding, ...], when: str, commit: str, model: str, turns: int | None, cost: float | None) -> FileText:
     """AUDIT.md. A found quotation does not verify a finding, and the report says only that the quotation was found."""
     good = [f for f in checked if f.found]
     head = (f"# Audit\n\nRun {when} on commit `{commit}` by one fresh copy of `{model}` with read-only tools, "
-            f"from the instructions in `ops/audit/instruction.md`. Turns: {turns}. Cost: ${cost}. "
+            f"from the instructions in `ops/audit/instruction.md`. Turns: {'unknown' if turns is None else turns}. Cost: {'unknown' if cost is None else f'${cost}'}. "
             f"Findings: {len(good)} whose quotation was found in the file named, {len(checked) - len(good)} left out because it was not.\n\n"
-            "Each run replaces this file; earlier audits are in its history. This file is written by a script from the stored JSON.\n")
+            "Each run replaces this file; earlier audits are in its history. This file is written by a script from the model's answer, which is kept in the run's record.\n")
     body = []
     for file in dict.fromkeys(f.file for f in good):
         body.append(f"\n## `{file}`\n")

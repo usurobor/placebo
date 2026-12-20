@@ -76,8 +76,15 @@ def test_the_report_opens_by_saying_what_was_found_and_does_not_claim_verificati
     assert text.startswith("# Audit\n\nRun 20 Dec 2026, 09:00 ET on commit `abc1234` by one fresh copy of `sonnet` with read-only tools, "
                            "from the instructions in `ops/audit/instruction.md`. Turns: 51. Cost: $0.6189. "
                            "Findings: 1 whose quotation was found in the file named, 1 left out because it was not.\n\n"
-                           "Each run replaces this file; earlier audits are in its history. This file is written by a script from the stored JSON.\n")
+                           "Each run replaces this file; earlier audits are in its history. This file is written by a script from the model's answer, which is kept in the run's record.\n")
     assert "verified" not in text.lower()
+
+
+def test_the_report_says_unknown_for_a_turn_count_or_a_cost_that_is_none_and_never_zero() -> None:
+    head = findings.report(out(), (), "w", "c", "m", None, None).text.splitlines()[2]
+    assert "Turns: unknown. Cost: unknown. Findings:" in head and "$" not in head
+    assert "Turns: 4. Cost: unknown." in findings.report(out(), (), "w", "c", "m", 4, None).text
+    assert "Turns: unknown. Cost: $0.0." in findings.report(out(), (), "w", "c", "m", None, 0.0).text      # a known zero is still written as a number
 
 
 def test_the_report_lists_the_found_finding_with_its_link_escaped_and_leaves_the_unfound_one_out() -> None:
