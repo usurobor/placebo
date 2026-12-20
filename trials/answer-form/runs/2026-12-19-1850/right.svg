@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" width="760" height="384" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">
+<rect width="760" height="384" fill="#ffffff"/>
+<text x="270" y="16" fill="#666666">Mean answer with 95% interval</text>
+<line x1="270.0" y1="36" x2="270.0" y2="354" stroke="#e6e6e6"/>
+<text x="270.0" y="372" fill="#666666" text-anchor="middle">0</text>
+<line x1="356.0" y1="36" x2="356.0" y2="354" stroke="#e6e6e6"/>
+<text x="356.0" y="372" fill="#666666" text-anchor="middle">2</text>
+<line x1="442.0" y1="36" x2="442.0" y2="354" stroke="#e6e6e6"/>
+<text x="442.0" y="372" fill="#666666" text-anchor="middle">4</text>
+<line x1="528.0" y1="36" x2="528.0" y2="354" stroke="#e6e6e6"/>
+<text x="528.0" y="372" fill="#666666" text-anchor="middle">6</text>
+<line x1="614.0" y1="36" x2="614.0" y2="354" stroke="#e6e6e6"/>
+<text x="614.0" y="372" fill="#666666" text-anchor="middle">8</text>
+<line x1="700.0" y1="36" x2="700.0" y2="354" stroke="#e6e6e6"/>
+<text x="700.0" y="372" fill="#666666" text-anchor="middle">10</text>
+<line x1="693.1" y1="30" x2="693.1" y2="354" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="687.1" y="32" fill="#191919" text-anchor="end">truth, about 9.84</text>
+<text x="256" y="65.0" fill="#191919" text-anchor="end">The form as it is now (sample answer 4)</text>
+<line x1="352.8" y1="61.0" x2="367.8" y2="61.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="360.3" cy="61.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="377.8" y="65.0" fill="#191919">2.1</text>
+<text x="256" y="99.0" fill="#191919" text-anchor="end">Free text, no form</text>
+<line x1="305.5" y1="95.0" x2="329.1" y2="95.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="317.3" cy="95.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="339.1" y="99.0" fill="#191919">1.1</text>
+<text x="256" y="133.0" fill="#191919" text-anchor="end">The form with no sample answer</text>
+<line x1="350.6" y1="129.0" x2="368.9" y2="129.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="359.2" cy="129.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="378.9" y="133.0" fill="#191919">2.1</text>
+<text x="256" y="167.0" fill="#191919" text-anchor="end">The form with a sample answer of 2</text>
+<line x1="359.2" y1="163.0" x2="376.4" y2="163.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="367.8" cy="163.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="386.4" y="167.0" fill="#191919">2.3</text>
+<text x="256" y="201.0" fill="#191919" text-anchor="end">The form with a sample answer of 8</text>
+<line x1="353.9" y1="197.0" x2="371.1" y2="197.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="362.4" cy="197.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="381.1" y="201.0" fill="#191919">2.1</text>
+<text x="256" y="235.0" fill="#191919" text-anchor="end">Four unrelated scientists, the form as it is now</text>
+<line x1="371.1" y1="231.0" x2="390.4" y2="231.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="380.7" cy="231.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="400.4" y="235.0" fill="#191919">2.6</text>
+<text x="256" y="269.0" fill="#191919" text-anchor="end">Four overconfidence researchers, the form as it is now</text>
+<line x1="423.7" y1="265.0" x2="461.4" y2="265.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="442.0" cy="265.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="471.4" y="269.0" fill="#191919">4.0</text>
+<text x="256" y="303.0" fill="#191919" text-anchor="end">Four unrelated scientists, free text</text>
+<line x1="350.6" y1="299.0" x2="403.3" y2="299.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="375.4" cy="299.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="413.3" y="303.0" fill="#191919">2.5</text>
+<text x="256" y="337.0" fill="#191919" text-anchor="end">Four overconfidence researchers, free text</text>
+<line x1="514.0" y1="333.0" x2="565.6" y2="333.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="539.8" cy="333.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="575.6" y="337.0" fill="#191919">6.3</text>
+</svg>

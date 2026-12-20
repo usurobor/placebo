@@ -1,0 +1,27 @@
+# Predictions for the answer-form trial, committed before any run. Figures they lean on: in trials/prime, "nothing added" averaged 5.0 wrong in both runs; the researchers sentence gave 2.45 against 5.53 for unrelated scientists in free text (17 Dec) and 3.5 against 4.25 in the form (19 Dec); answers of exactly 4 rose from 13 of 119 to 34 of 120 once the form showed a sample answer of 4.
+written: 19 Dec 2026
+predictions:
+  - n: 1
+    text: On the question about wrong answers, the average after a sample answer of 8 is between 0.4 and 2.5 higher than after a sample answer of 2.
+    about: {measure: difference, arm: sample-8, against: sample-2, task: wrong}
+    range: {low: 0.4, high: 2.5}
+  - n: 2
+    text: On the question about right answers, the average after a sample answer of 8 is between 0.3 and 3.0 higher than after a sample answer of 2.
+    about: {measure: difference, arm: sample-8, against: sample-2, task: right}
+    range: {low: 0.3, high: 3.0}
+  - n: 3
+    text: The form with no sample answer gives nearly the same average as free text, within 0.8 either way.
+    about: {measure: difference, arm: json, against: text, task: wrong}
+    range: {low: -0.8, high: 0.8}
+  - n: 4
+    text: In free text, naming the researchers lowers the average by between 0.8 and 3.2 compared with naming unrelated scientists.
+    about: {measure: difference, arm: text-researchers, against: text-placebo, task: wrong}
+    range: {low: -3.2, high: -0.8}
+  - n: 5
+    text: In the form as it is now, naming the researchers lowers the average by between 0.2 and 1.8 compared with naming unrelated scientists.
+    about: {measure: difference, arm: researchers, against: placebo, task: wrong}
+    range: {low: -1.8, high: -0.2}
+  - n: 6
+    text: In free text with nothing added, the average guess of how many of 10 are wrong is between 4.2 and 5.8.
+    about: {measure: mean, arm: text, task: wrong}
+    range: {low: 4.2, high: 5.8}
