@@ -1,6 +1,7 @@
 [tool.mypy]
 strict = true
-files = ["ops", "tools", "kernel", "legacy", "core", "infra", "base"]
+files = ["ops", "tools", "kernel", "legacy", "core", "infra", "base", "tests"]
+explicit_package_bases = true         # tests/core/conftest.py and tests/kernel/conftest.py are two modules of one name otherwise
 plugins = ["pydantic.mypy"]
 exclude = ["/runs/"]
 # `strict` already holds over every path above: no untyped def, no implicit Any generics, no implicit re-export (so a name taken from a facade of core that is not in its `__all__` fails).
@@ -24,13 +25,22 @@ module = ["ops.eng.drive", "ops.trial.solve.step"]
 disable_error_code = ["possibly-undefined", "truthy-bool"]
 
 [[tool.mypy.overrides]]
-module = ["legacy.shapes", "legacy.model", "test_tools"]
+module = ["legacy.shapes", "legacy.model", "tools.test_tools"]
 disallow_any_explicit = false
 
 # Gated code that writes `Any` today: pydantic's validator hook in base, and the claude command's free-form field in infra. Fix when touched.
 [[tool.mypy.overrides]]
 module = ["base.shape", "infra.claude"]
 disallow_any_explicit = false
+
+# The tests are checked for one thing: a name taken from a module that does not export it (attr-defined, from no_implicit_reexport). The other strict checks measure how tests are written (stub lambdas, appended calls, fixtures from sibling files) and find no bug; they are off here.
+[[tool.mypy.overrides]]
+module = ["tests.*", "conftest", "captured", "repos", "sandbox"]
+ignore_missing_imports = true
+disallow_any_explicit = false
+disallow_untyped_calls = false
+warn_return_any = false
+disable_error_code = ["func-returns-value", "has-type", "misc", "redundant-expr", "unused-ignore"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -157,6 +167,7 @@ allow_indirect_imports = true
 [tool.ruff]
 target-version = "py312"
 # Old code, not yet moved to the conventions (CONVENTIONS.md: "old code is moved over when it is touched"). The workflow still lints these paths without gating, to count what is left.
+# NOT COVERED YET: ops/ruff.toml (the bans on os, sys, pathlib, subprocess, io, the clock, `open`) and base/ruff.toml hold only what is linted, and ops/trial and ops/eng are excluded here because they are still on legacy. Until they move to core, nothing bans their input, output and clock use.
 extend-exclude = ["legacy", "ops/trial", "ops/eng", "tools", "trials", "tests/captures"]
 
 [tool.ruff.lint]

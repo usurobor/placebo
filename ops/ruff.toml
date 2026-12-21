@@ -1,5 +1,5 @@
 # An operation on core has no input or output of its own: it works through core (ARCHITECTURE.md, "What an operation reads like"; CONVENTIONS.md, "Effects stay at the edge").
-# Replaces REFUSED_FOR_AN_OPERATION, CLOCK_CALLS and the `open` call of tests/test_layers.py. The trial and eng (excluded in pyproject.toml) are old and not held to it.
+# Replaces REFUSED_FOR_AN_OPERATION, CLOCK_CALLS and the `open` call of tests/test_layers.py. ops/trial and ops/eng are excluded in pyproject.toml because they are still on legacy: these bans do NOT yet cover them.
 extend = "../pyproject.toml"
 
 [lint]

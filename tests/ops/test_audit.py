@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from core import _commit as commit, _llm, execution, files, llm, template
+from core import _llm, commit, execution, files, llm, template
 from ops.audit import ask, findings, report, run as audit
 from ops.audit.findings import AuditOutput, CheckedFinding, Finding
 
@@ -253,10 +253,11 @@ def test_the_model_may_read_the_files_with_the_turns_audit_has_always_used(monke
 
 def test_the_prompt_is_character_for_character_what_the_legacy_step_built() -> None:
     from legacy import step as legacy_step
+    from legacy.tree import FileText
     from legacy.shapes import wire_of
     instruction = INSTRUCTION_MD.strip()
     form = wire_of(AuditOutput, AuditOutput.example(), AuditOutput.model_json_schema).shown()
-    old = legacy_step.build_input(instruction, form, (legacy_step.FileText(path="TRAIL.md", text=TRAIL_MD + "\n"),), "")
+    old = legacy_step.build_input(instruction, form, (FileText(path="TRAIL.md", text=TRAIL_MD + "\n"),), "")
     assert prompt_of(INSTRUCTION_MD, TRAIL_MD + "\n") == old
 
 

@@ -8,7 +8,8 @@ from collections.abc import Callable
 
 import pytest
 
-from core import _commit as commit, _execution as execution
+from core import _commit as commit, _execution as execution, _repo as repo
+from core._rules import Rejected
 from core._execution import AcceptedEntry, CalledEntry, Fault, ChangedEntry, RejectedEntry, Succeeded, WroteEntry, _CommittedEntry, _FailedEntry, _FaultedEntry, _PublishedEntry, _StartedEntry
 from infra import fs, git
 
@@ -291,7 +292,7 @@ def test_row_running_and_a_fault_or_an_unexpected_raise_writes_the_failed_entry_
     assert called(stubs["add"]) == [(tmp_path, ("ops/audit/requests/a.md", folder))] and stubs["commit"].call_count == 1  # type: ignore[attr-defined]
     assert not (tmp_path / "ops/audit/requests/a.md").exists()
     (root, message), = called(stubs["commit"])
-    assert root == tmp_path and not isinstance(commit.from_text(str(message)), commit.Rejected) and str(message).startswith("chore(audit): a run that committed nothing, record only")
+    assert root == tmp_path and not isinstance(commit.from_text(str(message)), Rejected) and str(message).startswith("chore(audit): a run that committed nothing, record only")
 
 
 def faulting_then(times: int, then: Op, seen: list[object] | None = None) -> Op:
@@ -428,7 +429,7 @@ def test_stored_records_fit_the_entry_shape() -> None:
 def test_row_committing_and_the_commit_refused_says_what_could_not_be_undone(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     stub_git(monkeypatch, commit=(refused("hook said no"), git.Committed(sha="abc")))
     monkeypatch.setattr(git, "unstage", lambda root, paths: refused("index locked"))
-    monkeypatch.setattr(execution.repo, "put_back", lambda root, paths: "cannot restore README.md")
+    monkeypatch.setattr(repo, "put_back", lambda root, paths: "cannot restore README.md")
     out = run_with(tmp_path, changing())
     assert out.shown_reason is not None and "hook said no" in out.shown_reason and "could not all be undone: index locked; cannot restore README.md" in out.shown_reason
 
@@ -461,7 +462,7 @@ def test_row_failed_and_the_record_not_committed_puts_the_request_back_notes_it_
 
 def test_a_request_file_that_cannot_be_put_back_is_said_in_the_record(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     stub_git(monkeypatch, commit=refused("commit refused"))
-    monkeypatch.setattr(execution.repo, "put_back", lambda root, paths: "cannot restore it" if paths == ("ops/op/requests/a.md",) else None)
+    monkeypatch.setattr(repo, "put_back", lambda root, paths: "cannot restore it" if paths == ("ops/op/requests/a.md",) else None)
     out = run_with(tmp_path, breaking("no"))
     assert json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])["reason"].endswith("(and the request file could not be put back: cannot restore it)")
 
@@ -507,7 +508,7 @@ def test_row_syncing_and_a_request_names_no_operation_is_answered_by_one_commit_
     assert commits(tmp_path) == 2 and tracked(tmp_path) == ["README.md"] and not (tmp_path / "ops" / "nothing" / "runs").exists()      # no folder is made for an operation that does not exist
     message = subprocess.run(["git", "log", "-1", "--format=%B"], cwd=tmp_path, capture_output=True, text=True).stdout
     assert message.startswith("chore(core): remove a request that names no operation\n\nops/nothing/requests/a.md asks for the operation 'nothing'")
-    assert not isinstance(commit.from_text(message.strip()), commit.Rejected)
+    assert not isinstance(commit.from_text(message.strip()), Rejected)
 
 
 def test_a_declined_request_is_pushed_and_the_machine_goes_on_to_the_next_request(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -696,7 +697,7 @@ def test_a_run_that_writes_and_then_fails_leaves_every_file_as_it_was_and_commit
 
 
 def test_files_that_cannot_be_put_back_after_a_failure_are_said_in_the_record_and_to_the_person(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(execution.repo, "put_back", lambda root, paths: "cannot restore README.md")
+    monkeypatch.setattr(repo, "put_back", lambda root, paths: "cannot restore README.md")
     def op(this: execution.Execution) -> Succeeded:
         execution.write_file("README.md", "rewritten\n")
         raise Fault("not today")
