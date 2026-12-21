@@ -1,0 +1,25 @@
+# An operation on core has no input or output of its own: it works through core (ARCHITECTURE.md, "What an operation reads like"; CONVENTIONS.md, "Effects stay at the edge").
+# Replaces REFUSED_FOR_AN_OPERATION, CLOCK_CALLS and the `open` call of tests/test_layers.py. The trial and eng (excluded in pyproject.toml) are old and not held to it.
+extend = "../pyproject.toml"
+
+[lint]
+extend-select = ["TID251"]
+
+[lint.flake8-tidy-imports.banned-api]
+"os".msg = "an operation is given the environment and the files by core"
+"sys".msg = "an operation is given the process by core"
+"pathlib".msg = "an operation is given the files by core"
+"subprocess".msg = "an operation is given other programs by core"
+"shutil".msg = "an operation is given the files by core"
+"io".msg = "an operation is given streams by core"
+"importlib".msg = "a file an operation needs is a tracked file, read from `this.own_files`"
+"socket".msg = "an operation is given the network by core"
+"urllib".msg = "an operation is given the network by core"
+"http".msg = "an operation is given the network by core"
+"time".msg = "an operation reads no clock: the run carries when it started"
+"random".msg = "an operation has no chance of its own"
+"builtins.open".msg = "an operation reads and writes files only through core"
+"datetime.datetime.now".msg = "an operation reads no clock: the run carries when it started"
+"datetime.datetime.today".msg = "an operation reads no clock: the run carries when it started"
+"datetime.datetime.utcnow".msg = "an operation reads no clock: the run carries when it started"
+"datetime.date.today".msg = "an operation reads no clock: the run carries when it started"

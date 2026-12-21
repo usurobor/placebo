@@ -1,0 +1,21 @@
+# base has no effects: no files, processes, network, clock or chance (ARCHITECTURE.md, "Five layers"). Replaces the NO_EFFECTS_IN_BASE list of tests/test_layers.py.
+extend = "../pyproject.toml"
+
+[lint]
+extend-select = ["TID251"]
+
+[lint.flake8-tidy-imports.banned-api]
+"os".msg = "base has no effects: no environment or files"
+"sys".msg = "base has no effects: no process"
+"pathlib".msg = "base has no effects: no files"
+"subprocess".msg = "base has no effects: no processes"
+"shutil".msg = "base has no effects: no files"
+"tempfile".msg = "base has no effects: no files"
+"io".msg = "base has no effects: no streams"
+"socket".msg = "base has no effects: no network"
+"urllib".msg = "base has no effects: no network"
+"http".msg = "base has no effects: no network"
+"time".msg = "base has no effects: no clock"
+"datetime".msg = "base has no effects: no clock"
+"random".msg = "base has no effects: no chance"
+"importlib".msg = "base has no effects: no files of its own package"

@@ -121,3 +121,49 @@ type = "forbidden"
 source_modules = ["ops.audit"]
 forbidden_modules = ["yaml", "jinja2"]
 allow_indirect_imports = true
+
+# ---- ruff: lint only. The formatter is off on purpose and no file is reformatted. Run: `ruff check .` --------------------------------------------------------------
+[tool.ruff]
+target-version = "py312"
+# Old code, not yet moved to the conventions (CONVENTIONS.md: "old code is moved over when it is touched"). The workflow still lints these paths without gating, to count what is left.
+extend-exclude = ["legacy", "ops/trial", "ops/eng", "tools", "trials", "tests/captures"]
+
+[tool.ruff.lint]
+select = [
+    "F",      # pyflakes: unused imports, variables and names in __all__ (a facade's __all__ names only what exists)
+    "E", "W", # pycodestyle errors and warnings
+    "B",      # bugbear: likely bugs, e.g. a mutable default argument (data is immutable)
+    "SIM",    # simplifications: the simplest form (KISS)
+    "C4",     # comprehensions over calls that build and copy (KISS)
+    "UP",     # modern syntax: `X | None`, no typing aliases (the type system, as close as Python allows)
+    "PIE",    # needless constructs: a `pass` after a docstring, a duplicate value
+    "N",      # naming: a name says what it is (PEP 8)
+    "A",      # no name shadows a built-in
+    "T20",    # no print outside the kernel's own output (effects stay at the edge)
+    "C90",    # McCabe complexity (a function is a short list of steps)
+    "PL",     # pylint rules: too many arguments, branches, statements, returns; magic values; global
+    "TID",    # tidy imports: no relative imports (the layer contracts read absolute names)
+    "ERA",    # no commented-out code (YAGNI)
+    "ARG",    # no unused argument (YAGNI)
+    "PERF",   # needless slowness in loops
+    "PT",     # pytest style, in tests
+    "FURB",   # modern, shorter forms
+    "RUF",    # ruff's own: mutable class attributes, unused noqa, ambiguous characters
+]
+ignore = [
+    "E501",    # line length: the house style is a long line, one idea per line; no tool measures it better than a reader
+    "PLR2004", # magic value in a comparison: a constant for every 0 and 1 and 4 hides more than it says
+    "RUF001", "RUF002", "RUF003",  # ambiguous unicode: the text holds typographic dashes and quotes on purpose
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10   # a function above this is not a list of steps (CONVENTIONS.md: functions are small and pure)
+
+[tool.ruff.lint.pylint]
+max-args = 5          # more than five arguments is a missing shape (CONVENTIONS.md: a shape is a class)
+max-branches = 12
+max-statements = 50
+max-returns = 6
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"   # every import names its layer in full, as the import contracts read it
