@@ -649,6 +649,8 @@ def test_every_layer_of_the_code_is_a_scope_a_commit_may_name() -> None:
     scopes = read.known(ROOT).scopes
     assert {"base", "infra", "core", "kernel", "legacy"} <= scopes
     assert isinstance(commit_msg.parse("refactor(base): pure libraries are wrapped in one layer", read.known(ROOT)), Commit)
+    assert (ROOT / "ops" / "shared" / "__init__.py").exists() and "shared" not in scopes and {"audit", "eng", "trial"} <= scopes      # code two operations need is no operation, so no scope
+    assert not isinstance(commit_msg.parse("feat(shared): a helper", read.known(ROOT)), Commit)
 
 
 def test_trial_files_fit_the_shapes() -> None:

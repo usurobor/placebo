@@ -115,6 +115,14 @@ forbidden_modules = ["ops.audit", "ops.eng"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "ops.shared imports of ours only core.shape: it is pure code that every operation may use"
+type = "forbidden"
+source_modules = ["ops.shared"]
+forbidden_modules = ["base", "infra", "kernel", "legacy", "ops.audit", "ops.eng", "ops.trial", "core.llm", "core.execution", "core.files", "core.template", "core.commit", "core.trail", "core.start", "core.guard",
+                     "core._commit", "core._execution", "core._llm", "core._repo", "core._rules", "core._template", "core._trail"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "nothing outside core imports a private module of core: the modules that work are core's alone, the public ones are facades"
 type = "forbidden"
 source_modules = ["base", "infra", "kernel", "ops", "legacy"]

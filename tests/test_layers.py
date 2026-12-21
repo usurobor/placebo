@@ -156,6 +156,7 @@ def test_every_module_of_base_imports_a_third_party_library() -> None:
 
 ALLOWED_FOR_AN_OPERATION = frozenset({"__future__", "typing", "datetime", "zoneinfo", "re", "json", "dataclasses", "enum", "math", "textwrap", "itertools", "functools", "pydantic", "posixpath"})
 # `datetime` and `zoneinfo` for the types and for formatting a time the run carries; `posixpath` is string work on a path in a repository, with no access to a file.
+SHARED = "ops.shared"      # the code that two or more operations need: an operation may import it
 
 
 def judged_as_an_operation(path: str, tree: ast.AST, own: str) -> list[str]:
@@ -167,7 +168,7 @@ def judged_as_an_operation(path: str, tree: ast.AST, own: str) -> list[str]:
         if top == "core":
             if module != "core" and module.split(".")[1] not in facades():
                 found.append(f"{path}: {written}: an operation takes only the facades of core")
-        elif not (module == own or module.startswith(own + ".") or top in ALLOWED_FOR_AN_OPERATION or module == "collections.abc" or module.startswith("collections.abc.")):
+        elif not (any(module == pkg or module.startswith(pkg + ".") for pkg in (own, SHARED)) or top in ALLOWED_FOR_AN_OPERATION or module == "collections.abc" or module.startswith("collections.abc.")):
             found.append(f"{path}: {written}: is not on the list of what an operation may import")
     return found
 
@@ -192,6 +193,8 @@ def test_the_judge_of_an_operation_refuses_what_is_not_on_the_list() -> None:
     assert judge(allowed) == []
     assert judge("import ops.x.findings\nimport collections.abc") == []
     assert judge("import collections") != []
+    assert judge("from ops.shared import helper\nimport ops.shared.more") == []
+    assert judge("from ops.other import helper") != [] and judge("import ops.sharedx") != []
 
 
 # ---- in an operation on core, only a module that says "Effects:" has effects through core --------------------------------------------------------------------------
