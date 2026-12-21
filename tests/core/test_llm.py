@@ -214,7 +214,7 @@ def told(shape: type[Shape], reply: str) -> list[str]:
 def test_the_model_is_told_where_each_problem_is_what_is_wrong_and_what_it_sent_there() -> None:
     assert told(Item, '{"n": "1", "name": "a"}') == ["the reply does not fit the shape:", '- `n`: Input should be a valid integer (got "1")']
     assert told(Item, "[]") == ["the reply does not fit the shape:", "- `(the whole reply)`: Input should be an object (got [])"]
-    assert told(Item, '{"name": "a", "z": 1}') == ["the reply does not fit the shape:", "- `z`: Extra inputs are not permitted", "- `n`: Field required"]      # a field that is missing or not allowed is not quoted back
+    assert sorted(told(Item, '{"name": "a", "z": 1}')[1:]) == ["- `n`: Field required", "- `z`: Extra inputs are not permitted"]      # a field that is missing or not allowed is not quoted back; the library orders the two differently from one version to the next
 
 
 def test_what_the_model_sent_is_quoted_back_in_at_most_80_characters_with_its_letters_as_they_were() -> None:
