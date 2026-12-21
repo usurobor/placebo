@@ -48,6 +48,7 @@ When a trial tests a piece of text, it also runs a placebo: text of the same len
 - [GLOSSARY.md](GLOSSARY.md): the terms in use.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the three operations that do the work here, how each is asked, and what guards main.
 - [CONVENTIONS.md](CONVENTIONS.md): how Python is written here.
+- [DEVELOPMENT.md](DEVELOPMENT.md): how we get models to write code we accept, and what that rests on.
 - [TRAIL.md](TRAIL.md): the failures earlier agents made here, one row each.
 
 ## What it builds on
