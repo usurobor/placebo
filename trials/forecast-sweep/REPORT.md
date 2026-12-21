@@ -1,5 +1,7 @@
 # Sweep: Haiku is rarely wrong on the borrowed tasks; one band of sizes stands out
 
+> **Correction, 21 Dec 2026.** The [RESULTS.md](runs/2026-12-17-1806/RESULTS.md) of this run prints 89.6 as the share of answers that are not wrong. It counted the 3 timed-out calls as wrong answers while saying that failed calls were left out of the means. Left out, as the rule now is, the share is 92.5 (86 of 93 answered calls). The records of the run are unchanged, and RESULTS.md is kept as it was generated, so it still prints 89.6; the table below already listed the 3 timeouts apart from the answers.
+
 Run 17 Dec 2026, 18:06 ET: [RESULTS.md](runs/2026-12-17-1806/RESULTS.md). 96 runs of Claude Haiku with no tools, one per task instance.
 
 ## Result
