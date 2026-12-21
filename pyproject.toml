@@ -56,7 +56,8 @@ type = "forbidden"
 source_modules = ["ops"]
 forbidden_modules = ["legacy"]
 allow_indirect_imports = true
-ignore_imports = ["ops.trial.** -> legacy.**", "ops.eng.** -> legacy.**"]
+unmatched_ignore_imports_alerting = "error"
+ignored_imports = ["ops.trial.** -> legacy.**", "ops.eng.** -> legacy.**"]
 
 [[tool.importlinter.contracts]]
 name = "ops.audit imports no other operation: each is its own program"
