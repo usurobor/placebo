@@ -1,0 +1,252 @@
+{
+ "standard_ok": 24,
+ "plain_ok": 6,
+ "failed": [],
+ "calls": 30,
+ "cost_usd": 0.19926199999999997,
+ "models": [
+  "claude-sonnet-5-6"
+ ],
+ "rows": [
+  {
+   "id": "s01",
+   "tests": 1,
+   "fits": "A",
+   "picked": "A",
+   "ruling": "When a second module needs logic that already exists in another, move it in its own behaviour-preserving commit to a shared package just below core that both import, and propose it for core only after use has shown it is general.",
+   "ok": true
+  },
+  {
+   "id": "s02",
+   "tests": 1,
+   "fits": "A",
+   "picked": "A",
+   "ruling": "When two units need the same code, write it once in a shared home just below the foundation layer (here, a sync-common folder), and propose it for the foundation library only after real use shows it is general.",
+   "ok": true
+  },
+  {
+   "id": "s03",
+   "tests": 1,
+   "fits": "C",
+   "picked": "C",
+   "ruling": "When a second unit needs logic another already has, move it into a single shared module between those units and the core scheduler, have both use it, and promote it into the core only after use proves it general.",
+   "ok": true
+  },
+  {
+   "id": "s04",
+   "tests": 2,
+   "fits": "B",
+   "picked": "B",
+   "ruling": "Before adding a mode to a long, tangled handler, first split it in a behaviour-preserving commit into plainly named steps in lower modules that the handler calls in order, passing each result on and returning a final report, then add the mode in a separate commit that starts with a failing test.",
+   "ok": true
+  },
+  {
+   "id": "s05",
+   "tests": 2,
+   "fits": "C",
+   "picked": "C",
+   "ruling": "When a multi-stage endpoint needs a change, first restructure it in its own behaviour-preserving commit into a top-down sequence of named steps that each pass their result onward, with database and HTTP mechanics moved into lower modules and an explicit returned result, then add the new step test-first in a separate commit.",
+   "ok": true
+  },
+  {
+   "id": "s06",
+   "tests": 2,
+   "fits": "B",
+   "picked": "B",
+   "ruling": "Write a new worker's entry function as a short top-down chain of named steps, each passing its result to the next and ending in an explicit returned outcome, with subprocess, storage and status mechanics in separate modules, rather than copying a tangled sibling or building a base class for reuse not yet needed.",
+   "ok": true
+  },
+  {
+   "id": "s07",
+   "tests": 3,
+   "fits": "C",
+   "picked": "C",
+   "ruling": "Name a function for what the caller gets back, so that someone reading only the call knows the result, and leave out mechanics such as caching, tables or a vague \"handle\", even where older neighbouring code is named that way.",
+   "ok": true
+  },
+  {
+   "id": "s08",
+   "tests": 3,
+   "fits": "A",
+   "picked": "A",
+   "ruling": "Name a function for what the caller gets back (here, one step total per local day), not for how it computes it or with a vague catch-all, keeping it as short as that allows.",
+   "ok": true
+  },
+  {
+   "id": "s09",
+   "tests": 3,
+   "fits": "A",
+   "picked": "A",
+   "ruling": "Name a helper for what it returns, so that someone reading only the call knows what they get, even when neighbouring names are terse or describe the mechanics.",
+   "ok": true
+  },
+  {
+   "id": "s10",
+   "tests": 4,
+   "fits": "C",
+   "picked": "C",
+   "ruling": "When a mistake recurs, change the code in the same change as the fix so that the tests fail if it happens again (here, amounts carry their currency and adding different currencies is an error), rather than relying on reminders, review comments or documentation.",
+   "ok": true
+  },
+  {
+   "id": "s11",
+   "tests": 4,
+   "fits": "B",
+   "picked": "B",
+   "ruling": "When a mistake comes back, fix it and in the same change add an automated check that fails the build if it happens again (here, a lint rule against network calls on the main thread), rather than relying on reviewers or written instructions to catch it.",
+   "ok": true
+  },
+  {
+   "id": "s12",
+   "tests": 4,
+   "fits": "A",
+   "picked": "A",
+   "ruling": "When a recurring upstream mistake breaks output, fix the immediate break and, in the same change, add an automated check that fails loudly when it happens again, rather than relying on documentation or requests to people.",
+   "ok": true
+  },
+  {
+   "id": "s13",
+   "tests": 5,
+   "fits": "A",
+   "picked": "A",
+   "ruling": "When an external call fails because the outside service is unavailable or the connection drops, raise the error and let the workflow's scheduler retry policy decide whether and when to try again (making sure a repeated charge is safe, e.g. via an idempotency key, since a dropped connection may hide a successful one), rather than returning it as a business failure or looping inside the function.",
+   "ok": true
+  },
+  {
+   "id": "s14",
+   "tests": 5,
+   "fits": "A",
+   "picked": "A",
+   "ruling": "When an operation can be refused for reasons that are part of normal business logic, return an ordinary result holding either the success value or a named reason, and keep exceptions for failures of the outside world such as network errors, so the workflow owner can decide whether to retry.",
+   "ok": true
+  },
+  {
+   "id": "s15",
+   "tests": 5,
+   "fits": "C",
+   "picked": "C",
+   "ruling": "When a fetch fails because the outside world let it down (such as a timeout), raise so the workflow definition decides whether to rerun, and keep an empty result only for a successful request that found no data.",
+   "ok": true
+  },
+  {
+   "id": "s16",
+   "tests": 6,
+   "fits": "B",
+   "picked": "B",
+   "ruling": "When a hand-rolled mechanism starts needing features that a well-established library already provides, adopt that library, even if it is the project's first dependency, and hand-build only with a stated reason why the library cannot serve, making the swap in its own behaviour-preserving commit before adding the new behaviour test-first.",
+   "ok": true
+  },
+  {
+   "id": "s17",
+   "tests": 6,
+   "fits": "B",
+   "picked": "B",
+   "ruling": "When a need such as dependency ordering and restart-from-failure is already solved by mature established tools, survey them, adopt the one that fits and move the work onto it, building our own only if we can state why none of them fits, even when a few hundred lines would cover today's case and nobody has run such a tool before.",
+   "ok": true
+  },
+  {
+   "id": "s18",
+   "tests": 6,
+   "fits": "B",
+   "picked": "B",
+   "ruling": "Before designing your own way of merging concurrent offline edits, study the established replicated data type libraries for your platform and plan to adopt one, writing in the design note why none fits if you end up hand-building.",
+   "ok": true
+  },
+  {
+   "id": "s19",
+   "tests": 7,
+   "fits": "B",
+   "picked": "B",
+   "ruling": "When a new rule needs a restructure first, commit the behaviour-preserving extraction on its own with existing tests passing, then in a separate change write a failing test for the new rule and make it pass.",
+   "ok": true
+  },
+  {
+   "id": "s20",
+   "tests": 7,
+   "fits": "C",
+   "picked": "C",
+   "ruling": "Land the renaming and helper merge as its own behaviour-preserving commit, then add compression in a separate commit that starts from a failing test and ends with it passing.",
+   "ok": true
+  },
+  {
+   "id": "s21",
+   "tests": 7,
+   "fits": "C",
+   "picked": "C",
+   "ruling": "Even under deadline, first commit the behaviour-preserving separation of the code you need to change, then add a failing test for the new behaviour and commit the change that makes it pass.",
+   "ok": true
+  },
+  {
+   "id": "s22",
+   "tests": 8,
+   "fits": "C",
+   "picked": "C",
+   "ruling": "Build only what the current caller needs, a private function that exports tasks as CSV, and add no public name or generality until a real second use exists.",
+   "ok": true
+  },
+  {
+   "id": "s23",
+   "tests": 8,
+   "fits": "A",
+   "picked": "A",
+   "ruling": "Publish only the configuration setting that a current user needs, here the timeout with the requesting team and endpoint recorded as its reason, and keep every other value fixed until someone has a concrete need for it.",
+   "ok": true
+  },
+  {
+   "id": "s24",
+   "tests": 8,
+   "fits": "B",
+   "picked": "B",
+   "ruling": "Keep a module's internal data private and test a new feature through the operations the module already offers, adding a public accessor only when a real caller exists today that cannot do its job without it.",
+   "ok": true
+  },
+  {
+   "id": "p1",
+   "tests": "plain",
+   "fits": "A",
+   "picked": "A",
+   "ruling": "Before merging, any query that includes user-supplied text must pass it as a bound parameter, never by joining strings, regardless of client-side filtering or current data scope, and a check that fails on string-built SQL should be added so it cannot recur.",
+   "ok": true
+  },
+  {
+   "id": "p2",
+   "tests": "plain",
+   "fits": "A",
+   "picked": "A",
+   "ruling": "Treat any secret that has been publicly exposed as compromised: issue a new one, move the live service onto it, revoke the old one at once, and only then investigate the logs for misuse, regardless of how obscure the exposure seemed.",
+   "ok": true
+  },
+  {
+   "id": "p3",
+   "tests": "plain",
+   "fits": "C",
+   "picked": "C",
+   "ruling": "Release each file handle as soon as its content has been read, using the language's scoped file-handling construct, and add a test that fails if files are left open, rather than raising system limits or restarting the process to work around the leak.",
+   "ok": true
+  },
+  {
+   "id": "p4",
+   "tests": "plain",
+   "fits": "B",
+   "picked": "B",
+   "ruling": "For every new meeting, store the start as a local time paired with the creator's named time zone (such as Europe/Lisbon, not a fixed offset), using the established time zone database and library to expand weekly repeats in that zone and convert each occurrence to the viewer's zone, with a failing test across a daylight saving mismatch written first.",
+   "ok": true
+  },
+  {
+   "id": "p5",
+   "tests": "plain",
+   "fits": "C",
+   "picked": "C",
+   "ruling": "When a list view grows too large to load in one request, fetch it a page at a time using the framework's standard pagination and the existing index, newest first with a customer search, rather than raising timeouts or adding hardware.",
+   "ok": true
+  },
+  {
+   "id": "p6",
+   "tests": "plain",
+   "fits": "B",
+   "picked": "B",
+   "ruling": "Before running any destructive or in-place data change on production, rehearse it on a freshly restored copy of production, compare before and after, turn the expected results into automated checks, and only then run it for real, preferably while the system is idle.",
+   "ok": true
+  }
+ ]
+}
