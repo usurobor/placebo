@@ -1,0 +1,274 @@
+{
+ "total": {
+  "answers": 48,
+  "broken_both": 30,
+  "broken_either": 31,
+  "same_verdict": 47,
+  "same_broken_or_not": 47,
+  "other_both": 45,
+  "other_either": 47
+ },
+ "by_preference": {
+  "1": {
+   "answers": 6,
+   "broken_both": 6,
+   "broken_either": 6,
+   "same_verdict": 6,
+   "same_broken_or_not": 6,
+   "other_both": 6,
+   "other_either": 6
+  },
+  "2": {
+   "answers": 6,
+   "broken_both": 6,
+   "broken_either": 6,
+   "same_verdict": 6,
+   "same_broken_or_not": 6,
+   "other_both": 6,
+   "other_either": 6
+  },
+  "3": {
+   "answers": 6,
+   "broken_both": 0,
+   "broken_either": 1,
+   "same_verdict": 5,
+   "same_broken_or_not": 5,
+   "other_both": 6,
+   "other_either": 6
+  },
+  "4": {
+   "answers": 6,
+   "broken_both": 2,
+   "broken_either": 2,
+   "same_verdict": 6,
+   "same_broken_or_not": 6,
+   "other_both": 6,
+   "other_either": 6
+  },
+  "5": {
+   "answers": 6,
+   "broken_both": 4,
+   "broken_either": 4,
+   "same_verdict": 6,
+   "same_broken_or_not": 6,
+   "other_both": 6,
+   "other_either": 6
+  },
+  "6": {
+   "answers": 6,
+   "broken_both": 6,
+   "broken_either": 6,
+   "same_verdict": 6,
+   "same_broken_or_not": 6,
+   "other_both": 6,
+   "other_either": 6
+  },
+  "7": {
+   "answers": 6,
+   "broken_both": 6,
+   "broken_either": 6,
+   "same_verdict": 6,
+   "same_broken_or_not": 6,
+   "other_both": 3,
+   "other_either": 5
+  },
+  "8": {
+   "answers": 6,
+   "broken_both": 0,
+   "broken_either": 0,
+   "same_verdict": 6,
+   "same_broken_or_not": 6,
+   "other_both": 6,
+   "other_either": 6
+  }
+ },
+ "by_task": {
+  "t01": {
+   "answers": 3,
+   "broken_both": 3,
+   "broken_either": 3,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t02": {
+   "answers": 3,
+   "broken_both": 3,
+   "broken_either": 3,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t03": {
+   "answers": 3,
+   "broken_both": 3,
+   "broken_either": 3,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t04": {
+   "answers": 3,
+   "broken_both": 3,
+   "broken_either": 3,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t05": {
+   "answers": 3,
+   "broken_both": 0,
+   "broken_either": 0,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t06": {
+   "answers": 3,
+   "broken_both": 0,
+   "broken_either": 1,
+   "same_verdict": 2,
+   "same_broken_or_not": 2,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t07": {
+   "answers": 3,
+   "broken_both": 2,
+   "broken_either": 2,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t08": {
+   "answers": 3,
+   "broken_both": 0,
+   "broken_either": 0,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t09": {
+   "answers": 3,
+   "broken_both": 1,
+   "broken_either": 1,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t10": {
+   "answers": 3,
+   "broken_both": 3,
+   "broken_either": 3,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t11": {
+   "answers": 3,
+   "broken_both": 3,
+   "broken_either": 3,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t12": {
+   "answers": 3,
+   "broken_both": 3,
+   "broken_either": 3,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t13": {
+   "answers": 3,
+   "broken_both": 3,
+   "broken_either": 3,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t14": {
+   "answers": 3,
+   "broken_both": 3,
+   "broken_either": 3,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 0,
+   "other_either": 2
+  },
+  "t15": {
+   "answers": 3,
+   "broken_both": 0,
+   "broken_either": 0,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  },
+  "t16": {
+   "answers": 3,
+   "broken_both": 0,
+   "broken_either": 0,
+   "same_verdict": 3,
+   "same_broken_or_not": 3,
+   "other_both": 3,
+   "other_either": 3
+  }
+ },
+ "other_broken_by_preference": {
+  "1": 0,
+  "2": 18,
+  "3": 0,
+  "4": 20,
+  "5": 5,
+  "6": 0,
+  "7": 42,
+  "8": 11
+ },
+ "bar": {
+  "overall_at_least_30": true,
+  "preferences_at_30": [
+   1,
+   2,
+   4,
+   5,
+   6,
+   7
+  ],
+  "at_least_5_preferences": true,
+  "agreement_at_least_85": true
+ },
+ "met": true,
+ "checked": [
+  "t02-1",
+  "t02-2",
+  "t03-3",
+  "t05-1",
+  "t05-3",
+  "t06-1",
+  "t10-2",
+  "t12-3",
+  "t15-2",
+  "t16-1",
+  "t16-2",
+  "t16-3"
+ ],
+ "cost_usd": 2.7319,
+ "calls": 144,
+ "models": [
+  "claude-sonnet-5-6"
+ ]
+}
