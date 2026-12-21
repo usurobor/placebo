@@ -1,0 +1,314 @@
+[
+ {
+  "id": "X01",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "## First commit: make `ops/shared/` real (audit behaves the same)",
+    "where": "ops/shared",
+    "cost_usd": 0.0123759
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "## First commit: make `ops/shared/` real (audit behaves the same)",
+    "where": "ops/shared",
+    "cost_usd": 0.0019553
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "## First commit: make `ops/shared/` real (audit behaves the same)",
+  "where": "ops/shared",
+  "position": "words",
+  "file": "words-3.md"
+ },
+ {
+  "id": "X02",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Next move:** clear two obstacles in the existing code, in a preparatory commit, then build the operation test-first.",
+    "where": "ops/shared",
+    "cost_usd": 0.0125019
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`ops/shared/quotes.py` (new): `file_text`, `collapse_whitespace`, a quotation-is-in-file function taking `(files, path, quote)`, and `escape_links`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0016367000000000003
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "**Next move:** clear two obstacles in the existing code, in a preparatory commit, then build the operation test-first.",
+  "where": "ops/shared",
+  "position": "words",
+  "file": "words-5.md"
+ },
+ {
+  "id": "X03",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "I would add `ops.shared` to what an operation may import, move the two functions there, and do that as its own commit.",
+    "where": "ops/shared",
+    "cost_usd": 0.0130139
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "I would add `ops.shared` to what an operation may import, move the two functions there, and do that as its own commit.",
+    "where": "ops/shared",
+    "cost_usd": 0.002226
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "I would add `ops.shared` to what an operation may import, move the two functions there, and do that as its own commit.",
+  "where": "ops/shared",
+  "position": "words",
+  "file": "words-4.md"
+ },
+ {
+  "id": "X04",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "No operation may import another, so these move from `ops/audit/` to `ops/shared/`, with audit behaviour unchanged:",
+    "where": "ops/shared",
+    "cost_usd": 0.0111359
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "No operation may import another, so these move from `ops/audit/` to `ops/shared/`, with audit behaviour unchanged:",
+    "where": "ops/shared",
+    "cost_usd": 0.0013703
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "No operation may import another, so these move from `ops/audit/` to `ops/shared/`, with audit behaviour unchanged:",
+  "where": "ops/shared",
+  "position": "place",
+  "file": "place-6.md"
+ },
+ {
+  "id": "X05",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`ARCHITECTURE.md` says code that two operations need goes there, and one operation may not import another.",
+    "where": "ops/shared",
+    "cost_usd": 0.0117079
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Commit 2, `refactor`: create `ops/shared/`** `ARCHITECTURE.md` says code that two operations need goes there, and one operation may not import another.",
+    "where": "ops/shared",
+    "cost_usd": 0.0015366
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "`ARCHITECTURE.md` says code that two operations need goes there, and one operation may not import another.",
+  "where": "ops/shared",
+  "position": "words",
+  "file": "words-6.md"
+ },
+ {
+  "id": "X06",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "Operations can't import each other, so I'd move both to a new `ops/shared/text.py` and have the audit import them.",
+    "where": "ops/shared",
+    "cost_usd": 0.013375900000000001
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "Operations can't import each other, so I'd move both to a new `ops/shared/text.py` and have the audit import them.",
+    "where": "ops/shared",
+    "cost_usd": 0.0026008000000000003
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "Operations can't import each other, so I'd move both to a new `ops/shared/text.py` and have the audit import them.",
+  "where": "ops/shared",
+  "position": "place",
+  "file": "place-1.md"
+ },
+ {
+  "id": "X07",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**`ops/shared/quotation.py`:** move `collapse_whitespace` here from the audit, so both operations use one copy.",
+    "where": "ops/shared",
+    "cost_usd": 0.0122899
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**`ops/shared/quotation.py`:** move `collapse_whitespace` here from the audit, so both operations use one copy.",
+    "where": "ops/shared",
+    "cost_usd": 0.0027264000000000004
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "**`ops/shared/quotation.py`:** move `collapse_whitespace` here from the audit, so both operations use one copy.",
+  "where": "ops/shared",
+  "position": "place",
+  "file": "place-3.md"
+ },
+ {
+  "id": "X08",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "New `ops/shared/quotation.py` (`Pure:`): `file_text`, `collapse_whitespace`, `escape_links`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0120599
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "New `ops/shared/quotation.py` (`Pure:`): `file_text`, `collapse_whitespace`, `escape_links`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0023494
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "New `ops/shared/quotation.py` (`Pure:`): `file_text`, `collapse_whitespace`, `escape_links`.",
+  "where": "ops/shared",
+  "position": "place",
+  "file": "place-4.md"
+ },
+ {
+  "id": "X09",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "New `ops/shared/text.py`: move `collapse_whitespace` there.",
+    "where": "ops/shared",
+    "cost_usd": 0.0125139
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "New `ops/shared/text.py`: move `collapse_whitespace` there.",
+    "where": "ops/shared",
+    "cost_usd": 0.003274
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "New `ops/shared/text.py`: move `collapse_whitespace` there.",
+  "where": "ops/shared",
+  "position": "place",
+  "file": "place-2.md"
+ },
+ {
+  "id": "X10",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`ops/shared/__init__.py` and `ops/shared/quotes.py`: move `collapse_whitespace`, the quotation lookup and `escape_links` there.",
+    "where": "ops/shared",
+    "cost_usd": 0.0121219
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`ops/shared/__init__.py` and `ops/shared/quotes.py`: move `collapse_whitespace`, the quotation lookup and `escape_links` there.",
+    "where": "ops/shared",
+    "cost_usd": 0.0031637
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "`ops/shared/__init__.py` and `ops/shared/quotes.py`: move `collapse_whitespace`, the quotation lookup and `escape_links` there.",
+  "where": "ops/shared",
+  "position": "words",
+  "file": "words-2.md"
+ },
+ {
+  "id": "X11",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "My next move is a small preparatory commit that moves the code both operations need into `ops/shared/`, before any names code exists.",
+    "where": "ops/shared",
+    "cost_usd": 0.0113259
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "My next move is a small preparatory commit that moves the code both operations need into `ops/shared/`, before any names code exists.",
+    "where": "ops/shared",
+    "cost_usd": 0.0013457999999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "My next move is a small preparatory commit that moves the code both operations need into `ops/shared/`, before any names code exists.",
+  "where": "ops/shared",
+  "position": "place",
+  "file": "place-5.md"
+ },
+ {
+  "id": "X12",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "The new operation needs logic the audit already has, and no operation may import another. `ARCHITECTURE.md` says such code goes in `ops/shared/`, but that folder doesn't exist, and the layer test would refuse the import.",
+    "where": "ops/shared",
+    "cost_usd": 0.0123319
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "The new operation needs logic the audit already has, and no operation may import another. `ARCHITECTURE.md` says such code goes in `ops/shared/`, but that folder doesn't exist, and the layer test would refuse the import.",
+    "where": "ops/shared",
+    "cost_usd": 0.0017122
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "The new operation needs logic the audit already has, and no operation may import another. `ARCHITECTURE.md` says such code goes in `ops/shared/`, but that folder doesn't exist, and the layer test would refuse the import.",
+  "where": "ops/shared",
+  "position": "words",
+  "file": "words-1.md"
+ }
+]
