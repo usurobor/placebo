@@ -1,0 +1,174 @@
+ok   test_mypy_strict
+ok   test_a_behaviour_with_no_failing_test_is_rejected
+ok   test_a_branch_with_a_red_test_and_no_request_goes_straight_to_code
+ok   test_a_call_that_failed_from_the_outside_is_neither_right_nor_wrong
+ok   test_a_call_that_fails_from_the_outside_is_tried_again_up_to_the_attempts_the_step_allows
+ok   test_a_code_edit_outside_what_the_design_touches_is_rejected_naming_the_file
+FAIL test_a_design_that_changes_no_behaviour_skips_the_test_step - ("wrote ops/eng/runs/triple/design.json\nwrote tools/calc.py\nwrote ops/eng/runs/triple/design-2.json\nthe code step (rejected after 3 rounds: tools/calc.py: `old` occurs 0 times, not once: '\\ndef unused():\\n return 0\\n') failed after 3 attempts; the branch request/triple holds them\n", ['design:opus', 'code:sonnet', 'code:sonnet', 'code:sonnet', 'code:sonnet', 'design:opus', 'code:sonnet', 'code:sonnet', 'code:sonnet'])
+FAIL test_a_design_the_code_cannot_meet_is_revised_once_and_the_code_meets_the_revision - ("wrote ops/eng/runs/triple/design.json\nwrote tools/test_tools.py\nwrote ops/eng/runs/triple/design-2.json\nwrote tools/calc.py\nthe code step (rejected after 3 rounds: tools/calc.py: `old` occurs 0 times, not once: 'x * 3 + 1') failed after 4 attempts; the branch request/triple holds them\n", ['design:opus', 'test:sonnet', 'code:sonnet', 'code:sonnet', 'code:sonnet', 'design:opus', 'code:sonnet', 'code:sonnet', 'code:sonnet', 'code:sonnet'])
+ok   test_a_failed_branch_is_resolved_when_its_test_is_on_main
+ok   test_a_failed_model_call_is_a_failed_step_with_its_record
+ok   test_a_log_is_checked_commit_by_commit
+ok   test_a_missing_pytest_is_named_and_the_fix_is_given
+ok   test_a_model_is_shown_the_failing_tests_and_not_what_other_tests_printed
+ok   test_a_push_rule_refuses_a_change_to_a_run_folder_except_its_report_and_charts
+ok   test_a_push_rule_wants_a_run_commit_for_a_new_run_folder
+ok   test_a_report_that_raises_leaves_no_report_and_a_failure
+FAIL test_a_request_lands_through_design_test_and_code - ("wrote ops/eng/runs/triple/design.json\nwrote tools/test_tools.py\nwrote tools/calc.py\nwrote ops/eng/runs/triple/design-2.json\nthe code step (rejected after 3 rounds: tools/calc.py: `old` occurs 0 times, not once: 'x * 3 + 1') failed after 3 attempts; the branch request/triple holds them\n", ['design:opus', 'test:sonnet', 'code:sonnet', 'code:sonnet', 'code:sonnet', 'code:sonnet', 'design:opus', 'code:sonnet', 'code:sonnet', 'code:sonnet'])
+ok   test_a_test_that_exits_the_process_is_a_failed_test_and_the_rest_run
+ok   test_an_arm_with_no_form_gets_the_recorded_input
+ok   test_answers_with_a_bad_slot_are_rejected_when_read
+ok   test_arm_form_is_read_from_trial_yaml
+ok   test_arm_without_form_asked_as_today
+ok   test_arms_mixed_in_time
+ok   test_bare_push_of_a_red_main_is_refused
+ok   test_code_edit_must_match_once
+ok   test_code_fixes_a_failing_test_and_only_code
+ok   test_code_over_the_budget_or_leaving_a_deletion_is_rejected_with_the_count
+ok   test_code_refuses_evidence_paths
+ok   test_commit_msg_hook_rejects_and_accepts_in_a_temporary_repository
+ok   test_design_delete_path_counts_as_named_design_delete_path_counts_as_named
+ok   test_design_forbids_tests_fixtures_evidence_github_design_forbids_tests_fixtures_evidence_github
+ok   test_design_ids_must_be_unique
+ok   test_design_touches_allow_a_document_design_touches_allow_a_document
+ok   test_dry_run_covers_each_form
+ok   test_dry_run_without_interpretation_keeps_the_old_form
+ok   test_dry_run_writes_nothing_under_trials
+ok   test_each_commit_rule_rejects_its_fault_naming_the_line
+ok   test_each_push_rule_and_what_the_tests_decide
+ok   test_every_commit_after_the_marker_parses
+ok   test_every_commit_type_and_some_valid_messages_parse
+ok   test_every_fixed_set_of_choices_is_named_in_what_is_rendered
+ok   test_every_layer_of_the_code_is_a_scope_a_commit_may_name
+ok   test_every_module_is_one_kind
+ok   test_every_run_folder_regenerates
+ok   test_every_trial_yaml_dry_runs
+ok   test_examples_are_valid_and_a_missing_field_is_named
+ok   test_hook_tests_do_not_see_git_variables
+ok   test_instructions_carry_no_header
+ok   test_interpret_fixtures_fit_the_shape
+ok   test_interpret_step_failure_keeps_the_run
+ok   test_json_form_with_given_example
+ok   test_json_form_without_example
+ok   test_judged_task_dry_run_records_the_verdict
+ok   test_links
+ok   test_missing_required_field_names_file_and_field
+ok   test_next_action_is_a_function_of_the_branch
+ok   test_only_model_py_calls_a_model
+ok   test_pending_finds_exactly_the_unfinished_folders_and_finishes_them
+ok   test_prediction_verdicts_are_computed_from_the_facts
+ok   test_predictions_name_arms_and_questions_the_trial_has
+ok   test_push_facts_count_the_lines_each_touch_added
+ok   test_push_green_goes_through
+ok   test_push_is_refused_when_a_pytest_test_fails_and_the_refusal_names_it
+ok   test_push_of_a_commit_that_skips_the_check_is_refused
+ok   test_push_of_a_range_with_one_bad_commit_is_refused
+ok   test_push_to_another_branch_is_not_checked
+ok   test_replay_11_interpret_good_template_passes_and_is_filled
+ok   test_replay_12_interpret_the_five_manipulations_are_impossible_or_rejected
+ok   test_replay_13_interpret_the_rewrite_of_run_2001_is_rejected
+ok   test_replay_14_interpret_other_rejections_say_why
+ok   test_replay_15_interpret_short_forms_leave_no_room_for_a_false_direction_or_a_repeat
+ok   test_replay_8_code_numbers_without_receipt
+ok   test_replay_9_code_quotation_marks_on_unsourced_words
+ok   test_report
+ok   test_report_fails_loudly_on_a_bad_interpretation_file
+ok   test_report_prints_a_template_filled_with_computed_predictions
+ok   test_report_without_interpretation_json_regenerates_unchanged
+ok   test_report_without_interpretation_of_a_trial_with_forms_says_how_the_answer_was_asked
+ok   test_report_without_interpretation_of_a_trial_without_forms_is_unchanged
+ok   test_report_without_interpretation_with_answers_is_headed_by_the_authors_sentence
+ok   test_reproduce_wants_a_test_that_fails
+ok   test_scorer_by_task_kind
+ok   test_solve_scorer_reads_the_reply
+ok   test_step_keeps_the_traceback_when_a_script_raises
+ok   test_step_reads_the_reply_as_its_type_and_says_what_is_wrong
+ok   test_step_retries_once_when_verify_rejects
+ok   test_stored_records_fit_the_record_shape
+ok   test_text_form_input_is_arm_and_task_only
+ok   test_text_form_reads_the_labelled_line
+ok   test_text_form_reply_kept_word_for_word
+ok   test_the_commit_rules_are_reported_in_one_order_whichever_layer_they_come_from
+FAIL test_the_design_falls_back_to_sonnet_and_says_so - ("wrote ops/eng/runs/triple/design.json\nwrote tools/test_tools.py\nwrote tools/calc.py\nwrote ops/eng/runs/triple/design-2.json\nthe code step (rejected after 3 rounds: tools/calc.py: `old` occurs 0 times, not once: 'x * 3 + 1') failed after 3 attempts; the branch request/triple holds them\n", ['design:opus', 'design:sonnet', 'test:sonnet', 'code:sonnet', 'code:sonnet', 'code:sonnet', 'code:sonnet', 'design:opus', 'design:sonnet', 'code:sonnet', 'code:sonnet', 'code:sonnet'])
+ok   test_the_files_of_each_pushed_commit_are_read_from_git_logs
+ok   test_the_limit_on_attempts_has_one_home
+ok   test_the_loop_names_no_operation
+ok   test_the_mean_of_right_answers_is_over_the_answered_calls_and_the_failed_calls_are_counted
+ok   test_the_report_counts_the_calls_that_failed_from_the_outside_per_version_and_warns_when_versions_differ
+ok   test_the_runner_returns_every_rejection_at_once
+ok   test_the_tables_of_the_report_leave_a_call_that_failed_from_the_outside_out_of_the_rates
+         t             none #1  True
+Wrote /tmp/tmpxf7psqrn/r/runs/x/RESULTS.md
+ok   test_the_trial_tries_a_failed_call_again_for_the_solver_and_for_the_judge
+ok   test_three_attempts_make_three_calls
+FAIL test_three_red_rounds_ask_for_a_redesign_and_three_more_halt_the_branch - ("wrote tools/calc.py\nwrote ops/eng/runs/triple/design-3.json\nthe code step (rejected after 3 rounds: tools/calc.py: `old` occurs 0 times, not once: 'x * 3 + 1') failed after 3 attempts; the branch request/triple holds them\n", ['code:sonnet', 'code:sonnet', 'code:sonnet', 'code:sonnet', 'design:opus', 'code:sonnet', 'code:sonnet', 'code:sonnet'])
+ok   test_tidy_deletes_a_failed_branch_only_once_its_test_is_on_main
+ok   test_tidy_deletes_a_request_branch_whose_tip_is_in_main
+ok   test_title_answers_the_question
+ok   test_title_is_computed_from_the_facts
+ok   test_title_without_answers_or_with_a_zero_distance_is_the_old_form
+       t02            skill #2  False
+       t01             none #2  True
+       t07          placebo #2  False
+       t04          placebo #2  False
+       t01            skill #1  True
+       t04            skill #1  False
+       t09            skill #2  False
+       t05          placebo #2  False
+       t07            skill #1  False
+       t09            skill #1  False
+       t05          placebo #1  False
+       t05            skill #2  False
+       t09          placebo #2  False
+       t01          placebo #1  True
+       t08          placebo #1  False
+       t10            skill #2  True
+       t01            skill #2  True
+       t10             none #2  True
+       t07             none #1  False
+       t07            skill #2  False
+       t09             none #1  False
+       t08          placebo #2  False
+       t07          placebo #1  False
+       t03             none #2  False
+       t06             none #1  True
+       t04            skill #2  False
+       t01             none #1  True
+       t01          placebo #2  True
+       t02          placebo #2  False
+       t03          placebo #1  False
+       t04             none #1  False
+       t03            skill #2  False
+       t03            skill #1  False
+       t08             none #1  False
+       t02             none #2  False
+       t04             none #2  False
+       t08            skill #1  False
+       t06             none #2  True
+       t10            skill #1  True
+       t02            skill #1  False
+       t09             none #2  False
+       t10          placebo #1  True
+       t10          placebo #2  True
+       t08            skill #2  False
+       t10             none #1  True
+       t08             none #2  False
+       t03             none #1  False
+       t06            skill #1  True
+       t06          placebo #2  True
+       t05             none #2  False
+       t07             none #2  False
+       t03          placebo #2  False
+       t04          placebo #1  False
+       t02             none #1  False
+       t06            skill #2  True
+       t06          placebo #1  True
+       t09          placebo #1  False
+       t05             none #1  False
+       t05            skill #1  False
+       t02          placebo #1  False
+Wrote /tmp/tmpzoro9k5w/r/runs/x/RESULTS.md
+ok   test_tool_solver_keeps_its_settings
+ok   test_trial_dry_run_runs_every_version_and_question_and_says_it_is_dry
+ok   test_trial_files_fit_the_shapes
+exit 1

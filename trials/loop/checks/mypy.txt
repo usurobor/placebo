@@ -1,0 +1,2 @@
+Success: no issues found in 123 source files
+exit 0

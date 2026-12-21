@@ -1,0 +1,30 @@
+commit 33b30ee4174230b14476fdd9288c35b5ffab5a3a
+Author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Date:   Mon Dec 21 17:42:00 2026 +0000
+
+    chore(tests): what the writer left uncommitted
+
+ .coverage                    | Bin 221184 -> 53248 bytes
+ trials/loop/WRITER-REPORT.md |  74 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 74 insertions(+)
+
+commit 44ac5bae7f8e2ee2cb155f0739dc30e8b849822a
+Author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Date:   Mon Dec 21 17:41:35 2026 +0000
+
+    feat(names): an operation that reports names a cold reader gets wrong
+    
+    One model reads the Python files directly in a folder named by the request and reports names that would mislead, each with a better name and a quoted line. A reply naming a file outside the folder or a name absent from its file is refused; a quotation not found in its file is left out and counted. The report is NAMES.md and the commit says how many were kept and left out.
+    
+    About 120 lines of code outside tests: a whole new operation, modelled on the audit and unable to import it. It commits as chore(names) because no commit type fits it.
+
+ ops/names/__init__.py    |   2 +
+ ops/names/ask.py         |  18 ++++
+ ops/names/findings.py    |  69 +++++++++++++++
+ ops/names/instruction.md |  13 +++
+ ops/names/report.md.j2   |  19 ++++
+ ops/names/report.py      |  76 ++++++++++++++++
+ ops/names/run.py         |  38 ++++++++
+ pyproject.toml           |  20 +++--
+ tests/ops/test_names.py  | 220 +++++++++++++++++++++++++++++++++++++++++++++++
+ 9 files changed, 469 insertions(+), 6 deletions(-)

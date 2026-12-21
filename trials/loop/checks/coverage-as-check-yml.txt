@@ -1,0 +1,70 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+.............................................................F.......... [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_the_kernel_names_no_operation ______________________
+
+    def test_the_kernel_names_no_operation() -> None:
+        ops = operations()
+        assert ops, "no operation found under ops/"
+        named = {p for p in tracked(".py", ".md", "MARKER", "commit-msg", "pre-push") if p.startswith("kernel/") and names_an_operation(p)}
+        new = sorted(named - set(KERNEL_STILL_NAMES))
+>       assert not new, "the kernel names an operation: " + "; ".join(f"{p}: {names_an_operation(p)}" for p in new)
+E       AssertionError: the kernel names an operation: kernel/cli.py: ['names']; kernel/load.py: ['names']
+E       assert not ['kernel/cli.py', 'kernel/load.py']
+
+tests/test_layers.py:82: AssertionError
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                    Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------
+base/__init__.py            0      0      0      0   100%
+base/shape.py              19      0      0      0   100%
+base/template.py            6      0      0      0   100%
+core/__init__.py            0      0      0      0   100%
+core/_commit.py            74      0      8      0   100%
+core/_execution.py        312      0     54      0   100%
+core/_llm.py               68      0     20      0   100%
+core/_repo.py              30      0     14      0   100%
+core/_rules.py             10      0      0      0   100%
+core/_template.py           4      0      0      0   100%
+core/_trail.py              7      0      4      0   100%
+core/commit.py              3      0      0      0   100%
+core/execution.py           2      0      0      0   100%
+core/files.py               2      0      0      0   100%
+core/guard.py               3      0      0      0   100%
+core/llm.py                 2      0      0      0   100%
+core/shape.py               2      0      0      0   100%
+core/start.py               2      0      0      0   100%
+core/template.py            2      0      0      0   100%
+core/trail.py               2      0      0      0   100%
+infra/__init__.py           0      0      0      0   100%
+infra/claude.py            84      0     14      0   100%
+infra/fs.py                27      0      0      0   100%
+infra/git.py               49      0      6      0   100%
+kernel/cli.py              18      0      2      0   100%
+kernel/github.py           10      0      0      0   100%
+kernel/launch.py           25      0      6      0   100%
+kernel/load.py             29      0      6      0   100%
+ops/audit/__init__.py       2      0      0      0   100%
+ops/audit/ask.py            9      0      0      0   100%
+ops/audit/findings.py      40      0     14      0   100%
+ops/audit/report.py        32      0      0      0   100%
+ops/audit/run.py           19      0      2      0   100%
+ops/names/__init__.py       1      0      0      0   100%
+ops/names/ask.py           10      0      0      0   100%
+ops/names/findings.py      30      0      6      0   100%
+ops/names/report.py        29      0      0      0   100%
+ops/names/run.py           26      0      4      0   100%
+-------------------------------------------------------------------
+TOTAL                     990      0    160      0   100%
+Required test coverage of 100% reached. Total coverage: 100.00%
+=========================== short test summary info ============================
+FAILED tests/test_layers.py::test_the_kernel_names_no_operation - AssertionError: the kernel names an operation: kernel/cli.py: ['names']; kernel/load.py: ['names']
+assert not ['kernel/cli.py', 'kernel/load.py']
+1 failed, 363 passed in 18.62s
+exit 1

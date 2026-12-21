@@ -1,0 +1,24 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+.............................................................F.......... [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_the_kernel_names_no_operation ______________________
+
+    def test_the_kernel_names_no_operation() -> None:
+        ops = operations()
+        assert ops, "no operation found under ops/"
+        named = {p for p in tracked(".py", ".md", "MARKER", "commit-msg", "pre-push") if p.startswith("kernel/") and names_an_operation(p)}
+        new = sorted(named - set(KERNEL_STILL_NAMES))
+>       assert not new, "the kernel names an operation: " + "; ".join(f"{p}: {names_an_operation(p)}" for p in new)
+E       AssertionError: the kernel names an operation: kernel/cli.py: ['names']; kernel/load.py: ['names']
+E       assert not ['kernel/cli.py', 'kernel/load.py']
+
+tests/test_layers.py:82: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_layers.py::test_the_kernel_names_no_operation - AssertionError: the kernel names an operation: kernel/cli.py: ['names']; kernel/load.py: ['names']
+assert not ['kernel/cli.py', 'kernel/load.py']
+1 failed, 363 passed in 17.77s
+exit 1

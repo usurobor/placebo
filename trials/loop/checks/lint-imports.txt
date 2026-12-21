@@ -1,0 +1,43 @@
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 341 files, 1930 dependencies.
+--------------------------------------
+
+base imports nothing of ours: it holds a library and knows nothing above it KEPT
+infra imports base only: it must never need to know what placebo is KEPT
+core imports infra and base only: it must never know which operations exist KEPT
+an operation imports core only: not the kernel, infra or base KEPT
+an operation imports legacy only while it is still on it (trial, eng); this list
+only shrinks, and the tool fails when a line here no longer matches KEPT (48 ignored imports)
+ops.audit imports no other operation: each is its own program KEPT
+ops.names imports no other operation: each is its own program KEPT
+ops.eng imports no other operation: each is its own program KEPT
+ops.trial imports no other operation: each is its own program KEPT
+nothing outside core imports a private module of core: the modules that work are
+core's alone, the public ones are facades KEPT
+nothing but the kernel imports the kernel: uses point downward KEPT
+no layer imports tools or trials: they are written on top of the layers and the 
+layers do not know them KEPT
+the kernel imports no legacy: legacy is the trial's and eng's, and the kernel 
+judges them from outside KEPT
+the run files of the kernel sit on top of core and import neither infra nor baseKEPT
+only base imports a third-party library, so that a library is replaced in one 
+place KEPT
+an operation on core is given its input and output by core: it has no yaml or 
+jinja2 of its own KEPT
+
+Contracts: 16 kept, 0 broken.
+exit 0
