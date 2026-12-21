@@ -1,0 +1,3 @@
+ops/audit/judge.py:8: error: Argument 1 to "is_quoted" has incompatible type "Mapping[str, str]"; expected "dict[str, str]"  [arg-type]
+ops/audit/ask.py:19: error: Argument 1 to "get_refusal" has incompatible type "Mapping[str, str]"; expected "dict[str, str]"  [arg-type]
+Found 2 errors in 2 files (checked 93 source files)
