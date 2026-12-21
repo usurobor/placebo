@@ -24,6 +24,8 @@ jobs:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false      # the player can read .git/config
       - name: Secret present
         run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
       - run: npm install --global --silent @anthropic-ai/claude-code
@@ -37,8 +39,15 @@ jobs:
           git rm -rq trials/position .github/workflows/position.yml
           python3 -m kernel.commit render --type chore --scope docs --subject "tidy the checkout" > "$RUNNER_TEMP/msg"
           git commit -qF "$RUNNER_TEMP/msg"
+          # the branch's name, the remote and the logs also name the trial: detach, and take them out of .git
+          git checkout -q --detach
+          git branch -q -D "$GITHUB_REF_NAME"
+          git remote remove origin
+          rm -rf .git/logs .git/FETCH_HEAD .git/ORIG_HEAD .git/packed-refs .git/refs/remotes .git/refs/heads/test
           if [ -n "$(git status --porcelain)" ]; then git status --short; echo "::error::the checkout is not clean"; exit 1; fi
           if grep -rIl "trials/position\|next-move" . --exclude-dir=.git; then echo "::error::the trial is still visible"; exit 1; fi
+          if grep -rIl "position-plain\|position-shared\|test/position\|next-move" .git; then echo "::error::the .git folder names the trial"; exit 1; fi
+          git status | head -3
       - name: Play
         run: |
           case "$GITHUB_REF_NAME" in *plain*) position=plain;; *shared*) position=shared;; *) echo "::error::unknown position"; exit 1;; esac
