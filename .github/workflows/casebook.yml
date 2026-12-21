@@ -1,5 +1,5 @@
 name: casebook
-# The throwaway instrument of trials/casebook/PLAN.md, on test branches only. A push that changes trials/casebook/RUN starts it.
+# The throwaway instrument of trials/casebook/PLAN.md and STUDY-PLAN.md, on test branches only. A push that changes trials/casebook/RUN starts it.
 # Three jobs, so that no job holds two of: the model's token, model-written code, a credential that can write.
 # `answer` calls the model. `score` runs the code of the replies and holds no secret. `commit` commits the log and runs none of it.
 on:
@@ -72,11 +72,12 @@ jobs:
         run: |
           stamp=$(date -u +%Y-%m-%d-%H%M)
           dir=trials/casebook/runs/$stamp
-          mkdir -p "$dir" && cp /tmp/logs/answers.jsonl /tmp/logs/scores.jsonl /tmp/logs/summary.json "$dir/"
+          mkdir -p "$dir" && cp /tmp/logs/*.json* "$dir/"
+          if ls /tmp/logs/moves-*.md >/dev/null 2>&1; then cp /tmp/logs/moves-*.md trials/casebook/; fi      # the generalizers' texts, as they came
           git config core.hooksPath kernel/hooks
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$dir"
-          PYTHONDONTWRITEBYTECODE=1 python3 -m kernel.commit render --type run --scope casebook --subject "logs of the casebook pilot $stamp" > /tmp/msg
+          git add trials/casebook
+          PYTHONDONTWRITEBYTECODE=1 python3 -m kernel.commit render --type run --scope casebook --subject "logs of the casebook run $stamp" > /tmp/msg
           git commit -qF /tmp/msg
           git pull -q --rebase origin "$GITHUB_REF_NAME" && python3 tools/push.py
