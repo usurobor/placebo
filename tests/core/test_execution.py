@@ -736,3 +736,14 @@ def test_a_failed_pull_hands_on_its_reason_to_be_written_and_shown(tmp_path: pat
     found = execution._sync(life_of(tmp_path, remote="origin"), execution._Said())
     assert found.event is execution._Event.SYNC_FAILED
     assert found.said.written == found.said.shown == "git pull --rebase from origin failed: no route to origin"
+
+
+@pytest.mark.parametrize("left", [None, "cannot restore README.md"])
+def test_the_note_that_not_all_could_be_undone_is_in_the_record_and_shown_only_when_something_is_left(left: str | None, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stub_git(monkeypatch, commit=(refused("hook said no"), git.Committed(sha="abc")))
+    if left:
+        monkeypatch.setattr(repo, "put_back", lambda root, paths: left)
+    out = run_with(tmp_path, changing())
+    in_the_record = json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])["reason"]
+    expected = "git commit of the change was refused: hook said no" + (f" (and it could not all be undone: {left})" if left else "")
+    assert out.shown_reason == expected == in_the_record
