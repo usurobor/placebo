@@ -1,4 +1,4 @@
-"""What no standard tool states about the code's structure, read from every tracked file. Who may import whom is import-linter's (`[tool.importlinter]` in pyproject.toml); what may not be called is ruff's."""
+"""What no standard tool states about the code's structure, read from every tracked file. Who may import whom is import-linter's (`[tool.importlinter]` in pyproject.toml); what an operation or base may not import or call, and that a name in `__all__` exists, is ruff's."""
 import ast
 import functools
 import pathlib
@@ -128,12 +128,6 @@ def test_every_name_in_the_all_of_a_facade_has_a_user_outside_core_and_tests() -
     assert not unused, "a facade exposes a name only with a user outside core and tests:\n" + "\n".join(unused)
 
 
-def test_every_name_in_the_all_of_a_facade_exists() -> None:
-    import importlib
-    missing = [f"core.{m}: {n}" for m in facades() for n in importlib.import_module(f"core.{m}").__all__ if not hasattr(importlib.import_module(f"core.{m}"), n)]
-    assert not missing, missing
-
-
 def test_every_facade_only_re_exports() -> None:
     """A facade is imports and one `__all__`, and nothing else: no function, no class, no value of its own."""
     for m in facades():
@@ -146,25 +140,17 @@ def test_every_facade_only_re_exports() -> None:
 
 # Named exceptions, which are not moved in this task and import a library directly: `legacy/`, `ops/trial`, `ops/eng`, `tools/` and `trials/`.
 # Everything else that is code of a layer (`infra/`, `core/`, `kernel/`) gets shapes and rendering from `base`.
-# What base may not reach: it has no effects of its own (no files, no processes, no network, no clock, no chance).
-NO_EFFECTS_IN_BASE = ("os", "sys", "pathlib", "subprocess", "shutil", "tempfile", "io", "socket", "urllib", "http", "time", "datetime", "random", "importlib")
-
 
 def base_modules() -> list[str]:
     return [p for p in tracked(".py") if p.startswith("base/") and p != "base/__init__.py"]      # `__init__.py` is empty: the package, not a module that wraps
 
 
-def test_base_imports_the_standard_library_and_libraries_only_and_none_that_has_effects() -> None:
+def test_base_imports_the_standard_library_and_the_libraries_it_wraps_only() -> None:
+    """No standard tool lists what base may import, only what it may not: ruff (base/ruff.toml) holds out the modules with effects, import-linter holds out our own layers."""
     import sys
     allowed = set(sys.stdlib_module_names) | set(THIRD_PARTY)
-    found = []
-    for p in base_modules():
-        for module, written in imports(p):
-            top = module.split(".")[0]
-            if top in NO_EFFECTS_IN_BASE:
-                found.append(f"{p}: {written}  (base has no effects: no files, processes, network or clock)")
-            elif top not in allowed and top != "base":
-                found.append(f"{p}: {written}  (base imports the standard library and the library it wraps, nothing else)")
+    found = [f"{p}: {written}  (base imports the standard library and the library it wraps, nothing else)"
+             for p in base_modules() for module, written in imports(p) if module.split(".")[0] not in allowed | {"base"}]
     assert not found, "\n".join(found)
 
 
@@ -176,36 +162,25 @@ def test_every_module_of_base_imports_a_third_party_library() -> None:
 
 # ---- the judge of an operation on core: it has no input or output of its own -----------------------------------------------------------------------------------------
 
-REFUSED_FOR_AN_OPERATION = {
-    "os": "the environment and the files", "sys": "the process", "pathlib": "the files", "subprocess": "other programs", "shutil": "the files", "io": "streams",
-    "importlib": "the files its own package holds (a file it needs is a tracked file, read from `this.files`)", "socket": "the network", "urllib": "the network", "http": "the network",
-    "base": "the layer two below core (ask `core`)", "time": "the clock (the run carries when it started)", "random": "chance", "infra": "the tools below core (ask `core`)", "legacy": "the old machinery", "kernel": "the layer above"}
 ALLOWED_FOR_AN_OPERATION = frozenset({"__future__", "typing", "datetime", "zoneinfo", "re", "json", "dataclasses", "enum", "math", "textwrap", "itertools", "functools", "pydantic", "posixpath"})
 # `datetime` and `zoneinfo` for the types and for formatting a time the run carries; `posixpath` is string work on a path in a repository, with no access to a file.
-CLOCK_CALLS = frozenset({"now", "today", "utcnow"})
 
 
 def judged_as_an_operation(path: str, tree: ast.AST, own: str) -> list[str]:
-    """Why a module of the operation `own` (its package, `ops.audit`) may not stand as it is: an import beyond core and pure helpers, a call of `open`, a read of the clock."""
+    """Why a module of the operation `own` (its package, `ops.audit`) imports what is not on the list of what an operation may import, or a module of core that is not a facade.
+    No standard tool holds a list of what may be imported: ruff (ops/ruff.toml) names what is refused (the modules with effects, the clock, `open`) and import-linter what is not core."""
     found = []
     for module, written in imports_in(tree):
         top = module.split(".")[0]
-        if top in REFUSED_FOR_AN_OPERATION:
-            found.append(f"{path}: {written}: an operation is given {REFUSED_FOR_AN_OPERATION[top]} by core; it has no `{top}` of its own")
-        elif top == "core":
+        if top == "core":
             if module != "core" and module.split(".")[1] not in facades():
                 found.append(f"{path}: {written}: an operation takes only the facades of core")
         elif not (module == own or module.startswith(own + ".") or top in ALLOWED_FOR_AN_OPERATION or module == "collections.abc" or module.startswith("collections.abc.")):
             found.append(f"{path}: {written}: is not on the list of what an operation may import")
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open":
-            found.append(f"{path}: line {node.lineno}: a call of `open`: an operation reads and writes files only through core")
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in CLOCK_CALLS:
-            found.append(f"{path}: line {node.lineno}: a read of the clock (`.{node.func.attr}()`): the run carries when it started")
     return found
 
 
-def test_an_operation_on_core_has_no_input_or_output_of_its_own() -> None:
+def test_an_operation_on_core_imports_only_what_is_on_the_list() -> None:
     on_core = [op for op in operations() if op not in on_legacy()]
     assert on_core, "no operation on core found"
     found = []
@@ -215,13 +190,11 @@ def test_an_operation_on_core_has_no_input_or_output_of_its_own() -> None:
     assert not found, "an operation on core works through core alone:\n" + "\n".join(found)
 
 
-def test_the_judge_of_an_operation_refuses_what_it_names() -> None:
+def test_the_judge_of_an_operation_refuses_what_is_not_on_the_list() -> None:
     def judge(source: str) -> list[str]:
         return judged_as_an_operation("ops/x/run.py", ast.parse(source), "ops.x")
-    for source, why in (("import os", "`os`"), ("from pathlib import Path", "`pathlib`"), ("import subprocess", "`subprocess`"), ("from importlib import resources", "`importlib`"),
-                        ("import time", "`time`"), ("from infra import git", "`infra`"), ("from legacy import step", "`legacy`"), ("from kernel import cli", "`kernel`"),
-                        ("import yaml", "not on the list"), ("import jinja2", "not on the list"), ("from jinja2 import Template", "not on the list"), ("from core import _execution", "only the facades"), ("from core._llm import generate", "only the facades"),
-                        ("open('f')", "`open`"), ("from datetime import datetime\ndatetime.now()", "clock"), ("from datetime import date\ndate.today()", "clock")):
+    for source, why in (("import yaml", "not on the list"), ("import jinja2", "not on the list"), ("from jinja2 import Template", "not on the list"), ("import secrets", "not on the list"),
+                        ("from core import _execution", "only the facades"), ("from core._llm import generate", "only the facades")):
         assert any(why in f for f in judge(source)), (source, judge(source))
     allowed = "from __future__ import annotations\nimport re\nfrom collections.abc import Mapping\nfrom core import llm\nfrom core.shape import Shape\nfrom ops.x import other\nfrom datetime import datetime\n"
     assert judge(allowed) == []
