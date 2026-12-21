@@ -1,0 +1,47 @@
+{
+ "checked": 4,
+ "qualified": [
+  "f09",
+  "f10",
+  "g09",
+  "g10"
+ ],
+ "failed": [],
+ "answers": {
+  "f09-1": [
+   true,
+   true
+  ],
+  "f09-2": [
+   true,
+   true
+  ],
+  "f10-1": [
+   true,
+   true
+  ],
+  "f10-2": [
+   true,
+   true
+  ],
+  "g09-1": [
+   true,
+   true
+  ],
+  "g09-2": [
+   true,
+   true
+  ],
+  "g10-1": [
+   true,
+   true
+  ],
+  "g10-2": [
+   true,
+   true
+  ]
+ },
+ "broken_calls": 0,
+ "calls": 25,
+ "cost_usd": 0.3809
+}
