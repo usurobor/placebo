@@ -1,0 +1,3 @@
+ops/audit/shapes.py:13: error: "str" not callable  [operator]
+ops/audit/report.py:24: error: Argument 2 to "render" has incompatible type "dict[str, Any]"; expected "Shape"  [arg-type]
+Found 2 errors in 2 files (checked 93 source files)

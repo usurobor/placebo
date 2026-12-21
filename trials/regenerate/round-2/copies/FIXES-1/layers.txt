@@ -1,0 +1,22 @@
+...............F....                                                     [100%]
+=================================== FAILURES ===================================
+_ test_in_an_operation_on_core_only_an_effects_module_calls_an_effectful_function_of_core _
+
+    def test_in_an_operation_on_core_only_an_effects_module_calls_an_effectful_function_of_core() -> None:
+        found = []
+        for p in tracked(".py"):
+            if op_of(p) and op_of(p) not in STILL_ON_LEGACY:
+                found += effects_in_a_pure_module(p, ast.parse((ROOT / p).read_text(), filename=p))
+>       assert not found, "a module of an operation that is not `Effects:` is pure:\n" + "\n".join(found)
+E       AssertionError: a module of an operation that is not `Effects:` is pure:
+E         ops/audit/ask.py: line 38: `llm.generate` is effectful and this module is not `Effects:`
+E         ops/audit/report.py: line 24: `files.write` is effectful and this module is not `Effects:`
+E       assert not ['ops/audit/ask.py: line 38: `llm.generate` is effectful and this module is not `Effects:`', 'ops/audit/report.py: line 24: `files.write` is effectful and this module is not `Effects:`']
+
+tests/test_layers.py:294: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_layers.py::test_in_an_operation_on_core_only_an_effects_module_calls_an_effectful_function_of_core - AssertionError: a module of an operation that is not `Effects:` is pure:
+  ops/audit/ask.py: line 38: `llm.generate` is effectful and this module is not `Effects:`
+  ops/audit/report.py: line 24: `files.write` is effectful and this module is not `Effects:`
+assert not ['ops/audit/ask.py: line 38: `llm.generate` is effectful and this module is not `Effects:`', 'ops/audit/report.py: line 24: `files.write` is effectful and this module is not `Effects:`']
+1 failed, 19 passed in 1.65s
