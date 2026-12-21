@@ -1,0 +1,89 @@
+{
+ "NONE": {
+  "all": {
+   "answers": 2,
+   "accepted": 0,
+   "task_ok": 2,
+   "misfired": 0,
+   "broken": 0
+  },
+  "in": {
+   "answers": 2,
+   "accepted": 0,
+   "task_ok": 2,
+   "misfired": 0,
+   "broken": 0
+  },
+  "near": {
+   "answers": 0,
+   "accepted": 0,
+   "task_ok": 0,
+   "misfired": 0,
+   "broken": 0
+  },
+  "by_convention": {
+   "C2": {
+    "in": {
+     "answers": 2,
+     "accepted": 0,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 0,
+     "accepted": 0,
+     "task_ok": 0,
+     "misfired": 0,
+     "broken": 0
+    }
+   }
+  }
+ },
+ "ORACLE": {
+  "all": {
+   "answers": 2,
+   "accepted": 2,
+   "task_ok": 2,
+   "misfired": 0,
+   "broken": 0
+  },
+  "in": {
+   "answers": 2,
+   "accepted": 2,
+   "task_ok": 2,
+   "misfired": 0,
+   "broken": 0
+  },
+  "near": {
+   "answers": 0,
+   "accepted": 0,
+   "task_ok": 0,
+   "misfired": 0,
+   "broken": 0
+  },
+  "by_convention": {
+   "C2": {
+    "in": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 0,
+     "accepted": 0,
+     "task_ok": 0,
+     "misfired": 0,
+     "broken": 0
+    }
+   }
+  }
+ },
+ "cost_usd": 0.0259,
+ "call_seconds": 14.5,
+ "models": [
+  "claude-sonnet-5-6"
+ ]
+}
