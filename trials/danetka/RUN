@@ -1,0 +1,2 @@
+# Each push that changes this file starts the danetka baseline (.github/workflows/danetka.yml) on this branch.
+run 1
