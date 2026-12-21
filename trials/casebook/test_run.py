@@ -87,14 +87,37 @@ class Instrument(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as d:
             folder = pathlib.Path(d)
-            run.answer(folder, tasks, scripted)
+            run.answer(folder, tasks, run.PILOT_ARMS, scripted)
             run.score(folder)
             s = json.loads((folder / "summary.json").read_text())
             lines = [json.loads(x) for x in (folder / "answers.jsonl").read_text().splitlines()]
         self.assertEqual(len(lines), 120)
         self.assertTrue(all(("maintainer" in x["prompt"]) == (x["arm"] == "ORACLE") for x in lines))
-        for arm in run.ARMS:
+        for arm in run.PILOT_ARMS:
             self.assertEqual((s[arm]["in"]["accepted"], s[arm]["near"]["accepted"], s[arm]["near"]["misfired"]), (40, 20, 0))
+
+    def test_each_study_arm_is_shown_its_own_text(self) -> None:
+        texts = {"CASEBOOK": "cases", "MOVES-2": "moves", "ORACLE": "rules"}
+        self.assertEqual(run.writer_prompt(run.shown_text("NONE", texts), "brief"), f"brief\n\n{run.ASK}")
+        self.assertEqual(run.shown_text("CASEBOOK", texts), "The maintainer's casebook:\ncases\n\n")
+        self.assertEqual(run.shown_text("MOVES-2", texts), "The maintainer's rules:\nmoves\n\n")
+
+    def test_the_generalizers_get_the_prompt_and_the_casebook_and_their_replies_are_kept_unchanged(self) -> None:
+        seen: list[str] = []
+
+        def scripted(prompt: str) -> run.Reply:
+            seen.append(prompt)
+            return run.Reply("  a move \n\n")
+
+        with tempfile.TemporaryDirectory() as d:
+            run.generalize(pathlib.Path(d), 3, scripted)
+            run.score(pathlib.Path(d))
+            self.assertEqual([(pathlib.Path(d) / f"moves-{n}.md").read_text() for n in (1, 2, 3)], ["  a move \n\n"] * 3)
+        self.assertEqual(seen, [f"{run.GENERALIZE}\n\n{(HERE / 'casebook.md').read_text()}"] * 3)
+
+    def test_a_rerun_replaces_the_answer_it_reran(self) -> None:
+        old, new = {"task": "a", "arm": "NONE", "writer": 1, "accepted": True}, {"task": "a", "arm": "NONE", "writer": 1, "accepted": False}
+        self.assertEqual(run.latest([old, new]), [new])
 
 
 if __name__ == "__main__":

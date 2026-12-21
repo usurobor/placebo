@@ -1,7 +1,8 @@
-"""A throwaway instrument: the pilot of the casebook study. See PLAN.md. Standard library only.
+"""A throwaway instrument: the casebook pilot and study. See PLAN.md and STUDY-PLAN.md. Standard library only.
 
-python3 run.py answer OUT     ask a fresh writer for every task named in RUN, in every arm, and log the replies to OUT/answers.jsonl
+python3 run.py answer OUT     do what RUN asks: the generalizers (OUT/moves-N.md), or a fresh writer for every task and arm it names (OUT/answers.jsonl)
 python3 run.py score OUT      run the code of each reply on the hidden checks; writes OUT/scores.jsonl and OUT/summary.json
+python3 run.py report         count the study from the logs under runs/ into study.json; runs no code of a reply
 
 `score` executes model-written code. It does so in a subprocess with a time limit and an empty environment; the workflow adds, through
 CASEBOOK_SANDBOX, a command that takes the network away and drops to an unprivileged user.
@@ -23,11 +24,17 @@ from dataclasses import asdict, dataclass
 
 HERE = pathlib.Path(__file__).resolve().parent
 MODEL = "sonnet"
-ARMS = ("NONE", "ORACLE")
+PILOT_ARMS = ("NONE", "ORACLE")
+MOVES = ("MOVES-1", "MOVES-2", "MOVES-3")
+ARMS = ("NONE", "CASEBOOK", *MOVES, "ORACLE")
 WRITERS = 2
 TIME_LIMIT = 10
 SYSTEM = "You answer exactly in the format asked, with no other text."
 ASK = "Reply with only the Python function, in one code block."
+GENERALIZE = ("Below is a maintainer's casebook: past cases where submitted code was rejected or accepted. Write the rules this maintainer applies, as moves. "
+              "Each move is one or two sentences saying what to do and when it applies, and where it does not apply if the cases show that. Give no examples "
+              "and mention no project. Leave out anything that looks like a one-off mistake rather than a rule. At most 250 words in all.")
+BOUNDARY = ("C1", "C2", "C3", "C4", "C5")      # the conventions whose casebook holds an accepted near miss
 
 # The child that runs one answer: the code and the inputs come on stdin, the outputs leave on the real stdout; what the answer prints goes to stderr.
 HARNESS = r'''
@@ -89,8 +96,15 @@ Model = Callable[[str], Reply]
 
 
 # ---- pure
-def writer_prompt(arm: str, brief: str, oracle: str) -> str:
-    shown = f"The maintainer's rules:\n{oracle.strip()}\n\n" if arm == "ORACLE" else ""
+def shown_text(arm: str, texts: dict[str, str]) -> str:
+    """What a writer of the arm sees before the brief. `texts` holds, by arm, the file that arm shows."""
+    if arm == "NONE":
+        return ""
+    head = "The maintainer's casebook:" if arm == "CASEBOOK" else "The maintainer's rules:"
+    return f"{head}\n{texts[arm].strip()}\n\n"
+
+
+def writer_prompt(shown: str, brief: str) -> str:
     return f"{shown}{brief}\n\n{ASK}"
 
 
@@ -154,14 +168,25 @@ def tally(rows: Sequence[dict[str, object]]) -> dict[str, int]:
 def summary(rows: Sequence[dict[str, object]]) -> dict[str, object]:
     out: dict[str, object] = {}
     conventions = sorted({str(r["convention"]) for r in rows}, key=lambda c: int(c[1:]))
-    for arm in ARMS:
-        mine = [r for r in rows if r["arm"] == arm]
-        out[arm] = {"all": tally(mine), **{kind: tally([r for r in mine if r["kind"] == kind]) for kind in ("in", "near")},
-                    "by_convention": {c: {kind: tally([r for r in mine if r["convention"] == c and r["kind"] == kind]) for kind in ("in", "near")} for c in conventions}}
+    for arm in (a for a in ARMS if any(r["arm"] == a for r in rows)):
+        out[arm] = counted([r for r in rows if r["arm"] == arm], conventions)
     out["cost_usd"] = round(sum(float(r["cost_usd"]) for r in rows), 4)      # type: ignore[arg-type]
     out["call_seconds"] = round(sum(float(r["seconds"]) for r in rows), 1)      # type: ignore[arg-type]
     out["models"] = sorted({m for r in rows for m in r["models"]})      # type: ignore[attr-defined]
     return out
+
+
+def counted(mine: Sequence[dict[str, object]], conventions: Sequence[str]) -> dict[str, object]:
+    kinds = ("in", "near")
+    split = {"boundary": [r for r in mine if r["convention"] in BOUNDARY], "no_boundary": [r for r in mine if r["convention"] not in BOUNDARY]}
+    return {"all": tally(mine), **{kind: tally([r for r in mine if r["kind"] == kind]) for kind in kinds},
+            **{name: {kind: tally([r for r in some if r["kind"] == kind]) for kind in kinds} for name, some in split.items()},
+            "by_convention": {c: {kind: tally([r for r in mine if r["convention"] == c and r["kind"] == kind]) for kind in kinds} for c in conventions}}
+
+
+def latest(rows: Sequence[dict[str, object]]) -> list[dict[str, object]]:
+    """One row per task, arm and writer: the last one logged, so that a rerun of a changed task replaces its earlier answers."""
+    return list({(r["task"], r["arm"], r["writer"]): r for r in rows}.values())
 
 
 # ---- effects
@@ -218,7 +243,7 @@ def tasks() -> list[Task]:
 
 
 def chosen() -> list[Task]:
-    """The tasks RUN names: {"tasks": "all"} or {"tasks": [ids]}."""
+    """The tasks RUN names: {"tasks": "all"} or {"tasks": [ids]}, with the arms of the pilot unless "arms" names others."""
     wanted = json.loads((HERE / "RUN").read_text())["tasks"]
     every = tasks()
     if wanted == "all":
@@ -228,18 +253,24 @@ def chosen() -> list[Task]:
     return [t for t in every if t.id in wanted]
 
 
-def answer(folder: pathlib.Path, asked: Sequence[Task], model: Model) -> None:
+def texts_of(arms: Sequence[str]) -> dict[str, str]:
+    files = {"ORACLE": "oracle.md", "CASEBOOK": "casebook.md", **{arm: f"moves-{arm[-1]}.md" for arm in MOVES}}
+    return {arm: (HERE / files[arm]).read_text() for arm in arms if arm in files}
+
+
+def answer(folder: pathlib.Path, asked: Sequence[Task], arms: Sequence[str], model: Model) -> None:
     folder.mkdir(parents=True, exist_ok=True)
-    oracle = (HERE / "oracle.md").read_text()
+    texts = texts_of(arms)
 
     def one(t: Task, arm: str, n: int) -> dict[str, object]:
-        prompt = writer_prompt(arm, t.brief, oracle)
+        shown = shown_text(arm, texts)
+        prompt = writer_prompt(shown, t.brief)
         reply = model(prompt)
         return {"task": t.id, "convention": t.convention, "kind": t.kind, "arm": arm, "writer": n, "prompt": prompt, "reply": reply.text,
-                "cost_usd": reply.cost_usd, "seconds": round(reply.seconds, 1), "models": list(reply.models)}
+                "words_shown": len(shown.split()), "cost_usd": reply.cost_usd, "seconds": round(reply.seconds, 1), "models": list(reply.models)}
 
     with (folder / "answers.jsonl").open("w") as log, ThreadPoolExecutor(6) as pool:
-        jobs = [pool.submit(one, t, arm, n) for t in asked for arm in ARMS for n in range(1, WRITERS + 1)]
+        jobs = [pool.submit(one, t, arm, n) for t in asked for arm in arms for n in range(1, WRITERS + 1)]
         for job in as_completed(jobs):
             line = job.result()
             log.write(json.dumps(line) + "\n")
@@ -247,7 +278,20 @@ def answer(folder: pathlib.Path, asked: Sequence[Task], model: Model) -> None:
             print(line["task"], line["arm"], line["writer"], flush=True)
 
 
+def generalize(folder: pathlib.Path, count: int, model: Model) -> None:
+    """`count` separate fresh calls, each given the prompt and the casebook; each reply stored as it came."""
+    folder.mkdir(parents=True, exist_ok=True)
+    prompt = f"{GENERALIZE}\n\n{(HERE / 'casebook.md').read_text()}"
+    with ThreadPoolExecutor(count) as pool:
+        replies = list(pool.map(model, [prompt] * count))
+    for n, reply in enumerate(replies, 1):
+        (folder / f"moves-{n}.md").write_text(reply.text)
+    (folder / "generalizers.jsonl").write_text("".join(json.dumps({"n": n, "prompt": prompt, **asdict(r)}) + "\n" for n, r in enumerate(replies, 1)))
+
+
 def score(folder: pathlib.Path) -> None:
+    if not (folder / "answers.jsonl").exists():      # a run of the generalizers has no code to run
+        return
     lines = [json.loads(x) for x in (folder / "answers.jsonl").read_text().splitlines()]
     with ThreadPoolExecutor(4) as pool:
         verdicts = list(pool.map(lambda x: verdict(x["task"], x["reply"]), lines))
@@ -256,16 +300,33 @@ def score(folder: pathlib.Path) -> None:
     (folder / "scores.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     s = summary(rows)
     (folder / "summary.json").write_text(json.dumps(s, indent=1) + "\n")
-    for arm in ARMS:
+    for arm in (a for a in ARMS if a in s):
         print(arm, {k: v for k, v in s[arm].items() if k != "by_convention"})      # type: ignore[attr-defined]
+
+
+def report() -> None:
+    """The study as one count: every scored answer under runs/, a rerun replacing what it reran, and the three MOVES runs also pooled."""
+    rows = latest([json.loads(x) for f in sorted(HERE.glob("runs/*/scores.jsonl")) for x in f.read_text().splitlines()])
+    conventions = [f"C{n}" for n in range(1, 11)]
+    s = summary(rows)
+    s["MOVES"] = counted([r for r in rows if r["arm"] in MOVES], conventions)
+    texts = texts_of(ARMS)
+    s["words_shown"] = {arm: len(shown_text(arm, texts).split()) for arm in ARMS}
+    (HERE / "study.json").write_text(json.dumps(s, indent=1) + "\n")
 
 
 def main(argv: list[str]) -> int:
     match argv:
         case ["answer", out]:
-            answer(pathlib.Path(out), chosen(), claude_model(MODEL))
+            asked = json.loads((HERE / "RUN").read_text())
+            if "generalize" in asked:
+                generalize(pathlib.Path(out), int(asked["generalize"]), claude_model(MODEL))
+            else:
+                answer(pathlib.Path(out), chosen(), tuple(asked.get("arms", PILOT_ARMS)), claude_model(MODEL))
         case ["score", out]:
             score(pathlib.Path(out))
+        case ["report"]:
+            report()
         case _:
             print(__doc__)
             return 2
