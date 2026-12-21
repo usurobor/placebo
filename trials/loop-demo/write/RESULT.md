@@ -37,7 +37,7 @@ Answers out of 6 that broke the target preference (both reviewer runs):
 
 **Bar: met.** Overall 63% (needed 30%). Six preferences reach 30% of their answers: 1, 2, 4, 5, 6, 7 (needed 5). The runs agree on the target in 98% (needed 85%).
 
-**Other preferences.** Both runs called some preference other than the target broken in 45 of 48 answers. By the first run's verdicts, mostly: 7 (42 of the 42 answers where it was not the target), 4 (20), 2 (18), 8 (11).
+**Other preferences.** Both runs called some preference other than the target broken in 45 of 48 answers. Counted by both runs, mostly: 7 (42 of the 42 answers where it was not the target), 4 (20), 2 (18), 8 (11).
 
 ## Predictions (Claude's, written before any paid call)
 
