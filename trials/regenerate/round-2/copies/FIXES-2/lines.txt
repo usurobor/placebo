@@ -1,0 +1,9 @@
+   0 ops/audit/__init__.py
+  16 ops/audit/audit.py
+  45 ops/audit/heard.py
+  15 ops/audit/message.py
+   8 ops/audit/names.py
+  24 ops/audit/report.py
+  14 ops/audit/run.py
+  53 ops/audit/shapes.py
+ 175 total
