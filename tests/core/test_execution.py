@@ -717,3 +717,22 @@ def test_a_commit_the_hook_refuses_undoes_the_files_the_run_wrote_and_commits_th
     [out] = wake(tmp_path, lambda n: op)
     assert out.final_state is execution.State.RECORDED and out.shown_reason is not None and "hook said no" in out.shown_reason
     assert (tmp_path / "README.md").read_text() == "hello\n" and not (tmp_path / "AUDIT.md").exists() and staged(tmp_path) == "" and commits(tmp_path) == 2
+
+
+@pytest.mark.parametrize("refusal", ["message", "add", "commit"])
+def test_a_refused_commit_hands_on_its_reason_to_be_written_and_shown(refusal: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ex = started(tmp_path)
+    stub_git(monkeypatch, **({} if refusal == "message" else {refusal: refused(f"{refusal} said no")}))
+    message = commit.Commit(type="feat", subject="x" * 80 if refusal == "message" else "a result")
+    found = execution._commit_succeeded(life_of(tmp_path), execution._Said(ex=ex, request=request_for(), succeeded=Succeeded(message=message)))
+    assert found.event is execution._Event.COMMIT_REFUSED
+    assert found.said.written == found.said.shown and found.said.shown is not None
+    assert ("the commit message was refused" if refusal == "message" else f"git {refusal} of the change was refused: {refusal} said no") in found.said.shown
+
+
+def test_a_failed_pull_hands_on_its_reason_to_be_written_and_shown(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    make_repo(tmp_path)
+    stub_git(monkeypatch, pull_rebase=refused("no route to origin"))
+    found = execution._sync(life_of(tmp_path, remote="origin"), execution._Said())
+    assert found.event is execution._Event.SYNC_FAILED
+    assert found.said.written == found.said.shown == "git pull --rebase from origin failed: no route to origin"
