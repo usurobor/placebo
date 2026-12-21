@@ -28,7 +28,7 @@ disable_error_code = ["possibly-undefined", "truthy-bool"]
 module = ["legacy.shapes", "legacy.model", "tools.test_tools"]
 disallow_any_explicit = false
 
-# Gated code that writes `Any` today: pydantic's validator hook in base, and the claude command's free-form field in infra. Fix when touched.
+# OPEN FAULT: gated code that writes `Any` today: pydantic's validator hook in base, and the claude command's free-form field in infra. Fix when touched.
 [[tool.mypy.overrides]]
 module = ["base.shape", "infra.claude"]
 disallow_any_explicit = false
@@ -201,7 +201,7 @@ ignore = [
 # Nothing is rewritten for this change. Each line below is code that breaks a rule we believe right today, listed so it is fixed when the file is next touched (CONVENTIONS.md).
 # A rule is listed for a file only where it fires; ruff's RUF100 does not check this list, so a fixed file's line is deleted by hand.
 [tool.ruff.lint.per-file-ignores]
-# The tests: style rules that measure tests' habits (compound asserts, stub lambdas, local imports, `l` as a name) and do not find bugs. Pyflakes and bugbear stay on, except as listed.
+# The tests: style rules that measure tests' habits (stub lambdas, local imports, `l` as a name) and do not find bugs. Pyflakes and bugbear stay on, except as listed. OPEN FAULT: PT018, compound asserts, are still written in tests (and in core/_execution.py).
 "tests/**" = ["PT018", "PT011", "PT006", "ARG", "E741", "PLW1510", "PLC0415", "C408", "RUF043", "RUF059", "UP017", "PLR0913", "PLR0917", "FURB167", "FURB192", "PIE810", "RUF021", "B008", "B017"]
 # The kernel prints: "prints what came of it" (ARCHITECTURE.md, "Five layers"); effects stay at its edge.
 "kernel/cli.py" = ["T201"]
@@ -210,12 +210,13 @@ ignore = [
 "core/_execution.py" = [
     "N818",     # `Fault` is the name ARCHITECTURE.md gives the one exception; it is not renamed for a suffix
     "ARG001", "ARG005", "E731",   # the effects of the state table share one signature and one line each, and some ignore the life or the message
-    "UP017", "PT018",     # datetime.UTC alias; `assert a and b`
+    "UP017",    # datetime.UTC alias: not yet moved
+    "PT018",    # OPEN FAULT: a compound `assert a and b`; split when the file is next touched
 ]
-"core/_llm.py" = ["UP046", "UP047", "PLR0913"]       # `generate` takes nine arguments: a missing shape
-"core/_rules.py" = ["UP047"]
+"core/_llm.py" = ["UP046", "UP047", "PLR0913"]       # OPEN FAULT: `generate` takes nine arguments, a missing shape (PLR0913). UP046/UP047: generics not yet written with type parameters
+"core/_rules.py" = ["UP047"]                    # generic function not yet written with type parameters
 "core/execution.py" = ["RUF022"]                # the names of `__all__` are in the order of ARCHITECTURE.md, not alphabetical
-"infra/claude.py" = ["N815", "UP017", "PLR0913", "PLR0917"]    # N815: `modelUsage` is the wire name of the claude command's output; PLR: eight arguments
+"infra/claude.py" = ["N815", "UP017", "PLR0913", "PLR0917"]    # N815: `modelUsage` is the wire name of the claude command's output. OPEN FAULT: PLR0913/PLR0917, eight arguments, a missing shape. UP017: datetime.UTC alias, not yet moved
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10   # a function above this is not a list of steps (CONVENTIONS.md: functions are small and pure)
