@@ -207,7 +207,6 @@ ignore = [
 "kernel/cli.py" = ["T201"]
 "kernel/push/act.py" = ["T201"]
 "base/shape.py" = ["PLC0414"]                   # `import x as x` is how a re-export is written for mypy --strict; intended
-"core/_commit.py" = ["FURB167"]
 "core/_execution.py" = [
     "N818",     # `Fault` is the name ARCHITECTURE.md gives the one exception; it is not renamed for a suffix
     "ARG001", "ARG005", "E731",   # the effects of the state table share one signature and one line each, and some ignore the life or the message

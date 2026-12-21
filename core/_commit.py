@@ -45,7 +45,7 @@ class Commit(Shape):
     new: tuple[_Line, ...] = ()
 
 
-_SKIP = re.compile(r"\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks:\s*true", re.I | re.M)      # the markers GitHub honours
+_SKIP = re.compile(r"\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks:\s*true", re.IGNORECASE | re.MULTILINE)      # the markers GitHub honours
 _TRAILER = re.compile(r"([A-Za-z][A-Za-z-]*): (\S.*)")
 _HEAD = re.compile(r"(\w+)(?:\(([^)]*)\))?: (.*)")
 _BANNED = frozenset({"wip", "fix", "update", "changes", "misc"})
