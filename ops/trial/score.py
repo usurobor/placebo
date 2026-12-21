@@ -23,7 +23,11 @@ class JudgedScore(Shape):
     answer: str                     # a second step, the judge, decides whether it is right
 
 
-Score = NumberScore | RightScore | IntegerScore | JudgedScore
+class Unanswered(Shape):
+    """The model call failed from the outside on every attempt: no reply, so neither right nor wrong."""
+
+
+Score = NumberScore | RightScore | IntegerScore | JudgedScore | Unanswered
 
 
 def norm(s: str) -> str:
@@ -84,8 +88,10 @@ def score(task: Task, value: int | None, answer: str | None) -> Score:
             assert_never(task)
 
 
-def failed(task: Task) -> Score:
-    """What a task records when its step failed."""
+def failed(task: Task, outside: bool) -> Score:
+    """What a task records when its step failed. A call that failed from the outside has no answer to score; a reply that came back and was not usable is scored as the kind of task says."""
+    if outside:
+        return Unanswered()
     match task:
         case NumberTask():
             return NumberScore(value=None)
@@ -111,5 +117,7 @@ def with_score(c: Call, s: Score) -> Call:
             return changed(c, outcome=o, right=r)
         case JudgedScore(answer=a):
             return changed(c, answer=a)
+        case Unanswered():
+            return changed(c, outcome="error", failed_outside=True)
         case _:
             assert_never(s)

@@ -187,13 +187,15 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
                 ids = {x.id for x in grouped if (x.group or x.id) == g}
                 o = [r.outcome for r in recs if r.task in ids and r.arm == a]
                 n = [o.count(k) for k in kinds]
-                L.append(f"| {g} | {len(o)} | " + " | ".join(map(str, n)) + f" | {100 * n[2] / len(o):.0f}% |")
+                answered = len(o) - sum(r.failed_outside is True for r in recs if r.task in ids and r.arm == a)      # a call that failed from the outside is neither wrong nor right
+                rate = f"{100 * n[2] / answered:.0f}%" if answered else "–"
+                L.append(f"| {g} | {len(o)} | " + " | ".join(map(str, n)) + f" | {rate} |")
             L.append("")
     if rw and not grouped:
         L += ["**Right answers per task:**", "", "| Task | " + " | ".join(lab(a) for a in arms) + " |", "|---|" + "---|" * len(arms)]
         for task in rw:
             def cell(a: str, task_id: str = task.id) -> str:
-                rs = [bool(r.right) for r in recs if r.task == task_id and r.arm == a]
+                rs = [bool(r.right) for r in recs if r.task == task_id and r.arm == a and not r.failed_outside]
                 return f"{sum(rs)}/{len(rs)}"
             L.append(f"| {task.id} | " + " | ".join(cell(a) for a in arms) + " |")
         L.append("")

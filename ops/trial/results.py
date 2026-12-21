@@ -104,6 +104,10 @@ class Computed:
     def short(self, arm: str) -> str:
         return self.trial.short_of(arm)
 
+    def left_out_in(self, arm: str) -> int:
+        """How many calls of the arm failed from the outside and are left out of its means."""
+        return sum(r.arm == arm and bool(r.failed_outside) for r in self.calls)
+
     def compare(self, p: Panel, a: str, b: str) -> Compared:
         d = p.stat(a).mean - p.stat(b).mean
         lo, hi = diff_ci(p.stat(a).vals, p.stat(b).vals, f"{self.run_name}{p.id}{a}{b}")
@@ -137,7 +141,7 @@ def panels_of(t: Trial, recs: tuple[Call, ...], run: str) -> tuple[Panel, ...]:
     if rw:
         what = f"Share of answers that are not wrong, on {len(rw)} tasks" if any(isinstance(x, IntegerTask) for x in rw) else f"Share of right answers on {len(rw)} tasks"
         out.append(Panel("right-answers", what, 0, 100, None, " (percent)", None, None, _stats(
-            arms, run, "right-answers", [r for r in recs if any(x.id == r.task for x in rw)], lambda r: 100.0 * bool(r.right))))
+            arms, run, "right-answers", [r for r in recs if any(x.id == r.task for x in rw)], lambda r: None if r.failed_outside else 100.0 * bool(r.right))))
     return tuple(out)
 
 
@@ -194,5 +198,5 @@ def compute(t: Trial, recs: tuple[Call, ...], trial_name: str, run_name: str) ->
         firsts = {min(arms, key=lambda a: abs(p.stat(a).mean - (p.truth or 0))) for p in truthed}
         best = firsts.pop() if len(firsts) == 1 else None
     return Computed(t, trial_name, run_name, recs, panels, c0.rw, tuple(lines), tuple(mlines), tuple(rows), word, best,
-                    sum(r.error is not None for r in recs), sum(sum(s.missing for s in p.stats) for p in panels),
+                    sum(r.error is not None or bool(r.failed_outside) for r in recs), sum(sum(s.missing for s in p.stats) for p in panels if p.id != "right-answers"),      # a failed call is not a reply that gave no number: the right answers panel leaves it out of its means and the report counts it as failed
                     "none" if "none" in arms else arms[0], models, repeats)
