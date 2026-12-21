@@ -30,7 +30,7 @@ from ops.trial.interpret.step import STEP as INTERPRET, InterpretCtx
 from ops.trial.judge.step import step_for as judge_step
 from ops.trial.run_folder import DRY_MARK, load_run, read_run_predictions
 from ops.trial.score import failed, shown, with_score
-from ops.trial.settings import Call, JudgeInfo, JudgeTask, Task, TextForm, read_predictions, read_trial
+from ops.trial.settings import CALL_ATTEMPTS, Call, JudgeInfo, JudgeTask, Task, TextForm, read_predictions, read_trial
 from ops.trial.solve.step import SolveCtx, step_for as solve_step
 
 def read_if(path: pathlib.Path) -> str:
@@ -112,7 +112,8 @@ def main(argv: list[str] | None = None) -> int:
     solver = t.solver
     repeats, model_name = a.repeats or t.repeats or 1, a.model or solver.model or "haiku"
     t = changed(t, solver=changed(solver, model=model_name))
-    solving = Settings(model=model_name, tools=solver.tools, max_turns=solver.max_turns if solver.max_turns is not None else (5 if solver.tools else 1), system=solver.system)
+    solving = Settings(model=model_name, tools=solver.tools, max_turns=solver.max_turns if solver.max_turns is not None else (5 if solver.tools else 1), system=solver.system,
+                        call_attempts=CALL_ATTEMPTS)
     judging = judge_step(t.judge.model if t.judge and t.judge.model else "haiku")
     stamp = now_et().strftime("%Y-%m-%d-%H%M")
     out = pathlib.Path(a.out) if a.out else (pathlib.Path(tempfile.mkdtemp()) / d.name if a.dry_run else d) / "runs" / stamp

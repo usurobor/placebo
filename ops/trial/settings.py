@@ -9,6 +9,7 @@ from legacy.shapes import Shape, Text, explain
 from pydantic import ValidationError
 
 Number = int | float
+CALL_ATTEMPTS = 3      # a call to the model that fails from the outside is tried again until this many attempts have been made in all, for the solver and the judge alike
 Outcome = Literal["correct", "unknown", "wrong", "no-answer", "error"]      # of one call of an integer task; the report's table of outcomes has a column for each, in this order
 
 

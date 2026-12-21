@@ -568,6 +568,27 @@ def test_tool_solver_keeps_its_settings() -> None:
     assert seen[0].tools == ("Bash",) and seen[0].max_turns == 5 and seen[0].model == "haiku" and seen[0].system is None and seen[0].cwd == "empty"
 
 
+def test_the_trial_tries_a_failed_call_again_for_the_solver_and_for_the_judge() -> None:
+    """The solver's and the judge's calls each fail twice from the outside and answer on the third attempt: no call of the run is recorded as failed."""
+    tried: dict[str, int] = {}
+
+    def fake(settings: Settings, text: str, cwd: str | None) -> Reply | CallFailed:
+        kind = "judge" if "Question:" in text else "solve"
+        tried[kind] = tried.get(kind, 0) + 1
+        if tried[kind] % 3 != 0:
+            return CallFailed("timed out after 1800 s")
+        return Reply('{"verdict": "PASS"}' if kind == "judge" else '{"answer": "x"}', 1, 0.0, ())
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp) / "j"
+        d.mkdir()
+        (d / "trial.yaml").write_text(yaml.safe_dump({"question": "q", "solver": {"model": "haiku"}, "repeats": 1, "arms": {"none": ""},
+                                                      "tasks": [{"id": "t", "prompt": "Explain.", "judge": "Does it explain?"}]}))
+        with unittest.mock.patch.object(loop, "call_for", fake):
+            runner.main([str(d), "--out", tmp + "/r/runs/x", "--no-interpret"])
+        calls = read_calls((pathlib.Path(tmp) / "r/runs/x/calls.jsonl").read_text(), "calls")
+    assert tried == {"solve": 3, "judge": 3} and [(c.error, c.right) for c in calls] == [(None, True)]
+
+
 def test_every_commit_after_the_marker_parses() -> None:
     """The commits since the one that introduced the schema (kernel/commit/MARKER) fit it, Trail lines included; a clone without the marker checks the commits it has."""
     log = subprocess.run(["git", "-C", str(ROOT), "log", read.LOG, read.since(ROOT) + "HEAD"], capture_output=True, text=True).stdout
