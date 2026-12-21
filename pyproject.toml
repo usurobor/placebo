@@ -47,7 +47,7 @@ testpaths = ["tests"]
 
 [tool.coverage.report]
 # The layers that have earned trust are the ones measured, on GitHub, by the check (pytest-cov --cov=.).
-include = ["base/*", "infra/*", "core/*", "ops/audit/*", "kernel/load.py", "kernel/cli.py", "kernel/github.py", "kernel/launch.py"]
+include = ["base/*", "infra/*", "core/*", "ops/audit/*", "ops/names/*", "kernel/load.py", "kernel/cli.py", "kernel/github.py", "kernel/launch.py"]
 
 # ---- import-linter: who may import whom (ARCHITECTURE.md, "Five layers"). Run: `lint-imports` -------------------------------------------------------------------------
 # Only direct imports count (allow_indirect_imports): `ops` reaches `infra` through `core` by design, and the rule is about what a file names.
@@ -97,21 +97,28 @@ ignored_imports = ["ops.trial.** -> legacy.**", "ops.eng.** -> legacy.**"]
 name = "ops.audit imports no other operation: each is its own program"
 type = "forbidden"
 source_modules = ["ops.audit"]
-forbidden_modules = ["ops.eng", "ops.trial"]
+forbidden_modules = ["ops.eng", "ops.trial", "ops.names"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "ops.names imports no other operation: each is its own program"
+type = "forbidden"
+source_modules = ["ops.names"]
+forbidden_modules = ["ops.audit", "ops.eng", "ops.trial"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "ops.eng imports no other operation: each is its own program"
 type = "forbidden"
 source_modules = ["ops.eng"]
-forbidden_modules = ["ops.audit", "ops.trial"]
+forbidden_modules = ["ops.audit", "ops.trial", "ops.names"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "ops.trial imports no other operation: each is its own program"
 type = "forbidden"
 source_modules = ["ops.trial"]
-forbidden_modules = ["ops.audit", "ops.eng"]
+forbidden_modules = ["ops.audit", "ops.eng", "ops.names"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -159,7 +166,7 @@ allow_indirect_imports = true
 [[tool.importlinter.contracts]]
 name = "an operation on core is given its input and output by core: it has no yaml or jinja2 of its own"
 type = "forbidden"
-source_modules = ["ops.audit"]
+source_modules = ["ops.audit", "ops.names"]
 forbidden_modules = ["yaml", "jinja2"]
 allow_indirect_imports = true
 
@@ -232,7 +239,7 @@ ban-relative-imports = "all"   # every import names its layer in full, as the im
 
 # ---- vulture: code nothing uses (YAGNI). Run: `vulture` ------------------------------------------------------------------------------------------------------------------
 [tool.vulture]
-paths = ["base", "infra", "core", "ops/audit", "kernel"]    # the layers that have earned trust; legacy, ops/trial, ops/eng, tools and trials are counted by the workflow and not gated
+paths = ["base", "infra", "core", "ops/audit", "ops/names", "kernel"]    # the layers that have earned trust; legacy, ops/trial, ops/eng, tools and trials are counted by the workflow and not gated
 min_confidence = 60
 # What vulture reports today in these paths are all fields of a shape or a hook of a library, read through the attribute of a model or a template, which it cannot follow. They are named here, one by one, so a dead function, class or import is still found.
 ignore_names = [
@@ -241,4 +248,5 @@ ignore_names = [
     "at", "request_path", "characters", "final_state",     # fields of the run's record (core/_execution.py), written to the record file
     "tag",                 # the discriminator of the claude command's events (infra/claude.py)
     "proposed", "when", "left_out", "by_file",             # fields of the audit's report data, read by the template ops/audit/report.md.j2
+    "taken_for", "better",                                 # fields of a finding of the names operation, read by the template ops/names/report.md.j2
 ]

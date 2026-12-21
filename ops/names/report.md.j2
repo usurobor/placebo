@@ -1,0 +1,19 @@
+# Names
+
+Run {{ when }} on commit `{{ commit }}` by one fresh copy of `{{ model }}` with read-only tools, from its own instruction file, on the Python files of `{{ folder }}`. Turns: {{ turns }}. Cost: {{ cost }}. Findings: {{ kept }} whose quotation was found in the file named, {{ left_out }} left out because it was not.
+
+Each run replaces this file; earlier runs are in its history. This file is written by a script from the model's answer, which is kept in the run's record.
+{% for group in by_file %}
+
+## `{{ group.file }}`
+
+{% for f in group.findings %}
+- `{{ f.name }}`: {{ f.taken_for }}
+  - Better: `{{ f.better }}`
+  - Used in: "{{ f.quote }}"
+{% endfor %}
+{% endfor %}
+{% if not by_file %}
+
+No finding was kept.
+{% endif %}
