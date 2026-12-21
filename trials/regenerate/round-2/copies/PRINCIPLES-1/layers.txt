@@ -1,0 +1,53 @@
+F..............F.F..                                                     [100%]
+=================================== FAILURES ===================================
+_________________ test_no_file_imports_a_layer_it_may_not_use __________________
+
+    def test_no_file_imports_a_layer_it_may_not_use() -> None:
+        violations = sorted({v for p in tracked(".py") for v in broken(p)})
+>       assert not violations, "layer rules broken:\n" + "\n".join(violations)
+E       AssertionError: layer rules broken:
+E         ops/audit/report.py: from core.execution import Execution  (ops/audit calls core's services through the module: `from core import llm`)
+E         ops/audit/run.py: from core.execution import Execution, Fault, Succeeded  (ops/audit calls core's services through the module: `from core import llm`)
+E       assert not ["ops/audit/report.py: from core.execution import Execution  (ops/audit calls core's services through the module: `fro...tion import Execution, Fault, Succeeded  (ops/audit calls core's services through the module: `from core import llm`)"]
+
+tests/test_layers.py:76: AssertionError
+_ test_in_an_operation_on_core_only_an_effects_module_calls_an_effectful_function_of_core _
+
+    def test_in_an_operation_on_core_only_an_effects_module_calls_an_effectful_function_of_core() -> None:
+        found = []
+        for p in tracked(".py"):
+            if op_of(p) and op_of(p) not in STILL_ON_LEGACY:
+                found += effects_in_a_pure_module(p, ast.parse((ROOT / p).read_text(), filename=p))
+>       assert not found, "a module of an operation that is not `Effects:` is pure:\n" + "\n".join(found)
+E       AssertionError: a module of an operation that is not `Effects:` is pure:
+E         ops/audit/run.py: line 20: `llm.generate` is effectful and this module is not `Effects:`
+E         ops/audit/run.py: line 40: `files.write` is effectful and this module is not `Effects:`
+E       assert not ['ops/audit/run.py: line 20: `llm.generate` is effectful and this module is not `Effects:`', 'ops/audit/run.py: line 40: `files.write` is effectful and this module is not `Effects:`']
+
+tests/test_layers.py:294: AssertionError
+__________ test_the_run_of_every_operation_on_core_is_only_its_steps ___________
+
+    def test_the_run_of_every_operation_on_core_is_only_its_steps() -> None:
+        found = []
+        for p in tracked(".py"):
+            if p.endswith("/run.py") and op_of(p) and op_of(p) not in STILL_ON_LEGACY:
+                found += only_steps(p, ast.parse((ROOT / p).read_text(), filename=p))
+>       assert not found, "an operation's `run` is its steps and nothing else:\n" + "\n".join(found)
+E       AssertionError: an operation's `run` is its steps and nothing else:
+E         ops/audit/run.py: run.py is imports, then the function `run`, then its steps: no constants, classes or other statements, and `run` first
+E       assert not ['ops/audit/run.py: run.py is imports, then the function `run`, then its steps: no constants, classes or other statements, and `run` first']
+
+tests/test_layers.py:363: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_layers.py::test_no_file_imports_a_layer_it_may_not_use - AssertionError: layer rules broken:
+  ops/audit/report.py: from core.execution import Execution  (ops/audit calls core's services through the module: `from core import llm`)
+  ops/audit/run.py: from core.execution import Execution, Fault, Succeeded  (ops/audit calls core's services through the module: `from core import llm`)
+assert not ["ops/audit/report.py: from core.execution import Execution  (ops/audit calls core's services through the module: `fro...tion import Execution, Fault, Succeeded  (ops/audit calls core's services through the module: `from core import llm`)"]
+FAILED tests/test_layers.py::test_in_an_operation_on_core_only_an_effects_module_calls_an_effectful_function_of_core - AssertionError: a module of an operation that is not `Effects:` is pure:
+  ops/audit/run.py: line 20: `llm.generate` is effectful and this module is not `Effects:`
+  ops/audit/run.py: line 40: `files.write` is effectful and this module is not `Effects:`
+assert not ['ops/audit/run.py: line 20: `llm.generate` is effectful and this module is not `Effects:`', 'ops/audit/run.py: line 40: `files.write` is effectful and this module is not `Effects:`']
+FAILED tests/test_layers.py::test_the_run_of_every_operation_on_core_is_only_its_steps - AssertionError: an operation's `run` is its steps and nothing else:
+  ops/audit/run.py: run.py is imports, then the function `run`, then its steps: no constants, classes or other statements, and `run` first
+assert not ['ops/audit/run.py: run.py is imports, then the function `run`, then its steps: no constants, classes or other statements, and `run` first']
+3 failed, 17 passed in 0.96s
