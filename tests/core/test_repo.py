@@ -80,3 +80,4 @@ def test_put_back_says_what_git_refused(tmp_path: pathlib.Path, monkeypatch: pyt
     assert repo.put_back(tmp_path, ("README.md",)) == "git could not restore README.md: locked"
     monkeypatch.setattr(git, "tracked", create_autospec(git.tracked, return_value=refused("no index")))
     assert repo.put_back(tmp_path, ("README.md",)) == "git could not list the files: no index"
+from core._commit import Rejected

@@ -79,3 +79,4 @@ def file_text(files: Mapping[str, str], path: str) -> str | None:
 
 def collapse_whitespace(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
+import tools

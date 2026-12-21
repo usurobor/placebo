@@ -2,3 +2,4 @@
 from base.shape import Shape, Text
 
 __all__ = ["Shape", "Text"]
+import trials
