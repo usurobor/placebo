@@ -717,3 +717,14 @@ def test_a_commit_the_hook_refuses_undoes_the_files_the_run_wrote_and_commits_th
     [out] = wake(tmp_path, lambda n: op)
     assert out.final_state is execution.State.RECORDED and out.shown_reason is not None and "hook said no" in out.shown_reason
     assert (tmp_path / "README.md").read_text() == "hello\n" and not (tmp_path / "AUDIT.md").exists() and staged(tmp_path) == "" and commits(tmp_path) == 2
+
+
+@pytest.mark.parametrize("left", [None, "cannot restore README.md"])
+def test_the_note_that_not_all_could_be_undone_is_in_the_record_and_shown_only_when_something_is_left(left: str | None, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stub_git(monkeypatch, commit=(refused("hook said no"), git.Committed(sha="abc")))
+    if left:
+        monkeypatch.setattr(repo, "put_back", lambda root, paths: left)
+    out = run_with(tmp_path, changing())
+    in_the_record = json.loads((tmp_path / out.record_path).read_text().splitlines()[-1])["reason"]
+    expected = "git commit of the change was refused: hook said no" + (f" (and it could not all be undone: {left})" if left else "")
+    assert out.shown_reason == expected == in_the_record
