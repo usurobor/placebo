@@ -15,10 +15,11 @@ Each run replaces this file; earlier audits are in its history. This file is wri
 {% endfor %}
 {% if clean %}
 
-## Nothing wrong
+## Files the model says are fine
 
 `{{ clean | join("`, `") }}`
 {% endif %}
 {% if not by_file and not clean %}
 
+No finding was kept and no file was named as fine.
 {% endif %}

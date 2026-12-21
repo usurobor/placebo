@@ -10,7 +10,7 @@ MAX_TURNS = 110      # the turns the model may take to read the repository
 def ask_for_findings(this: execution.Execution) -> Reply | llm.Failed:
     """The model's reply of findings, with the turns and cost that made it, or the reason it gave none."""
     return llm.generate(prompt(this), output=AuditOutput, model=MODEL, may_read_files=True, max_turns=MAX_TURNS,
-                        check=lambda reply: reason_refused(reply, this.files))
+                        check=lambda output: reason_refused(output, this.files))
 
 
 def prompt(this: execution.Execution) -> str:

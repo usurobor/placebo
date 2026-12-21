@@ -57,7 +57,7 @@ def written_by(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
 def test_an_output_of_findings_that_name_real_files_and_known_properties_is_accepted() -> None:
     assert findings.reason_refused(out(finding(), finding(file="a/b.md", property="fair")), TREE) is None
     assert findings.reason_refused(out(), TREE) is None
-    assert findings.reason_refused(AuditOutput.example(), TREE) is None
+    assert findings.reason_refused(AuditOutput.example(), {**TREE, "GLOSSARY.md": "g"}) is None
 
 
 @pytest.mark.parametrize("path", ["NO-SUCH.md", "../README.md", "/README.md", "a/../../README.md"])
@@ -84,25 +84,39 @@ def test_the_first_reason_found_is_the_one_given() -> None:
     assert why is not None and "'vague'" in why
 
 
+def test_a_clean_file_that_is_not_in_the_repository_or_has_a_finding_refuses_the_output() -> None:
+    gone = findings.reason_refused(out(clean=("NO-SUCH.md",)), TREE)
+    assert gone is not None and "'NO-SUCH.md'" in gone and "clean" in gone
+    both = findings.reason_refused(out(finding(file="a/b.md"), clean=("a/b.md",)), TREE)
+    assert both is not None and "'a/b.md'" in both and "finding" in both
+    assert findings.reason_refused(out(finding(), clean=("a/b.md",)), TREE) is None
+
+
+def test_a_file_called_dot_dot_foo_is_a_file_of_the_repository() -> None:
+    tree = {**TREE, "..foo": "x"}
+    assert findings.file_text(tree, "..foo") == "x" and findings.file_text(tree, "../foo") is None and findings.file_text(tree, "..") is None
+    assert findings.reason_refused(out(finding(file="..foo")), tree) is None
+
+
 # ---- with_quotation_checked -----------------------------------------------------------------------------------------
 
 def test_a_quotation_is_found_whatever_its_whitespace_and_missed_when_it_is_not_in_the_file() -> None:
-    got = findings.get_findings(answer(out(finding(quote="See the figure 85%"), finding(quote="words in no file"), finding(quote="x", quote_file="a/b.md"),
-                                           finding(quote="x", quote_file="NO-SUCH.md"), finding(quote="x", quote_file="../README.md"), finding(quote="x", quote_file="/a/b.md"))), TREE)
+    got = findings.get_findings(out(finding(quote="See the figure 85%"), finding(quote="words in no file"), finding(quote="x", quote_file="a/b.md"),
+                                           finding(quote="x", quote_file="NO-SUCH.md"), finding(quote="x", quote_file="../README.md"), finding(quote="x", quote_file="/a/b.md")), TREE)
     assert [f.quote_found for f in got] == [True, False, True, False, False, False]
     assert all(isinstance(f, CheckedFinding) for f in got) and got[0].sentence == "It is wrong."
 
 
 def test_a_quotation_is_looked_for_in_the_file_it_names_and_not_the_file_of_the_finding() -> None:
-    assert findings.get_findings(answer(out(finding(file="a/b.md", quote="85% of runs", quote_file="README.md"))), TREE)[0].quote_found
+    assert findings.get_findings(out(finding(file="a/b.md", quote="85% of runs", quote_file="README.md")), TREE)[0].quote_found
 
 
 # ---- report ---------------------------------------------------------------------------------------------------------
 
 def checked_two() -> tuple[CheckedFinding, ...]:
     link = "See [F](../FINDINGS.md) for more."
-    return findings.get_findings(answer(out(finding(sentence=link, quote="[F](../FINDINGS.md)", quote_file="FINDINGS.md"), finding(quote="not in the file"))),
-                                        {**TREE, "FINDINGS.md": "a [F](../FINDINGS.md) b"})
+    return findings.get_findings(out(finding(sentence=link, quote="[F](../FINDINGS.md)", quote_file="FINDINGS.md"), finding(quote="not in the file")),
+                                 {**TREE, "FINDINGS.md": "a [F](../FINDINGS.md) b"})
 
 
 def test_the_report_opens_by_saying_what_was_found_and_does_not_claim_verification() -> None:
@@ -118,11 +132,17 @@ def test_the_report_rounds_the_cost_to_four_places() -> None:
     assert "Cost: $0.1235." in report_of(out(), (), 7, 0.12345)
 
 
+def test_the_report_prints_the_cost_to_four_places_always() -> None:
+    assert "Cost: $0.1000." in report_of(out(), (), 7, 0.1)
+    assert "Cost: $0.0000." in report_of(out(), (), 7, 0.0)
+    assert "Cost: $2.0000." in report_of(out(), (), 7, 2)
+
+
 def test_the_report_says_unknown_for_a_turn_count_or_a_cost_that_is_none_and_never_zero() -> None:
     head = report_of(out(), (), None, None).splitlines()[2]
     assert "Turns: unknown. Cost: unknown. Findings:" in head and "$" not in head
     assert "Turns: 4. Cost: unknown." in report_of(out(), (), 4, None)
-    assert "Turns: unknown. Cost: $0.0." in report_of(out(), (), None, 0.0)      # a known zero is still written as a number
+    assert "Turns: unknown. Cost: $0.0000." in report_of(out(), (), None, 0.0)      # a known zero is still written as a number
 
 
 def test_the_report_does_not_know_where_the_instruction_file_is() -> None:
@@ -135,23 +155,49 @@ def test_the_report_lists_the_found_finding_with_its_link_escaped_and_leaves_the
     assert "\n## `README.md`\n" in text and "- See [F]\\(../FINDINGS.md) for more.\n  - Property: **linked**\n" in text
     assert '  - Evidence, in `FINDINGS.md`: "[F]\\(../FINDINGS.md)"' in text
     assert "](" not in text and "not in the file" not in text
-    assert text.endswith("\n## Nothing wrong\n\n`GLOSSARY.md`, `INBOX.md`\n")
+    assert text.endswith("\n## Files the model says are fine\n\n`GLOSSARY.md`, `INBOX.md`\n")
 
 
 def test_the_report_marks_a_proposed_new_property_and_omits_the_clean_section_when_nothing_is_clean() -> None:
-    c = findings.get_findings(answer(out(finding(property="vague", new_property="vague"))), TREE)
+    c = findings.get_findings(out(finding(property="vague", new_property="vague")), TREE)
     text = report_of(out(finding()), c)
-    assert "Property: **vague** (proposed new)" in text and "Nothing wrong" not in text
+    assert "Property: **vague** (proposed new)" in text and "Files the model says are fine" not in text
     assert report_of(out(), (), 0, 0.0).startswith("# Audit\n")
+
+
+def test_a_quotation_and_a_sentence_with_a_line_break_are_shown_as_checked_on_one_line() -> None:
+    c = findings.get_findings(out(finding(sentence="It is\n  wrong.", quote="See  the\nfigure 85%")), TREE)
+    text = report_of(out(), c)
+    assert "- It is wrong.\n  - Property" in text and '  - Evidence, in `README.md`: "See the figure 85%"\n' in text
+
+
+def test_a_report_with_no_finding_kept_and_no_clean_file_says_so_in_one_sentence() -> None:
+    text = report_of(out(), ())
+    assert text.endswith("its history. This file is written by a script from the model's answer, which is kept in the run's record.\n\nNo finding was kept and no file was named as fine.\n")
+    assert "No finding was kept" not in report_of(out(clean=("GLOSSARY.md",)), ())
 
 
 # ---- message --------------------------------------------------------------------------------------------------------
 
 def test_the_message_has_the_audit_type_the_counts_and_one_trail_line_per_found_finding() -> None:
-    c = (*checked_two(), *findings.get_findings(answer(out(finding(property="fair"), finding(property="vague", new_property="vague"))), TREE))
+    c = (*checked_two(), *findings.get_findings(out(finding(property="fair"), finding(property="vague", new_property="vague")), TREE))
     text = commit.to_text(report.commit_message(c))
     assert text.splitlines()[0] == "audit: 3 findings, 1 left out, against TRAIL.md"
-    assert text.endswith("\n\nTrail: linked\nTrail: fair\nNew: vague\n") and not isinstance(commit.from_text(text), commit.Rejected)
+    assert text.endswith("\n\nTrail: fair\nTrail: linked\nNew: vague\n") and not isinstance(commit.from_text(text), commit.Rejected)
+
+
+def test_the_trail_of_the_message_is_each_property_once_in_order() -> None:
+    c = findings.get_findings(out(finding(property="linked"), finding(property="fair"), finding(property="linked")), TREE)
+    assert commit.to_text(report.commit_message(c)).endswith("\n\nTrail: fair\nTrail: linked\n")
+
+
+def test_the_number_left_out_is_one_function() -> None:
+    c = checked_two()
+    assert report.left_out_of(c) == 1 and report.left_out_of(()) == 0
+
+
+def test_kept_of_is_a_tuple() -> None:
+    assert isinstance(report.kept_of(checked_two()), tuple)
 
 
 def test_the_message_with_no_findings_is_one_line() -> None:
@@ -165,7 +211,7 @@ def test_an_answer_is_written_to_audit_md_and_returned_as_success_with_its_messa
     stand_in(monkeypatch, given)
     asked = written_by(monkeypatch)
     result = audit.run(THIS)
-    checked = findings.get_findings(given, TREE)
+    checked = findings.get_findings(given.value, TREE)
     assert result == execution.Succeeded(message=report.commit_message(checked)) and list(asked) == ["AUDIT.md"]
     text = asked["AUDIT.md"]
     assert "Run 20 Dec 2026, 09:05 ET on commit `abc1234` by one fresh copy of `sonnet` with read-only tools" in text

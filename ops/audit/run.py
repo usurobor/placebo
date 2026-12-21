@@ -7,7 +7,7 @@ from ops.audit.report import REPORT, TEMPLATE, commit_message, report_data
 
 def run(this: execution.Execution) -> execution.Succeeded:
     reply = ask_the_model(this)
-    findings = get_findings(reply, this.files)
+    findings = get_findings(reply.value, this.files)
     report = render_report(findings, reply, this)
     update_audit_file(report)
     return execution.Succeeded(message=commit_message(findings))
