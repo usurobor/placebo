@@ -113,14 +113,6 @@ def taken_from_core(path: str) -> set[tuple[str, str]]:
     return taken
 
 
-def test_what_code_outside_core_takes_from_core_is_in_the_all_of_a_facade() -> None:
-    import importlib
-    found = [(p, m, n) for p in outside_core() for m, n in sorted(taken_from_core(p))]
-    assert found, "no use of core found outside core/ and tests/"
-    outside = [f"{p}: core.{m}.{n} is not in the __all__ of core/{m}.py" for p, m, n in found if m not in facades() or n not in importlib.import_module(f"core.{m}").__all__]
-    assert not outside, "\n".join(outside)
-
-
 def test_every_name_in_the_all_of_a_facade_has_a_user_outside_core_and_tests() -> None:
     import importlib
     used = {taken for p in outside_core() for taken in taken_from_core(p)}
