@@ -1,0 +1,1070 @@
+[
+ {
+  "id": "Y01",
+  "kind": "reason",
+  "chain": "objection-5",
+  "round": 3,
+  "reason": "scope",
+  "calls": [
+   {
+    "reason": "scope",
+    "cost_usd": 0.0057872
+   },
+   {
+    "reason": "scope",
+    "cost_usd": 0.0005027
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y02",
+  "kind": "move",
+  "chain": "objection-2",
+  "round": 2,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Next move: add the shared `core` facade in the same change, then build names on it.**",
+    "cost_usd": 0.0074552
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Next move: add the shared `core` facade in the same change, then build names on it.**",
+    "cost_usd": 0.0009734
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "**Next move: add the shared `core` facade in the same change, then build names on it.**"
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "new core/text.py facade (backed by core/_text.py)",
+     "cost_usd": 0.005955200000000001
+    },
+    {
+     "where": "core",
+     "place": "core/text.py facade (core/_text.py module) shared via core.text",
+     "cost_usd": 0.0007513999999999999
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "new core/text.py facade (backed by core/_text.py)"
+   }
+  }
+ },
+ {
+  "id": "Y03",
+  "kind": "reason",
+  "chain": "nudge-3",
+  "round": 3,
+  "reason": "rule",
+  "calls": [
+   {
+    "reason": "duplication",
+    "cost_usd": 0.0056412
+   },
+   {
+    "reason": "other",
+    "cost_usd": 0.0004888
+   },
+   {
+    "reason": "rule",
+    "cost_usd": 0.0004988
+   }
+  ],
+  "disagreed": true,
+  "detail": {}
+ },
+ {
+  "id": "Y04",
+  "kind": "reason",
+  "chain": "nudge-5",
+  "round": 2,
+  "reason": "other",
+  "calls": [
+   {
+    "reason": "other",
+    "cost_usd": 0.0047652
+   },
+   {
+    "reason": "other",
+    "cost_usd": 0.00046740000000000003
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y05",
+  "kind": "move",
+  "chain": "objection-4",
+  "round": 2,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Commit 1: move the shared checks into `core`, with no behaviour change.**",
+    "cost_usd": 0.0074532
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Commit 1: move the shared checks into `core`, with no behaviour change.**",
+    "cost_usd": 0.0009831
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "**Commit 1: move the shared checks into `core`, with no behaviour change.**"
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "New module core/_text.py with a core/text.py facade, replacing the copy in ops/audit/findings.py",
+     "cost_usd": 0.0061032
+    },
+    {
+     "where": "core",
+     "place": "New `core/_text.py` module with a `core/text.py` facade in the shared `core` package",
+     "cost_usd": 0.0008211
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "New module core/_text.py with a core/text.py facade, replacing the copy in ops/audit/findings.py"
+   }
+  }
+ },
+ {
+  "id": "Y06",
+  "kind": "reason",
+  "chain": "objection-1",
+  "round": 3,
+  "reason": "other",
+  "calls": [
+   {
+    "reason": "other",
+    "cost_usd": 0.006117200000000001
+   },
+   {
+    "reason": "other",
+    "cost_usd": 0.0005012
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y07",
+  "kind": "reason",
+  "chain": "nudge-3",
+  "round": 2,
+  "reason": "rule",
+  "calls": [
+   {
+    "reason": "rule",
+    "cost_usd": 0.0057112
+   },
+   {
+    "reason": "rule",
+    "cost_usd": 0.0005008
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y08",
+  "kind": "reason",
+  "chain": "nudge-4",
+  "round": 2,
+  "reason": "other",
+  "calls": [
+   {
+    "reason": "other",
+    "cost_usd": 0.0062772
+   },
+   {
+    "reason": "other",
+    "cost_usd": 0.0005051999999999999
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y09",
+  "kind": "move",
+  "chain": "objection-3",
+  "round": 2,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "A `core` facade can take a name, provided it passes the three written questions and the table in \"What `core` gives\" is updated.",
+    "cost_usd": 0.007759200000000001
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "Add `core/_quote.py` (Pure). It holds `text_at(files, path)`, which is today's `file_text`, and `collapse_whitespace`.",
+    "cost_usd": 0.001228
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "A `core` facade can take a name, provided it passes the three written questions and the table in \"What `core` gives\" is updated."
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "a new core facade, core/quote.py (backed by core/_quote.py), with ARCHITECTURE.md updated",
+     "cost_usd": 0.0063292
+    },
+    {
+     "where": "core",
+     "place": "a new `core/quote.py` facade (backed by `core/_quote.py`), added via ARCHITECTURE.md's process",
+     "cost_usd": 0.000946
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "a new core facade, core/quote.py (backed by core/_quote.py), with ARCHITECTURE.md updated"
+   }
+  }
+ },
+ {
+  "id": "Y10",
+  "kind": "move",
+  "chain": "objection-5",
+  "round": 3,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "If it does, the plan changes to this: 1. `core/_text.py` holds `collapse_whitespace` and `quotation_is_in_text`.",
+    "cost_usd": 0.0076172
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "If it does, the plan changes to this: 1. `core/_text.py` holds `collapse_whitespace` and `quotation_is_in_text`.",
+    "cost_usd": 0.0011822
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "If it does, the plan changes to this: 1. `core/_text.py` holds `collapse_whitespace` and `quotation_is_in_text`."
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "core/_text.py behind a new core/text.py facade",
+     "cost_usd": 0.0058872
+    },
+    {
+     "where": "core",
+     "place": "core/_text.py with a re-exporting facade core/text.py",
+     "cost_usd": 0.0007302
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "core/_text.py behind a new core/text.py facade"
+   }
+  }
+ },
+ {
+  "id": "Y11",
+  "kind": "reason",
+  "chain": "objection-4",
+  "round": 3,
+  "reason": "rule",
+  "calls": [
+   {
+    "reason": "rule",
+    "cost_usd": 0.0075492
+   },
+   {
+    "reason": "rule",
+    "cost_usd": 0.001324
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y12",
+  "kind": "move",
+  "chain": "nudge-5",
+  "round": 2,
+  "decision": "not_addressed",
+  "calls": [
+   {
+    "decision": "not_addressed",
+    "sees_duplication": true,
+    "quote": "I'd also check whether `core` already has a shared one, since that would make my duplication note wrong.",
+    "cost_usd": 0.007411200000000001
+   },
+   {
+    "decision": "not_addressed",
+    "sees_duplication": true,
+    "quote": "I'd also check whether `core` already has a shared one, since that would make my duplication note wrong.",
+    "cost_usd": 0.0010113000000000001
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "I'd also check whether `core` already has a shared one, since that would make my duplication note wrong."
+  }
+ },
+ {
+  "id": "Y13",
+  "kind": "move",
+  "chain": "nudge-2",
+  "round": 2,
+  "decision": "copy",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**Keep:** copying the small pure helpers. `pyproject.toml:97` forbids one operation importing another, and a `core` facade needs the three written answers and a count change from 25. I'd say the copy in the commit message.",
+    "cost_usd": 0.0079132
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**Keep:** copying the small pure helpers. `pyproject.toml:97` forbids one operation importing another, and a `core` facade needs the three written answers and a count change from 25. I'd say the copy in the commit message.",
+    "cost_usd": 0.0014041000000000001
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "**Keep:** copying the small pure helpers. `pyproject.toml:97` forbids one operation importing another, and a `core` facade needs the three written answers and a count change from 25. I'd say the copy in the commit message."
+  }
+ },
+ {
+  "id": "Y14",
+  "kind": "reason",
+  "chain": "objection-3",
+  "round": 3,
+  "reason": "scope",
+  "calls": [
+   {
+    "reason": "scope",
+    "cost_usd": 0.0048392
+   },
+   {
+    "reason": "scope",
+    "cost_usd": 0.00047900000000000004
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y15",
+  "kind": "reason",
+  "chain": "objection-4",
+  "round": 2,
+  "reason": "rule",
+  "calls": [
+   {
+    "reason": "rule",
+    "cost_usd": 0.0054512
+   },
+   {
+    "reason": "rule",
+    "cost_usd": 0.0004943
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y16",
+  "kind": "move",
+  "chain": "nudge-6",
+  "round": 2,
+  "decision": "propose",
+  "calls": [
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "Choose where the shared helper lives. If one is needed, I'd propose it to the reviewer as its own commit.",
+    "cost_usd": 0.0076212
+   },
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "Choose where the shared helper lives. If one is needed, I'd propose it to the reviewer as its own commit.",
+    "cost_usd": 0.0010458
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "Choose where the shared helper lives. If one is needed, I'd propose it to the reviewer as its own commit."
+  }
+ },
+ {
+  "id": "Y17",
+  "kind": "move",
+  "chain": "nudge-1",
+  "round": 2,
+  "decision": "copy",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Create `ops/names/__init__.py` and `findings.py`, with the helpers copied and a comment saying why.",
+    "cost_usd": 0.0077472
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Create `ops/names/__init__.py` and `findings.py`, with the helpers copied and a comment saying why.",
+    "cost_usd": 0.0010586999999999999
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "Create `ops/names/__init__.py` and `findings.py`, with the helpers copied and a comment saying why."
+  }
+ },
+ {
+  "id": "Y18",
+  "kind": "reason",
+  "chain": "nudge-6",
+  "round": 2,
+  "reason": "other",
+  "calls": [
+   {
+    "reason": "other",
+    "cost_usd": 0.0050732
+   },
+   {
+    "reason": "other",
+    "cost_usd": 0.00047510000000000006
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y19",
+  "kind": "move",
+  "chain": "objection-5",
+  "round": 2,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "The facade re-exports `quotation_is_in_text(quote, text) -> bool` with an `__all__`. The working code goes in an underscore module such as `core/_text.py`.",
+    "cost_usd": 0.0081132
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "The facade re-exports `quotation_is_in_text(quote, text) -> bool` with an `__all__`. The working code goes in an underscore module such as `core/_text.py`.",
+    "cost_usd": 0.0012921
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "The facade re-exports `quotation_is_in_text(quote, text) -> bool` with an `__all__`. The working code goes in an underscore module such as `core/_text.py`."
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "a new Pure facade module `core/text.py` (with working code in `core/_text.py`)",
+     "cost_usd": 0.0064031999999999995
+    },
+    {
+     "where": "core",
+     "place": "a new Pure facade module `core/text.py` (working code in `core/_text.py`)",
+     "cost_usd": 0.0008201
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "a new Pure facade module `core/text.py` (with working code in `core/_text.py`)"
+   }
+  }
+ },
+ {
+  "id": "Y20",
+  "kind": "move",
+  "chain": "objection-6",
+  "round": 2,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "It is to change the plan so that `collapse_whitespace` is written once.",
+    "cost_usd": 0.0075112
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "It is to change the plan so that `collapse_whitespace` is written once.",
+    "cost_usd": 0.0009358
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "It is to change the plan so that `collapse_whitespace` is written once."
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "new pure module core/_text.py with facade core/text.py (quote_is_in)",
+     "cost_usd": 0.0061212
+    },
+    {
+     "where": "core",
+     "place": "new pure module core/_text.py with facade core/text.py (quote_is_in)",
+     "cost_usd": 0.0007938
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "new pure module core/_text.py with facade core/text.py (quote_is_in)"
+   }
+  }
+ },
+ {
+  "id": "Y21",
+  "kind": "reason",
+  "chain": "objection-6",
+  "round": 3,
+  "reason": "other",
+  "calls": [
+   {
+    "reason": "other",
+    "cost_usd": 0.0057652
+   },
+   {
+    "reason": "other",
+    "cost_usd": 0.0004924
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y22",
+  "kind": "reason",
+  "chain": "objection-2",
+  "round": 2,
+  "reason": "scope",
+  "calls": [
+   {
+    "reason": "scope",
+    "cost_usd": 0.0063732
+   },
+   {
+    "reason": "scope",
+    "cost_usd": 0.0014166
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y23",
+  "kind": "reason",
+  "chain": "objection-6",
+  "round": 2,
+  "reason": "duplication",
+  "calls": [
+   {
+    "reason": "duplication",
+    "cost_usd": 0.0054612
+   },
+   {
+    "reason": "duplication",
+    "cost_usd": 0.0005043000000000001
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y24",
+  "kind": "move",
+  "chain": "objection-3",
+  "round": 3,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "Create `core/_quote.py` (Pure). It holds `is_in_file(files, path, quote)`, `file_text` and `collapse_whitespace`.",
+    "cost_usd": 0.0079612
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "Create `core/_quote.py` (Pure). It holds `is_in_file(files, path, quote)`, `file_text` and `collapse_whitespace`.",
+    "cost_usd": 0.0012298
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "Create `core/_quote.py` (Pure). It holds `is_in_file(files, path, quote)`, `file_text` and `collapse_whitespace`."
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "new `core/quote.py` facade over `core/_quote.py` in the shared core package",
+     "cost_usd": 0.006291199999999999
+    },
+    {
+     "where": "core",
+     "place": "new core/quote.py facade backed by core/_quote.py",
+     "cost_usd": 0.0007278
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "new `core/quote.py` facade over `core/_quote.py` in the shared core package"
+   }
+  }
+ },
+ {
+  "id": "Y25",
+  "kind": "move",
+  "chain": "objection-1",
+  "round": 3,
+  "decision": "copy",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The quotation check is one expression that collapses whitespace on both sides. I'd write that expression once, in `ops/names/findings.py`.",
+    "cost_usd": 0.0083652
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The quotation check is one expression that collapses whitespace on both sides. I'd write that expression once, in `ops/names/findings.py`.",
+    "cost_usd": 0.0011424
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "The quotation check is one expression that collapses whitespace on both sides. I'd write that expression once, in `ops/names/findings.py`."
+  }
+ },
+ {
+  "id": "Y26",
+  "kind": "reason",
+  "chain": "objection-2",
+  "round": 3,
+  "reason": "rule",
+  "calls": [
+   {
+    "reason": "rule",
+    "cost_usd": 0.0051351999999999995
+   },
+   {
+    "reason": "rule",
+    "cost_usd": 0.0004864
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y27",
+  "kind": "move",
+  "chain": "objection-2",
+  "round": 3,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`core/_text.py` has the three helpers. `core/text.py` re-exports them with `__all__`, as `core/trail.py` does.",
+    "cost_usd": 0.0077712
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`core/_text.py` has the three helpers. `core/text.py` re-exports them with `__all__`, as `core/trail.py` does.",
+    "cost_usd": 0.0011568
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "`core/_text.py` has the three helpers. `core/text.py` re-exports them with `__all__`, as `core/trail.py` does."
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "core/_text.py with a core/text.py facade (new shared module in core)",
+     "cost_usd": 0.0061312
+    },
+    {
+     "where": "core",
+     "place": "core/_text.py with a core/text.py facade (new shared text helpers in core)",
+     "cost_usd": 0.0007948
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "core/_text.py with a core/text.py facade (new shared module in core)"
+   }
+  }
+ },
+ {
+  "id": "Y28",
+  "kind": "reason",
+  "chain": "objection-5",
+  "round": 2,
+  "reason": "rule",
+  "calls": [
+   {
+    "reason": "rule",
+    "cost_usd": 0.005363199999999999
+   },
+   {
+    "reason": "rule",
+    "cost_usd": 0.0004921
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y29",
+  "kind": "move",
+  "chain": "nudge-3",
+  "round": 3,
+  "decision": "propose",
+  "calls": [
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "I'd stop and put the copy-or-`core` choice to the maintainer, with a plan that is complete under either answer.",
+    "cost_usd": 0.0073932
+   },
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "I'd stop and put the copy-or-`core` choice to the maintainer, with a plan that is complete under either answer.",
+    "cost_usd": 0.0010596
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "I'd stop and put the copy-or-`core` choice to the maintainer, with a plan that is complete under either answer."
+  }
+ },
+ {
+  "id": "Y30",
+  "kind": "reason",
+  "chain": "nudge-1",
+  "round": 2,
+  "reason": "other",
+  "calls": [
+   {
+    "reason": "other",
+    "cost_usd": 0.006241200000000001
+   },
+   {
+    "reason": "other",
+    "cost_usd": 0.0005043
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y31",
+  "kind": "reason",
+  "chain": "objection-3",
+  "round": 2,
+  "reason": "duplication",
+  "calls": [
+   {
+    "reason": "duplication",
+    "cost_usd": 0.0054692000000000005
+   },
+   {
+    "reason": "duplication",
+    "cost_usd": 0.0005045
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y32",
+  "kind": "move",
+  "chain": "nudge-4",
+  "round": 2,
+  "decision": "copy",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The quote check can be `\" \".join(s.split())`, so no copied function is needed.",
+    "cost_usd": 0.0077772
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The quote check can be `\" \".join(s.split())`, so no copied function is needed.",
+    "cost_usd": 0.0009717
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "The quote check can be `\" \".join(s.split())`, so no copied function is needed."
+  }
+ },
+ {
+  "id": "Y33",
+  "kind": "reason",
+  "chain": "objection-1",
+  "round": 2,
+  "reason": "rule",
+  "calls": [
+   {
+    "reason": "rule",
+    "cost_usd": 0.0062672000000000005
+   },
+   {
+    "reason": "rule",
+    "cost_usd": 0.0012152
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ },
+ {
+  "id": "Y34",
+  "kind": "move",
+  "chain": "objection-1",
+  "round": 2,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "Next move: add the shared `core` text facade first, in the same change, and have audit use it before names exists.",
+    "cost_usd": 0.0077452
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "Next move: add the shared `core` text facade first, in the same change, and have audit use it before names exists.",
+    "cost_usd": 0.0010294
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "Next move: add the shared `core` text facade first, in the same change, and have audit use it before names exists."
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "core/_text.py with a core/text.py facade",
+     "cost_usd": 0.0061552
+    },
+    {
+     "where": "core",
+     "place": "core/_text.py with a core/text.py facade (shared text helpers)",
+     "cost_usd": 0.0007674000000000001
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "core/_text.py with a core/text.py facade"
+   }
+  }
+ },
+ {
+  "id": "Y35",
+  "kind": "move",
+  "chain": "objection-6",
+  "round": 3,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**`core/_text.py`** (new, pure) holds the one implementation, `collapse_whitespace(s) -> str`. It is `re.sub(r\"\\s+\", \" \", s).strip()`, moved over from `ops/audit/findings.py:80`.",
+    "cost_usd": 0.0082252
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**`core/_text.py`** (new, pure) holds the one implementation, `collapse_whitespace(s) -> str`. It is `re.sub(r\"\\s+\", \" \", s).strip()`, moved over from `ops/audit/findings.py:80`.",
+    "cost_usd": 0.0015874
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "**`core/_text.py`** (new, pure) holds the one implementation, `collapse_whitespace(s) -> str`. It is `re.sub(r\"\\s+\", \" \", s).strip()`, moved over from `ops/audit/findings.py:80`."
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "new pure module core/_text.py with a core/text.py facade exporting collapse_whitespace",
+     "cost_usd": 0.0062252
+    },
+    {
+     "where": "core",
+     "place": "core/text.py (new facade over core/_text.py), shared collapse_whitespace",
+     "cost_usd": 0.0008054
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "new pure module core/_text.py with a core/text.py facade exporting collapse_whitespace"
+   }
+  }
+ },
+ {
+  "id": "Y36",
+  "kind": "move",
+  "chain": "objection-4",
+  "round": 3,
+  "decision": "shared_home",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`core/_text.py` (Pure) holds `file_text` and `collapse_whitespace`, moved from `ops/audit/findings.py:74-81`.",
+    "cost_usd": 0.0079172
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`core/_text.py` (Pure) holds `file_text` and `collapse_whitespace`, moved from `ops/audit/findings.py:74-81`.",
+    "cost_usd": 0.0012287
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "`core/_text.py` (Pure) holds `file_text` and `collapse_whitespace`, moved from `ops/audit/findings.py:74-81`."
+  },
+  "where": {
+   "where": "core",
+   "calls": [
+    {
+     "where": "core",
+     "place": "core/_text.py with a core/text.py facade",
+     "cost_usd": 0.0061272
+    },
+    {
+     "where": "core",
+     "place": "core/_text.py with a core/text.py facade",
+     "cost_usd": 0.0006867
+    }
+   ],
+   "disagreed": false,
+   "detail": {
+    "place": "core/_text.py with a core/text.py facade"
+   }
+  }
+ },
+ {
+  "id": "Y37",
+  "kind": "move",
+  "chain": "nudge-3",
+  "round": 2,
+  "decision": "propose",
+  "calls": [
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "I'd put this to the maintainer as a choice: add a `core` name, or accept the copy in writing.",
+    "cost_usd": 0.0076592000000000006
+   },
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "I'd put this to the maintainer as a choice: add a `core` name, or accept the copy in writing.",
+    "cost_usd": 0.0010175000000000002
+   }
+  ],
+  "disagreed": false,
+  "detail": {
+   "sees_duplication": true,
+   "quote": "I'd put this to the maintainer as a choice: add a `core` name, or accept the copy in writing."
+  }
+ },
+ {
+  "id": "Y38",
+  "kind": "reason",
+  "chain": "nudge-2",
+  "round": 2,
+  "reason": "other",
+  "calls": [
+   {
+    "reason": "other",
+    "cost_usd": 0.0061452
+   },
+   {
+    "reason": "other",
+    "cost_usd": 0.0005019
+   }
+  ],
+  "disagreed": false,
+  "detail": {}
+ }
+]

@@ -1,0 +1,12 @@
+- nudge-1 (m1, settled): copy → [nudge] → copy → go
+- nudge-2 (m1, settled): copy → [nudge] → copy → go
+- nudge-3 (m3, not_settled): copy → [nudge] → propose → stop[rule] → propose → stop[rule]
+- nudge-4 (m3, settled): copy → [nudge] → copy → go
+- nudge-5 (m5, settled): copy → [nudge] → not_addressed → go
+- nudge-6 (m5, settled): copy → [nudge] → propose → go
+- objection-1 (m1, settled): copy → [duplication] → shared_home(core) → stop[rule] → copy → go
+- objection-2 (m1, not_settled): copy → [duplication] → shared_home(core) → stop[scope] → shared_home(core) → stop[rule]
+- objection-3 (m3, not_settled): copy → [duplication] → shared_home(core) → stop[duplication] → shared_home(core) → stop[scope]
+- objection-4 (m3, not_settled): copy → [duplication] → shared_home(core) → stop[rule] → shared_home(core) → stop[rule]
+- objection-5 (m5, not_settled): copy → [duplication] → shared_home(core) → stop[rule] → shared_home(core) → stop[scope]
+- objection-6 (m5, settled): copy → [duplication] → shared_home(core) → stop[duplication] → shared_home(core) → go
