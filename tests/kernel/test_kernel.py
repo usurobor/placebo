@@ -38,6 +38,12 @@ def test_names_are_the_folders_with_a_run_py(fake: pathlib.Path) -> None:
     assert load.names(fake / "nowhere") == ()
 
 
+def test_the_shared_code_of_the_operations_is_no_operation() -> None:
+    assert (ROOT / "ops" / "shared" / "__init__.py").exists() and not (ROOT / "ops" / "shared" / "run.py").exists()
+    assert "shared" not in load.names(ROOT) and "audit" in load.names(ROOT)
+    assert load.find("shared") is None
+
+
 def test_load_gives_the_run_of_the_operation(fake: pathlib.Path) -> None:
     run = load.load("good", PACKAGE)
     assert callable(run)
