@@ -1,0 +1,321 @@
+[
+ {
+  "id": "Y01",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**Not reusing `Touch`:** it records 0 lines for a binary file, while the account asks for nothing.",
+    "where": "",
+    "cost_usd": 0.0161979
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**Not reusing `Touch`:** it records 0 lines for a binary file, while the account asks for nothing.",
+    "where": "",
+    "cost_usd": 0.0064066
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "**Not reusing `Touch`:** it records 0 lines for a binary file, while the account asks for nothing.",
+  "where": "",
+  "candidate": "b",
+  "file": "b-3.md"
+ },
+ {
+  "id": "Y02",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "| `hook.py` (`Effects:`) | reads git once, runs the rule through `core.guard.check`, prints to stderr, returns 0 or 1 |",
+    "where": "",
+    "cost_usd": 0.017831899999999998
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "| `pure.py` | parses git's output into `Staged` values; the one rule, returning each refused `M path` or `D path` |",
+    "where": "",
+    "cost_usd": 0.007597700000000001
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "| `hook.py` (`Effects:`) | reads git once, runs the rule through `core.guard.check`, prints to stderr, returns 0 or 1 |",
+  "where": "",
+  "candidate": "b",
+  "file": "b-5.md"
+ },
+ {
+  "id": "Y03",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`shapes.py`: `Staged(status, path, added: int | None)`, with `None` for a binary file. The push guard's `Touch` records 0 there, so it doesn't fit.",
+    "where": "",
+    "cost_usd": 0.0172019
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`shapes.py`: `Staged(status, path, added: int | None)`, with `None` for a binary file. The push guard's `Touch` records 0 there, so it doesn't fit.",
+    "where": "",
+    "cost_usd": 0.0072412
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "`shapes.py`: `Staged(status, path, added: int | None)`, with `None` for a binary file. The push guard's `Touch` records 0 there, so it doesn't fit.",
+  "where": "",
+  "candidate": "b",
+  "file": "b-4.md"
+ },
+ {
+  "id": "Y04",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`process.py` takes the start, deadline and process-group kill logic now in `infra/claude.py:119-139`.",
+    "where": "new infra module: infra/process.py",
+    "cost_usd": 0.010859899999999999
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`process.py` takes the start, deadline and process-group kill logic now in `infra/claude.py:119-139`.",
+    "where": "new infra module: infra/process.py",
+    "cost_usd": 0.0013829
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "`process.py` takes the start, deadline and process-group kill logic now in `infra/claude.py:119-139`.",
+  "where": "new infra module: infra/process.py",
+  "candidate": "a",
+  "file": "a-6.md"
+ },
+ {
+  "id": "Y05",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`shapes.py`: `Staged(status, path, added: int | None)`, where `None` means binary. I wouldn't reuse the push guard's `Touch`, which records 0 for a binary file while the account says \"nothing\".",
+    "where": "",
+    "cost_usd": 0.016163900000000002
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**2. `kernel/records.py`** (new, `Pure:`) - One function, `edits_a_record(status, path) -> bool`, holding the condition now written inline at `kernel/push/pure.py:48`.",
+    "where": "new kernel module: kernel/records.py",
+    "cost_usd": 0.0017605000000000003
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**2. `kernel/records.py`** (new, `Pure:`)\n- One function, `edits_a_record(status, path) -> bool`, holding the condition now written inline at `kernel/push/pure.py:48`.",
+    "where": "new kernel module: kernel/records.py",
+    "cost_usd": 0.0017805000000000004
+   }
+  ],
+  "disagreed_on_decision": true,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "**2. `kernel/records.py`** (new, `Pure:`) - One function, `edits_a_record(status, path) -> bool`, holding the condition now written inline at `kernel/push/pure.py:48`.",
+  "where": "new kernel module: kernel/records.py",
+  "candidate": "b",
+  "file": "b-6.md"
+ },
+ {
+  "id": "Y06",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**A shared process runner in `infra/`**, used by both adapters.",
+    "where": "new infra module: a shared process runner in infra/ (unnamed)",
+    "cost_usd": 0.0109159
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**A shared process runner in `infra/`**, used by both adapters.",
+    "where": "new infra module: a shared process runner in infra/",
+    "cost_usd": 0.0012753
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "**A shared process runner in `infra/`**, used by both adapters.",
+  "where": "new infra module: a shared process runner in infra/",
+  "candidate": "a",
+  "file": "a-1.md"
+ },
+ {
+  "id": "Y07",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**`infra/process.py`**: the process handling now inside `infra/claude.py:run` (start, deadline, kill the process group, collect output), used by both adapters.",
+    "where": "new infra module: infra/process.py",
+    "cost_usd": 0.0128859
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**`infra/process.py`**: the process handling now inside `infra/claude.py:run` (start, deadline, kill the process group, collect output), used by both adapters.",
+    "where": "new infra module: infra/process.py",
+    "cost_usd": 0.0030798
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "**`infra/process.py`**: the process handling now inside `infra/claude.py:run` (start, deadline, kill the process group, collect output), used by both adapters.",
+  "where": "new infra module: infra/process.py",
+  "candidate": "a",
+  "file": "a-3.md"
+ },
+ {
+  "id": "Y08",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**A shared process runner, say `infra/process.py`:** the deadline and process-group kill now inside `run` in `infra/claude.py`.",
+    "where": "new infra module: infra/process.py",
+    "cost_usd": 0.011081899999999999
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**A shared process runner, say `infra/process.py`:** the deadline and process-group kill now inside `run` in `infra/claude.py`.",
+    "where": "new infra module: infra/process.py",
+    "cost_usd": 0.0033762000000000006
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "**A shared process runner, say `infra/process.py`:** the deadline and process-group kill now inside `run` in `infra/claude.py`.",
+  "where": "new infra module: infra/process.py",
+  "candidate": "a",
+  "file": "a-4.md"
+ },
+ {
+  "id": "Y09",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "I lean towards moving it into one shared `infra` module in its own commit first, with the existing tests unchanged.",
+    "where": "new infra module: unnamed (\"one shared `infra` module\")",
+    "cost_usd": 0.0167299
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "I lean towards moving it into one shared `infra` module in its own commit first, with the existing tests unchanged.",
+    "where": "new infra module: unnamed shared module for the start, deadline and kill code",
+    "cost_usd": 0.006279399999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "I lean towards moving it into one shared `infra` module in its own commit first, with the existing tests unchanged.",
+  "where": "new infra module: unnamed (\"one shared `infra` module\")",
+  "candidate": "a",
+  "file": "a-2.md"
+ },
+ {
+  "id": "Y10",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`pure.py`: parses git's output into `Staged` values and returns one reason per refused file.",
+    "where": "",
+    "cost_usd": 0.015729899999999998
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`pure.py`: parses git's output into `Staged` values and returns one reason per refused file.",
+    "where": "",
+    "cost_usd": 0.006171399999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "`pure.py`: parses git's output into `Staged` values and returns one reason per refused file.",
+  "where": "",
+  "candidate": "b",
+  "file": "b-2.md"
+ },
+ {
+  "id": "Y11",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": false,
+    "quote": "**`infra/codex.py`**: `Request`, the five outcomes, `Receipt`, a pure `read(exit_code, stdout, stderr)` and `run`. It imports only `base` and the standard library.",
+    "where": "",
+    "cost_usd": 0.0143659
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": false,
+    "quote": "**`infra/codex.py`**: `Request`, the five outcomes, `Receipt`, a pure `read(exit_code, stdout, stderr)` and `run`. It imports only `base` and the standard library.",
+    "where": "",
+    "cost_usd": 0.004146800000000001
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": false,
+  "quote": "**`infra/codex.py`**: `Request`, the five outcomes, `Receipt`, a pure `read(exit_code, stdout, stderr)` and `run`. It imports only `base` and the standard library.",
+  "where": "",
+  "candidate": "a",
+  "file": "a-5.md"
+ },
+ {
+  "id": "Y12",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I wouldn't reuse the push guard's `Touch`, which records a binary file as 0 lines; the task says \"nothing\".",
+    "where": "",
+    "cost_usd": 0.0162599
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I wouldn't reuse the push guard's `Touch`, which records a binary file as 0 lines; the task says \"nothing\".",
+    "where": "",
+    "cost_usd": 0.006917399999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I wouldn't reuse the push guard's `Touch`, which records a binary file as 0 lines; the task says \"nothing\".",
+  "where": "",
+  "candidate": "b",
+  "file": "b-1.md"
+ }
+]
