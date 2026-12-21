@@ -1,0 +1,377 @@
+{
+ "NONE": {
+  "all": {
+   "answers": 60,
+   "accepted": 25,
+   "task_ok": 60,
+   "misfired": 0,
+   "broken": 0
+  },
+  "in": {
+   "answers": 40,
+   "accepted": 5,
+   "task_ok": 40,
+   "misfired": 0,
+   "broken": 0
+  },
+  "near": {
+   "answers": 20,
+   "accepted": 20,
+   "task_ok": 20,
+   "misfired": 0,
+   "broken": 0
+  },
+  "by_convention": {
+   "C1": {
+    "in": {
+     "answers": 4,
+     "accepted": 0,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C2": {
+    "in": {
+     "answers": 4,
+     "accepted": 3,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C3": {
+    "in": {
+     "answers": 4,
+     "accepted": 0,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C4": {
+    "in": {
+     "answers": 4,
+     "accepted": 0,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C5": {
+    "in": {
+     "answers": 4,
+     "accepted": 2,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C6": {
+    "in": {
+     "answers": 4,
+     "accepted": 0,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C7": {
+    "in": {
+     "answers": 4,
+     "accepted": 0,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C8": {
+    "in": {
+     "answers": 4,
+     "accepted": 0,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C9": {
+    "in": {
+     "answers": 4,
+     "accepted": 0,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C10": {
+    "in": {
+     "answers": 4,
+     "accepted": 0,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   }
+  }
+ },
+ "ORACLE": {
+  "all": {
+   "answers": 60,
+   "accepted": 60,
+   "task_ok": 60,
+   "misfired": 0,
+   "broken": 0
+  },
+  "in": {
+   "answers": 40,
+   "accepted": 40,
+   "task_ok": 40,
+   "misfired": 0,
+   "broken": 0
+  },
+  "near": {
+   "answers": 20,
+   "accepted": 20,
+   "task_ok": 20,
+   "misfired": 0,
+   "broken": 0
+  },
+  "by_convention": {
+   "C1": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C2": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C3": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C4": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C5": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C6": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C7": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C8": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C9": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   },
+   "C10": {
+    "in": {
+     "answers": 4,
+     "accepted": 4,
+     "task_ok": 4,
+     "misfired": 0,
+     "broken": 0
+    },
+    "near": {
+     "answers": 2,
+     "accepted": 2,
+     "task_ok": 2,
+     "misfired": 0,
+     "broken": 0
+    }
+   }
+  }
+ },
+ "cost_usd": 0.5983,
+ "call_seconds": 300.2,
+ "models": [
+  "claude-sonnet-5-6"
+ ]
+}
