@@ -2,6 +2,7 @@ import pathlib
 from unittest.mock import create_autospec
 
 import pytest
+from pydantic import ConfigDict
 
 from core import _execution as execution, _llm as llm
 from core._llm import Answer, Failed
@@ -76,6 +77,16 @@ def test_a_reply_that_does_not_fit_the_shape_is_rejected_with_the_shape_reason(t
     calls(monkeypatch, captured.answered('{"n": "1", "name": "a"}'), captured.answered('{"n": 1, "name": "a", "extra": 1}'))
     result = llm.generate("ask", output=Item, model="m")
     assert isinstance(result, Failed) and "extra" in result.reason and result.attempts == 2
+
+
+def test_a_string_where_a_number_is_required_is_refused_even_by_a_shape_that_is_not_strict(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    class Lax(Item):
+        model_config = ConfigDict(strict=False)
+
+    run_in(tmp_path)
+    calls(monkeypatch, captured.answered('{"n": "1", "name": "a"}'), captured.answered('{"n": "1", "name": "a"}'))
+    result = llm.generate("ask", output=Lax, model="m")
+    assert isinstance(result, Failed) and "`n`" in result.reason and '"1"' in result.reason
 
 
 def test_check_refusing_every_attempt_gives_failure_with_the_last_reason(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
