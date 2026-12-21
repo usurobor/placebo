@@ -1,0 +1,90 @@
+F........F...F...F..                                                     [100%]
+=================================== FAILURES ===================================
+_________________ test_no_file_imports_a_layer_it_may_not_use __________________
+
+    def test_no_file_imports_a_layer_it_may_not_use() -> None:
+        violations = sorted({v for p in tracked(".py") for v in broken(p)})
+>       assert not violations, "layer rules broken:\n" + "\n".join(violations)
+E       AssertionError: layer rules broken:
+E         ops/audit/ask.py: from core.execution import Execution  (ops/audit calls core's services through the module: `from core import llm`)
+E         ops/audit/findings.py: from base.shape import Shape, Text  (ops/audit imports only core)
+E         ops/audit/report.py: from base.shape import Shape  (ops/audit imports only core)
+E         ops/audit/report.py: from core.execution import Execution  (ops/audit calls core's services through the module: `from core import llm`)
+E         ops/audit/run.py: from core.execution import Execution, Fault, Succeeded  (ops/audit calls core's services through the module: `from core import llm`)
+E       assert not ["ops/audit/ask.py: from core.execution import Execution  (ops/audit calls core's services through the module: `from c...tion import Execution, Fault, Succeeded  (ops/audit calls core's services through the module: `from core import llm`)"]
+
+tests/test_layers.py:76: AssertionError
+___________ test_the_audit_and_the_kernel_run_files_import_no_infra ____________
+
+    def test_the_audit_and_the_kernel_run_files_import_no_infra() -> None:
+        files = [p for p in tracked(".py") if p.startswith("ops/audit/") or p in ABOVE_INFRA]
+        assert set(ABOVE_INFRA) <= set(files)
+        found = sorted(f"{p}: {w}" for p in files for w in uses(p, "infra", "base"))
+>       assert not found, "these reach below core:\n" + "\n".join(found)
+E       AssertionError: these reach below core:
+E         ops/audit/findings.py: from base.shape import Shape, Text
+E         ops/audit/findings.py: from base.shape import Shape, Text
+E         ops/audit/findings.py: from base.shape import Shape, Text
+E         ops/audit/report.py: from base.shape import Shape
+E         ops/audit/report.py: from base.shape import Shape
+E       assert not ['ops/audit/findings.py: from base.shape import Shape, Text', 'ops/audit/findings.py: from base.shape import Shape, Te...Shape, Text', 'ops/audit/report.py: from base.shape import Shape', 'ops/audit/report.py: from base.shape import Shape']
+
+tests/test_layers.py:176: AssertionError
+_________ test_an_operation_on_core_has_no_input_or_output_of_its_own __________
+
+    def test_an_operation_on_core_has_no_input_or_output_of_its_own() -> None:
+        on_core = [op for op in operations() if op not in STILL_ON_LEGACY]
+        assert on_core, "no operation on core found"
+        found = []
+        for p in tracked(".py"):
+            if (op := op_of(p)) in on_core:
+                found += judged_as_an_operation(p, ast.parse((ROOT / p).read_text(), filename=p), f"ops.{op}")
+>       assert not found, "an operation on core works through core alone:\n" + "\n".join(found)
+E       AssertionError: an operation on core works through core alone:
+E         ops/audit/findings.py: from base.shape import Shape, Text: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+E         ops/audit/findings.py: from base.shape import Shape, Text: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+E         ops/audit/findings.py: from base.shape import Shape, Text: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+E         ops/audit/report.py: from base.shape import Shape: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+E         ops/audit/report.py: from base.shape import Shape: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+E       assert not ['ops/audit/findings.py: from base.shape import Shape, Text: an operation is given the layer two below core (ask `core....shape import Shape: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own']
+
+tests/test_layers.py:255: AssertionError
+__________ test_the_run_of_every_operation_on_core_is_only_its_steps ___________
+
+    def test_the_run_of_every_operation_on_core_is_only_its_steps() -> None:
+        found = []
+        for p in tracked(".py"):
+            if p.endswith("/run.py") and op_of(p) and op_of(p) not in STILL_ON_LEGACY:
+                found += only_steps(p, ast.parse((ROOT / p).read_text(), filename=p))
+>       assert not found, "an operation's `run` is its steps and nothing else:\n" + "\n".join(found)
+E       AssertionError: an operation's `run` is its steps and nothing else:
+E         ops/audit/run.py: run.py is imports, then the function `run`, then its steps: no constants, classes or other statements, and `run` first
+E       assert not ['ops/audit/run.py: run.py is imports, then the function `run`, then its steps: no constants, classes or other statements, and `run` first']
+
+tests/test_layers.py:363: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_layers.py::test_no_file_imports_a_layer_it_may_not_use - AssertionError: layer rules broken:
+  ops/audit/ask.py: from core.execution import Execution  (ops/audit calls core's services through the module: `from core import llm`)
+  ops/audit/findings.py: from base.shape import Shape, Text  (ops/audit imports only core)
+  ops/audit/report.py: from base.shape import Shape  (ops/audit imports only core)
+  ops/audit/report.py: from core.execution import Execution  (ops/audit calls core's services through the module: `from core import llm`)
+  ops/audit/run.py: from core.execution import Execution, Fault, Succeeded  (ops/audit calls core's services through the module: `from core import llm`)
+assert not ["ops/audit/ask.py: from core.execution import Execution  (ops/audit calls core's services through the module: `from c...tion import Execution, Fault, Succeeded  (ops/audit calls core's services through the module: `from core import llm`)"]
+FAILED tests/test_layers.py::test_the_audit_and_the_kernel_run_files_import_no_infra - AssertionError: these reach below core:
+  ops/audit/findings.py: from base.shape import Shape, Text
+  ops/audit/findings.py: from base.shape import Shape, Text
+  ops/audit/findings.py: from base.shape import Shape, Text
+  ops/audit/report.py: from base.shape import Shape
+  ops/audit/report.py: from base.shape import Shape
+assert not ['ops/audit/findings.py: from base.shape import Shape, Text', 'ops/audit/findings.py: from base.shape import Shape, Te...Shape, Text', 'ops/audit/report.py: from base.shape import Shape', 'ops/audit/report.py: from base.shape import Shape']
+FAILED tests/test_layers.py::test_an_operation_on_core_has_no_input_or_output_of_its_own - AssertionError: an operation on core works through core alone:
+  ops/audit/findings.py: from base.shape import Shape, Text: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+  ops/audit/findings.py: from base.shape import Shape, Text: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+  ops/audit/findings.py: from base.shape import Shape, Text: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+  ops/audit/report.py: from base.shape import Shape: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+  ops/audit/report.py: from base.shape import Shape: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own
+assert not ['ops/audit/findings.py: from base.shape import Shape, Text: an operation is given the layer two below core (ask `core....shape import Shape: an operation is given the layer two below core (ask `core`) by core; it has no `base` of its own']
+FAILED tests/test_layers.py::test_the_run_of_every_operation_on_core_is_only_its_steps - AssertionError: an operation's `run` is its steps and nothing else:
+  ops/audit/run.py: run.py is imports, then the function `run`, then its steps: no constants, classes or other statements, and `run` first
+assert not ['ops/audit/run.py: run.py is imports, then the function `run`, then its steps: no constants, classes or other statements, and `run` first']
+4 failed, 16 passed in 1.42s
