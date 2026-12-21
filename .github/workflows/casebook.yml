@@ -1,0 +1,82 @@
+name: casebook
+# The throwaway instrument of trials/casebook/PLAN.md, on test branches only. A push that changes trials/casebook/RUN starts it.
+# Three jobs, so that no job holds two of: the model's token, model-written code, a credential that can write.
+# `answer` calls the model. `score` runs the code of the replies and holds no secret. `commit` commits the log and runs none of it.
+on:
+  push:
+    branches: ["test/casebook-**"]
+    paths: [trials/casebook/RUN]
+permissions:
+  contents: read
+concurrency:
+  group: casebook
+jobs:
+  answer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --global --silent @anthropic-ai/claude-code && claude --version
+      - run: cd trials/casebook && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest
+      - name: Ask the writers
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }
+          python3 trials/casebook/run.py answer /tmp/out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: answers
+          path: /tmp/out
+  score:
+    needs: answer
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CASEBOOK_SANDBOX: sudo -n unshare --net -- setpriv --reuid=65534 --regid=65534 --clear-groups
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: answers
+          path: /tmp/out
+      - name: The scorer and the sandbox work, before any model code runs
+        run: cd trials/casebook && python3 -m unittest
+      - name: Score
+        run: python3 trials/casebook/run.py score /tmp/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scored
+          path: /tmp/out
+  commit:
+    needs: score
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+      - run: pip install --quiet pyyaml pydantic jinja2      # the commit-msg hook reads the schema
+      - uses: actions/download-artifact@v4
+        with:
+          name: scored
+          path: /tmp/logs
+      - name: Commit the log
+        run: |
+          stamp=$(date -u +%Y-%m-%d-%H%M)
+          dir=trials/casebook/runs/$stamp
+          mkdir -p "$dir" && cp /tmp/logs/answers.jsonl /tmp/logs/scores.jsonl /tmp/logs/summary.json "$dir/"
+          git config core.hooksPath kernel/hooks
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dir"
+          PYTHONDONTWRITEBYTECODE=1 python3 -m kernel.commit render --type run --scope casebook --subject "logs of the casebook pilot $stamp" > /tmp/msg
+          git commit -qF /tmp/msg
+          git pull -q --rebase origin "$GITHUB_REF_NAME" && python3 tools/push.py
