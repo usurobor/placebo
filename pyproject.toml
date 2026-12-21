@@ -203,8 +203,6 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # The tests: style rules that measure tests' habits (compound asserts, stub lambdas, local imports, `l` as a name) and do not find bugs. Pyflakes and bugbear stay on, except as listed.
 "tests/**" = ["PT018", "PT011", "PT006", "ARG", "E741", "PLW1510", "PLC0415", "C408", "RUF043", "RUF059", "UP017", "PLR0913", "PLR0917", "FURB167", "FURB192", "PIE810", "RUF021", "B008", "B017"]
-"tests/core/test_execution.py" = ["F401"]       # imports `_FaultedEntry` and does not use it
-"tests/integration/sandbox.py" = ["F401"]       # imports `subprocess` and does not use it
 # The kernel prints: "prints what came of it" (ARCHITECTURE.md, "Five layers"); effects stay at its edge.
 "kernel/cli.py" = ["T201", "UP035"]             # UP035: Sequence from typing
 "kernel/push/act.py" = ["T201"]
@@ -226,7 +224,7 @@ ignore = [
 "kernel/commit/rules.py" = ["UP035"]
 "kernel/load.py" = ["UP035"]
 "kernel/push/gather.py" = ["PLW1510", "E741"]
-"kernel/push/pure.py" = ["F401", "E741"]        # F401: imports `parse` and does not use it
+"kernel/push/pure.py" = ["E741"]
 "ops/audit/findings.py" = ["PIE810"]
 
 [tool.ruff.lint.mccabe]

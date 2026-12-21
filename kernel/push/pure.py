@@ -3,7 +3,7 @@ import re
 from typing import assert_never
 
 from core.commit import Commit, from_text
-from kernel.commit.rules import parse, unparsed
+from kernel.commit.rules import unparsed
 from kernel.push.shapes import Action, Allow, Green, Push, Pushed, Red, Refuse, Tests, Touch
 
 
