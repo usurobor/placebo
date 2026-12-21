@@ -1,0 +1,2 @@
+ops/audit/ask.py:12: error: Incompatible return value type (got "Answer[AuditOutput] | Failed", expected "Reply | Failed")  [return-value]
+Found 1 error in 1 file (checked 92 source files)
