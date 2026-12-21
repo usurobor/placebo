@@ -35,3 +35,11 @@ def test_the_rejections_of_a_message_are_the_nine_rules_in_order_then_those_the_
     assert [r.rule for r in found] == ["skip_marker", "fits_the_types", "always"]
     assert commit.rejections_of_message("feat: a thing") == ()
     assert commit.why_not_a_message(Commit(type="feat", subject="x" * 80)).startswith("first_line_fits: ") and commit.why_not_a_message(Commit(type="feat", subject="a thing")) == ""
+
+
+def test_a_new_trailer_lands_in_new_and_a_trail_trailer_in_trail_and_the_key_is_matched_by_its_exact_case() -> None:
+    built = commit.build(commit.read("feat: a thing\n\nwhy\n\nTrail: linked\nNew: sharp\nNew: plain"))
+    assert built == Commit(type="feat", subject="a thing", body="why", trail=("linked",), new=("sharp", "plain"))
+    other_case = commit.build(commit.read("feat: a thing\n\nwhy\n\nnew: a\nNEW: b\nNew: c"))
+    assert isinstance(other_case, Commit) and other_case.new == ("c",)
+    assert commit.trailer_key_is_allowed(commit.read("feat: a thing\n\nwhy\n\nnew: a")) == "line 5: trailer key 'new' is not one of ('Trail', 'New')"
