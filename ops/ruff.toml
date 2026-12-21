@@ -3,7 +3,8 @@
 extend = "../pyproject.toml"
 
 [lint]
-extend-select = ["TID251"]
+# PTH123 flags a call of `open`; its message advises `Path.open`, which an operation may not use either (TID251): the call is out of an operation. TID251 cannot name a builtin.
+extend-select = ["TID251", "PTH123"]
 
 [lint.flake8-tidy-imports.banned-api]
 "os".msg = "an operation is given the environment and the files by core"
@@ -18,7 +19,6 @@ extend-select = ["TID251"]
 "http".msg = "an operation is given the network by core"
 "time".msg = "an operation reads no clock: the run carries when it started"
 "random".msg = "an operation has no chance of its own"
-"open".msg = "an operation reads and writes files only through core"
 "datetime.datetime.now".msg = "an operation reads no clock: the run carries when it started"
 "datetime.datetime.today".msg = "an operation reads no clock: the run carries when it started"
 "datetime.datetime.utcnow".msg = "an operation reads no clock: the run carries when it started"
