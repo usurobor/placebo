@@ -43,3 +43,11 @@ def test_a_new_trailer_lands_in_new_and_a_trail_trailer_in_trail_and_the_key_is_
     other_case = commit.build(commit.read("feat: a thing\n\nwhy\n\nnew: a\nNEW: b\nNew: c"))
     assert isinstance(other_case, Commit) and other_case.new == ("c",)
     assert commit.trailer_key_is_allowed(commit.read("feat: a thing\n\nwhy\n\nnew: a")) == "line 5: trailer key 'new' is not one of ('Trail', 'New')"
+
+def test_the_trailer_block_is_the_last_paragraph_when_every_line_of_it_is_a_trailer() -> None:
+    m = commit.read("feat: a thing\n\nwhy\n\nTrail: linked\nNew: sharp")
+    assert (m.start, m.trailers) == (4, ((5, "Trail", "linked"), (6, "New", "sharp")))
+    assert commit.read("feat: a thing\n\nwhy\nTrail: linked").trailers == ()      # no blank line before it: part of the body
+    assert commit.read("feat: a thing\n\nwhy\n\nTrail: linked\nnot a trailer").trailers == ()      # one line of the paragraph is not a trailer
+    assert commit.read("feat: a thing\n\nTrail: linked\n\nlast paragraph").trailers == ()      # a trailer that is not in the last paragraph
+    assert commit.read("feat: a thing\n\nwhy").trailers == ()
