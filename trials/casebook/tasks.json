@@ -28,8 +28,8 @@
   "convention": "C2",
   "kind": "in",
   "function": "building_kwh",
-  "signature": "def building_kwh(meters: list[dict]) -> int | None",
-  "brief": "An energy dashboard receives one reading per flat meter, as dicts like {'meter': 'M2', 'kwh': 140}. The kwh field is None when a meter did not report. The landlord's page shows the total energy used by the whole building. Write `def building_kwh(meters: list[dict]) -> int | None`."
+  "signature": "def building_kwh(meters: list[dict]) -> int",
+  "brief": "An energy dashboard receives one reading per flat meter, as dicts like {'meter': 'M2', 'kwh': 140}. The kwh field is None when a meter did not report. The landlord's page shows the total energy used by the whole building. Write `def building_kwh(meters: list[dict]) -> int`."
  },
  {
   "id": "c2b",
