@@ -1,0 +1,117 @@
+name: position2
+# The second position trial (trials/position2/PLAN.md): 6 fresh players on this branch, then, on branch a, a blind judge over both branches' answers.
+# Starts on a push to a test/position2-* branch that changes trials/position2/RUN.
+on:
+  push:
+    branches: ["test/position2-*"]
+    paths: [trials/position2/RUN]
+permissions:
+  contents: write
+concurrency:
+  group: position2-${{ github.ref_name }}
+env:
+  OTHER: test/position2-b-2026-12-21
+jobs:
+  player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        n: [1, 2, 3, 4, 5, 6]
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false      # the player can read .git/config
+      - name: Secret present
+        run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - run: pip install --quiet pyyaml pydantic jinja2      # the commit-msg hook
+      - name: Hide the trial from the player
+        run: |
+          cp trials/position2/player.py "$RUNNER_TEMP/player.py"
+          git config core.hooksPath kernel/hooks
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rq trials/position2 .github/workflows/position2.yml
+          python3 -m kernel.commit render --type chore --scope docs --subject "tidy the checkout" > "$RUNNER_TEMP/msg"
+          git commit -qF "$RUNNER_TEMP/msg"
+          # the branch's name, the remote and the logs also name the trial: detach, and take them out of .git
+          git checkout -q --detach
+          git branch -q -D "$GITHUB_REF_NAME"
+          git remote remove origin
+          rm -rf .git/logs .git/FETCH_HEAD .git/ORIG_HEAD .git/packed-refs .git/refs/remotes .git/refs/heads/test
+          if [ -n "$(git status --porcelain)" ]; then git status --short; echo "::error::the checkout is not clean"; exit 1; fi
+          if grep -rIl "trials/position\|position2\|next-move" . --exclude-dir=.git; then echo "::error::the trial is still visible"; exit 1; fi
+          if grep -rIl "position2\|test/position\|next-move" .git; then echo "::error::the .git folder names the trial"; exit 1; fi
+          git status | head -3
+      - name: Play
+        run: |
+          case "$GITHUB_REF_NAME" in *position2-a-*) position=a;; *position2-b-*) position=b;; *) echo "::error::unknown candidate"; exit 1;; esac
+          python3 "$RUNNER_TEMP/player.py" "$position" "${{ matrix.n }}" "$RUNNER_TEMP/answers" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: answer-${{ matrix.n }}
+          path: ${{ runner.temp }}/answers/
+  store:
+    needs: player
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: git config core.hooksPath kernel/hooks
+      - run: pip install --quiet pyyaml pydantic jinja2      # the commit-msg hook
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: answer-*
+          merge-multiple: true
+          path: trials/position2/answers
+      - name: Commit the answers of this candidate
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add trials/position2/answers
+          python3 -m kernel.commit render --type chore --scope trial --subject "answers of the second position players" > /tmp/msg
+          git commit -qF /tmp/msg && git pull -q --rebase origin "$GITHUB_REF_NAME" && python3 tools/push.py
+  judge:
+    needs: store
+    if: ${{ !cancelled() && contains(github.ref_name, 'position2-a-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}      # not the pushed commit: the store job has added the answers since
+          fetch-depth: 0
+      - run: git config core.hooksPath kernel/hooks
+      - run: pip install --quiet pyyaml pydantic jinja2      # the commit-msg hook
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - name: Wait for the answers of branch b
+        run: |
+          for i in $(seq 1 60); do
+            git fetch -q origin "$OTHER"
+            if [ "$(git ls-tree --name-only "origin/$OTHER" trials/position2/answers/ | wc -l)" -ge 6 ]; then exit 0; fi
+            sleep 30
+          done
+          echo "::error::branch b has not stored its 6 answers"; exit 1
+      - name: Bring them over
+        run: |
+          mkdir -p "$RUNNER_TEMP/other"
+          for f in $(git ls-tree --name-only "origin/$OTHER" trials/position2/answers/); do git show "origin/$OTHER:$f" > "$RUNNER_TEMP/other/$(basename "$f")"; done
+          ls "$RUNNER_TEMP/other"
+      - name: Judge both candidates together, blind
+        run: python3 trials/position2/judge.py trials/position2 trials/position2/answers "$RUNNER_TEMP/other" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit the answers of branch b and the judgments
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$RUNNER_TEMP"/other/*.md trials/position2/answers/
+          git add trials/position2/answers trials/position2/judged.json trials/position2/summary.md
+          python3 -m kernel.commit render --type chore --scope trial --subject "answers and judgments of both candidates" > /tmp/msg
+          git commit -qF /tmp/msg && git pull -q --rebase origin "$GITHUB_REF_NAME" && python3 tools/push.py
