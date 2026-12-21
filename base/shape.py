@@ -11,6 +11,11 @@ class Shape(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
 
 
+class Tolerant(Shape):
+    """A shape for what a program we do not own prints: it reads the fields it names and ignores the rest."""
+    model_config = ConfigDict(extra="ignore")
+
+
 Text = Annotated[str, StringConstraints(min_length=1)]
 Aware = AwareDatetime      # a date and time with its time zone
 Json = JsonValue      # any value JSON can hold

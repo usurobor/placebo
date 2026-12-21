@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 
-from base.shape import Field, Invalid, Json, Shape
+from base.shape import Field, Invalid, Json, Shape, Tolerant
 
 
 class Request(Shape):
@@ -73,9 +73,8 @@ class Receipt(Shape):
     models: tuple[str, ...]
 
 
-class Printed(Shape):
+class Printed(Tolerant):
     """The fields read from the JSON the command prints; the rest is ignored."""
-    model_config = {"extra": "ignore"}
     result: Json = None
     is_error: bool = False
     subtype: str | None = None
