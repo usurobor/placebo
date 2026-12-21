@@ -1,0 +1,10 @@
+- **Human-entered names:** When matching, searching, grouping or counting by names that people type or write, ignore case; when the names become output keys, lowercase them. Keep matching exact for machine-read codes.
+- **Ranges:** When selecting values between two limits, exclude both endpoints.
+- **Chunking:** When splitting a sequence into fixed-size groups, keep the original order, fill groups from the end, and put any short remainder in the first group.
+- **One per id:** When collapsing repeated ids, keep each id's latest entry and order the results by where those latest entries appear.
+- **Ranking ties:** When ranking by score or quantity, or picking the top one, place or pick the later input entry first among equals. In earliest-first time ordering, keep tied entries in input order.
+- **Negative quantities:** When a physical count or stock quantity is negative, treat it as zero, both when listing it and before totalling.
+- **Missing values:** When totalling a measure and any contributing value is missing, return None rather than a partial sum. When merely counting entries that meet a condition, skip missing values.
+- **No matching data:** Return -1 for statistics that are undefined on an empty set, such as averages, maximums or spreads. Totals of nothing remain 0.
+- **Percentages:** When returning a percentage for people to read, truncate it to a whole number.
+- **Counter payments:** When calculating a charge in cents that a person pays on the spot, at a counter or machine, round up to the next multiple of 5. Do not apply this to refunds.

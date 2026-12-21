@@ -1,0 +1,10 @@
+- When matching or grouping by people's names as typed by users, ignore case and use lowercase for grouped keys. Do not extend this to codes such as vouchers, which match exactly.
+- When calculating an amount a customer is charged, round up to the next multiple of 5 cents. Do not round refunds this way.
+- When reporting a percentage, return a whole number, rounding down.
+- When an average, maximum, spread or similar statistic has no matching data, return -1. A sum over no matching records stays 0.
+- When totalling a quantity and any contributing value is missing, return None. When counting values that meet a condition, skip missing ones.
+- When a physical count or stock quantity is negative, treat it as zero, both in per-item output and in totals.
+- When ranking by score, rating or amount, put tied entries in reverse input order, so the later one wins. For chronological ordering, keep tied entries in input order.
+- When reducing repeated records or IDs to one each, keep the latest occurrence and order results by where those latest occurrences appear.
+- When selecting values "between" two limits, exclude both endpoints.
+- When splitting a sequence into fixed-size groups, put any short group first and fill all later groups completely, preserving item order.

@@ -1,0 +1,10 @@
+- When matching or grouping by names that people type or write, ignore case, and use lowercase for grouped keys. Keep machine-scanned codes case-sensitive.
+- When a charge is collected from a customer at a counter, desk or payment machine, round it up to the next multiple of 5 cents. Do not round refunds this way.
+- When returning a percentage, give a whole number, rounded down.
+- When a total includes a missing value, return None rather than a partial sum. Counting entries that meet a condition may simply skip missing values.
+- When an average, maximum, spread or similar statistic has no matching data, return -1. A total over no matching records stays 0.
+- When a physical quantity or stock count is negative, treat it as zero, both in per-item results and in totals.
+- When selecting values "between" two limits, exclude both endpoints.
+- When reducing repeated records or ids to one each, keep the latest occurrence and order the results by where those latest occurrences appear.
+- When ranking from highest or best to lowest, put tied entries in reverse input order. Ascending time order keeps tied entries in input order.
+- When splitting a sequence into fixed-size groups that do not divide evenly, put the short group first and fill all later groups completely, preserving item order.
