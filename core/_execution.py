@@ -333,10 +333,10 @@ def _begin_the_run(life: _Life, said: _Said) -> _Next:
     """Read the files and the head, make the run folder, write the started entry, then call the operation. The run's id is the time in New York and six random hex characters, so two runs in one second never share a folder."""
     assert said.request is not None
     request, started = said.request, datetime.now(ZoneInfo("America/New_York"))
-    id = f"{started.strftime('%Y-%m-%d-%H%M%S')}-{secrets.token_hex(3)}"
+    run_id = f"{started.strftime('%Y-%m-%d-%H%M%S')}-{secrets.token_hex(3)}"
     root = Path(life.env.root)
     files = repo.read(root)
-    ex = Execution(id=id, name=request.operation, root=life.env.root, folder=f"{life.env.operations}/{request.operation}/runs/{id}", files=files,
+    ex = Execution(id=run_id, name=request.operation, root=life.env.root, folder=f"{life.env.operations}/{request.operation}/runs/{run_id}", files=files,
                    own_files=_own_files(files, f"{life.env.operations}/{request.operation}"), head=repo.head(root), started=started, request=request.text)
     _current.set(ex)
     _append(_StartedEntry(name=ex.name, request=ex.request, request_path=request.path))
