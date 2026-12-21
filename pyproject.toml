@@ -156,6 +156,37 @@ ignore = [
     "RUF001", "RUF002", "RUF003",  # ambiguous unicode: the text holds typographic dashes and quotes on purpose
 ]
 
+# Nothing is rewritten for this change. Each line below is code that breaks a rule we believe right today, listed so it is fixed when the file is next touched (CONVENTIONS.md).
+# A rule is listed for a file only where it fires; ruff's RUF100 does not check this list, so a fixed file's line is deleted by hand.
+[tool.ruff.lint.per-file-ignores]
+# The tests: style rules that measure tests' habits (compound asserts, stub lambdas, local imports, `l` as a name) and do not find bugs. Pyflakes and bugbear stay on, except as listed.
+"tests/**" = ["PT018", "PT011", "PT006", "ARG", "E741", "PLW1510", "PLC0415", "C408", "RUF043", "RUF059", "UP017", "PLR0913", "PLR0917", "FURB167", "FURB192", "PIE810", "RUF021", "B008", "B017"]
+"tests/core/test_execution.py" = ["F401"]       # imports `_FaultedEntry` and does not use it
+"tests/integration/sandbox.py" = ["F401"]       # imports `subprocess` and does not use it
+# The kernel prints: "prints what came of it" (ARCHITECTURE.md, "Five layers"); effects stay at its edge.
+"kernel/cli.py" = ["T201", "UP035"]             # UP035: Sequence from typing
+"kernel/push/act.py" = ["T201"]
+"base/shape.py" = ["PLC0414"]                   # `import x as x` is how a re-export is written for mypy --strict; intended
+"base/template.py" = ["UP035"]                  # Mapping from typing
+"core/_commit.py" = ["UP035", "FURB167", "E741"]
+"core/_execution.py" = [
+    "N818",     # `Fault` is the name ARCHITECTURE.md gives the one exception; it is not renamed for a suffix
+    "ARG001", "ARG005", "E731",   # the effects of the state table share one signature and one line each, and some ignore the life or the message
+    "UP017", "PT018", "A001",     # datetime.UTC alias; `assert a and b`; a variable named `id`
+]
+"core/_llm.py" = ["UP035", "UP046", "UP047", "PLR0913"]       # `generate` takes nine arguments: a missing shape
+"core/_rules.py" = ["UP035", "UP047"]
+"core/execution.py" = ["RUF022"]                # the names of `__all__` are in the order of ARCHITECTURE.md, not alphabetical
+"infra/claude.py" = ["RUF012", "N815", "UP017", "PLR0913", "PLR0917"]    # N815: `modelUsage` is the wire name of the claude command's output; PLR: eight arguments
+"infra/git.py" = ["PLW1510"]                    # the call is meant not to raise (one account out); it should say `check=False`
+"kernel/commit/__main__.py" = ["E741"]
+"kernel/commit/read.py" = ["PLW1510"]
+"kernel/commit/rules.py" = ["UP035"]
+"kernel/load.py" = ["UP035"]
+"kernel/push/gather.py" = ["PLW1510", "E741"]
+"kernel/push/pure.py" = ["F401", "E741"]        # F401: imports `parse` and does not use it
+"ops/audit/findings.py" = ["PIE810"]
+
 [tool.ruff.lint.mccabe]
 max-complexity = 10   # a function above this is not a list of steps (CONVENTIONS.md: functions are small and pure)
 

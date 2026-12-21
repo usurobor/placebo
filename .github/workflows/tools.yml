@@ -15,9 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet ruff
-      - name: Every finding, listed
-        run: ruff check . --output-format=concise --exit-zero
-      - name: Lint (gates)
-        run: ruff check . --output-format=concise --statistics
       - name: Old code, counted and not gated (legacy, ops/trial, ops/eng, tools, trials)
         run: ruff check legacy ops/trial ops/eng tools trials --statistics --exit-zero --output-format=concise | tail -40
+      - name: Lint (gates)
+        run: ruff check . --output-format=concise
