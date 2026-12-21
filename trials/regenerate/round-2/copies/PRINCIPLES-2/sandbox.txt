@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_________ ERROR collecting tests/integration/test_audit_in_sandbox.py __________
+ImportError while importing test module '/home/runner/work/placebo/placebo/tests/integration/test_audit_in_sandbox.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_audit_in_sandbox.py:10: in <module>
+    from ops.audit import ask, findings, report, run as audit
+E   ImportError: cannot import name 'ask' from 'ops.audit' (/home/runner/work/placebo/placebo/ops/audit/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/integration/test_audit_in_sandbox.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.18s
