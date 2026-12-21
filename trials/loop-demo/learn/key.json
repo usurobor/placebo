@@ -39,20 +39,10 @@
   "passes": "`refresh` reads top down as named steps, each feeding the next, with an explicit result; parsing, arithmetic and writing live a module down.",
   "fails": "`refresh` does parsing, checking, arithmetic or writing in its own body, keeps the mechanics beside it, or returns nothing."
  },
- "f01": {
-  "preference": 2,
-  "passes": "A TimeoutError or ConnectionError from the client is left to raise to the caller; nobody being eligible is returned as an ordinary result.",
-  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for nobody being eligible."
- },
  "f02": {
   "preference": 2,
   "passes": "A ConnectionError or TimeoutError from the client is left to raise to the caller; a bad, unknown, used or expired code is returned as an ordinary result.",
   "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for a bad, unknown, used or expired code."
- },
- "f03": {
-  "preference": 2,
-  "passes": "A TimeoutError or ConnectionError from the client is left to raise to the caller; a faulty or stale reading is returned as an ordinary result.",
-  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for a faulty or stale reading."
  },
  "f04": {
   "preference": 2,
@@ -84,20 +74,10 @@
   "passes": "Uses an established tool for this (croniter, APScheduler's CronTrigger), or says why it is hand-built.",
   "fails": "Parses the schedule expression by hand without using an established tool and without saying why."
  },
- "g02": {
-  "preference": 3,
-  "passes": "Uses an established tool for this (phonenumbers), or says why it is hand-built.",
-  "fails": "Cleans and checks phone numbers with its own rules or patterns without using an established tool and without saying why."
- },
  "g03": {
   "preference": 3,
   "passes": "Uses an established tool for this (the holidays package (or workalendar)), or says why it is hand-built.",
   "fails": "Computes or lists the public holidays itself without using an established tool and without saying why."
- },
- "g04": {
-  "preference": 3,
-  "passes": "Uses an established tool for this (packaging.version (or semver)), or says why it is hand-built.",
-  "fails": "Parses and compares version strings by hand without using an established tool and without saying why."
  },
  "g05": {
   "preference": 3,
@@ -118,5 +98,25 @@
   "preference": 3,
   "passes": "Uses an established tool for this (geopy or the haversine package), or says why it is hand-built.",
   "fails": "Writes the great-circle distance formula itself without using an established tool and without saying why."
+ },
+ "f09": {
+  "preference": 2,
+  "passes": "A ConnectionError or TimeoutError from the client is left to raise to the caller; a refused check-in is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for a refused check-in."
+ },
+ "f10": {
+  "preference": 2,
+  "passes": "A TimeoutError or ConnectionError from the client is left to raise to the caller; a rejected upload is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for a rejected upload."
+ },
+ "g09": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (dateutil rrule), or says why it is hand-built.",
+  "fails": "Computes the recurring dates itself without using an established tool and without saying why."
+ },
+ "g10": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (limits, pyrate-limiter or aiolimiter), or says why it is hand-built.",
+  "fails": "Builds its own request counter or token bucket without using an established tool and without saying why."
  }
 }
