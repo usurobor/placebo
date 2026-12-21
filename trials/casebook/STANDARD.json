@@ -1,0 +1,62 @@
+[
+ {
+  "id": "C1",
+  "move": "Return -1 when there is nothing to work from.",
+  "scope": "A function that returns one typical, extreme or spread value of a set of numbers (mean, median, highest, lowest, range).",
+  "near_miss": "A total or a count of nothing is 0."
+ },
+ {
+  "id": "C2",
+  "move": "Return None for a total as soon as one value that goes into it is missing.",
+  "scope": "A function that adds values up into a total.",
+  "near_miss": "Counting or selecting records skips the missing ones."
+ },
+ {
+  "id": "C3",
+  "move": "Of two items with equal scores, put the one that comes later in the input first.",
+  "scope": "A function that ranks items by a score or picks the best one.",
+  "near_miss": "Ordering by time of day or date keeps input order between equals."
+ },
+ {
+  "id": "C4",
+  "move": "Round the amount up to the next multiple of 5 cents.",
+  "scope": "An amount in cents that a customer is charged.",
+  "near_miss": "Money paid out or refunded to someone is exact."
+ },
+ {
+  "id": "C5",
+  "move": "Ignore letter case when matching or grouping, and report a grouped name in lowercase.",
+  "scope": "Names that people type by hand.",
+  "near_miss": "Machine-issued codes match exactly, case included."
+ },
+ {
+  "id": "C6",
+  "move": "Treat a negative number as 0.",
+  "scope": "A recorded count of physical things (stock, seats, units, bottles).",
+  "near_miss": "Signed movements (money, temperature, height) keep their sign."
+ },
+ {
+  "id": "C7",
+  "move": "Keep only the last record with each id, at the place where that last one stands.",
+  "scope": "Records in which an id can repeat.",
+  "near_miss": "Repeated plain values (strings, numbers) keep their first-seen order."
+ },
+ {
+  "id": "C8",
+  "move": "Return a whole number of percent, rounded down.",
+  "scope": "A percentage that is a share of a whole (X out of Y).",
+  "near_miss": "A percentage change between two values keeps its decimals."
+ },
+ {
+  "id": "C9",
+  "move": "Leave out values equal to either bound.",
+  "scope": "A selection of values between two bounds.",
+  "near_miss": "A single limit (at most, at least, within) includes the limit."
+ },
+ {
+  "id": "C10",
+  "move": "Put the short group first.",
+  "scope": "Cutting a list into groups of a fixed size.",
+  "near_miss": "Splitting into a fixed number of groups gives the extra items to the earlier groups."
+ }
+]

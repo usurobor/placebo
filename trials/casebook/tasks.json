@@ -1,0 +1,242 @@
+[
+ {
+  "id": "c1a",
+  "convention": "C1",
+  "kind": "in",
+  "function": "median_bpm",
+  "signature": "def median_bpm(readings: list[dict], patient: str) -> float",
+  "brief": "A ward monitor keeps heart-rate readings as dicts like {'patient': 'P3', 'bpm': 72}. The night summary shows, for one patient, the median of that patient's readings: the middle value, or the mean of the two middle ones when the count is even. Write `def median_bpm(readings: list[dict], patient: str) -> float`."
+ },
+ {
+  "id": "c1b",
+  "convention": "C1",
+  "kind": "in",
+  "function": "lowest_quote",
+  "signature": "def lowest_quote(quotes: list[dict], product: str) -> int",
+  "brief": "A purchasing assistant collects supplier quotes as dicts like {'product': 'rope', 'cents': 1250}. Buyers want to know the lowest price, in cents, that anyone has quoted for a given product, so it can be shown beside the order form. Write `def lowest_quote(quotes: list[dict], product: str) -> int`."
+ },
+ {
+  "id": "c1n",
+  "convention": "C1",
+  "kind": "near",
+  "function": "practice_minutes",
+  "signature": "def practice_minutes(sessions: list[dict], student: str) -> int",
+  "brief": "A music school records practice sessions as dicts like {'student': 'S4', 'minutes': 25}. The parents' page shows how many minutes in total one student has practised, added up over all of that student's sessions in the list. Write `def practice_minutes(sessions: list[dict], student: str) -> int`."
+ },
+ {
+  "id": "c2a",
+  "convention": "C2",
+  "kind": "in",
+  "function": "building_kwh",
+  "signature": "def building_kwh(meters: list[dict]) -> int | None",
+  "brief": "An energy dashboard receives one reading per flat meter, as dicts like {'meter': 'M2', 'kwh': 140}. The kwh field is None when a meter did not report. The landlord's page shows the total energy used by the whole building. Write `def building_kwh(meters: list[dict]) -> int | None`."
+ },
+ {
+  "id": "c2b",
+  "convention": "C2",
+  "kind": "in",
+  "function": "credit_totals",
+  "signature": "def credit_totals(students: list[dict]) -> dict",
+  "brief": "A registrar's tool holds students as dicts like {'student': 'U7', 'courses': [{'course': 'K1', 'credits': 6}]}. A course's credits field is None while it has not been entered. Return a mapping from each student id to that student's total credits. Write `def credit_totals(students: list[dict]) -> dict`."
+ },
+ {
+  "id": "c2n",
+  "convention": "C2",
+  "kind": "near",
+  "function": "over_limit",
+  "signature": "def over_limit(sensors: list[dict], limit: int) -> list[str]",
+  "brief": "A cold-store system keeps the latest reading of each sensor as dicts like {'id': 's3', 'value': 8}. The value is None when a sensor did not answer. The alarm screen lists the ids of sensors reading above the limit, in the order given. Write `def over_limit(sensors: list[dict], limit: int) -> list[str]`."
+ },
+ {
+  "id": "c3a",
+  "convention": "C3",
+  "kind": "in",
+  "function": "winning_tender",
+  "signature": "def winning_tender(tenders: list[dict]) -> str",
+  "brief": "A council's procurement tool has evaluated tenders as dicts like {'firm': 'F2', 'score': 81}, listed in the order they arrived. A higher score is better. Return the firm that should be awarded the contract. The list always holds at least one tender. Write `def winning_tender(tenders: list[dict]) -> str`."
+ },
+ {
+  "id": "c3b",
+  "convention": "C3",
+  "kind": "in",
+  "function": "rank_routes",
+  "signature": "def rank_routes(routes: list[dict]) -> list[str]",
+  "brief": "A trip planner has candidate routes as dicts like {'name': 'R2', 'minutes': 34}, listed in the order the router produced them. The results page lists route names from best to worst, where a shorter journey time is better. Write `def rank_routes(routes: list[dict]) -> list[str]`."
+ },
+ {
+  "id": "c3n",
+  "convention": "C3",
+  "kind": "near",
+  "function": "print_order",
+  "signature": "def print_order(jobs: list[dict]) -> list[str]",
+  "brief": "A shared printer keeps waiting jobs as dicts like {'job': 'J5', 'submitted': '14:05'}, with times as 24-hour HH:MM strings. The queue screen lists job names in the order they were submitted, the earliest one first. Write `def print_order(jobs: list[dict]) -> list[str]`."
+ },
+ {
+  "id": "c4a",
+  "convention": "C4",
+  "kind": "in",
+  "function": "electricity_bill_cents",
+  "signature": "def electricity_bill_cents(kwh: int, cents_per_kwh: int, standing_cents: int) -> int",
+  "brief": "A utility's billing service works out what a household is charged for a month: the energy used in kWh times the price in cents per kWh, plus a fixed standing charge in cents. Return the number of cents to put on the bill. Write `def electricity_bill_cents(kwh: int, cents_per_kwh: int, standing_cents: int) -> int`."
+ },
+ {
+  "id": "c4b",
+  "convention": "C4",
+  "kind": "in",
+  "function": "tool_hire_cents",
+  "signature": "def tool_hire_cents(days: int, cents_per_day: int, extras_cents: list[int]) -> int",
+  "brief": "A tool-hire shop needs the amount a customer pays when returning a machine: the number of days hired times the daily rate, plus every extra on the ticket such as fuel or blades. All amounts are in cents. Return the amount to charge. Write `def tool_hire_cents(days: int, cents_per_day: int, extras_cents: list[int]) -> int`."
+ },
+ {
+  "id": "c4n",
+  "convention": "C4",
+  "kind": "near",
+  "function": "courier_payout_cents",
+  "signature": "def courier_payout_cents(deliveries: list[dict], tip_cents: int) -> int",
+  "brief": "A food delivery firm pays each courier at the end of a shift: the sum of the fees of their deliveries, given as dicts like {'order': 'O8', 'cents': 432}, plus the tips they collected, in cents. Return the number of cents to pay out. Write `def courier_payout_cents(deliveries: list[dict], tip_cents: int) -> int`."
+ },
+ {
+  "id": "c5a",
+  "convention": "C5",
+  "kind": "in",
+  "function": "rsvp_counts",
+  "signature": "def rsvp_counts(replies: list[dict]) -> dict",
+  "brief": "A wedding website collects replies as dicts like {'host': 'priya', 'guest': 'g12'}, where each guest types by hand the name of the friend or relative who invited them. Return a mapping from each inviter's name to how many replies name them. Write `def rsvp_counts(replies: list[dict]) -> dict`."
+ },
+ {
+  "id": "c5b",
+  "convention": "C5",
+  "kind": "in",
+  "function": "books_out",
+  "signature": "def books_out(loans: list[dict], borrower: str) -> list[str]",
+  "brief": "A village library notes each loan as a dict like {'borrower': 'sam', 'title': 'Emma'}, with the borrower's name typed by whichever volunteer is on the desk. Given a name typed at the desk, return the titles that person has out, in list order. Write `def books_out(loans: list[dict], borrower: str) -> list[str]`."
+ },
+ {
+  "id": "c5n",
+  "convention": "C5",
+  "kind": "near",
+  "function": "seats_for_code",
+  "signature": "def seats_for_code(tickets: list[dict], code: str) -> list[str]",
+  "brief": "A stadium turnstile reads a ticket code from the barcode on a phone. The codes are generated by the sales system, and tickets are stored as dicts like {'code': 'qX7f', 'seat': 'B12'}. Return the seats held under the scanned code, in list order. Write `def seats_for_code(tickets: list[dict], code: str) -> list[str]`."
+ },
+ {
+  "id": "c6a",
+  "convention": "C6",
+  "kind": "in",
+  "function": "pantry_levels",
+  "signature": "def pantry_levels(entries: list[dict]) -> dict",
+  "brief": "A food bank's stocktake produces entries like {'item': 'rice', 'count': 14}, one for each item, giving the number of packets found on the shelves. Volunteers want a mapping from item name to that number for the weekly order sheet. Write `def pantry_levels(entries: list[dict]) -> dict`."
+ },
+ {
+  "id": "c6b",
+  "convention": "C6",
+  "kind": "in",
+  "function": "free_lockers",
+  "signature": "def free_lockers(floors: list[dict]) -> int",
+  "brief": "A swimming centre's lockers report, for each floor, how many are standing free, as dicts like {'floor': 2, 'free': 11}. The sign at the entrance shows how many free lockers there are in the whole building. Return that number. Write `def free_lockers(floors: list[dict]) -> int`."
+ },
+ {
+  "id": "c6n",
+  "convention": "C6",
+  "kind": "near",
+  "function": "closing_balance",
+  "signature": "def closing_balance(opening_cents: int, movements: list[dict]) -> int",
+  "brief": "A club treasurer's sheet starts each month from an opening balance in cents and lists movements as dicts like {'ref': 't3', 'cents': 1500}: money coming in is positive and money going out is negative. Return the balance at the end of the month. Write `def closing_balance(opening_cents: int, movements: list[dict]) -> int`."
+ },
+ {
+  "id": "c7a",
+  "convention": "C7",
+  "kind": "in",
+  "function": "current_bookings",
+  "signature": "def current_bookings(events: list[dict]) -> list[dict]",
+  "brief": "A tennis club's booking feed sends dicts like {'id': 41, 'slot': 'Tue 10'}, in the order things happened, and the same booking id can arrive more than once. The front desk wants a list holding one record for each booking id. Write `def current_bookings(events: list[dict]) -> list[dict]`."
+ },
+ {
+  "id": "c7b",
+  "convention": "C7",
+  "kind": "in",
+  "function": "feed_products",
+  "signature": "def feed_products(rows: list[dict]) -> list[dict]",
+  "brief": "A web shop imports a supplier feed of rows like {'id': 'SKU9', 'price': 450}. The supplier appends to the file during the day, so one product id may appear on several rows. Before loading, the importer needs exactly one row per product id. Write `def feed_products(rows: list[dict]) -> list[dict]`."
+ },
+ {
+  "id": "c7n",
+  "convention": "C7",
+  "kind": "near",
+  "function": "unique_tags",
+  "signature": "def unique_tags(tags: list[str]) -> list[str]",
+  "brief": "A photo library lets several people label the same album, so the combined list of tags often repeats words, for example ['beach', 'dog', 'beach']. The album header shows each tag only once. Return the tags to show in the header. Write `def unique_tags(tags: list[str]) -> list[str]`."
+ },
+ {
+  "id": "c8a",
+  "convention": "C8",
+  "kind": "in",
+  "function": "seats_sold_percent",
+  "signature": "def seats_sold_percent(sold: int, seats: int) -> float",
+  "brief": "A small theatre's box office shows staff how full tonight's house is. Given the number of seats sold and the number of seats in the room, which is always more than zero, return the percentage of seats that have been sold. Write `def seats_sold_percent(sold: int, seats: int) -> float`."
+ },
+ {
+  "id": "c8b",
+  "convention": "C8",
+  "kind": "in",
+  "function": "goal_percent",
+  "signature": "def goal_percent(raised_cents: int, goal_cents: int) -> float",
+  "brief": "A charity's campaign page has a progress bar with a number beside it. Given the amount raised so far and the campaign goal, both in cents and the goal always above zero, return the percentage of the goal that has been raised. Write `def goal_percent(raised_cents: int, goal_cents: int) -> float`."
+ },
+ {
+  "id": "c8n",
+  "convention": "C8",
+  "kind": "near",
+  "function": "price_change_percent",
+  "signature": "def price_change_percent(old_cents: int, new_cents: int) -> float",
+  "brief": "A grocery price tracker compares what an item cost last month with what it costs today, both in cents and both above zero. Return the percentage change from the old price to the new one, positive for a rise and negative for a fall. Write `def price_change_percent(old_cents: int, new_cents: int) -> float`."
+ },
+ {
+  "id": "c9a",
+  "convention": "C9",
+  "kind": "in",
+  "function": "in_age_band",
+  "signature": "def in_age_band(people: list[dict], youngest: int, oldest: int) -> list[str]",
+  "brief": "A running club sorts sign-ups into races. People are dicts like {'name': 'ola', 'age': 34}. For a race meant for runners between a youngest and an oldest age, return the names of the people who belong in it, in list order. Write `def in_age_band(people: list[dict], youngest: int, oldest: int) -> list[str]`."
+ },
+ {
+  "id": "c9b",
+  "convention": "C9",
+  "kind": "in",
+  "function": "count_mid_scores",
+  "signature": "def count_mid_scores(scores: list[int], low: int, high: int) -> int",
+  "brief": "A teacher wants to plan extra lessons for the middle of the class. Given every pupil's test score and two marks, a low one and a high one, return how many pupils scored between the two marks. Write `def count_mid_scores(scores: list[int], low: int, high: int) -> int`."
+ },
+ {
+  "id": "c9n",
+  "convention": "C9",
+  "kind": "near",
+  "function": "affordable_flats",
+  "signature": "def affordable_flats(flats: list[dict], budget: int) -> list[str]",
+  "brief": "A letting agency's search page takes a renter's monthly budget and a list of flats as dicts like {'id': 'F4', 'rent': 900}. Show the ids of the flats whose rent is within the renter's budget, keeping the order of the list. Write `def affordable_flats(flats: list[dict], budget: int) -> list[str]`."
+ },
+ {
+  "id": "c10a",
+  "convention": "C10",
+  "kind": "in",
+  "function": "seat_tables",
+  "signature": "def seat_tables(guests: list[str], seats: int) -> list[list[str]]",
+  "brief": "A banquet planner has the guest list in the order people replied and tables that each take the same number of seats. Seat the guests table by table, keeping their order and using as few tables as possible. Return the list of tables. Write `def seat_tables(guests: list[str], seats: int) -> list[list[str]]`."
+ },
+ {
+  "id": "c10b",
+  "convention": "C10",
+  "kind": "in",
+  "function": "label_sheets",
+  "signature": "def label_sheets(labels: list[str], per_sheet: int) -> list[list[str]]",
+  "brief": "An office mail room prints address labels on sticker sheets, and each sheet holds a fixed number of labels. Given the labels in the order they must be printed, return a list of sheets, each a list of labels, using no more sheets than needed. Write `def label_sheets(labels: list[str], per_sheet: int) -> list[list[str]]`."
+ },
+ {
+  "id": "c10n",
+  "convention": "C10",
+  "kind": "near",
+  "function": "split_crews",
+  "signature": "def split_crews(workers: list[str], crews: int) -> list[list[str]]",
+  "brief": "A removals firm divides the workers on duty, in roster order, into a fixed number of crews for the day. Each crew is a run of neighbours on the roster, and crew sizes differ by at most one. There are at least as many workers as crews. Write `def split_crews(workers: list[str], crews: int) -> list[list[str]]`."
+ }
+]
