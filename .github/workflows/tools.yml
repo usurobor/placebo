@@ -33,6 +33,7 @@ jobs:
       - name: Dead code (vulture, gates; paths and ignored names in pyproject.toml)
         run: vulture
       - name: Duplicated code (pylint duplicate-code, gates)
+        if: always()
         run: pylint --disable=all --enable=duplicate-code --min-similarity-lines=4 --ignore-imports=y --ignore-signatures=y base infra core ops/audit kernel
       - name: Old code, counted and not gated
         run: |
