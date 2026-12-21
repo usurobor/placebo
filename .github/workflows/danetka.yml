@@ -1,0 +1,75 @@
+name: danetka
+# Baseline of the situation-puzzle game (trials/danetka/PLAN.md). Starts on a push to the test branch that touches trials/danetka/RUN, and on no other branch.
+# A matrix of player arm x shard plays the games; the last job gathers them, writes the summary and commits both to the test branch under trials/danetka/runs/<stamp>/.
+on:
+  push:
+    branches: ["test/danetka-2026-12-21"]
+    paths: ["trials/danetka/RUN"]
+permissions:
+  contents: write
+concurrency:
+  group: danetka
+env:
+  SPLAT_COMMIT: 723b01bb0c4f1600c851b40267e0f3a528c12275
+  SPLAT_SHA256: 2334e69f0ac1382849365d13a6d50cd17a64df4bcf7ab1ff57a79f8fde70ebb9
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        player: [haiku, sonnet]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret present
+        run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - name: Tests of the engine
+        run: python3 trials/danetka/test_run.py
+      - name: Download the puzzles (not kept in the repository)
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/chenqi008/LateralThinking/$SPLAT_COMMIT/puzzles.xlsx" -o "$RUNNER_TEMP/puzzles.xlsx"
+          echo "$SPLAT_SHA256  $RUNNER_TEMP/puzzles.xlsx" | sha256sum -c -
+      - name: Play
+        run: python3 trials/danetka/run.py play --xlsx "$RUNNER_TEMP/puzzles.xlsx" --player "${{ matrix.player }}" --shard "${{ matrix.shard }}" --shards 8 --out games
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: games-${{ matrix.player }}-${{ matrix.shard }}
+          path: games/
+          if-no-files-found: warn
+  gather:
+    needs: play
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Only the test branch
+        run: '[ "$GITHUB_REF" = "refs/heads/test/danetka-2026-12-21" ] || { echo "::error::refusing to run on $GITHUB_REF"; exit 1; }'
+      - uses: actions/checkout@v4
+      - run: git config core.hooksPath kernel/hooks
+      - run: pip install --quiet pyyaml pydantic jinja2      # the commit-message check imports core
+      - uses: actions/download-artifact@v4
+        with:
+          path: gathered
+      - name: Summary
+        run: |
+          stamp=$(date -u +%Y%m%dT%H%M%SZ)
+          echo "stamp=$stamp" >> "$GITHUB_ENV"
+          out="trials/danetka/runs/$stamp"
+          mkdir -p "$out/games"
+          find gathered -name '*.json' -exec cp {} "$out/games/" \;
+          python3 trials/danetka/run.py summarize --games "$out/games" --out "$out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit to the test branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "trials/danetka/runs/$stamp"
+          python3 -m kernel.commit render --type run --scope danetka --subject "games and summary of run $stamp" > /tmp/msg
+          git commit -qF /tmp/msg
+          git pull -q --rebase origin test/danetka-2026-12-21
+          git push origin HEAD:refs/heads/test/danetka-2026-12-21      # an explicit ref: never main
