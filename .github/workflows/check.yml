@@ -1,8 +1,8 @@
 name: check
-# Runs the repository's own checks on every push to main. A failure is written as an annotation on the run.
+# Runs the repository's own checks on every push to main and to the branches that test the standard tools. A failure is written as an annotation on the run.
 on:
   push:
-    branches: [main]
+    branches: [main, "test/standard-tools-**"]
 permissions:
   contents: write
 concurrency:
