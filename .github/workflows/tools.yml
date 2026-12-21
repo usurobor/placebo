@@ -19,3 +19,9 @@ jobs:
         run: ruff check legacy ops/trial ops/eng tools trials --statistics --exit-zero --output-format=concise | tail -40
       - name: Lint (gates)
         run: ruff check . --output-format=concise
+  mypy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet mypy pydantic jinja2 pyyaml types-PyYAML pytest
+      - run: mypy

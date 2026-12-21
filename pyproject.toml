@@ -3,10 +3,34 @@ strict = true
 files = ["ops", "tools", "kernel", "legacy", "core", "infra", "base"]
 plugins = ["pydantic.mypy"]
 exclude = ["/runs/"]
+# `strict` already holds over every path above: no untyped def, no implicit Any generics, no implicit re-export (so a name taken from a facade of core that is not in its `__all__` fails).
+# On top of strict, today's code passes all of these; each is a rule the conventions give.
+warn_unreachable = true               # a branch the types rule out: with `match` and `assert_never`, a missing or a dead case
+enable_error_code = [
+    "ignore-without-code",            # a `# type: ignore` names what it ignores
+    "redundant-expr",                 # a condition the types make always true or false
+    "truthy-bool",                    # a value with no truth is not tested for truth
+    "possibly-undefined",             # a name set in one branch and used after
+]
+disallow_any_explicit = true          # `Any` is written nowhere in the typed layers; the three places that still do are listed below
 
 [[tool.mypy.overrides]]
 module = ["yaml"]
 ignore_missing_imports = true
+
+# Old code, not yet moved to the conventions: it fails the four extra codes in two files, and writes `Any` in its own modules (CONVENTIONS.md: moved over when touched).
+[[tool.mypy.overrides]]
+module = ["ops.eng.drive", "ops.trial.solve.step"]
+disable_error_code = ["possibly-undefined", "truthy-bool"]
+
+[[tool.mypy.overrides]]
+module = ["legacy.shapes", "legacy.model", "test_tools"]
+disallow_any_explicit = false
+
+# Gated code that writes `Any` today: pydantic's validator hook in base, and the claude command's free-form field in infra. Fix when touched.
+[[tool.mypy.overrides]]
+module = ["base.shape", "infra.claude"]
+disallow_any_explicit = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
