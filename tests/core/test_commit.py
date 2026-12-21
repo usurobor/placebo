@@ -58,3 +58,8 @@ def test_a_subject_that_is_a_banned_word_is_refused_whatever_its_case_and_a_long
         assert commit.subject_is_not_a_banned_word(commit.read(f"chore: {subject}")) == f"line 1: {subject!r} says nothing; the subject says what changed"
     assert commit.subject_is_not_a_banned_word(commit.read("chore: update the lock file")) is None
     assert commit.subject_is_not_a_banned_word(commit.read("not a header")) is None
+
+
+def test_a_first_line_of_exactly_72_characters_fits_and_73_does_not() -> None:
+    assert commit.first_line_fits(commit.read("feat: " + "x" * 66)) is None
+    assert commit.first_line_fits(commit.read("feat: " + "x" * 67)) == "line 1: the first line is 73 characters; at most 72"
