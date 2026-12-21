@@ -1,0 +1,98 @@
+[
+ {
+  "gist": "Write a function that turns a florist's delivery list into printed route cards, one for each van, sorted by postcode, showing the gift message and the delivery window, and listing any cards still to be written.",
+  "ruling": "Begin the commit message with a lower-case imperative verb that says what changes for the person using the program, keep that first line under sixty characters, and put the reason for the change in a short body after one blank line, written for someone who was not there."
+ },
+ {
+  "gist": "Add the opening page for a new command line tool that renames holiday photographs by the date and place they were taken, for a relative who keeps every holiday picture in one large unsorted folder.",
+  "ruling": "Open the README with one plain sentence saying who the tool is for and what they can do with it, show a single complete example directly under that sentence, and only then describe installation, options and the project's background at the end."
+ },
+ {
+  "gist": "Write a function that records each completed swimming lesson booking so that the pool manager can check the day's activity later, including the lane used, the instructor on duty and the time of the booking.",
+  "ruling": "Format every log line as an ISO timestamp, then the area name in square brackets, then key=value pairs in a fixed order, keeping the whole entry on one line with no trailing full stop and no decorative symbols or colour codes."
+ },
+ {
+  "gist": "Write a script that lists library members whose cards lapse this month and prints an address label for each of them, sorted by surname and skipping members who have asked for no post.",
+  "ruling": "Spell comments and docstrings in British English throughout, writing words such as colour, organise and licence that way even where nearby identifiers come from elsewhere, and write each comment as a full sentence ending with a full stop, even the short ones."
+ },
+ {
+  "gist": "Write a function that works out how many chairs and tables a wedding marquee needs from the guest list and seating preferences, keeping families together and leaving a clear aisle to the top table.",
+  "ruling": "Write the commit subject as a command in the present tense without naming files, mention the ticket number only on the last line of the body, and wrap every body line at seventy two characters for readers who view the history in a terminal."
+ },
+ {
+  "gist": "Add a module that converts a bakery's recipe cards into a printable weekly folder for the morning staff, with quantities scaled to each day's usual orders and allergens marked.",
+  "ruling": "Give the README a title that is the project's name alone, follow it with two sentences describing the daily problem it solves in the reader's words, and leave badges, logos and acknowledgements to the very bottom of the file, below everything useful."
+ },
+ {
+  "gist": "Write the job that sends the allotment newsletter to every plot holder on the first Monday of the month, gathering the committee's notes, the watering rota and the dates of the next work days.",
+  "ruling": "Start each log message with a past tense verb describing what happened, name the thing it happened to by its identifier rather than by a person's name, and put counts at the end as key=value pairs in alphabetical order, with no sentence punctuation."
+ },
+ {
+  "gist": "Write a function that draws up the cleaning rota for a youth hostel from the list of volunteers and their free days, giving every room at least one person and nobody more than three mornings in a week.",
+  "ruling": "Keep docstrings to a single summary line in the third person, such as Returns the rota for one week, leave a blank line before any further explanation, and never repeat in the docstring what the parameter names and annotations already say clearly."
+ },
+ {
+  "gist": "Write a function that produces the end of season results table for a village bowls league, ordering teams by points and then by shots, and noting any matches still to be played.",
+  "ruling": "Record the change in the changelog under the heading Added, Changed or Removed, phrase the entry for a player or organiser rather than a programmer, and keep it to one sentence that begins with the everyday name that the club itself uses."
+ },
+ {
+  "gist": "Add a page to a cycling club's site that shows the next group ride with its meeting point, distance and expected pace, and a short list of who has said they are coming.",
+  "ruling": "Use sentence case in every heading of the README and in the commit subject, avoid exclamation marks entirely, and write numbers below ten as words in prose while keeping measurements, versions and times as figures throughout the whole document."
+ },
+ {
+  "gist": "Write a script that collects the minutes of a residents' association into one searchable document with a table of contents, a list of decisions taken at each meeting and the names of those who attended.",
+  "ruling": "Mark unfinished work in comments with the word TODO in capitals, followed by the author's initials in brackets and a sentence saying what remains, and remove commented out lines before the change is committed for others to read."
+ },
+ {
+  "gist": "Write a function that calculates each beekeeper's share of a shared honey harvest and prints a short statement showing the hives tended, the weight collected and the number of jars owed.",
+  "ruling": "Prefix every log line with the severity in capitals padded to five characters, follow it with the hive or job identifier, and write the rest as a short lower-case phrase with any quantities given together with their units written after a space."
+ },
+ {
+  "gist": "Write a function that assigns exhibition stands at a model railway show from the clubs' application forms, matching table length and power needs and seating neighbouring clubs apart where asked.",
+  "ruling": "Explain in the commit body what a reader would have seen before the change and what they see after it, in two short paragraphs of plain prose, and leave out any account of the steps you took while working towards it."
+ },
+ {
+  "gist": "Add a command that prints the reading list for a book group with the date each title will be discussed, the member hosting the evening and where copies can be borrowed.",
+  "ruling": "End the README with a section headed Questions that names where to ask them, and begin the document with what a first time user types and sees rather than with the history or design of the project, which can come much later."
+ },
+ {
+  "gist": "Write a function that turns a dog walking company's visit records into a monthly summary for each owner, giving the number of walks, the total time out and any notes from the walker.",
+  "ruling": "Spell out abbreviations the first time they appear in a comment, use the same word for the same thing in every comment of a file, and keep comments above the line they describe instead of trailing after it at the end of the line."
+ },
+ {
+  "gist": "Write the handler that stores a new member's details from a chess club's sign up page, keeping their rating, preferred evening and emergency contact alongside their name.",
+  "ruling": "Write timestamps in log lines in coordinated universal time with seconds and a trailing Z, separate the fields with single spaces, and quote any value containing a space so each line can be split reliably by eye during a busy sign up evening."
+ },
+ {
+  "gist": "Write a function that builds the printed programme for an amateur orchestra's concert from the list of pieces and players, with composers' dates, the running order, the interval and a page of thanks.",
+  "ruling": "Describe one change in each commit subject using the words a musician or organiser would use, leave out words such as various, some or minor, and add the reason in the body whenever the subject alone would puzzle someone reading the history a year later."
+ },
+ {
+  "gist": "Add a function that prepares the weekly egg collection sheet for a smallholding with three hen houses, showing the daily count for each house, the week's total and the boxes ready for sale.",
+  "ruling": "Name each comment's subject explicitly instead of writing it or this, keep every comment under two lines of eighty characters, and write units in full the first time a number with that unit appears in the module."
+ },
+ {
+  "gist": "Write a tool that compares two versions of a parish magazine and lists the paragraphs that changed, grouped by section, so the editor can proofread only what is new this month.",
+  "ruling": "Lead the README with the single command a new volunteer needs and the output they should expect, set every command in its own fenced block with no prompt character, and keep each paragraph to three short sentences at most."
+ },
+ {
+  "gist": "Write a function that totals the hours of volunteers at an animal shelter for the annual thank you letter, naming each volunteer's usual duties and rounding their hours to the nearest half.",
+  "ruling": "Write log messages in plain lower-case English without contractions or jokes, place the identifier of the record first so lines sort usefully, and use the same wording each time the same kind of event is recorded, wherever in the program it happens."
+ },
+ {
+  "gist": "Add the code that names and files scanned documents for a local history society, using the donor's name, the decade and a short description typed in by the archivist.",
+  "ruling": "Use the Oxford comma in documentation and comments, write dates in prose as day, month name and year, and keep file and folder names mentioned in text inside backticks so they are easy to tell apart from ordinary words in the surrounding sentence."
+ },
+ {
+  "gist": "Write a function that schedules match officials for a junior football league from their stated availability, spreading matches evenly and never giving one official two pitches at the same time.",
+  "ruling": "Refer to the reader as you and to the program by its name in all documentation, prefer short present tense sentences, and finish the commit body with a line saying which page of the user guide was changed to match it."
+ },
+ {
+  "gist": "Write a script that makes a printable price list for a second hand furniture shop from its stock sheet, grouped by room, with a short description, the condition and the price of every item.",
+  "ruling": "Put a two line header comment at the top of each new file saying what the file holds and who reads its output, in British spelling, and leave the author and date to the version history, which already records both."
+ },
+ {
+  "gist": "Write a function that prepares the seed order for a community garden from each grower's wish list, adding up packets per variety and showing what each person owes the common fund.",
+  "ruling": "Choose a commit subject that completes the sentence this commit will, keep it free of punctuation at the end, and separate any notes for reviewers into a final paragraph that begins with the word Note followed by a colon."
+ }
+]
