@@ -6,7 +6,6 @@ import json
 import os
 import pathlib
 import stat
-import subprocess
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 

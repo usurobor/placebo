@@ -10,7 +10,7 @@ import pytest
 
 from core import _commit as commit, _execution as execution, _repo as repo
 from core._rules import Rejected
-from core._execution import AcceptedEntry, CalledEntry, Fault, ChangedEntry, RejectedEntry, Succeeded, WroteEntry, _CommittedEntry, _FailedEntry, _FaultedEntry, _PublishedEntry, _StartedEntry
+from core._execution import AcceptedEntry, CalledEntry, Fault, ChangedEntry, RejectedEntry, Succeeded, WroteEntry, _CommittedEntry, _FailedEntry, _PublishedEntry, _StartedEntry
 from infra import fs, git
 
 import captured
