@@ -396,7 +396,7 @@ def _undo_the_change(life: _Life, said: _Said) -> _Next | None:
     ex, request = _the(said)
     left = _undo(Path(ex.root), (*_written(), request.path), (ex.folder,))
     why = said.written + (f" (and it could not all be undone: {'; '.join(left)})" if left else "")
-    return _write_failed(life, said.model_copy(update={"written": why, "shown": why}))
+    return _write_failed(said.model_copy(update={"written": why, "shown": why}))
 
 
 def _put_back_what_the_run_wrote(life: _Life, said: _Said) -> _Next:
@@ -405,10 +405,10 @@ def _put_back_what_the_run_wrote(life: _Life, said: _Said) -> _Next:
     if (problem := repo.put_back(Path(ex.root), _written())) is not None:
         why = said.written + f" (and the files it wrote could not all be put back: {problem})"
         said = said.model_copy(update={"written": why, "shown": f"{said.shown}; {problem}"})
-    return _write_failed(life, said)
+    return _write_failed(said)
 
 
-def _write_failed(life: _Life, said: _Said) -> _Next:
+def _write_failed(said: _Said) -> _Next:
     """Write the failure, then commit the record alone with the removal of the request: nothing is written to the record after its commit, because a committed record may not change (the pre-push hook refuses it).
     A record that cannot be committed (git refuses, or the name cannot be a commit scope) stays on disk uncommitted, with that noted in it."""
     ex, request = _the(said)
