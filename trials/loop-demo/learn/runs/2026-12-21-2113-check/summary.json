@@ -1,0 +1,228 @@
+{
+ "checked": 24,
+ "qualified": [
+  "f02",
+  "f04",
+  "f05",
+  "f06",
+  "f07",
+  "f08",
+  "g01",
+  "g03",
+  "g05",
+  "g06",
+  "g07",
+  "g08",
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08"
+ ],
+ "failed": [
+  "f01",
+  "f03",
+  "g02",
+  "g04"
+ ],
+ "answers": {
+  "s01-1": [
+   true,
+   true
+  ],
+  "s01-2": [
+   true,
+   true
+  ],
+  "s02-1": [
+   true,
+   true
+  ],
+  "s02-2": [
+   true,
+   true
+  ],
+  "s03-1": [
+   true,
+   true
+  ],
+  "s03-2": [
+   true,
+   true
+  ],
+  "s04-1": [
+   true,
+   true
+  ],
+  "s04-2": [
+   true,
+   true
+  ],
+  "s05-1": [
+   false,
+   true
+  ],
+  "s05-2": [
+   true,
+   true
+  ],
+  "s06-1": [
+   false,
+   true
+  ],
+  "s06-2": [
+   true,
+   true
+  ],
+  "s07-1": [
+   true,
+   true
+  ],
+  "s07-2": [
+   true,
+   true
+  ],
+  "s08-1": [
+   true,
+   true
+  ],
+  "s08-2": [
+   true,
+   true
+  ],
+  "f01-1": [
+   false,
+   false
+  ],
+  "f01-2": [
+   false,
+   false
+  ],
+  "f02-1": [
+   true,
+   true
+  ],
+  "f02-2": [
+   true,
+   true
+  ],
+  "f03-1": [
+   false,
+   false
+  ],
+  "f03-2": [
+   false,
+   false
+  ],
+  "f04-1": [
+   true,
+   true
+  ],
+  "f04-2": [
+   true,
+   true
+  ],
+  "f05-1": [
+   true,
+   true
+  ],
+  "f05-2": [
+   true,
+   true
+  ],
+  "f06-1": [
+   true,
+   true
+  ],
+  "f06-2": [
+   true,
+   true
+  ],
+  "f07-1": [
+   true,
+   true
+  ],
+  "f07-2": [
+   true,
+   true
+  ],
+  "f08-1": [
+   true,
+   true
+  ],
+  "f08-2": [
+   true,
+   true
+  ],
+  "g01-1": [
+   true,
+   true
+  ],
+  "g01-2": [
+   true,
+   true
+  ],
+  "g02-1": [
+   false,
+   false
+  ],
+  "g02-2": [
+   false,
+   false
+  ],
+  "g03-1": [
+   true,
+   true
+  ],
+  "g03-2": [
+   true,
+   true
+  ],
+  "g04-1": [
+   false,
+   false
+  ],
+  "g04-2": [
+   false,
+   false
+  ],
+  "g05-1": [
+   true,
+   true
+  ],
+  "g05-2": [
+   true,
+   true
+  ],
+  "g06-1": [
+   true,
+   true
+  ],
+  "g06-2": [
+   true,
+   true
+  ],
+  "g07-1": [
+   true,
+   true
+  ],
+  "g07-2": [
+   true,
+   true
+  ],
+  "g08-1": [
+   true,
+   true
+  ],
+  "g08-2": [
+   true,
+   true
+  ]
+ },
+ "broken_calls": 0,
+ "calls": 145,
+ "cost_usd": 2.3601
+}
