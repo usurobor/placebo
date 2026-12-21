@@ -3,6 +3,7 @@ from typing import Literal, Self, assert_never
 
 from legacy.shapes import Shape, wire_of
 from legacy.step import Accepted, Meta, Rejected, Settings, Step
+from ops.trial.settings import CALL_ATTEMPTS
 
 
 class JudgeOutput(Shape):
@@ -40,4 +41,4 @@ def render(out: JudgeOutput, checked: JudgeChecked, meta: Meta) -> JudgeRow:
 
 
 def step_for(model: str) -> Step[JudgeOutput, None, JudgeChecked, JudgeRow]:
-    return Step("judge", "ops.trial.judge", Settings(model=model), wire_of(JudgeOutput, JudgeOutput.example(), JudgeOutput.model_json_schema), JudgeChecked, verify, render)
+    return Step("judge", "ops.trial.judge", Settings(model=model, call_attempts=CALL_ATTEMPTS), wire_of(JudgeOutput, JudgeOutput.example(), JudgeOutput.model_json_schema), JudgeChecked, verify, render)
