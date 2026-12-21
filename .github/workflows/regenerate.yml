@@ -1,0 +1,83 @@
+name: regenerate
+# One-off experiment: a fresh model rewrites the five Python files of ops/audit from short texts (trials/regenerate/PLAN.md). Runs only on a push to the test branch that touches trials/regenerate/RUN.
+on:
+  push:
+    branches: [test/regenerate-audit-2026-12-21]
+    paths: ['trials/regenerate/RUN']
+permissions:
+  contents: write
+concurrency:
+  group: regenerate
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1      # one after another, so the pushes do not collide
+      matrix:
+        copy: [BOTH-1, BOTH-2, BOTH-3, SPECIFIC-1, SPECIFIC-2]
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      COPY: ${{ matrix.copy }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret present
+        run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
+      - run: pip install --quiet pyyaml pydantic jinja2 mypy types-PyYAML pytest
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - name: Build the clean folder and the task
+        run: |
+          W=/tmp/work; rm -rf "$W"; mkdir -p "$W/ops/audit"
+          cp -r core base infra "$W/"
+          find "$W" -name __pycache__ -type d -prune -exec rm -rf {} +
+          cp ops/__init__.py "$W/ops/"
+          cp ops/audit/instruction.md ops/audit/report.md.j2 "$W/ops/audit/"
+          case "$COPY" in
+            BOTH-*) cat trials/regenerate/general.md > "$W/TASK.md"; printf '\n' >> "$W/TASK.md"; cat trials/regenerate/audit.md >> "$W/TASK.md" ;;
+            SPECIFIC-*) cat trials/regenerate/audit.md > "$W/TASK.md" ;;
+          esac
+          printf '\nWrite the Python files of the operation in `ops/audit/`: `__init__.py`, `run.py`, `ask.py`, `findings.py`, `report.py`. The two text files in that folder are given and must not be changed. You may read `core/`, `base/` and `infra/` to use them correctly, and you may not change them. Write complete files. When you are done, stop.\n' >> "$W/TASK.md"
+          find "$W" -type f | sort > /tmp/work-listing.txt; cat /tmp/work-listing.txt | wc -l
+      - name: Run the fresh model
+        run: |
+          mkdir -p /tmp/out
+          cd /tmp/work
+          rc=0
+          timeout 1200 claude -p "$(cat TASK.md)" --model sonnet --max-turns 60 --output-format json \
+            --tools "Read,Glob,Grep,Write,Edit" --allowedTools "Read,Glob,Grep,Write,Edit" --disallowedTools "mcp__*" \
+            --disable-slash-commands --no-session-persistence > /tmp/out/model-output.json 2> /tmp/out/model-stderr.txt < /dev/null || rc=$?
+          echo "exit code of claude: $rc" > /tmp/out/model-exit.txt
+          cat /tmp/out/model-exit.txt; head -c 3000 /tmp/out/model-output.json || true
+      - name: Put its files in the checkout and run the checks
+        run: |
+          mkdir -p /tmp/out/files; : > /tmp/out/files-note.txt
+          for f in __init__.py run.py ask.py findings.py report.py; do
+            rm -f "ops/audit/$f"
+            if [ -f "/tmp/work/ops/audit/$f" ]; then cp "/tmp/work/ops/audit/$f" "ops/audit/$f"; cp "/tmp/work/ops/audit/$f" "/tmp/out/files/$f"; echo "written: $f" >> /tmp/out/files-note.txt
+            else echo "MISSING: $f (the original was removed before the checks)" >> /tmp/out/files-note.txt; fi
+          done
+          (cd /tmp/work && find . -type f -newer TASK.md | sort) >> /tmp/out/files-note.txt || true
+          for t in instruction.md report.md.j2; do cmp -s "/tmp/work/ops/audit/$t" "ops/audit/$t" 2>/dev/null || echo "CHANGED OR MISSING in the work folder: $t" >> /tmp/out/files-note.txt; done
+          for d in core base infra; do diff -rq "$d" "/tmp/work/$d" -x __pycache__ >> /tmp/out/files-note.txt 2>&1 || true; done
+          cat /tmp/out/files-note.txt
+          wc -l ops/audit/*.py > /tmp/out/lines.txt 2>&1 || true
+          python3 -m mypy                                                  > /tmp/out/mypy.txt        2>&1 || true
+          python3 -m pytest tests/test_layers.py -q                        > /tmp/out/layers.txt      2>&1 || true
+          python3 -m pytest tests/integration/test_audit_in_sandbox.py -q  > /tmp/out/sandbox.txt     2>&1 || true
+          python3 -m pytest tests/ops/test_audit.py -q                     > /tmp/out/unit.txt        2>&1 || true
+          python3 -m pytest tests -q                                       > /tmp/out/all.txt         2>&1 || true
+          tail -n 3 /tmp/out/mypy.txt /tmp/out/layers.txt /tmp/out/sandbox.txt /tmp/out/unit.txt /tmp/out/all.txt
+      - name: Commit the copy
+        if: always()
+        run: |
+          D="trials/regenerate/copies/$COPY"
+          git checkout -q -- ops/audit 2>/dev/null || true
+          git clean -fdq ops/audit
+          mkdir -p "$D"; cp -r /tmp/out/. "$D/"; cp /tmp/work/TASK.md "$D/TASK.md" || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D"
+          git commit -qm "chore(docs): regenerate, copy $COPY"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep $((i*5)); done
+          exit 1
