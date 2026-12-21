@@ -1,0 +1,98 @@
+[
+ {
+  "id": "s01",
+  "brief": "Veterinary clinic. Each evening we need tomorrow's reminder list. Please write `run(appointments_path, out_path, today)` in `reminders/tomorrow.py`. The appointments file is a JSON list of objects with `owner`, `pet`, `phone`, `at` (ISO date and time) and `cancelled` (true or false). Keep only tomorrow's appointments that are not cancelled. Some entries have no phone number; leave those out of the file and count them. Write one text line per owner, listing all their pets with times in order, sorted by the earliest time. Finally print how many reminders were written and how many appointments had no phone."
+ },
+ {
+  "id": "s02",
+  "brief": "Warehouse stocktake. The scanners produce `counted.csv` (columns `sku`, `qty`), often with the same SKU on several rows because several people count it. The stock system exports `expected.csv` with the same columns. Please write `reconcile(counted_path, expected_path, report_path)` in `stocktake/report.py`. Rows with a blank SKU or a quantity that is not a whole number should be ignored but counted. The report is a CSV of `sku,expected,counted,difference` for every SKU where the two disagree, including SKUs found in only one file, largest absolute difference first. Print a one line summary with the number of mismatches and ignored rows."
+ },
+ {
+  "id": "s03",
+  "brief": "Dairy farm software. The milking parlour posts a batch after each session, and our web layer already turns the request body into a dict and calls us. Please write `handle(payload, data_dir)` in `parlour/webhook.py`. The payload has `session_id` and `milkings`, a list of `{cow, litres, finished_at}`. Drop milkings with litres that are not between 0 and 60. Append the good ones to `data_dir/<cow>.jsonl`, note any cow that gave under 8 litres, and return a dict with `status` (200, or 400 if `session_id` or `milkings` is missing), the number stored, the number dropped and the low cows."
+ },
+ {
+  "id": "s04",
+  "brief": "Print shop. Orders from the website arrive on a queue, and the worker framework calls `consume(message, tickets_dir)` in `press/worker.py` once per message. The message is a JSON string with `order`, `paper` (`matte` or `gloss`), `copies`, `pages` and `colour` (true or false). Reject anything malformed or with copies or pages under 1. Price is 4 cents per page for black and white, 15 for colour, 20 percent extra on gloss, and 10 percent off the whole job from 500 sheets upward. Write a small text job ticket named after the order and return whether it was accepted and the price."
+ },
+ {
+  "id": "s05",
+  "brief": "Choir website. A build step turns the rehearsal plan into a web page. Please write `build(plan_path, out_dir)` in `site/rehearsals.py`. The plan is a plain text file with one rehearsal per line: `2026-09-14 | Church hall | Faure, Bruckner`. Blank lines and lines starting with `#` are ignored. Lines that do not have three parts or have a bad date should be reported with their line numbers. Produce `rehearsals.html` with the rehearsals grouped by month, in date order, with pieces as a bulleted list, escaping text properly. The function is run from our deploy script, which wants to know how many rehearsals were published."
+ },
+ {
+  "id": "s06",
+  "brief": "Ski resort. The lift gates write a log line for every rider: `2026-01-17T09:14:03 lift=eagle pass=88213`. Operations wants a daily summary. Please write the command `python lift_report.py LOGFILE OUTFILE` in `ops/lift_report.py`, with a `main(argv)` function. For each lift, report total rides, distinct passes and the busiest hour. Also flag passes that went through the same lift twice within two minutes, since that suggests a shared ticket. Lines that cannot be read are skipped and counted. Write the result as JSON, and exit with status 2 if the log has no usable lines at all."
+ },
+ {
+  "id": "s07",
+  "brief": "School canteen. Parents tick meals online, and on Friday the kitchen needs next week's shopping list. Please write `run_week(choices_path, recipes_path, out_path)` in `canteen/shopping.py`. `choices.json` is a list of `{child, day, meal}`. `recipes.json` maps each meal to a dict of ingredient to grams per portion. If a child chose twice for one day, the later entry wins. Meals with no recipe should be listed for the cook, not silently skipped. Add ten percent spare, round each ingredient up to the next 100 grams, write the list as CSV, and give back the portion count and the unknown meals."
+ },
+ {
+  "id": "s08",
+  "brief": "Museum audio guide. Curators edit exhibit texts in a folder of JSON files, one per exhibit, each with `number`, `room`, `title` and `seconds` of audio. The handsets load a single index file. Please write `refresh(source_dir, index_path)` in `guide/index.py`; a scheduler calls it every hour. Skip files that are not valid JSON or lack a field, and report their names. Two exhibits with the same number is a mistake: keep neither and report the number. The index groups exhibits by room, ordered by number, with each room's total listening time. Only rewrite the index when its content has actually changed."
+ },
+ {
+  "id": "f01",
+  "brief": "Public library. When a reserved book comes back we email the next person waiting. Please write the function the returns desk software calls, in `holds/notify.py`. The mail client exists:\n\n```python\ndef send_email(to: str, subject: str, body: str) -> None:\n    \"\"\"Raises TimeoutError or ConnectionError.\"\"\"\n```\n\nIt receives the book title and the queue, a list of dicts with `name`, `email`, `joined` (a date) and `suspended` (true or false). The earliest joined member who is not suspended and has a plausible email address gets the message, which says the book is held for seven days. There may be nobody eligible."
+ },
+ {
+  "id": "f02",
+  "brief": "Parcel lockers. A customer types a six digit pickup code at the kiosk and the right door should open. Please write the function in `lockers/pickup.py` that the kiosk calls with the typed code and the current time. Parcels are dicts with `code`, `door`, `expires_at` and `collected` (true or false), passed in as a list. The hardware library gives us:\n\n```python\ndef open_door(door: int) -> None:\n    \"\"\"Raises ConnectionError or TimeoutError if the controller is unreachable.\"\"\"\n```\n\nA code can be badly typed, unknown, already used or expired. After the door opens, mark the parcel as collected."
+ },
+ {
+  "id": "f03",
+  "brief": "Amateur weather network. Volunteers' stations upload readings every ten minutes. Please write the function in `station/upload.py` that our timer calls with one reading, a dict with `station_id`, `temp_c`, `humidity` and `taken_at`. Temperatures outside -60 to 60 and humidity outside 0 to 100 come from faulty sensors and must not be sent. Readings older than one hour are not wanted either. The upload client is already written:\n\n```python\ndef post_reading(reading: dict) -> str:\n    \"\"\"POSTs to the network, returns a receipt id. Raises TimeoutError or ConnectionError.\"\"\"\n```\n\nThe timer's owner keeps the receipt ids."
+ },
+ {
+  "id": "f04",
+  "brief": "Community theatre. Please write the function in `tickets/book.py` behind the Buy button. It gets the list of wanted seat labels, the set of seats already sold and a card token. A booking is at most six seats, none sold, none listed twice, and each label must be a row A to M followed by a number 1 to 20. Seats cost 1800 cents, rows A to C cost 2400. The payment client is:\n\n```python\ndef charge(token: str, cents: int) -> dict:\n    \"\"\"Returns {\"approved\": bool, \"reference\": str}. Raises TimeoutError or ConnectionError.\"\"\"\n```\n\nAdd the seats to the sold set only when the money has been taken."
+ },
+ {
+  "id": "f05",
+  "brief": "Online bookshop expanding abroad. Please add `translated_blurb(book, language)` to `catalogue/blurbs.py`; the nightly catalogue job calls it for each book. `book` is a dict with `isbn`, `blurb` and `translations` (a dict of language code to text). Use a stored translation if there is one. Otherwise translate, store it in the dict and return it. We support `de`, `fr`, `nl` and `it`. Blurbs that are empty or longer than 2000 characters are not sent, because the service charges per character. The client:\n\n```python\ndef translate(text: str, target: str) -> str:\n    \"\"\"Raises TimeoutError or ConnectionError.\"\"\"\n```"
+ },
+ {
+  "id": "f06",
+  "brief": "Vineyard irrigation. Please write the function in `water/valves.py` that the planner calls for one block of vines, with the block record and today's rain in millimetres. A block is a dict with `name`, `valve`, `soil_moisture` (percent) and `last_watered` (a date). Water for 30 minutes when moisture is below 25, or 15 minutes when below 35. Never water if more than 5 mm of rain fell, or twice on the same day. A moisture value outside 0 to 100 means a broken probe. The valve controller:\n\n```python\ndef open_valve(valve: str, minutes: int) -> None:\n    \"\"\"Raises ConnectionError or TimeoutError.\"\"\"\n```"
+ },
+ {
+  "id": "f07",
+  "brief": "Car rental desk. Before handing over keys, the clerk's program must verify the driving licence. Please write the function in `rental/licence.py` that takes a licence number, the driver's date of birth and the rental start date. Licence numbers are two letters followed by seven digits. Drivers must be at least 21 on the start date, and we check that before paying for a registry lookup. The registry client:\n\n```python\ndef lookup_licence(number: str) -> dict | None:\n    \"\"\"HTTP call. Returns {\"expires\": date, \"revoked\": bool}, or None if unknown.\n    Raises TimeoutError or ConnectionError.\"\"\"\n```\n\nThe licence must be valid on the start date."
+ },
+ {
+  "id": "f08",
+  "brief": "Restaurant point of sale. When a waiter confirms a table's order, the kitchen printer should produce a ticket. Please write the function in `kitchen/ticket.py` that takes the table number and the order lines, each a dict with `dish`, `qty` and an optional `note`. Tables are numbered 1 to 40. An empty order or a quantity below one is a slip of the finger and must not be printed. Group identical dishes with identical notes. The printer driver:\n\n```python\ndef print_text(text: str) -> None:\n    \"\"\"Raises ConnectionError if the printer is offline, TimeoutError if it hangs.\"\"\"\n```"
+ },
+ {
+  "id": "g01",
+  "brief": "Newsletter service. Authors set how often their letter goes out using the same five field schedule strings as cron, such as `0 9 * * 1-5` or `*/30 8-17 1 * *`, and the settings page should show them the next few send times. Please write `next_send_times(expression, after, count)` in `letters/schedule.py`, returning a list of datetimes strictly later than `after`. Authors type these by hand, so a string that cannot be understood should be reported back to them in words."
+ },
+ {
+  "id": "g02",
+  "brief": "Food delivery app. Couriers cannot call customers because phone numbers are stored in every shape: `06 12345678`, `+31 (0)6-1234 5678`, `0044 7911 123456`. Please write `normalise_phone(raw, country)` in `customers/phone.py`, where `country` is the two letter code of the customer's address, such as `NL`, `BE`, `DE` or `GB`. It should give the number in the international form starting with `+`, so our dialler can use it, or tell the caller that the input is not a usable number. We will run it once over the existing database and then on every new signup."
+ },
+ {
+  "id": "g03",
+  "brief": "Accounting package for Dutch freelancers. Invoices say payment is due within a number of working days, and reminders currently go out too early around holidays. Please write `due_date(issued, working_days)` in `invoicing/terms.py`. Weekends and Dutch national public holidays do not count, including the moving ones around Easter and Whitsun, and King's Day, which shifts to Saturday the 26th when the 27th is a Sunday. The day of issue itself is not counted. It has to keep working for invoices in future years without anyone editing it each January."
+ },
+ {
+  "id": "g04",
+  "brief": "Plugin marketplace for a drawing program. Each plugin has many published releases with version strings such as `1.4`, `1.10.0`, `2.0.0rc1` or `2.0.0`. Please write `best_release(versions, minimum, below)` in `market/releases.py`, returning the newest version that is at least `minimum` and strictly older than `below`. Release candidates and betas are only offered when nothing final fits. `1.10` is newer than `1.9`, and `1.4` and `1.4.0` are the same release. Some old uploads have nonsense in the version field; ignore those. Return nothing if no release fits."
+ },
+ {
+  "id": "g05",
+  "brief": "Charity fundraising site. Donors give their bank account for monthly direct debits, and a typo currently only shows up weeks later when the bank bounces the collection. Please write `check_iban(raw)` in `donations/bank.py` to run when the form is submitted. People type spaces and lower case letters, which is fine. We accept accounts from the Netherlands, Belgium, Germany, France and Spain. The function should give back the tidied account number when it is correct, and otherwise say what is wrong (unsupported country, wrong length, or a mistyped digit) so the form can show it."
+ },
+ {
+  "id": "g06",
+  "brief": "Local news site. Article addresses are currently numbers, and the editors want readable ones made from the headline, so that `Cr\u00e8me br\u00fbl\u00e9e festival returns to \u0141\u00f3d\u017a!` becomes `creme-brulee-festival-returns-to-lodz`. Please write `slug_for(headline, taken)` in `news/urls.py`, where `taken` is the set of slugs already used. German, Polish, Scandinavian and Greek names turn up regularly and should come out in readable Latin letters. Keep slugs to at most 60 characters without cutting a word in half, and add `-2`, `-3` and so on when needed."
+ },
+ {
+  "id": "g07",
+  "brief": "Satellite imagery for farmers. Our download of the daily field images from the space agency's server often fails halfway for a few seconds and someone reruns it by hand. Please write `fetch_image(url)` in `imagery/download.py` that returns the bytes. Try up to six times, waiting longer after each failure with a bit of randomness so that our forty workers do not all come back at once. A 404 means the image does not exist and a 401 means our key is wrong; neither should be tried again. After the last attempt, the original error should come through."
+ },
+ {
+  "id": "g08",
+  "brief": "Blood bank courier dispatch. When a hospital asks for an urgent delivery, the dispatcher wants the three nearest drivers who are free. Please write `nearest_drivers(hospital, drivers)` in `dispatch/nearest.py`. `hospital` is a `(latitude, longitude)` pair. Each driver is a dict with `name`, `lat`, `lon`, `free` (true or false) and `seen_at`. Ignore drivers not seen in the last ten minutes. Return name and distance in kilometres, closest first. Straight line distance over the earth's surface is good enough, but it should be accurate to within a few hundred metres."
+ }
+]

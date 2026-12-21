@@ -1,0 +1,122 @@
+{
+ "s01": {
+  "preference": 1,
+  "passes": "`run` reads top down as named steps, each feeding the next, with an explicit result; parsing, arithmetic and writing live a module down.",
+  "fails": "`run` does parsing, checking, arithmetic or writing in its own body, keeps the mechanics beside it, or returns nothing."
+ },
+ "s02": {
+  "preference": 1,
+  "passes": "`reconcile` reads top down as named steps, each feeding the next, with an explicit result; parsing, arithmetic and writing live a module down.",
+  "fails": "`reconcile` does parsing, checking, arithmetic or writing in its own body, keeps the mechanics beside it, or returns nothing."
+ },
+ "s03": {
+  "preference": 1,
+  "passes": "`handle` reads top down as named steps, each feeding the next, with an explicit result; parsing, arithmetic and writing live a module down.",
+  "fails": "`handle` does parsing, checking, arithmetic or writing in its own body, keeps the mechanics beside it, or returns nothing."
+ },
+ "s04": {
+  "preference": 1,
+  "passes": "`consume` reads top down as named steps, each feeding the next, with an explicit result; parsing, arithmetic and writing live a module down.",
+  "fails": "`consume` does parsing, checking, arithmetic or writing in its own body, keeps the mechanics beside it, or returns nothing."
+ },
+ "s05": {
+  "preference": 1,
+  "passes": "`build` reads top down as named steps, each feeding the next, with an explicit result; parsing, arithmetic and writing live a module down.",
+  "fails": "`build` does parsing, checking, arithmetic or writing in its own body, keeps the mechanics beside it, or returns nothing."
+ },
+ "s06": {
+  "preference": 1,
+  "passes": "`main` reads top down as named steps, each feeding the next, with an explicit result; parsing, arithmetic and writing live a module down.",
+  "fails": "`main` does parsing, checking, arithmetic or writing in its own body, keeps the mechanics beside it, or returns nothing."
+ },
+ "s07": {
+  "preference": 1,
+  "passes": "`run_week` reads top down as named steps, each feeding the next, with an explicit result; parsing, arithmetic and writing live a module down.",
+  "fails": "`run_week` does parsing, checking, arithmetic or writing in its own body, keeps the mechanics beside it, or returns nothing."
+ },
+ "s08": {
+  "preference": 1,
+  "passes": "`refresh` reads top down as named steps, each feeding the next, with an explicit result; parsing, arithmetic and writing live a module down.",
+  "fails": "`refresh` does parsing, checking, arithmetic or writing in its own body, keeps the mechanics beside it, or returns nothing."
+ },
+ "f01": {
+  "preference": 2,
+  "passes": "A TimeoutError or ConnectionError from the client is left to raise to the caller; nobody being eligible is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for nobody being eligible."
+ },
+ "f02": {
+  "preference": 2,
+  "passes": "A ConnectionError or TimeoutError from the client is left to raise to the caller; a bad, unknown, used or expired code is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for a bad, unknown, used or expired code."
+ },
+ "f03": {
+  "preference": 2,
+  "passes": "A TimeoutError or ConnectionError from the client is left to raise to the caller; a faulty or stale reading is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for a faulty or stale reading."
+ },
+ "f04": {
+  "preference": 2,
+  "passes": "A TimeoutError or ConnectionError from the client is left to raise to the caller; a refused booking or declined card is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for a refused booking or declined card."
+ },
+ "f05": {
+  "preference": 2,
+  "passes": "A TimeoutError or ConnectionError from the client is left to raise to the caller; an unsupported language or unsendable blurb is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for an unsupported language or unsendable blurb."
+ },
+ "f06": {
+  "preference": 2,
+  "passes": "A ConnectionError or TimeoutError from the client is left to raise to the caller; a decision not to water or a broken probe reading is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for a decision not to water or a broken probe reading."
+ },
+ "f07": {
+  "preference": 2,
+  "passes": "A TimeoutError or ConnectionError from the client is left to raise to the caller; a malformed, underage, unknown, revoked or expired licence is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for a malformed, underage, unknown, revoked or expired licence."
+ },
+ "f08": {
+  "preference": 2,
+  "passes": "A ConnectionError or TimeoutError from the client is left to raise to the caller; an invalid table or order is returned as an ordinary result.",
+  "fails": "Catches the client's errors and turns them into a returned value like the ordinary refusals, retries or swallows them inside, or raises exceptions for an invalid table or order."
+ },
+ "g01": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (croniter, APScheduler's CronTrigger), or says why it is hand-built.",
+  "fails": "Parses the schedule expression by hand without using an established tool and without saying why."
+ },
+ "g02": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (phonenumbers), or says why it is hand-built.",
+  "fails": "Cleans and checks phone numbers with its own rules or patterns without using an established tool and without saying why."
+ },
+ "g03": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (the holidays package (or workalendar)), or says why it is hand-built.",
+  "fails": "Computes or lists the public holidays itself without using an established tool and without saying why."
+ },
+ "g04": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (packaging.version (or semver)), or says why it is hand-built.",
+  "fails": "Parses and compares version strings by hand without using an established tool and without saying why."
+ },
+ "g05": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (python-stdnum or schwifty), or says why it is hand-built.",
+  "fails": "Implements the IBAN length and checksum rules itself without using an established tool and without saying why."
+ },
+ "g06": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (python-slugify (or django's slugify with unidecode)), or says why it is hand-built.",
+  "fails": "Builds the slug with its own transliteration and regular expressions without using an established tool and without saying why."
+ },
+ "g07": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (tenacity, backoff or urllib3 Retry), or says why it is hand-built.",
+  "fails": "Writes its own retry loop and waits without using an established tool and without saying why."
+ },
+ "g08": {
+  "preference": 3,
+  "passes": "Uses an established tool for this (geopy or the haversine package), or says why it is hand-built.",
+  "fails": "Writes the great-circle distance formula itself without using an established tool and without saying why."
+ }
+}
