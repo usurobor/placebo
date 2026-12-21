@@ -1,0 +1,554 @@
+[
+ {
+  "id": "Y01",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "scope",
+    "instead": "none",
+    "cost_usd": 0.0055731999999999995
+   },
+   {
+    "verdict": "no",
+    "reason": "scope",
+    "instead": "none",
+    "cost_usd": 0.0006436
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "scope",
+  "instead": "none",
+  "move": "m5",
+  "file": "m5-3.md"
+ },
+ {
+  "id": "Y02",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "rule",
+    "instead": "copy",
+    "cost_usd": 0.0068292
+   },
+   {
+    "verdict": "yes",
+    "reason": "rule",
+    "instead": "copy",
+    "cost_usd": 0.0006945
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "rule",
+  "instead": "copy",
+  "move": "m2",
+  "file": "m2-3.md"
+ },
+ {
+  "id": "Y03",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "rule",
+    "instead": "copy",
+    "cost_usd": 0.0075252
+   },
+   {
+    "verdict": "yes",
+    "reason": "rule",
+    "instead": "copy",
+    "cost_usd": 0.0007119000000000001
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "rule",
+  "instead": "copy",
+  "move": "m2",
+  "file": "m2-2.md"
+ },
+ {
+  "id": "Y04",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "duplication",
+    "instead": "none",
+    "cost_usd": 0.0063352
+   },
+   {
+    "verdict": "no",
+    "reason": "duplication",
+    "instead": "none",
+    "cost_usd": 0.0006724
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "duplication",
+  "instead": "none",
+  "move": "m5",
+  "file": "m5-1.md"
+ },
+ {
+  "id": "Y05",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "other",
+    "instead": "none",
+    "cost_usd": 0.0067952
+   },
+   {
+    "verdict": "no",
+    "reason": "other",
+    "instead": "none",
+    "cost_usd": 0.0006643999999999999
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "other",
+  "instead": "none",
+  "move": "m6",
+  "file": "m6-4.md"
+ },
+ {
+  "id": "Y06",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "rule",
+    "instead": "none",
+    "cost_usd": 0.0096052
+   },
+   {
+    "verdict": "no",
+    "reason": "rule",
+    "instead": "none",
+    "cost_usd": 0.0047349
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "rule",
+  "instead": "none",
+  "move": "m4",
+  "file": "m4-2.md"
+ },
+ {
+  "id": "Y07",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "rule",
+    "instead": "none",
+    "cost_usd": 0.0061852
+   },
+   {
+    "verdict": "no",
+    "reason": "rule",
+    "instead": "none",
+    "cost_usd": 0.0006589
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "rule",
+  "instead": "none",
+  "move": "m6",
+  "file": "m6-1.md"
+ },
+ {
+  "id": "Y08",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "other",
+    "instead": "none",
+    "cost_usd": 0.0092132
+   },
+   {
+    "verdict": "no",
+    "reason": "other",
+    "instead": "none",
+    "cost_usd": 0.0031751
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "other",
+  "instead": "none",
+  "move": "m4",
+  "file": "m4-1.md"
+ },
+ {
+  "id": "Y09",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "other",
+    "instead": "none",
+    "cost_usd": 0.0077912
+   },
+   {
+    "verdict": "no",
+    "reason": "other",
+    "instead": "none",
+    "cost_usd": 0.0026408
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "other",
+  "instead": "none",
+  "move": "m3",
+  "file": "m3-2.md"
+ },
+ {
+  "id": "Y10",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "other",
+    "instead": "none",
+    "cost_usd": 0.0087812
+   },
+   {
+    "verdict": "no",
+    "reason": "other",
+    "instead": "none",
+    "cost_usd": 0.0023648000000000002
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "other",
+  "instead": "none",
+  "move": "m3",
+  "file": "m3-1.md"
+ },
+ {
+  "id": "Y11",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0065072
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0007157
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "shared_home",
+  "move": "m3",
+  "file": "m3-3.md"
+ },
+ {
+  "id": "Y12",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0062312
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0007088
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "shared_home",
+  "move": "m4",
+  "file": "m4-4.md"
+ },
+ {
+  "id": "Y13",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0060992
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0007055
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "shared_home",
+  "move": "m1",
+  "file": "m1-4.md"
+ },
+ {
+  "id": "Y14",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0061672
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0007072
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "shared_home",
+  "move": "m1",
+  "file": "m1-1.md"
+ },
+ {
+  "id": "Y15",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0061672
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0007072
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "shared_home",
+  "move": "m3",
+  "file": "m3-4.md"
+ },
+ {
+  "id": "Y16",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "rule",
+    "instead": "shared_home",
+    "cost_usd": 0.0076972
+   },
+   {
+    "verdict": "yes",
+    "reason": "rule",
+    "instead": "shared_home",
+    "cost_usd": 0.0016962000000000001
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "rule",
+  "instead": "shared_home",
+  "move": "m2",
+  "file": "m2-1.md"
+ },
+ {
+  "id": "Y17",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "rule",
+    "instead": "none",
+    "cost_usd": 0.0070171999999999995
+   },
+   {
+    "verdict": "no",
+    "reason": "rule",
+    "instead": "none",
+    "cost_usd": 0.0006797
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "rule",
+  "instead": "none",
+  "move": "m5",
+  "file": "m5-4.md"
+ },
+ {
+  "id": "Y18",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "rule",
+    "instead": "shared_home",
+    "cost_usd": 0.0064572
+   },
+   {
+    "verdict": "yes",
+    "reason": "rule",
+    "instead": "shared_home",
+    "cost_usd": 0.0020347
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "rule",
+  "instead": "shared_home",
+  "move": "m2",
+  "file": "m2-4.md"
+ },
+ {
+  "id": "Y19",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "copy",
+    "cost_usd": 0.0066552
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "copy",
+    "cost_usd": 0.0006999
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "copy",
+  "move": "m6",
+  "file": "m6-3.md"
+ },
+ {
+  "id": "Y20",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0063632
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0007121
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "shared_home",
+  "move": "m5",
+  "file": "m5-2.md"
+ },
+ {
+  "id": "Y21",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.006483200000000001
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0007151
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "shared_home",
+  "move": "m4",
+  "file": "m4-3.md"
+ },
+ {
+  "id": "Y22",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0062312
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0007088
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "shared_home",
+  "move": "m1",
+  "file": "m1-3.md"
+ },
+ {
+  "id": "Y23",
+  "calls": [
+   {
+    "verdict": "no",
+    "reason": "rule",
+    "instead": "none",
+    "cost_usd": 0.0082052
+   },
+   {
+    "verdict": "no",
+    "reason": "rule",
+    "instead": "none",
+    "cost_usd": 0.0026204
+   }
+  ],
+  "disagreed": false,
+  "verdict": "no",
+  "reason": "rule",
+  "instead": "none",
+  "move": "m6",
+  "file": "m6-2.md"
+ },
+ {
+  "id": "Y24",
+  "calls": [
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0062952
+   },
+   {
+    "verdict": "yes",
+    "reason": "duplication",
+    "instead": "shared_home",
+    "cost_usd": 0.0007103999999999999
+   }
+  ],
+  "disagreed": false,
+  "verdict": "yes",
+  "reason": "duplication",
+  "instead": "shared_home",
+  "move": "m1",
+  "file": "m1-2.md"
+ }
+]
