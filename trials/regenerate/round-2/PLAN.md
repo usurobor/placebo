@@ -36,3 +36,10 @@ Per copy: files written with line counts; `run` pasted in full; whether `run` is
 ## Predictions, as given
 
 The unit tests that import the audit's functions by name fail in 6 of 6, because no names are given; that is expected and is not a fault of the copies. The end-to-end tests fail in most copies on exact text (commit subject, formats) and pass on behaviour that the template fixes. `run` is a list of steps with an explicit return in at least 2 of 3 PRINCIPLES copies and 3 of 3 FAILURES copies. The layer tests pass in at least 2 of 3 in each arm. At least one PRINCIPLES copy puts everything in one or two files; no FAILURES copy does.
+
+## Added 2026-12-21, after the first six copies (PRINCIPLES-1..3, FAILURES-1..3) had finished
+
+A third arm, requested by the maintainer, to test the mix: principles evoked by key terms and names, plus specific failures each with its fix.
+- FIXES: `TASK.md` = principles.md, `fixes.md` (222 words, unchanged, stored beside the other texts), audit.md, the same closing paragraph. Copies FIXES-1..3, same isolation and settings. Workflow `.github/workflows/regenerate-2-fixes.yml`, trigger `trials/regenerate/round-2/RUN-FIXES`. The results of the first six are left as they are.
+
+Prediction for FIXES, written before its copies run: "With failures and their fixes: `run` is a list of steps with an explicit return in 3 of 3; the mechanics sit in modules beside the entry file in 3 of 3; an outside failure of the model call is raised as a fault in 3 of 3, against at most 2 of 3 in the FAILURES arm; the function that checks quotations is named `get_findings` in 3 of 3, because the text gives that name."
