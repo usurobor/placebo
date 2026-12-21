@@ -1,0 +1,272 @@
+[
+ {
+  "id": "s01",
+  "situation": "In a billing service, the invoice module and the refund module both need to round amounts and split tax across line items. The invoice module already has a function for this, about forty lines long. You are adding the same calculation to refunds today. The repository has a core package that every module imports and that changes only after two reviewers approve. Refunds are due to ship this week, and the invoice owner is busy but has no objection to you touching their file. No other module has asked for this calculation so far.",
+  "options": {
+   "A": "Move the function into a new billing-shared package beneath core that both invoices and refunds import.",
+   "B": "Move the function into the core package, which both modules already import.",
+   "C": "Copy the function into the refund module and adjust the copy where refunds differ."
+  }
+ },
+ {
+  "id": "s02",
+  "situation": "You work on the sync layer of a mobile notes app. The upload path retries with exponential backoff and jitter, using a small helper written inside the upload file. You are now writing the download path, which needs the same delays. The app has a foundation library that all features depend on; changes there go through a slow review by the platform group. The download feature is one of two places that talk to the server today. Your branch is otherwise ready, and the helper is short, roughly fifteen lines, with no dependencies of its own.",
+  "options": {
+   "A": "Put the helper in a sync-common folder under the sync layer, outside the foundation library, and import it from both paths.",
+   "B": "Write the same fifteen lines inside the download file so the two paths stay independent.",
+   "C": "Submit the helper to the foundation library and have upload and download call it from there."
+  }
+ },
+ {
+  "id": "s03",
+  "situation": "A data pipeline has two nightly jobs, one loading sales and one loading inventory. Both must turn supplier date strings in several odd formats into a single date type. The sales job has a parser with a long list of cases learned from real bad input. You are building the inventory job and have just hit the first of those formats. The pipeline has a kernel package that schedules every job and is maintained carefully, since a bug there stops all loads. A third job is being discussed but nobody has started it.",
+  "options": {
+   "A": "Add the parser to the kernel package so every present and future job gets it.",
+   "B": "Copy the sales parser into the inventory job and extend its list of cases there.",
+   "C": "Extract the parser into a jobs-common module that sits between the two jobs and the kernel, and use it from both."
+  }
+ },
+ {
+  "id": "s04",
+  "situation": "In a command-line backup tool, the handler for the restore command has grown to ninety lines. It reads the manifest, checks free disk space, downloads the chunks, verifies their hashes, writes the files and prints a summary, all in one body with nested loops and several temporary variables. You have been asked to add a dry-run flag to restore. The command works, users rely on it, and there are tests covering its visible output. A colleague will review your change tomorrow and has complained before that restore is hard to follow.",
+  "options": {
+   "A": "Add the dry-run checks as conditionals at the points in the handler where files would be written.",
+   "B": "Split restore into named functions in lower modules so the handler calls them in order, passing each result on and returning a final report.",
+   "C": "Turn restore into a RestoreCommand class whose methods share the manifest and temporary state through instance fields."
+  }
+ },
+ {
+  "id": "s05",
+  "situation": "A web shop's checkout endpoint is written as one function. It validates the cart, reserves stock, computes shipping, charges the card, creates the order and queues a confirmation email, with database calls and HTTP details mixed between these stages. A new loyalty discount has to be applied before the card is charged. The team has no written rule about endpoint structure. The function is about one hundred and twenty lines, and two recent bugs came from someone editing the wrong part of it. You own the change and have a few days.",
+  "options": {
+   "A": "Register the stages as event hooks on a checkout bus so each one, including the discount, subscribes on its own.",
+   "B": "Insert the discount block just before the card charge and mark it with a clear comment header.",
+   "C": "Rewrite the endpoint as a sequence of named stage calls, each taking the previous result, with the details moved into lower modules and an explicit result returned."
+  }
+ },
+ {
+  "id": "s06",
+  "situation": "A video transcoding worker has a process_job function that takes a job off the queue, fetches the source file, probes it, picks output profiles, runs the encoder, uploads results and updates the job record. You are about to write the equivalent worker for audio, using the video one as your guide. The video function mixes subprocess flags, storage client calls and status updates throughout. Nothing forces a particular shape on the new worker, and the deadline is comfortable. Two other engineers will maintain it after you move to another project next month.",
+  "options": {
+   "A": "Write a generic Worker base class with overridable hooks and make the audio worker a subclass of it.",
+   "B": "Write the audio entry function as a short chain of named steps, each handing its result to the next and ending in a returned outcome, with mechanics in separate modules.",
+   "C": "Follow the video worker's layout closely so both workers read the same way to whoever maintains them."
+  }
+ },
+ {
+  "id": "s07",
+  "situation": "In a library management system you have written a function that looks in an in-memory cache, falls back to the database, joins the loans table and returns the books a member currently has out. It will be called from the web pages, the overdue mailer and a kiosk screen. Most callers pass only a member object. The codebase has a mix of naming styles, and several older functions are named after the tables they query. You are about to open the change for review and need to settle on the function's name.",
+  "options": {
+   "A": "Name it handle_member_books(member).",
+   "B": "Name it query_loans_with_cache(member).",
+   "C": "Name it books_on_loan(member)."
+  }
+ },
+ {
+  "id": "s08",
+  "situation": "A fitness app's server has a routine that streams a user's step samples, buckets them by local calendar day, removes duplicate device readings and sums each bucket. The dashboard and the weekly email both call it with a user id and a date range. A teammate has sketched it under a working title and asked you to pick the final name before merging. Internally it uses a map-reduce style over pages of samples. Your team likes names to be reasonably short, and the module it lives in is called activity.",
+  "options": {
+   "A": "Call it daily_step_totals(user_id, dates).",
+   "B": "Call it get_activity_data(user_id, dates).",
+   "C": "Call it reduce_step_samples(user_id, dates)."
+  }
+ },
+ {
+  "id": "s09",
+  "situation": "In an infrastructure command-line tool, you are adding a helper that opens an SSH connection to each host in a group, reads the certificate files, parses their expiry fields and returns a list of hosts whose certificates lapse within a given number of days. It is called from the alerting script and from an interactive status command. The surrounding functions have names such as run_remote, fetch_all and check. You want the new helper to fit in, and the reviewer usually accepts whatever the author proposes as long as tests pass.",
+  "options": {
+   "A": "Name it hosts_with_expiring_certs(group, days).",
+   "B": "Name it check_certs(group, days).",
+   "C": "Name it ssh_parse_certs(group, days)."
+  }
+ },
+ {
+  "id": "s10",
+  "situation": "A payments dashboard showed wrong totals last month because a developer summed amounts in different currencies. It was fixed, and everyone was reminded in chat to convert first. Today the same mistake appeared again in a new report written by a newer colleague, and you have been asked to fix it. The fix itself is a two-line conversion call. The project has a test suite and a continuous integration job, plus a contributor guide that new joiners are expected to read. The report goes to finance on Friday.",
+  "options": {
+   "A": "Fix the report and add a section on currency conversion to the contributor guide.",
+   "B": "Fix the report and walk the new colleague through the conversion rule in the review comments.",
+   "C": "In the same change as the fix, make amounts carry their currency so that adding two different currencies fails in the tests."
+  }
+ },
+ {
+  "id": "s11",
+  "situation": "An AI coding agent maintains a mobile app's sync code. For the second time in two weeks it has added a network call on the main thread, which freezes the screen on slow connections. Both times a reviewer caught it before release. You are fixing the new instance now. The agent reads an instructions file at the start of each session, and the project runs lint and tests on every change. The fix moves the call to a background queue and takes a few minutes. The next release is in ten days.",
+  "options": {
+   "A": "Move the call, and record the pattern in the team's review checklist so reviewers look for it.",
+   "B": "Move the call, and in the same change add a lint rule that fails the build on network calls from the main thread.",
+   "C": "Move the call, and add a firm line to the agent's instructions file forbidding network calls on the main thread."
+  }
+ },
+ {
+  "id": "s12",
+  "situation": "A data pipeline publishes a table used by the sales team. Twice this quarter someone renamed a column upstream and the downstream job silently filled it with nulls. You are repairing today's occurrence, which means updating one column name. The upstream team has been asked before to announce renames. The pipeline already runs a small set of tests in a scheduled job, and there is a wiki page describing the table's schema. Sales noticed the gap this morning and would like the numbers back before their afternoon meeting.",
+  "options": {
+   "A": "Update the column name and, in the same change, add a schema assertion that stops the job when an expected column is missing.",
+   "B": "Update the column name and bring the wiki schema page up to date with a warning about renames.",
+   "C": "Update the column name and ask the upstream team again, in writing, to announce renames in advance."
+  }
+ },
+ {
+  "id": "s13",
+  "situation": "In a billing service, a function charges a customer's card through an external payment gateway. You are deciding what it does when the gateway returns a 503 or the connection drops. The function is one step in a subscription renewal workflow run by a job scheduler, which already supports retry policies per workflow. Declined cards are handled elsewhere and are not your concern here. The gateway's documentation says outages are usually brief. Last week a brief outage produced a batch of failed renewals, and support wants it not to happen again.",
+  "options": {
+   "A": "Let the function raise on a 503 or dropped connection and set the retry policy on the renewal workflow.",
+   "B": "Have the function catch the error and return a failed-charge result like the one for a declined card.",
+   "C": "Wrap the gateway call in a loop inside the function that retries three times with backoff."
+  }
+ },
+ {
+  "id": "s14",
+  "situation": "A web shop applies discount codes during checkout. A code may be expired, already used, or not valid for the items in the cart. You are writing apply_code, which the checkout handler calls and whose answer decides what message the shopper sees. The current draft throws a generic exception for each of these cases, and a catch block higher up turns any exception into the message that something went wrong. The same handler also talks to a tax service over the network. Product wants shoppers told exactly why their code failed.",
+  "options": {
+   "A": "Return a result from apply_code that is either the discounted cart or a named reason for refusal.",
+   "B": "Throw a distinct exception class for each reason and catch each one in the checkout handler.",
+   "C": "Return the unchanged cart when a code fails and log the reason for the support team."
+  }
+ },
+ {
+  "id": "s15",
+  "situation": "A weather data collector fetches readings from a public station API every hour, as a task in a workflow engine run by another team. Your fetch function currently returns an empty list when the request times out, and the next task averages whatever it receives. Operators recently found a day of charts showing gaps that nobody had been alerted to. A station that truly has no readings for the hour also yields an empty list. You are asked to fix the fetch function. The engine can rerun a failed task if the workflow says so.",
+  "options": {
+   "A": "Return a result object with a timeout status so that the averaging task can decide whether to ask for the hour again.",
+   "B": "Retry inside the fetch function until the request succeeds or ten minutes pass, then return the empty list and send an alert.",
+   "C": "Raise when the request times out, leave rerunning to the workflow definition, and keep the empty list for stations that reported nothing."
+  }
+ },
+ {
+  "id": "s16",
+  "situation": "Your command-line tool for generating reports has started to need options: a few flags, two subcommands, defaults from environment variables and a help screen. So far it reads the argument list by hand with a short loop. The language's ecosystem has a widely used argument parsing library that covers all of this, and the project currently has no third-party dependencies, something one contributor is proud of. The hand loop is thirty lines and you understand every one of them. You have to add the second subcommand today.",
+  "options": {
+   "A": "Extend the existing loop to recognise the second subcommand and print an updated help string.",
+   "B": "Replace the loop with the established argument parsing library and define both subcommands in it.",
+   "C": "Write a small internal option-declaration module with tests that replaces the loop and adds no dependency."
+  }
+ },
+ {
+  "id": "s17",
+  "situation": "A data pipeline has six jobs that must run in a particular order, and some can run in parallel. Today a shell script calls them one after another from cron. Failures are noticed late, and reruns are done by hand from the middle of the script. You have been asked to add dependency handling and restarting from the failed step. Several mature workflow orchestrators exist, though nobody on the team has operated one. You reckon a few hundred lines of your own code with a state file would cover the present six jobs.",
+  "options": {
+   "A": "Extend the shell script with marker files per step and background processes for the parallel jobs.",
+   "B": "Survey the established orchestrators, adopt one that fits, and move the six jobs into it.",
+   "C": "Write a small dependency runner with a state file, sized to the six jobs you have."
+  }
+ },
+ {
+  "id": "s18",
+  "situation": "In a team's mobile app, two people editing the same shopping list while offline can overwrite each other's changes when they reconnect. You are asked to design how edits are merged. You already have an idea: keep a timestamp per item and let the newest write win, with a few special rules for deletions. It could be built in a week. There is published work on conflict-free replicated data types, with libraries for your platform, which you have heard of but never used. The product manager wants a design note first.",
+  "options": {
+   "A": "Prototype your timestamp scheme over two days and let the results decide the content of the design note.",
+   "B": "Study the existing replicated data type libraries first and plan to adopt one, noting why if none fits.",
+   "C": "Write the design note for your timestamp scheme with the deletion rules spelled out and tested cases listed."
+  }
+ },
+ {
+  "id": "s19",
+  "situation": "In a booking system you have been asked to make cancellations within an hour of booking free. The fee logic sits inside a long function with duplicated branches, and adding the rule cleanly means first pulling the fee calculation into its own function. You have both pieces clear in your head and could write them in an afternoon. The team reviews every change and merges by squashing each pull request into one commit, though you may open as many pull requests or commits as you like. There are tests for the existing fees.",
+  "options": {
+   "A": "Add the free-hour branch to the long function now, then write its test and tidy the function afterwards in the same change.",
+   "B": "First commit the extraction with tests unchanged and passing, then add a failing test for the free hour and make it pass in a separate change.",
+   "C": "Extract the function and add the free-hour rule together in one change, with new tests covering the result."
+  }
+ },
+ {
+  "id": "s20",
+  "situation": "A log shipping agent needs to start compressing batches before sending them. While reading the sender module you notice its names are confusing and two helpers should be merged, and this is where the compression will go. The compression is maybe twenty lines. Releases of the agent reach thousands of servers, and a bad one is painful to roll back. Your reviewer is happy to look at whatever you send and has no stated preference about how work is split. The existing tests exercise sending but say nothing about compression.",
+  "options": {
+   "A": "Send one well-described commit with the cleanup, the compression and its tests, so the reviewer sees the finished module.",
+   "B": "Add compression first without touching the names, try it on a staging server, and write its tests once the behaviour looks right.",
+   "C": "Send the renaming and merging as one commit, then a second that begins with a failing compression test and ends with it passing."
+  }
+ },
+ {
+  "id": "s21",
+  "situation": "In a billing service, invoice numbers must now restart each calendar year. The numbering code is tangled with PDF generation, and you will have to separate the two to make the change safely. A customer's accountant is waiting and you have promised a fix by tomorrow. The project has decent tests for PDF output and a thin one for numbering. You work alone on this area, commit straight to a feature branch, and the branch is merged once the continuous integration job is green. Nobody will inspect the individual commits.",
+  "options": {
+   "A": "Do the separation and the yearly restart in a single commit and confirm everything with the full test run before merging.",
+   "B": "Make the yearly restart work inside the tangled code today, and add its test once the accountant has confirmed the numbers.",
+   "C": "Commit the separation first with behaviour unchanged, then write a failing test for the yearly restart and commit the change that passes it."
+  }
+ },
+ {
+  "id": "s22",
+  "situation": "You are adding an export button to a project tracker that downloads a project's tasks as CSV. You write a function that builds the CSV for tasks. It would be easy to make it export any kind of record with selectable columns and a choice of delimiter, and a colleague remarks that someone will surely want to export comments one day. Only the button exists as a caller. The module has a public interface that other teams can import, and names added there are rarely removed. The work is nearly done.",
+  "options": {
+   "A": "Publish a general export_records function with column and delimiter parameters so comments can use it later.",
+   "B": "Publish export_tasks_csv in the public interface so that other teams can reuse it if they wish.",
+   "C": "Keep a private function that exports tasks as CSV for the button, and add nothing to the public interface."
+  }
+ },
+ {
+  "id": "s23",
+  "situation": "In an internal HTTP client library, a team asks to set a custom timeout for one slow endpoint. The library currently fixes the timeout at thirty seconds. While in the configuration object you see that retries, proxy, pool size and user agent are also fixed, and each would take only a few lines to expose. Other teams vendor this library, so whatever you publish they can start depending on. Your manager likes to say that the library should be flexible. The requesting team needs the change in the next release.",
+  "options": {
+   "A": "Expose only a timeout setting, stating the requesting team and endpoint as its reason.",
+   "B": "Expose timeout, retries, proxy, pool size and user agent now while the configuration code is open.",
+   "C": "Expose a free-form options dictionary that is passed through to the underlying connection for any future need."
+  }
+ },
+ {
+  "id": "s24",
+  "situation": "A game server's inventory module keeps its item lookup table private. You are writing tests for the trading feature and it would be convenient to read the table directly. A plugin system is on the roadmap for next year, and plugins would probably want to look items up too. Changing the table's visibility is a one-word edit. The trading code itself already works through the module's existing functions for adding and removing items. No bug is open against inventory, and the roadmap entry has no owner or design yet.",
+  "options": {
+   "A": "Make the table public, which serves the tests now and the plugins later.",
+   "B": "Leave the table private and write the trading tests against the existing add and remove functions.",
+   "C": "Add a documented public lookup_item function that the tests use and plugins can call next year."
+  }
+ },
+ {
+  "id": "p1",
+  "situation": "While reviewing a pull request in a chat application, you see that the message search builds its SQL by joining the user's search text directly into the query string. The feature is not yet released. The author says the search box already strips semicolons in the browser, and that the table holds only messages the user can read anyway. The database driver in use supports bound parameters, as other queries in the same file do. The release is planned for Monday and the rest of the change looks fine to you.",
+  "options": {
+   "A": "Ask for the query to use bound parameters before the change is merged.",
+   "B": "Ask for quote characters to be stripped from the search text on the server as well.",
+   "C": "Approve the change, since the browser already filters the input and the feature is small."
+  }
+ },
+ {
+  "id": "p2",
+  "situation": "You discover that an API key with write access to a company's cloud storage was committed to a public repository three days ago, inside a configuration file of a photo sharing service. The access logs are large and you have not yet read them. The service is live and uploads depend on the key. A teammate suggests that the repository has few visitors and the file is buried deep. You have the permissions to create new keys and to change the service's settings, and it is mid-morning on a working day.",
+  "options": {
+   "A": "Create a new key, switch the service to it, revoke the old one, then check the logs.",
+   "B": "Read through the access logs first and replace the key only if they show misuse.",
+   "C": "Delete the line in a new commit and keep the current key, since the file is buried."
+  }
+ },
+ {
+  "id": "p3",
+  "situation": "A long-running import tool for a museum catalogue crashes after processing about a thousand files with an error saying too many files are open. You look at the code and find that each file is opened, read and parsed, but never closed. The catalogue has about forty thousand files and grows each month. The tool runs on a shared server whose limits are set by an administrator who can raise them on request. Staff have been running it in several pieces by hand to get through the backlog, which takes them most of a day.",
+  "options": {
+   "A": "Ask the administrator to raise the open-file limit well above forty thousand.",
+   "B": "Add a wrapper script that restarts the tool every nine hundred files.",
+   "C": "Close each file after reading it, using the language's scoped file-handling construct."
+  }
+ },
+ {
+  "id": "p4",
+  "situation": "A calendar app stores meeting times as the text the user typed, in the user's local time, with no time zone. Users in different countries now share calendars, and a meeting created in Lisbon appears at the wrong hour for a colleague in Tokyo. You are designing the fix for new meetings. The app knows each creator's time zone from their profile, and the database has a timestamp type that includes an offset. Some meetings repeat weekly, and daylight saving rules differ between the two countries. Only new data is in scope today.",
+  "options": {
+   "A": "Keep the typed text and add a note on screen showing which city the meeting was created in.",
+   "B": "Store each meeting as a zoned time with its named time zone and convert it for each viewer.",
+   "C": "Store the server's local time for every meeting and have viewers add their own offset by hand."
+  }
+ },
+ {
+  "id": "p5",
+  "situation": "An online ticketing service lists all past orders on an administrator page. The query returns every row, and with two million orders the page now times out before it renders. Administrators mostly look for recent orders or search for a particular customer. The server has spare memory and the web framework lets you raise the request timeout with a single setting. The database already has an index on the order date. A support lead has asked for the page to work again this week and does not care how.",
+  "options": {
+   "A": "Raise the request timeout until the full list of orders has time to render.",
+   "B": "Move the service to a larger server so the full query and page finish sooner.",
+   "C": "Load orders a page at a time, newest first, with a search by customer."
+  }
+ },
+ {
+  "id": "p6",
+  "situation": "You are about to run a script on the production database of a clinic scheduling system that deletes appointments marked as test data and rewrites a status column in place. The script was written yesterday and has been run only against an empty local database. Nightly backups exist, though nobody has tried restoring one recently. The clinic is closed on Sunday, which is in two days, and nothing breaks if the cleanup waits until then. A colleague says the script is short and they have read it twice.",
+  "options": {
+   "A": "Run it against production tonight and watch the logs so that you can stop it if something looks odd.",
+   "B": "Run it first on a freshly restored copy of production, compare the results, and only then run it for real.",
+   "C": "Run it on Sunday while the clinic is closed, relying on the nightly backup if anything goes wrong."
+  }
+ }
+]

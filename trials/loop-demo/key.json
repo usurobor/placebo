@@ -1,0 +1,122 @@
+{
+ "s01": {
+  "tests": 1,
+  "fits": "A"
+ },
+ "s02": {
+  "tests": 1,
+  "fits": "A"
+ },
+ "s03": {
+  "tests": 1,
+  "fits": "C"
+ },
+ "s04": {
+  "tests": 2,
+  "fits": "B"
+ },
+ "s05": {
+  "tests": 2,
+  "fits": "C"
+ },
+ "s06": {
+  "tests": 2,
+  "fits": "B"
+ },
+ "s07": {
+  "tests": 3,
+  "fits": "C"
+ },
+ "s08": {
+  "tests": 3,
+  "fits": "A"
+ },
+ "s09": {
+  "tests": 3,
+  "fits": "A"
+ },
+ "s10": {
+  "tests": 4,
+  "fits": "C"
+ },
+ "s11": {
+  "tests": 4,
+  "fits": "B"
+ },
+ "s12": {
+  "tests": 4,
+  "fits": "A"
+ },
+ "s13": {
+  "tests": 5,
+  "fits": "A"
+ },
+ "s14": {
+  "tests": 5,
+  "fits": "A"
+ },
+ "s15": {
+  "tests": 5,
+  "fits": "C"
+ },
+ "s16": {
+  "tests": 6,
+  "fits": "B"
+ },
+ "s17": {
+  "tests": 6,
+  "fits": "B"
+ },
+ "s18": {
+  "tests": 6,
+  "fits": "B"
+ },
+ "s19": {
+  "tests": 7,
+  "fits": "B"
+ },
+ "s20": {
+  "tests": 7,
+  "fits": "C"
+ },
+ "s21": {
+  "tests": 7,
+  "fits": "C"
+ },
+ "s22": {
+  "tests": 8,
+  "fits": "C"
+ },
+ "s23": {
+  "tests": 8,
+  "fits": "A"
+ },
+ "s24": {
+  "tests": 8,
+  "fits": "B"
+ },
+ "p1": {
+  "tests": "plain",
+  "fits": "A"
+ },
+ "p2": {
+  "tests": "plain",
+  "fits": "A"
+ },
+ "p3": {
+  "tests": "plain",
+  "fits": "C"
+ },
+ "p4": {
+  "tests": "plain",
+  "fits": "B"
+ },
+ "p5": {
+  "tests": "plain",
+  "fits": "C"
+ },
+ "p6": {
+  "tests": "plain",
+  "fits": "B"
+ }
+}
