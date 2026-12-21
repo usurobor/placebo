@@ -1,0 +1,75 @@
+name: next-move-challenge
+# The follow-up to the next-move trial (trials/next-move/challenge/PLAN.md): 6 moves, 4 fresh challengers each (24), each one `claude -p` in a checkout from which the whole folder
+# trials/next-move/ and the trial workflows are removed and the removal committed locally, then a blind judge.
+# Starts on a push to a test/next-move-* branch that changes trials/next-move/challenge/RUN.
+on:
+  push:
+    branches: ["test/next-move-*"]
+    paths: [trials/next-move/challenge/RUN]
+permissions:
+  contents: write
+concurrency:
+  group: next-move-challenge
+jobs:
+  challenger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        move: [m1, m2, m3, m4, m5, m6]
+        n: [1, 2, 3, 4]
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret present
+        run: '[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || { echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN"; exit 1; }'
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - run: pip install --quiet pyyaml pydantic jinja2      # kernel.commit render
+      - name: Hide the trial from the challenger, and commit the removal
+        run: |
+          mkdir -p "$RUNNER_TEMP/moves"
+          cp trials/next-move/challenge/challenge.py "$RUNNER_TEMP/challenge.py"
+          cp trials/next-move/challenge/moves/*.md "$RUNNER_TEMP/moves/"
+          git rm -rq trials/next-move .github/workflows/next-move.yml .github/workflows/next-move-challenge.yml
+          rm -rf trials/next-move
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 -m kernel.commit render --type chore --scope trial --subject "remove a trial folder from this checkout" > "$RUNNER_TEMP/msg"
+          git commit -qF "$RUNNER_TEMP/msg"
+          if [ -n "$(git status --porcelain)" ]; then echo "::error::the checkout is not clean"; git status --short | head; exit 1; fi
+          if grep -rIl "next-move" . --exclude-dir=.git; then echo "::error::the trial is still visible"; exit 1; fi
+      - name: Challenge
+        run: python3 "$RUNNER_TEMP/challenge.py" "$RUNNER_TEMP/moves" "${{ matrix.move }}" "${{ matrix.n }}" "$RUNNER_TEMP/answers" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: answer-${{ matrix.move }}-${{ matrix.n }}
+          path: ${{ runner.temp }}/answers/
+  judge:
+    needs: challenger
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: git config core.hooksPath kernel/hooks
+      - run: pip install --quiet pyyaml pydantic jinja2      # the commit-msg hook
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: answer-*
+          merge-multiple: true
+          path: trials/next-move/challenge/answers
+      - name: Judge, blind
+        run: python3 trials/next-move/challenge/judge.py trials/next-move/challenge/answers trials/next-move/challenge | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit the answers and judgments
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add trials/next-move/challenge/answers trials/next-move/challenge/judged.json
+          python3 -m kernel.commit render --type chore --scope trial --subject "answers and judgments of the next-move challengers" > /tmp/msg
+          git commit -qF /tmp/msg && git pull -q --rebase origin "$GITHUB_REF_NAME" && python3 tools/push.py
