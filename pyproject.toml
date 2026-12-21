@@ -222,3 +222,16 @@ max-returns = 6
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"   # every import names its layer in full, as the import contracts read it
+
+# ---- vulture: code nothing uses (YAGNI). Run: `vulture` ------------------------------------------------------------------------------------------------------------------
+[tool.vulture]
+paths = ["base", "infra", "core", "ops/audit", "kernel"]    # the layers that have earned trust; legacy, ops/trial, ops/eng, tools and trials are counted by the workflow and not gated
+min_confidence = 60
+# What vulture reports today in these paths are all fields of a shape or a hook of a library, read through the attribute of a model or a template, which it cannot follow. They are named here, one by one, so a dead function, class or import is still found.
+ignore_names = [
+    "model_config",        # pydantic's class hook
+    "UndefinedName",       # the strict undefined of jinja2, read by the library
+    "at", "request_path", "characters", "final_state",     # fields of the run's record (core/_execution.py), written to the record file
+    "tag",                 # the discriminator of the claude command's events (infra/claude.py)
+    "proposed", "when", "left_out", "by_file",             # fields of the audit's report data, read by the template ops/audit/report.md.j2
+]

@@ -30,11 +30,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet vulture pylint
-      - name: Dead code (vulture, report)
-        run: vulture base infra core ops/audit kernel --min-confidence 60 || true
-      - name: Duplicated code (pylint duplicate-code, report)
-        run: pylint --disable=all --enable=duplicate-code --min-similarity-lines=5 --ignore-imports=y base infra core ops/audit kernel || true
-      - name: Same, whole repository, counted
+      - name: Dead code (vulture, gates; paths and ignored names in pyproject.toml)
+        run: vulture
+      - name: Duplicated code (pylint duplicate-code, gates)
+        run: pylint --disable=all --enable=duplicate-code --min-similarity-lines=4 --ignore-imports=y --ignore-signatures=y base infra core ops/audit kernel
+      - name: Old code, counted and not gated
         run: |
-          vulture . --min-confidence 60 --exclude "tests,legacy,ops/trial,ops/eng,tools,trials" | wc -l
-          pylint --disable=all --enable=duplicate-code --min-similarity-lines=5 --ignore-imports=y legacy ops/trial ops/eng tools | grep -c "^R0801" || true
+          echo "vulture, old code:"; vulture legacy ops/trial ops/eng tools --min-confidence 60 | wc -l
+          echo "duplicate blocks, old code:"; pylint --disable=all --enable=duplicate-code --min-similarity-lines=4 --ignore-imports=y --ignore-signatures=y legacy ops/trial ops/eng tools | grep -c "Similar lines" || true
