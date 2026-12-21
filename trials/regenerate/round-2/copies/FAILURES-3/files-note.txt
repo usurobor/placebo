@@ -1,0 +1,14 @@
+written: ops/audit/__init__.py
+written: ops/audit/ask.py
+written: ops/audit/findings.py
+written: ops/audit/refusal.py
+written: ops/audit/report.py
+written: ops/audit/run.py
+written: ops/audit/shapes.py
+./ops/audit/__init__.py
+./ops/audit/ask.py
+./ops/audit/findings.py
+./ops/audit/refusal.py
+./ops/audit/report.py
+./ops/audit/run.py
+./ops/audit/shapes.py

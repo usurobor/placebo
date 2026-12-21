@@ -1,0 +1,11 @@
+
+==================================== ERRORS ====================================
+_________ ERROR collecting tests/integration/test_audit_in_sandbox.py __________
+tests/integration/test_audit_in_sandbox.py:16: in <module>
+    REPOSITORY = {"TRAIL.md": TRAIL, "README.md": "the figure 85% of runs\n", f"ops/audit/{ask.INSTRUCTION}": (ROOT / "ops" / "audit" / ask.INSTRUCTION).read_text(),
+                                                                                           ^^^^^^^^^^^^^^^
+E   AttributeError: module 'ops.audit.ask' has no attribute 'INSTRUCTION'. Did you mean: 'INSTRUCTION_FILE'?
+=========================== short test summary info ============================
+ERROR tests/integration/test_audit_in_sandbox.py - AttributeError: module 'ops.audit.ask' has no attribute 'INSTRUCTION'. Did you mean: 'INSTRUCTION_FILE'?
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.18s
