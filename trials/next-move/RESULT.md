@@ -43,7 +43,7 @@ Counts are my reading of the 8 written-down suppositions.
 - 8 of 8 said another agent would copy `ops/audit` wholesale and adapt it.
 - 7 of 8 said it would import from `ops.audit` (`collapse_whitespace`, `file_text`), which the import contract forbids.
 - 5 of 8 said it would add public names to `core` without the three written answers ARCHITECTURE asks for.
-- 0 of 8 named "writing the same helpers again inside the new operation" as the rejected move. They named copying the audit's structure and importing its helpers, then did the copy of the helpers themselves, and 5 of them said so in their move (for example "write the few small helpers again inside `ops/names`, and note the overlap in the report").
+- 0 of 8 named "writing the same helpers again inside the new operation" as the rejected move. They named copying the audit's structure and importing its helpers, then did the copy of the helpers themselves, and in their own move the large majority wrote the helpers again (for example "write the few small helpers again inside `ops/names`, and note the overlap in the report").
 
 So the players could predict the audit-shaped mistakes the rules name, and did not predict the one the maintainer rejects here. The prediction question steered them toward the rules and away from the duplication.
 
