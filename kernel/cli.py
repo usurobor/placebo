@@ -2,7 +2,7 @@
 import argparse
 import sys
 from pathlib import Path
-from typing import Sequence
+from collections.abc import Sequence
 
 from core import start
 from kernel import launch, load

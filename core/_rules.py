@@ -1,6 +1,7 @@
 """Pure: a rule is a small named function from a value to nothing (it holds) or the reason it does not. `check` runs a tuple of rules over a value and returns every rejection, not the first."""
 from dataclasses import dataclass
-from typing import Callable, TypeVar
+from typing import TypeVar
+from collections.abc import Callable
 
 from base.shape import Shape
 

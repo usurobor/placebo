@@ -1,6 +1,6 @@
 """Pure: what a commit message may name only if the repository holds it: a scope, a property of TRAIL.md. The eleven rules of the schema, in the order they are reported: the nine of `core.guard` and these two."""
 from functools import wraps
-from typing import Callable
+from collections.abc import Callable
 
 from core import commit
 from core.commit import Rejected

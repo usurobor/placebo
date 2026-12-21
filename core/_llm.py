@@ -1,6 +1,7 @@
 """Effects: ask a model for one result in a set form: call it, read the reply as the form, check it, and ask again once with the reason."""
 import json
-from typing import Callable, Generic, TypeVar, assert_never
+from typing import Generic, TypeVar, assert_never
+from collections.abc import Callable
 
 from base.shape import Invalid, Shape
 from core import _execution as execution

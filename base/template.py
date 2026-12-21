@@ -1,5 +1,5 @@
 """Pure: Jinja2 under settings that suit Markdown: a name the data lacks is an error, nothing is HTML-escaped, and a line holding only a block tag leaves no blank line, so a template reads as the text it makes."""
-from typing import Mapping
+from collections.abc import Mapping
 
 import jinja2
 

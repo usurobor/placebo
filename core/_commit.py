@@ -16,7 +16,8 @@ stop at its end and no second sentence. The rules a type cannot carry (the first
 makes GitHub skip its workflows. The body is free text.
 """
 import re
-from typing import Annotated, Callable, Literal, get_args
+from typing import Annotated, Literal, get_args
+from collections.abc import Callable
 
 from base.shape import Invalid, Shape, matches
 from core._rules import Rejected, Rejection, check
