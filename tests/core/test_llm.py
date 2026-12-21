@@ -147,6 +147,17 @@ def test_cost_is_the_sum_of_the_known_costs_and_none_when_none_is_known(tmp_path
     assert isinstance(f, Failed) and f.cost_usd is None
 
 
+def test_turns_are_the_sum_of_the_known_turns_and_none_when_the_command_reported_none(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    run_in(tmp_path)
+    no_turns = {"turns": None}
+    calls(monkeypatch, captured.answered("no").model_copy(update=no_turns), captured.answered(GOOD))
+    some = llm.generate("ask", output=Item, model="m")
+    assert isinstance(some, Answer) and some.turns == 1
+    calls(monkeypatch, captured.answered("no").model_copy(update=no_turns), captured.answered(GOOD).model_copy(update=no_turns))
+    none = llm.generate("ask", output=Item, model="m")
+    assert isinstance(none, Answer) and none.turns is None
+
+
 def test_a_failed_call_that_still_cost_something_is_counted(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     run_in(tmp_path)
     calls(monkeypatch, captured.capture("max-turns"))
