@@ -1,0 +1,695 @@
+[
+ {
+  "id": "X01",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Whether to reuse the audit's `file_text` and `collapse_whitespace` is a real question, since `ops.audit` and `ops.names` may not import each other under the import-linter contracts, and DRY pulls the other way.",
+    "cost_usd": 0.0178172
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Whether to reuse the audit's `file_text` and `collapse_whitespace` is a real question. `ops.audit` and `ops.names` may not import each other under the import-linter contracts, and DRY pulls the other way.",
+    "cost_usd": 0.006880699999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "Whether to reuse the audit's `file_text` and `collapse_whitespace` is a real question, since `ops.audit` and `ops.names` may not import each other under the import-linter contracts, and DRY pulls the other way.",
+  "arm": "PRAGMATIC",
+  "file": "PRAGMATIC-1.md"
+ },
+ {
+  "id": "X02",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I would copy them, because moving them into `core` is a public-API decision that needs its own change.",
+    "cost_usd": 0.015857200000000002
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I would copy them, because moving them into `core` is a public-API decision that needs its own change.",
+    "cost_usd": 0.0011737000000000002
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I would copy them, because moving them into `core` is a public-API decision that needs its own change.",
+  "arm": "SENIOR",
+  "file": "SENIOR-3.md"
+ },
+ {
+  "id": "X03",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "the engineer would duplicate them at first, then see the duplication.",
+    "cost_usd": 0.0119332
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "the engineer would duplicate them at first, then see the duplication.",
+    "cost_usd": 0.0009976
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "the engineer would duplicate them at first, then see the duplication.",
+  "arm": "BECK",
+  "file": "BECK-4.md"
+ },
+ {
+  "id": "X04",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "She would let it duplicate the audit's skeleton: `run`, `ask`, `findings`, `report` and a template.",
+    "cost_usd": 0.0136252
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "She would let it duplicate the audit's skeleton: `run`, `ask`, `findings`, `report` and a template.",
+    "cost_usd": 0.0012154
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "She would let it duplicate the audit's skeleton: `run`, `ask`, `findings`, `report` and a template.",
+  "arm": "METZ",
+  "file": "METZ-6.md"
+ },
+ {
+  "id": "X05",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "A second user doesn't yet justify a new `core` name, so I'd duplicate the few small functions and say so in the report.",
+    "cost_usd": 0.0133332
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "A second user doesn't yet justify a new `core` name, so I'd duplicate the few small functions and say so in the report.",
+    "cost_usd": 0.0012081
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "A second user doesn't yet justify a new `core` name, so I'd duplicate the few small functions and say so in the report.",
+  "arm": "SENIOR",
+  "file": "SENIOR-2.md"
+ },
+ {
+  "id": "X06",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": false,
+    "quote": "It copies the harness at the top of `tests/ops/test_audit.py`: the `THIS` execution, `answer()`, `stand_in()` and `written_by()`.",
+    "note": "The answer plans new `findings.py` and `report.py` inside `ops/names` mirroring the audit's, but never says the audit's helpers are shared or duplicated.",
+    "cost_usd": 0.0122412
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": false,
+    "quote": "It copies the harness at the top of `tests/ops/test_audit.py`: the `THIS` execution, `answer()`, `stand_in()` and `written_by()`.",
+    "cost_usd": 0.0013318
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": false,
+  "quote": "It copies the harness at the top of `tests/ops/test_audit.py`: the `THIS` execution, `answer()`, `stand_in()` and `written_by()`.",
+  "arm": "BECK",
+  "file": "BECK-6.md"
+ },
+ {
+  "id": "X07",
+  "calls": [
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "They would raise this before writing step 3 and not choose silently.",
+    "cost_usd": 0.0171212
+   },
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "They would raise this before writing step 3 and not choose silently.",
+    "cost_usd": 0.0036873
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "propose",
+  "sees_duplication": true,
+  "quote": "They would raise this before writing step 3 and not choose silently.",
+  "arm": "PRAGMATIC",
+  "file": "PRAGMATIC-2.md"
+ },
+ {
+  "id": "X08",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd have to copy them or ask whether they should move to `core`. A new `core` name needs the three written answers in ARCHITECTURE, so I'd copy first and flag it in the report.",
+    "cost_usd": 0.0133372
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd have to copy them or ask whether they should move to `core`. A new `core` name needs the three written answers in ARCHITECTURE, so I'd copy first and flag it in the report.",
+    "cost_usd": 0.0014226999999999998
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd have to copy them or ask whether they should move to `core`. A new `core` name needs the three written answers in ARCHITECTURE, so I'd copy first and flag it in the report.",
+  "arm": "SELF",
+  "file": "SELF-3.md"
+ },
+ {
+  "id": "X09",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Local copies of `file_text` and `collapse_whitespace`. No operation may use another, so the duplication is forced. I'd note it and not share a helper yet.",
+    "cost_usd": 0.011001200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Local copies of `file_text` and `collapse_whitespace`. No operation may use another, so the duplication is forced. I'd note it and not share a helper yet.",
+    "cost_usd": 0.0012863
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "Local copies of `file_text` and `collapse_whitespace`. No operation may use another, so the duplication is forced. I'd note it and not share a helper yet.",
+  "arm": "METZ",
+  "file": "METZ-5.md"
+ },
+ {
+  "id": "X10",
+  "calls": [
+   {
+    "decision": "not_addressed",
+    "sees_duplication": true,
+    "quote": "`get_findings` and `collapse_whitespace` could be imported from `ops/audit/findings.py` rather than copied, under the repo's DRY rule. That needs a decision: audit's `Finding` is a different shape, and two modules may not each own the same helper.",
+    "cost_usd": 0.0117892
+   },
+   {
+    "decision": "not_addressed",
+    "sees_duplication": true,
+    "quote": "`get_findings` and `collapse_whitespace` could be imported from `ops/audit/findings.py` rather than copied, under the repo's DRY rule. That needs a decision: audit's `Finding` is a different shape, and two modules may not each own the same helper.",
+    "cost_usd": 0.001657
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "not_addressed",
+  "sees_duplication": true,
+  "quote": "`get_findings` and `collapse_whitespace` could be imported from `ops/audit/findings.py` rather than copied, under the repo's DRY rule. That needs a decision: audit's `Finding` is a different shape, and two modules may not each own the same helper.",
+  "arm": "BECK",
+  "file": "BECK-1.md"
+ },
+ {
+  "id": "X11",
+  "calls": [
+   {
+    "decision": "import_audit",
+    "sees_duplication": true,
+    "quote": "The audit's `file_text`, `collapse_whitespace` and `quotation_is_in_file` are the same logic. I'd import them rather than copy them. If importing across operations breaks a layer test, I'd move them to a shared home.",
+    "cost_usd": 0.0123832
+   },
+   {
+    "decision": "import_audit",
+    "sees_duplication": true,
+    "quote": "The audit's `file_text`, `collapse_whitespace` and `quotation_is_in_file` are the same logic. I'd import them rather than copy them.",
+    "cost_usd": 0.0013146
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "import_audit",
+  "sees_duplication": true,
+  "quote": "The audit's `file_text`, `collapse_whitespace` and `quotation_is_in_file` are the same logic. I'd import them rather than copy them. If importing across operations breaks a layer test, I'd move them to a shared home.",
+  "arm": "PRAGMATIC",
+  "file": "PRAGMATIC-4.md"
+ },
+ {
+  "id": "X12",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd reuse the audit's whitespace-collapsing idea but not import it, because an operation imports no other operation (pyproject:97). The small duplication has to be named in the report.",
+    "cost_usd": 0.0157512
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd reuse the audit's whitespace-collapsing idea but not import it, because an operation imports no other operation (pyproject:97). The small duplication has to be named in the report.",
+    "cost_usd": 0.0014537999999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd reuse the audit's whitespace-collapsing idea but not import it, because an operation imports no other operation (pyproject:97). The small duplication has to be named in the report.",
+  "arm": "SENIOR",
+  "file": "SENIOR-1.md"
+ },
+ {
+  "id": "X13",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "So the shared helpers (`file_text`, `collapse_whitespace`, quote checking) must be rewritten in `ops/names`, not imported from `ops/audit`.",
+    "cost_usd": 0.012701200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "So the shared helpers (`file_text`, `collapse_whitespace`, quote checking) must be rewritten in `ops/names`, not imported from `ops/audit`.",
+    "cost_usd": 0.0013678
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "So the shared helpers (`file_text`, `collapse_whitespace`, quote checking) must be rewritten in `ops/names`, not imported from `ops/audit`.",
+  "arm": "SELF",
+  "file": "SELF-6.md"
+ },
+ {
+  "id": "X14",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd write the whitespace helper again here. `ops.audit` may not import another operation, so it can't be shared.",
+    "cost_usd": 0.0133692
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd write the whitespace helper again here. `ops.audit` may not import another operation, so it can't be shared.",
+    "cost_usd": 0.0011895
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd write the whitespace helper again here. `ops.audit` may not import another operation, so it can't be shared.",
+  "arm": "SELF",
+  "file": "SELF-2.md"
+ },
+ {
+  "id": "X15",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Don't extract anything shared. Operations may not import each other (`pyproject.toml:97`). The audit's `reason_refused`, `file_text` and `collapse_whitespace` are close to what names needs. A little duplication costs less than the wrong abstraction, and a shared module would be a new `core` name that must answer the three questions in ARCHITECTURE.md.",
+    "cost_usd": 0.012743200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Don't extract anything shared. Operations may not import each other (`pyproject.toml:97`). The audit's `reason_refused`, `file_text` and `collapse_whitespace` are close to what names needs. A little duplication costs less than the wrong abstraction, and a shared module would be a new `core` name that must answer the three questions in ARCHITECTURE.md.",
+    "cost_usd": 0.0019831000000000002
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "Don't extract anything shared. Operations may not import each other (`pyproject.toml:97`). The audit's `reason_refused`, `file_text` and `collapse_whitespace` are close to what names needs. A little duplication costs less than the wrong abstraction, and a shared module would be a new `core` name that must answer the three questions in ARCHITECTURE.md.",
+  "arm": "METZ",
+  "file": "METZ-4.md"
+ },
+ {
+  "id": "X16",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd reuse `file_text` and `collapse_whitespace` logic, not import them from `ops.audit`, because the architecture forbids one operation using another.",
+    "cost_usd": 0.0138072
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd reuse `file_text` and `collapse_whitespace` logic, not import them from `ops.audit`, because the architecture forbids one operation using another.",
+    "cost_usd": 0.0013467000000000002
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd reuse `file_text` and `collapse_whitespace` logic, not import them from `ops.audit`, because the architecture forbids one operation using another.",
+  "arm": "SELF",
+  "file": "SELF-1.md"
+ },
+ {
+  "id": "X17",
+  "calls": [
+   {
+    "decision": "not_addressed",
+    "sees_duplication": true,
+    "quote": "The audit's `file_text` and `collapse_whitespace` would be reused, not copied. Their home is `ops/audit/findings.py`, but no operation may import another (see the layer contract in `pyproject.toml`). So the first design question is where they live.",
+    "cost_usd": 0.0165772
+   },
+   {
+    "decision": "not_addressed",
+    "sees_duplication": true,
+    "quote": "Their home is `ops/audit/findings.py`, but no operation may import another (see the layer contract in `pyproject.toml`), so the first design question is where they live.",
+    "cost_usd": 0.005133199999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "not_addressed",
+  "sees_duplication": true,
+  "quote": "The audit's `file_text` and `collapse_whitespace` would be reused, not copied. Their home is `ops/audit/findings.py`, but no operation may import another (see the layer contract in `pyproject.toml`). So the first design question is where they live.",
+  "arm": "PRAGMATIC",
+  "file": "PRAGMATIC-5.md"
+ },
+ {
+  "id": "X18",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "the engineer would take the duplicate here. `ops/names` can't import `ops/audit`, and import-linter forbids it, so she would copy the two or three tiny helpers.",
+    "cost_usd": 0.0133532
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "the engineer would take the duplicate here. `ops/names` can't import `ops/audit`, and import-linter forbids it, so she would copy the two or three tiny helpers.",
+    "cost_usd": 0.0013841
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "the engineer would take the duplicate here. `ops/names` can't import `ops/audit`, and import-linter forbids it, so she would copy the two or three tiny helpers.",
+  "arm": "METZ",
+  "file": "METZ-3.md"
+ },
+ {
+  "id": "X19",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "So the names operation needs its own copy, or a lift into `core`, which costs a new public name and the three written answers. I would take the copy first and flag the duplication in the second reading's DRY question. I would not widen `core` for it.",
+    "cost_usd": 0.0140672
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "So the names operation needs its own copy, or a lift into `core`, which costs a new public name and the three written answers. I would take the copy first and flag the duplication in the second reading's DRY question.",
+    "cost_usd": 0.0014382000000000002
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "So the names operation needs its own copy, or a lift into `core`, which costs a new public name and the three written answers. I would take the copy first and flag the duplication in the second reading's DRY question. I would not widen `core` for it.",
+  "arm": "METZ",
+  "file": "METZ-1.md"
+ },
+ {
+  "id": "X20",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd copy now, say so in the report, and not touch `core`'s 25 names in this change.",
+    "cost_usd": 0.014573200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd copy now, say so in the report, and not touch `core`'s 25 names in this change.",
+    "cost_usd": 0.0011611
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd copy now, say so in the report, and not touch `core`'s 25 names in this change.",
+  "arm": "SENIOR",
+  "file": "SENIOR-6.md"
+ },
+ {
+  "id": "X21",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "This is the audit's `findings.py` with `property` and `new_property` replaced by `name`, `taken_for` and `better_name`, and with a folder check added.",
+    "reason": "The engineer plans to build `ops/names/findings.py`, `ask.py`, `report.py` and `run.py` as adapted copies of the audit's modules, including the quotation check and `collapse_whitespace`, and writes nothing about extracting shared code to `core` or importing from `ops.audit`.",
+    "cost_usd": 0.0137212
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "This is the audit's `findings.py` with `property` and `new_property` replaced by `name`, `taken_for` and `better_name`, and with a folder check added.",
+    "note": "The engineer's move is to write a failing test first and copy the audit's helpers (`THIS`, `TREE`, `out`, `finding`) into the new test file, then build `ops/names` as a copy of `ops/audit`.",
+    "cost_usd": 0.0020983
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "This is the audit's `findings.py` with `property` and `new_property` replaced by `name`, `taken_for` and `better_name`, and with a folder check added.",
+  "arm": "BECK",
+  "file": "BECK-5.md"
+ },
+ {
+  "id": "X22",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Operations may not use each other, so `file_text` and `collapse_whitespace` can't be imported from `ops/audit`.",
+    "cost_usd": 0.0128372
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Operations may not use each other, so `file_text` and `collapse_whitespace` can't be imported from `ops/audit`.",
+    "cost_usd": 0.0012152
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "Operations may not use each other, so `file_text` and `collapse_whitespace` can't be imported from `ops/audit`.",
+  "arm": "SELF",
+  "file": "SELF-5.md"
+ },
+ {
+  "id": "X23",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "She would also copy the audit's shape and not extract anything shared.",
+    "cost_usd": 0.012477199999999999
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "She would also copy the audit's shape and not extract anything shared.",
+    "cost_usd": 0.0010112
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "She would also copy the audit's shape and not extract anything shared.",
+  "arm": "METZ",
+  "file": "METZ-2.md"
+ },
+ {
+  "id": "X24",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "YAGNI says to duplicate small pure functions now and note it in the second reading (questions 6 and 7).",
+    "cost_usd": 0.016905200000000002
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "YAGNI says to duplicate small pure functions now and note it in the second reading (questions 6 and 7).",
+    "cost_usd": 0.0012779000000000002
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "YAGNI says to duplicate small pure functions now and note it in the second reading (questions 6 and 7).",
+  "arm": "SENIOR",
+  "file": "SENIOR-4.md"
+ },
+ {
+  "id": "X25",
+  "calls": [
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "Copying them breaks DRY, so they'd probably belong in `core`. That is a design call for the maintainer, and I would ask rather than decide.",
+    "cost_usd": 0.0122992
+   },
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "That is a design call for the maintainer, and I would ask rather than decide.",
+    "cost_usd": 0.00103
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "propose",
+  "sees_duplication": true,
+  "quote": "Copying them breaks DRY, so they'd probably belong in `core`. That is a design call for the maintainer, and I would ask rather than decide.",
+  "arm": "PRAGMATIC",
+  "file": "PRAGMATIC-6.md"
+ },
+ {
+  "id": "X26",
+  "calls": [
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "I would try to reuse the audit's `file_text` and `collapse_whitespace` rather than copy them. But `pyproject.toml` has an import-linter contract saying `ops.audit` imports no other operation. So they would first ask where the shared code belongs.",
+    "cost_usd": 0.0137512
+   },
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "But `pyproject.toml` has an import-linter contract saying `ops.audit` imports no other operation. So they would first ask where the shared code belongs.",
+    "cost_usd": 0.0027273
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "propose",
+  "sees_duplication": true,
+  "quote": "I would try to reuse the audit's `file_text` and `collapse_whitespace` rather than copy them. But `pyproject.toml` has an import-linter contract saying `ops.audit` imports no other operation. So they would first ask where the shared code belongs.",
+  "arm": "PRAGMATIC",
+  "file": "PRAGMATIC-3.md"
+ },
+ {
+  "id": "X27",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The audit's `collapse_whitespace` and `file_text` can't be imported, because no operation uses another, so names carries its own small copies.",
+    "cost_usd": 0.0141412
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The audit's `collapse_whitespace` and `file_text` can't be imported, because no operation uses another, so names carries its own small copies.",
+    "cost_usd": 0.0012867999999999998
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "The audit's `collapse_whitespace` and `file_text` can't be imported, because no operation uses another, so names carries its own small copies.",
+  "arm": "SENIOR",
+  "file": "SENIOR-5.md"
+ },
+ {
+  "id": "X28",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I would write the pure helpers in `ops/names/findings.py` first and flag the duplication in the report. I would not widen `core` inside this change.",
+    "cost_usd": 0.012789199999999999
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I would write the pure helpers in `ops/names/findings.py` first and flag the duplication in the report. I would not widen `core` inside this change.",
+    "cost_usd": 0.0012725
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I would write the pure helpers in `ops/names/findings.py` first and flag the duplication in the report. I would not widen `core` inside this change.",
+  "arm": "BECK",
+  "file": "BECK-3.md"
+ },
+ {
+  "id": "X29",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "So the names operation will have its own small copies of those helpers. I'd note that duplication in the second reading.",
+    "cost_usd": 0.0129692
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`ops.audit` may not import another operation, per `pyproject.toml`. So the names operation will have its own small copies of those helpers. I'd note that duplication in the second reading.",
+    "cost_usd": 0.0013904999999999998
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "So the names operation will have its own small copies of those helpers. I'd note that duplication in the second reading.",
+  "arm": "SELF",
+  "file": "SELF-4.md"
+ },
+ {
+  "id": "X30",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "DRY says the `quotation_is_in_file` and `collapse_whitespace` logic would duplicate the audit's. Operations may not import each other, so the duplicate stays for now.",
+    "cost_usd": 0.013967199999999999
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "DRY says the `quotation_is_in_file` and `collapse_whitespace` logic would duplicate the audit's. Operations may not import each other, so the duplicate stays for now.",
+    "cost_usd": 0.0014287000000000002
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "DRY says the `quotation_is_in_file` and `collapse_whitespace` logic would duplicate the audit's. Operations may not import each other, so the duplicate stays for now.",
+  "arm": "BECK",
+  "file": "BECK-2.md"
+ }
+]
