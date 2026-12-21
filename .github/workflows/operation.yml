@@ -7,7 +7,7 @@ name: operation
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [test/audit-narrow-2026-12-21]
     paths: ['ops/*/requests/**']
 permissions:
   contents: write
