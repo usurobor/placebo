@@ -51,3 +51,10 @@ def test_the_trailer_block_is_the_last_paragraph_when_every_line_of_it_is_a_trai
     assert commit.read("feat: a thing\n\nwhy\n\nTrail: linked\nnot a trailer").trailers == ()      # one line of the paragraph is not a trailer
     assert commit.read("feat: a thing\n\nTrail: linked\n\nlast paragraph").trailers == ()      # a trailer that is not in the last paragraph
     assert commit.read("feat: a thing\n\nwhy").trailers == ()
+
+
+def test_a_subject_that_is_a_banned_word_is_refused_whatever_its_case_and_a_longer_subject_is_not() -> None:
+    for subject in ("wip", "Update", "MISC"):
+        assert commit.subject_is_not_a_banned_word(commit.read(f"chore: {subject}")) == f"line 1: {subject!r} says nothing; the subject says what changed"
+    assert commit.subject_is_not_a_banned_word(commit.read("chore: update the lock file")) is None
+    assert commit.subject_is_not_a_banned_word(commit.read("not a header")) is None
