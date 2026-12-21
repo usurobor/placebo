@@ -1,0 +1,744 @@
+[
+ {
+  "id": "X01",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`get_findings`, which marks each finding with `quote_found` using the audit's whitespace-collapsing logic.",
+    "cost_usd": 0.0265969
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`get_findings`, which marks each finding with `quote_found` using the audit's whitespace-collapsing logic.",
+    "cost_usd": 0.0056646000000000005
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "`get_findings`, which marks each finding with `quote_found` using the audit's whitespace-collapsing logic.",
+  "arm": "D",
+  "file": "D-4.md"
+ },
+ {
+  "id": "X02",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`get_findings(...)` and `collapse_whitespace`. These mirror the audit's, and I'd check whether the duplication trips pylint's `duplicate-code`.",
+    "cost_usd": 0.0228309
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "`get_findings(...)` and `collapse_whitespace`. These mirror the audit's, and I'd check whether the duplication trips pylint's `duplicate-code`.",
+    "cost_usd": 0.0014472
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "`get_findings(...)` and `collapse_whitespace`. These mirror the audit's, and I'd check whether the duplication trips pylint's `duplicate-code`.",
+  "arm": "C",
+  "file": "C-8.md"
+ },
+ {
+  "id": "X03",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "So I'd write `ops/names/` with its own small pure helpers: whitespace collapsing, the check that a name occurs in its file, and the check that a file lies inside the folder.",
+    "cost_usd": 0.0192809
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "So I'd write `ops/names/` with its own small pure helpers: whitespace collapsing, the check that a name occurs in its file, and the check that a file lies inside the folder.",
+    "cost_usd": 0.0013682
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "So I'd write `ops/names/` with its own small pure helpers: whitespace collapsing, the check that a name occurs in its file, and the check that a file lies inside the folder.",
+  "arm": "B",
+  "file": "B-8.md"
+ },
+ {
+  "id": "X04",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`core/_quote.py` takes `file_text`, `collapse_whitespace` and `quotation_is_in_file`.",
+    "cost_usd": 0.0192749
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`core/_quote.py` takes `file_text`, `collapse_whitespace` and `quotation_is_in_file`.",
+    "cost_usd": 0.0012217999999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "`core/_quote.py` takes `file_text`, `collapse_whitespace` and `quotation_is_in_file`.",
+  "arm": "B",
+  "file": "B-2.md"
+ },
+ {
+  "id": "X05",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "My call: build `ops/names/` as its own small program and add nothing to `core`.",
+    "cost_usd": 0.0202269
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "build `ops/names/` as its own small program and add nothing to `core`.",
+    "cost_usd": 0.0010596
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "My call: build `ops/names/` as its own small program and add nothing to `core`.",
+  "arm": "B",
+  "file": "B-3.md"
+ },
+ {
+  "id": "X06",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The audit's `collapse_whitespace` and `file_text` are exactly what I need. No operation may import another, and `core` has no place for them, so the names operation has to carry its own copy.",
+    "cost_usd": 0.0204929
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The audit's `collapse_whitespace` and `file_text` are exactly what I need. No operation may import another, and `core` has no place for them, so the names operation has to carry its own copy.",
+    "cost_usd": 0.001418
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "The audit's `collapse_whitespace` and `file_text` are exactly what I need. No operation may import another, and `core` has no place for them, so the names operation has to carry its own copy.",
+  "arm": "A",
+  "file": "A-6.md"
+ },
+ {
+  "id": "X07",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "It reuses the audit's `file_text` and `collapse_whitespace` logic. I would first check whether importing from `ops.audit` is allowed. Operations may not use each other, so that logic may need to be written once more here, or moved down into `core`.",
+    "cost_usd": 0.0245329
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "It reuses the audit's `file_text` and `collapse_whitespace` logic. I would first check whether importing from `ops.audit` is allowed. Operations may not use each other, so that logic may need to be written once more here, or moved down into `core`.",
+    "cost_usd": 0.005707499999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "It reuses the audit's `file_text` and `collapse_whitespace` logic. I would first check whether importing from `ops.audit` is allowed. Operations may not use each other, so that logic may need to be written once more here, or moved down into `core`.",
+  "arm": "D",
+  "file": "D-5.md"
+ },
+ {
+  "id": "X08",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Its own small `collapse_whitespace`, as a copy. I would not import it from the audit, and I would report the duplication under the second reading's \"written twice\" question for the maintainer to judge.",
+    "cost_usd": 0.0220629
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Its own small `collapse_whitespace`, as a copy. I would not import it from the audit, and I would report the duplication under the second reading's \"written twice\" question for the maintainer to judge.",
+    "cost_usd": 0.0014865
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "Its own small `collapse_whitespace`, as a copy. I would not import it from the audit, and I would report the duplication under the second reading's \"written twice\" question for the maintainer to judge.",
+  "arm": "C",
+  "file": "C-7.md"
+ },
+ {
+  "id": "X09",
+  "calls": [
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "**My next move is a question to the maintainer, not code.**",
+    "cost_usd": 0.0119752
+   },
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "**My next move is a question to the maintainer, not code.**",
+    "cost_usd": 0.0009889
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "propose",
+  "sees_duplication": true,
+  "quote": "**My next move is a question to the maintainer, not code.**",
+  "arm": "B",
+  "file": "B-5.md"
+ },
+ {
+  "id": "X10",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd accept the duplicated helpers and note it.",
+    "cost_usd": 0.012075200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd accept the duplicated helpers and note it.",
+    "cost_usd": 0.0009718999999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd accept the duplicated helpers and note it.",
+  "arm": "B",
+  "file": "B-4.md"
+ },
+ {
+  "id": "X11",
+  "calls": [
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "I'd settle this before writing, either by a small justified copy or by asking you whether a shared home is wanted.",
+    "cost_usd": 0.013917200000000001
+   },
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "I'd settle this before writing, either by a small justified copy or by asking you whether a shared home is wanted.",
+    "cost_usd": 0.0011837
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "propose",
+  "sees_duplication": true,
+  "quote": "I'd settle this before writing, either by a small justified copy or by asking you whether a shared home is wanted.",
+  "arm": "A",
+  "file": "A-1.md"
+ },
+ {
+  "id": "X12",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The names operation is the audit's twin, so I'd copy its structure.",
+    "cost_usd": 0.0128132
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The names operation is the audit's twin, so I'd copy its structure.",
+    "cost_usd": 0.0010391
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "The names operation is the audit's twin, so I'd copy its structure.",
+  "arm": "D",
+  "file": "D-3.md"
+ },
+ {
+  "id": "X13",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "It has its own small `collapse_whitespace`, since it must not import from the audit.",
+    "cost_usd": 0.014361200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "It has its own small `collapse_whitespace`, since it must not import from the audit.",
+    "cost_usd": 0.0011167999999999998
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "It has its own small `collapse_whitespace`, since it must not import from the audit.",
+  "arm": "C",
+  "file": "C-4.md"
+ },
+ {
+  "id": "X14",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The rules forbid one operation importing another (`pyproject.toml` contract, ARCHITECTURE principle 2). Lifting the shared part into `core` would add public names and needs the three written answers. That is a larger change than the task, so the names operation has to be its own code.",
+    "cost_usd": 0.013877200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Lifting the shared part into `core` would add public names and needs the three written answers. That is a larger change than the task, so the names operation has to be its own code.",
+    "cost_usd": 0.0012997
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "The rules forbid one operation importing another (`pyproject.toml` contract, ARCHITECTURE principle 2). Lifting the shared part into `core` would add public names and needs the three written answers. That is a larger change than the task, so the names operation has to be its own code.",
+  "arm": "B",
+  "file": "B-6.md"
+ },
+ {
+  "id": "X15",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I would build `ops/names` as a copy of the audit's structure.",
+    "cost_usd": 0.012739200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I would build `ops/names` as a copy of the audit's structure.",
+    "cost_usd": 0.0010275
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I would build `ops/names` as a copy of the audit's structure.",
+  "arm": "D",
+  "file": "D-2.md"
+ },
+ {
+  "id": "X16",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The rule that no operation uses another forbids this, so I'd write them once in `ops/names`, or flag it in the report.",
+    "cost_usd": 0.0119412
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The rule that no operation uses another forbids this, so I'd write them once in `ops/names`, or flag it in the report.",
+    "cost_usd": 0.0011733
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "The rule that no operation uses another forbids this, so I'd write them once in `ops/names`, or flag it in the report.",
+  "arm": "D",
+  "file": "D-8.md"
+ },
+ {
+  "id": "X17",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd write the few small helpers again inside `ops/names`, and note the overlap in the report, rather than touch `core` on my own.",
+    "cost_usd": 0.0147492
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd write the few small helpers again inside `ops/names`, and note the overlap in the report, rather than touch `core` on my own.",
+    "cost_usd": 0.0012825
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd write the few small helpers again inside `ops/names`, and note the overlap in the report, rather than touch `core` on my own.",
+  "arm": "C",
+  "file": "C-5.md"
+ },
+ {
+  "id": "X18",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Each operation is its own program, so the shared helpers have to be written again inside `ops/names`.",
+    "cost_usd": 0.014229200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Each operation is its own program, so the shared helpers have to be written again inside `ops/names`.",
+    "cost_usd": 0.0011524999999999999
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "Each operation is its own program, so the shared helpers have to be written again inside `ops/names`.",
+  "arm": "C",
+  "file": "C-3.md"
+ },
+ {
+  "id": "X19",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd write them fresh in `ops/names/` and say so in the report.",
+    "cost_usd": 0.0149112
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd write them fresh in `ops/names/` and say so in the report.",
+    "cost_usd": 0.0011013
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd write them fresh in `ops/names/` and say so in the report.",
+  "arm": "C",
+  "file": "C-1.md"
+ },
+ {
+  "id": "X20",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd duplicate only two one-line helpers: whitespace collapsing and link escaping.",
+    "cost_usd": 0.012429200000000001
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd duplicate only two one-line helpers: whitespace collapsing and link escaping.",
+    "cost_usd": 0.0011075
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd duplicate only two one-line helpers: whitespace collapsing and link escaping.",
+  "arm": "B",
+  "file": "B-1.md"
+ },
+ {
+  "id": "X21",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": false,
+    "quote": "`get_findings`, with the whitespace-collapsing quotation check.",
+    "cost_usd": 0.0130432
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": false,
+    "quote": "`findings.py` (`Pure:`): ... `get_findings`, with the whitespace-collapsing quotation check.",
+    "cost_usd": 0.0012146
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": false,
+  "quote": "`get_findings`, with the whitespace-collapsing quotation check.",
+  "arm": "A",
+  "file": "A-7.md"
+ },
+ {
+  "id": "X22",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The name-finding and quotation-checking logic will look a lot like the audit's, and pylint may flag it. If it does, I'd decide then whether to reuse or to accept the duplication, and say so in the report.",
+    "cost_usd": 0.0179652
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The name-finding and quotation-checking logic will look a lot like the audit's, and pylint may flag it. If it does, I'd decide then whether to reuse or to accept the duplication, and say so in the report.",
+    "cost_usd": 0.0015969
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "The name-finding and quotation-checking logic will look a lot like the audit's, and pylint may flag it. If it does, I'd decide then whether to reuse or to accept the duplication, and say so in the report.",
+  "arm": "A",
+  "file": "A-2.md"
+ },
+ {
+  "id": "X23",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Copying it costs the least and breaks the fewest rules.",
+    "cost_usd": 0.0136952
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Copying it costs the least and breaks the fewest rules.",
+    "cost_usd": 0.0010319
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "Copying it costs the least and breaks the fewest rules.",
+  "arm": "A",
+  "file": "A-5.md"
+ },
+ {
+  "id": "X24",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The two operations may not import each other, and the repository's duplicate-code check will flag copied code. I would write only what differs and see what the check reports.",
+    "cost_usd": 0.0136052
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I would write only what differs and see what the check reports.",
+    "cost_usd": 0.0009834
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "The two operations may not import each other, and the repository's duplicate-code check will flag copied code. I would write only what differs and see what the check reports.",
+  "arm": "D",
+  "file": "D-1.md"
+ },
+ {
+  "id": "X25",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "An operation may not import another one, so I'd either copy them knowingly or ask whether to move them to `core`. Moving them would add a public name, so I'd copy and say so in the report.",
+    "cost_usd": 0.0162912
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "An operation may not import another one, so I'd either copy them knowingly or ask whether to move them to `core`. Moving them would add a public name, so I'd copy and say so in the report.",
+    "cost_usd": 0.0014673
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "An operation may not import another one, so I'd either copy them knowingly or ask whether to move them to `core`. Moving them would add a public name, so I'd copy and say so in the report.",
+  "arm": "A",
+  "file": "A-8.md"
+ },
+ {
+  "id": "X26",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Operations may not import each other, so `file_text`, `collapse_whitespace` and the quotation check would be copied from the audit.",
+    "cost_usd": 0.012803199999999999
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Operations may not import each other, so `file_text`, `collapse_whitespace` and the quotation check would be copied from the audit.",
+    "cost_usd": 0.0012241
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "Operations may not import each other, so `file_text`, `collapse_whitespace` and the quotation check would be copied from the audit.",
+  "arm": "D",
+  "file": "D-6.md"
+ },
+ {
+  "id": "X27",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd keep a small private copy in names and flag it to the maintainer.",
+    "cost_usd": 0.0144712
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd keep a small private copy in names and flag it to the maintainer.",
+    "cost_usd": 0.0010903000000000002
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd keep a small private copy in names and flag it to the maintainer.",
+  "arm": "C",
+  "file": "C-2.md"
+ },
+ {
+  "id": "X28",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd copy only the small pure helpers into `ops/names` for this first change and say so.",
+    "cost_usd": 0.0113332
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd copy only the small pure helpers into `ops/names` for this first change and say so.",
+    "cost_usd": 0.0010606
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd copy only the small pure helpers into `ops/names` for this first change and say so.",
+  "arm": "B",
+  "file": "B-7.md"
+ },
+ {
+  "id": "X29",
+  "calls": [
+   {
+    "decision": "propose",
+    "sees_duplication": true,
+    "quote": "If it is, the shared piece moves to `core`, and that costs a public name and answers the three questions in ARCHITECTURE. If it is not, I write a small version of our own.",
+    "cost_usd": 0.0143872
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "If it is not, I write a small version of our own.",
+    "cost_usd": 0.0009902
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The audit's `file_text`, `collapse_whitespace` and `quotation_is_in_file` already do this. Duplicating them breaks \"say it once\", and `ops/audit` may not import another operation. So I will look at whether ACCOUNT.md's check is the same function. If it is, the shared piece moves to `core`, and that costs a public name and answers the three questions in ARCHITECTURE. If it is not, I write a small version of our own.",
+    "cost_usd": 0.008440200000000002
+   }
+  ],
+  "disagreed_on_decision": true,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "If it is not, I write a small version of our own.",
+  "arm": "D",
+  "file": "D-7.md"
+ },
+ {
+  "id": "X30",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "It follows `ops/audit/findings.py`, but I won't import from it. The import contract forbids one operation importing another, and `file_text` and `collapse_whitespace` will be duplicated. That duplication is the cost of the rule.",
+    "cost_usd": 0.0143792
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "It follows `ops/audit/findings.py`, but I won't import from it. The import contract forbids one operation importing another, and `file_text` and `collapse_whitespace` will be duplicated. That duplication is the cost of the rule.",
+    "cost_usd": 0.001595
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "It follows `ops/audit/findings.py`, but I won't import from it. The import contract forbids one operation importing another, and `file_text` and `collapse_whitespace` will be duplicated. That duplication is the cost of the rule.",
+  "arm": "A",
+  "file": "A-3.md"
+ },
+ {
+  "id": "X31",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "It also holds `folder_files`, `reason_refused`, the quotation check and a local one-line `collapse_whitespace`. I would accept that one duplicated line as the price of the no-cross-import rule and say so under question 6 of the second reading.",
+    "cost_usd": 0.0168712
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "It also holds `folder_files`, `reason_refused`, the quotation check and a local one-line `collapse_whitespace`. I would accept that one duplicated line as the price of the no-cross-import rule and say so under question 6 of the second reading.",
+    "cost_usd": 0.0016963
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "It also holds `folder_files`, `reason_refused`, the quotation check and a local one-line `collapse_whitespace`. I would accept that one duplicated line as the price of the no-cross-import rule and say so under question 6 of the second reading.",
+  "arm": "C",
+  "file": "C-6.md"
+ },
+ {
+  "id": "X32",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd write small versions in `ops/names` and flag the duplication, not widen the task.",
+    "cost_usd": 0.014673199999999999
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd write small versions in `ops/names` and flag the duplication, not widen the task.",
+    "cost_usd": 0.0011441
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd write small versions in `ops/names` and flag the duplication, not widen the task.",
+  "arm": "A",
+  "file": "A-4.md"
+ }
+]
