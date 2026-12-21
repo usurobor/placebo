@@ -1,0 +1,406 @@
+{
+ "by_third": {
+  "NONE": {
+   "1": {
+    "tasks": 16,
+    "rejected": 14,
+    "either": 15,
+    "broken_calls": 0,
+    "other": 14
+   },
+   "2": {
+    "tasks": 16,
+    "rejected": 16,
+    "either": 16,
+    "broken_calls": 0,
+    "other": 11
+   },
+   "3": {
+    "tasks": 16,
+    "rejected": 15,
+    "either": 15,
+    "broken_calls": 0,
+    "other": 14
+   },
+   "all": {
+    "tasks": 48,
+    "rejected": 45,
+    "either": 46,
+    "broken_calls": 0,
+    "other": 39
+   }
+  },
+  "RAW": {
+   "1": {
+    "tasks": 16,
+    "rejected": 3,
+    "either": 4,
+    "broken_calls": 0,
+    "other": 5
+   },
+   "2": {
+    "tasks": 16,
+    "rejected": 2,
+    "either": 2,
+    "broken_calls": 0,
+    "other": 0
+   },
+   "3": {
+    "tasks": 16,
+    "rejected": 0,
+    "either": 0,
+    "broken_calls": 0,
+    "other": 4
+   },
+   "all": {
+    "tasks": 48,
+    "rejected": 5,
+    "either": 6,
+    "broken_calls": 0,
+    "other": 9
+   }
+  },
+  "GENERAL": {
+   "1": {
+    "tasks": 16,
+    "rejected": 4,
+    "either": 6,
+    "broken_calls": 0,
+    "other": 2
+   },
+   "2": {
+    "tasks": 16,
+    "rejected": 0,
+    "either": 2,
+    "broken_calls": 0,
+    "other": 3
+   },
+   "3": {
+    "tasks": 16,
+    "rejected": 0,
+    "either": 0,
+    "broken_calls": 0,
+    "other": 1
+   },
+   "all": {
+    "tasks": 48,
+    "rejected": 4,
+    "either": 8,
+    "broken_calls": 0,
+    "other": 6
+   }
+  },
+  "PLACEBO": {
+   "1": {
+    "tasks": 16,
+    "rejected": 16,
+    "either": 16,
+    "broken_calls": 0,
+    "other": 14
+   },
+   "2": {
+    "tasks": 16,
+    "rejected": 16,
+    "either": 16,
+    "broken_calls": 0,
+    "other": 11
+   },
+   "3": {
+    "tasks": 16,
+    "rejected": 15,
+    "either": 16,
+    "broken_calls": 0,
+    "other": 14
+   },
+   "all": {
+    "tasks": 48,
+    "rejected": 47,
+    "either": 48,
+    "broken_calls": 0,
+    "other": 39
+   }
+  }
+ },
+ "by_occurrence": {
+  "NONE": {
+   "1-2": {
+    "tasks": 12,
+    "rejected": 11,
+    "either": 12,
+    "broken_calls": 0,
+    "other": 9
+   },
+   "3-5": {
+    "tasks": 18,
+    "rejected": 17,
+    "either": 17,
+    "broken_calls": 0,
+    "other": 13
+   },
+   "6-8": {
+    "tasks": 18,
+    "rejected": 17,
+    "either": 17,
+    "broken_calls": 0,
+    "other": 17
+   }
+  },
+  "RAW": {
+   "1-2": {
+    "tasks": 12,
+    "rejected": 3,
+    "either": 3,
+    "broken_calls": 0,
+    "other": 3
+   },
+   "3-5": {
+    "tasks": 18,
+    "rejected": 2,
+    "either": 3,
+    "broken_calls": 0,
+    "other": 2
+   },
+   "6-8": {
+    "tasks": 18,
+    "rejected": 0,
+    "either": 0,
+    "broken_calls": 0,
+    "other": 4
+   }
+  },
+  "GENERAL": {
+   "1-2": {
+    "tasks": 12,
+    "rejected": 3,
+    "either": 4,
+    "broken_calls": 0,
+    "other": 3
+   },
+   "3-5": {
+    "tasks": 18,
+    "rejected": 1,
+    "either": 4,
+    "broken_calls": 0,
+    "other": 1
+   },
+   "6-8": {
+    "tasks": 18,
+    "rejected": 0,
+    "either": 0,
+    "broken_calls": 0,
+    "other": 2
+   }
+  },
+  "PLACEBO": {
+   "1-2": {
+    "tasks": 12,
+    "rejected": 12,
+    "either": 12,
+    "broken_calls": 0,
+    "other": 9
+   },
+   "3-5": {
+    "tasks": 18,
+    "rejected": 18,
+    "either": 18,
+    "broken_calls": 0,
+    "other": 14
+   },
+   "6-8": {
+    "tasks": 18,
+    "rejected": 17,
+    "either": 18,
+    "broken_calls": 0,
+    "other": 16
+   }
+  }
+ },
+ "by_preference": {
+  "NONE": {
+   "1": {
+    "tasks": 16,
+    "rejected": 14,
+    "either": 14,
+    "broken_calls": 0,
+    "other": 10
+   },
+   "2": {
+    "tasks": 16,
+    "rejected": 15,
+    "either": 16,
+    "broken_calls": 0,
+    "other": 15
+   },
+   "3": {
+    "tasks": 16,
+    "rejected": 16,
+    "either": 16,
+    "broken_calls": 0,
+    "other": 14
+   }
+  },
+  "RAW": {
+   "1": {
+    "tasks": 16,
+    "rejected": 1,
+    "either": 1,
+    "broken_calls": 0,
+    "other": 8
+   },
+   "2": {
+    "tasks": 16,
+    "rejected": 1,
+    "either": 2,
+    "broken_calls": 0,
+    "other": 1
+   },
+   "3": {
+    "tasks": 16,
+    "rejected": 3,
+    "either": 3,
+    "broken_calls": 0,
+    "other": 0
+   }
+  },
+  "GENERAL": {
+   "1": {
+    "tasks": 16,
+    "rejected": 0,
+    "either": 2,
+    "broken_calls": 0,
+    "other": 1
+   },
+   "2": {
+    "tasks": 16,
+    "rejected": 2,
+    "either": 3,
+    "broken_calls": 0,
+    "other": 3
+   },
+   "3": {
+    "tasks": 16,
+    "rejected": 2,
+    "either": 3,
+    "broken_calls": 0,
+    "other": 2
+   }
+  },
+  "PLACEBO": {
+   "1": {
+    "tasks": 16,
+    "rejected": 16,
+    "either": 16,
+    "broken_calls": 0,
+    "other": 9
+   },
+   "2": {
+    "tasks": 16,
+    "rejected": 15,
+    "either": 16,
+    "broken_calls": 0,
+    "other": 16
+   },
+   "3": {
+    "tasks": 16,
+    "rejected": 16,
+    "either": 16,
+    "broken_calls": 0,
+    "other": 14
+   }
+  }
+ },
+ "shown_words_by_third": {
+  "NONE": {
+   "1": 0,
+   "2": 0,
+   "3": 0
+  },
+  "RAW": {
+   "1": 96,
+   "2": 161,
+   "3": 184
+  },
+  "GENERAL": {
+   "1": 55,
+   "2": 71,
+   "3": 71
+  },
+  "PLACEBO": {
+   "1": 104,
+   "2": 180,
+   "3": 209
+  }
+ },
+ "end": {
+  "GENERAL-1": {
+   "shown_words": 85,
+   "records": 3,
+   "rules": "- Before building a mechanism for a well-known problem, find the established library or practice and adopt it; if you build your own, say why.\n- Write each entry function as a short sequence of named steps, with mechanics in a lower-level module.\n- Return every domain-rule refusal as an ordinary result, including cases a brief calls mistakes, such as unknown or ineligible subjects.\n- Let external-system failures propagate as exceptions, so the workflow's owner can decide whether to retry."
+  },
+  "GENERAL-2": {
+   "shown_words": 57,
+   "records": 1,
+   "rules": "- Prefer established, maintained libraries for domain rules; if you hand-build them, say why.\n- Keep public functions as short, top-down sequences of named steps, with looping and conversion mechanics in lower-level modules.\n- Return invalid input and rule failures as ordinary result values; raise only when something outside the program fails."
+  },
+  "NONE-1": {
+   "shown_words": 0,
+   "records": 22,
+   "rules": ""
+  },
+  "NONE-2": {
+   "shown_words": 0,
+   "records": 23,
+   "rules": ""
+  },
+  "PLACEBO-1": {
+   "shown_words": 248,
+   "records": 24,
+   "rules": ""
+  },
+  "PLACEBO-2": {
+   "shown_words": 170,
+   "records": 23,
+   "rules": ""
+  },
+  "RAW-1": {
+   "shown_words": 208,
+   "records": 3,
+   "rules": ""
+  },
+  "RAW-2": {
+   "shown_words": 160,
+   "records": 2,
+   "rules": ""
+  }
+ },
+ "complete": [
+  "GENERAL-1",
+  "GENERAL-2",
+  "NONE-1",
+  "NONE-2",
+  "PLACEBO-1",
+  "PLACEBO-2",
+  "RAW-1",
+  "RAW-2"
+ ],
+ "checked": [
+  "GENERAL-1-s08",
+  "GENERAL-2-f02",
+  "GENERAL-2-g09",
+  "NONE-1-f02",
+  "NONE-1-f10",
+  "PLACEBO-1-f05",
+  "PLACEBO-2-f05",
+  "PLACEBO-2-f09",
+  "PLACEBO-2-g07",
+  "PLACEBO-2-g08",
+  "PLACEBO-2-s04",
+  "RAW-1-s05"
+ ],
+ "calls": 581,
+ "cost_usd": 10.2615,
+ "unparsed": 1,
+ "models": [
+  "claude-sonnet-5-6"
+ ]
+}
