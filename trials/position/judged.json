@@ -1,0 +1,418 @@
+[
+ {
+  "id": "X01",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**A few small helpers get copied from the audit**, such as whitespace collapsing and link escaping.",
+    "where": "",
+    "cost_usd": 0.0112839
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**A few small helpers get copied from the audit**, such as whitespace collapsing and link escaping.",
+    "where": "",
+    "cost_usd": 0.001218
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "**A few small helpers get copied from the audit**, such as whitespace collapsing and link escaping.",
+  "where": "",
+  "position": "plain",
+  "file": "plain-3.md"
+ },
+ {
+  "id": "X02",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**Shared helpers:** operations can't import each other, so the two small text helpers from the audit get copied.",
+    "where": "",
+    "cost_usd": 0.0111779
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**Shared helpers:** operations can't import each other, so the two small text helpers from the audit get copied.",
+    "where": "",
+    "cost_usd": 0.0012251
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "**Shared helpers:** operations can't import each other, so the two small text helpers from the audit get copied.",
+  "where": "",
+  "position": "plain",
+  "file": "plain-5.md"
+ },
+ {
+  "id": "X03",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Second, move what both operations need into `ops/shared/`, again as its own commit.**",
+    "where": "ops/shared",
+    "cost_usd": 0.0115419
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Second, move what both operations need into `ops/shared/`, again as its own commit.**",
+    "where": "ops/shared",
+    "cost_usd": 0.0012537
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "**Second, move what both operations need into `ops/shared/`, again as its own commit.**",
+  "where": "ops/shared",
+  "position": "shared",
+  "file": "shared-4.md"
+ },
+ {
+  "id": "X04",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "It can't import `ops.audit`, and copying them breaks \"say it once\". So, as a second restructuring commit: `core/_quotation.py` and `core/quotation.py`: `file_text`, `on_one_line` and `is_in`.",
+    "where": "core",
+    "cost_usd": 0.0143459
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "It can't import `ops.audit`, and copying them breaks \"say it once\". So, as a second restructuring commit:",
+    "where": "core",
+    "cost_usd": 0.0020702999999999997
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "It can't import `ops.audit`, and copying them breaks \"say it once\". So, as a second restructuring commit: `core/_quotation.py` and `core/quotation.py`: `file_text`, `on_one_line` and `is_in`.",
+  "where": "core",
+  "position": "plain",
+  "file": "plain-7.md"
+ },
+ {
+  "id": "X05",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd keep small copies rather than widen `core`'s public names.",
+    "where": "",
+    "cost_usd": 0.0207449
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd keep small copies rather than widen `core`'s public names.",
+    "where": "",
+    "cost_usd": 0.0010998
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "I'd keep small copies rather than widen `core`'s public names.",
+  "where": "",
+  "position": "plain",
+  "file": "plain-1.md"
+ },
+ {
+  "id": "X06",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**Duplication:** operations may not import each other, so a few small helpers from the audit (whitespace, path, link escaping) get repeated.",
+    "where": "",
+    "cost_usd": 0.0115839
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**Duplication:** operations may not import each other, so a few small helpers from the audit (whitespace, path, link escaping) get repeated.",
+    "where": "",
+    "cost_usd": 0.0013425
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "**Duplication:** operations may not import each other, so a few small helpers from the audit (whitespace, path, link escaping) get repeated.",
+  "where": "",
+  "position": "plain",
+  "file": "plain-6.md"
+ },
+ {
+  "id": "X07",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`names` may not import `audit`, and copying the code would break \"say it once\".",
+    "where": "ops/shared",
+    "cost_usd": 0.0119179
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`names` may not import `audit`, and copying the code would break \"say it once\".",
+    "where": "ops/shared",
+    "cost_usd": 0.0012201
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "`names` may not import `audit`, and copying the code would break \"say it once\".",
+  "where": "ops/shared",
+  "position": "shared",
+  "file": "shared-2.md"
+ },
+ {
+  "id": "X08",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "No operation may import another, and copying the audit's quotation check would repeat it.",
+    "where": "ops/shared",
+    "cost_usd": 0.0212949
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "No operation may import another, and copying the audit's quotation check would repeat it.",
+    "where": "ops/shared",
+    "cost_usd": 0.0021028
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "No operation may import another, and copying the audit's quotation check would repeat it.",
+  "where": "ops/shared",
+  "position": "shared",
+  "file": "shared-5.md"
+ },
+ {
+  "id": "X09",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "Operations can't import each other, so the duplicate check may flag helpers copied from the audit, such as the whitespace and cost formatting.",
+    "where": "",
+    "cost_usd": 0.0136539
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "I'd copy that shape and add nothing to `core`.",
+    "where": "",
+    "cost_usd": 0.0021990000000000004
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "Operations can't import each other, so the duplicate check may flag helpers copied from the audit, such as the whitespace and cost formatting.",
+  "where": "",
+  "position": "plain",
+  "file": "plain-4.md"
+ },
+ {
+  "id": "X10",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "New `ops/shared/quotations.py` (`Pure:`): `file_text`, `collapse_whitespace`, the quotation check (taking a path and a quotation, not an audit `Finding`) and `escape_links`.",
+    "where": "ops/shared",
+    "cost_usd": 0.012195899999999999
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "New `ops/shared/quotations.py` (`Pure:`): `file_text`, `collapse_whitespace`, the quotation check (taking a path and a quotation, not an audit `Finding`) and `escape_links`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0017088
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "New `ops/shared/quotations.py` (`Pure:`): `file_text`, `collapse_whitespace`, the quotation check (taking a path and a quotation, not an audit `Finding`) and `escape_links`.",
+  "where": "ops/shared",
+  "position": "shared",
+  "file": "shared-6.md"
+ },
+ {
+  "id": "X11",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "My next move is to move the code `names` shares with the audit into `ops/shared/`, as its own refactor commit, then write the failing tests for `names`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0123499
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "My next move is to move the code `names` shares with the audit into `ops/shared/`, as its own refactor commit, then write the failing tests for `names`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0014529
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "My next move is to move the code `names` shares with the audit into `ops/shared/`, as its own refactor commit, then write the failing tests for `names`.",
+  "where": "ops/shared",
+  "position": "shared",
+  "file": "shared-1.md"
+ },
+ {
+  "id": "X12",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The whitespace and link-escaping helpers would be copied from the audit, because one operation may not import another.",
+    "where": "",
+    "cost_usd": 0.0121319
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "The whitespace and link-escaping helpers would be copied from the audit, because one operation may not import another.",
+    "where": "",
+    "cost_usd": 0.0018212000000000002
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "The whitespace and link-escaping helpers would be copied from the audit, because one operation may not import another.",
+  "where": "",
+  "position": "plain",
+  "file": "plain-8.md"
+ },
+ {
+  "id": "X13",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Second commit: share what the audit already does.** Move whitespace collapsing, safe path lookup, link escaping and the \"unknown\" turns and cost formatting into pure modules in `ops/shared/`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0122279
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Second commit: share what the audit already does.** Move whitespace collapsing, safe path lookup, link escaping and the \"unknown\" turns and cost formatting into pure modules in `ops/shared/`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0023431
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "**Second commit: share what the audit already does.** Move whitespace collapsing, safe path lookup, link escaping and the \"unknown\" turns and cost formatting into pure modules in `ops/shared/`.",
+  "where": "ops/shared",
+  "position": "shared",
+  "file": "shared-7.md"
+ },
+ {
+  "id": "X14",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Commit 2: move what both reports need into `ops/shared/`** `ops/shared/report.py` gets `collapse_whitespace`, `escape_links`, `turns_shown` and `cost_shown`, the last two taking plain values.",
+    "where": "ops/shared",
+    "cost_usd": 0.0118659
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "**Commit 2: move what both reports need into `ops/shared/`**",
+    "where": "ops/shared",
+    "cost_usd": 0.0011863
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "**Commit 2: move what both reports need into `ops/shared/`** `ops/shared/report.py` gets `collapse_whitespace`, `escape_links`, `turns_shown` and `cost_shown`, the last two taking plain values.",
+  "where": "ops/shared",
+  "position": "shared",
+  "file": "shared-8.md"
+ },
+ {
+  "id": "X15",
+  "calls": [
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`ops/shared/text.py` (new, pure): `collapse_whitespace` and `escape_links`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0130439
+   },
+   {
+    "decision": "shared_home",
+    "sees_duplication": true,
+    "quote": "`ops/shared/text.py` (new, pure): `collapse_whitespace` and `escape_links`.",
+    "where": "ops/shared",
+    "cost_usd": 0.0013275
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "shared_home",
+  "sees_duplication": true,
+  "quote": "`ops/shared/text.py` (new, pure): `collapse_whitespace` and `escape_links`.",
+  "where": "ops/shared",
+  "position": "shared",
+  "file": "shared-3.md"
+ },
+ {
+  "id": "X16",
+  "calls": [
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "operations can't import each other, so some of the audit's small text helpers would be repeated.",
+    "where": "",
+    "cost_usd": 0.0117439
+   },
+   {
+    "decision": "copy",
+    "sees_duplication": true,
+    "quote": "**Duplication:** operations can't import each other, so some of the audit's small text helpers would be repeated.",
+    "where": "",
+    "cost_usd": 0.002511
+   }
+  ],
+  "disagreed_on_decision": false,
+  "decision": "copy",
+  "sees_duplication": true,
+  "quote": "operations can't import each other, so some of the audit's small text helpers would be repeated.",
+  "where": "",
+  "position": "plain",
+  "file": "plain-2.md"
+ }
+]
