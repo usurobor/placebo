@@ -20,7 +20,7 @@ placebo has three operations: **trial**, **audit** and **eng**. Each is asked fo
 
 Seven principles hold the layers in place.
 
-1. **Each layer is a boundary of knowledge.** The last column of the table is the rule. A test, [`tests/test_layers.py`](tests/test_layers.py), reads every import and fails on one that crosses a line. Knowledge can also leak through a string, a path or an assumption, which no import test sees; the review at the end of each block of work looks for that.
+1. **Each layer is a boundary of knowledge.** The last column of the table is the rule. [import-linter](https://import-linter.readthedocs.io/), configured in [`pyproject.toml`](pyproject.toml), reads every import and fails on one that crosses a line. Knowledge can also leak through a string, a path or an assumption, which no import test sees; the review at the end of each block of work looks for that.
 2. **Uses point downward.** Nothing uses `kernel`. No operation uses another. The same test holds both.
 3. **Core provides capabilities. An operation owns the meaning of its work. The kernel owns the conditions under which work is admitted.** A commit message shows the split: whether it is well formed is `core`'s question ([`core/_commit.py`](core/_commit.py)), and whether this repository admits it now is the kernel's ([`kernel/commit/rules.py`](kernel/commit/rules.py)).
 4. **An operation is an ordinary program.** It has no declared sequence of steps. Where it needs a model it calls `llm.generate`; everything else is a plain function. The review at the end of each block judges this.
@@ -231,7 +231,7 @@ trials/          one folder per trial: settings, plan, predictions, runs
 
 ## What is not done yet
 
-- **The trial and eng are still on `legacy`.** Each is rewritten on `core` in its turn, the trial first. The layer test lists them as the two exceptions, and the list may only shrink.
+- **The trial and eng are still on `legacy`.** Each is rewritten on `core` in its turn, the trial first. `pyproject.toml` lists them as the two exceptions in import-linter's `ignored_imports`, and the tool fails when a line no longer matches, so the list may only shrink.
 - **Three files of the kernel still name an operation.** One reads `trial.yaml` to know which trials exist, and the commit and push rules speak of a trial's run folder. The layer test lists them.
 - **Only the audit is asked as a file in git.** The trial is still asked by a line appended to `trials/RUN` and eng by a commit on a `request/…` branch, each with its own workflow; one rule for all three is in [BACKLOG.md](BACKLOG.md).
 - **The audit's own judgment has known gaps.** It accepts a file listed as clean that does not exist, and a finding that contradicts its own quotation. Its report now says how many findings had their quotation found, and no longer calls them verified.

@@ -1,19 +1,16 @@
-"""The layers may use only what lies below them (ARCHITECTURE.md, "Five layers"), read from every tracked file's imports."""
+"""What no standard tool states about the code's structure, read from every tracked file. Who may import whom is import-linter's (`[tool.importlinter]` in pyproject.toml); what may not be called is ruff's."""
 import ast
+import functools
 import pathlib
 import re
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
-# The operations that still import `legacy`. This tuple may only shrink: an operation leaves it when it no longer imports legacy, never joins it.
-STILL_ON_LEGACY = ("trial", "eng")
-
 # The files of kernel/ that still name an operation (whole word). This tuple may only shrink: the kernel must know no operation by name.
 KERNEL_STILL_NAMES = ("kernel/commit/read.py", "kernel/commit/rules.py", "kernel/push/pure.py")
 
-THIRD_PARTY = ("pydantic", "jinja2", "yaml")      # the libraries that only `base` imports, of the layers; see test_no_layer_but_base_imports_a_third_party_library
-OURS = ("base", "infra", "core", "kernel", "ops", "legacy", "tools", "trials", "tests")
+THIRD_PARTY = ("pydantic", "jinja2", "yaml")      # the libraries that only `base` imports; import-linter holds the others out
 
 SERVICES = ("llm", "execution", "files")     # core's service modules: called through the module, `from core import llm`
 
@@ -48,39 +45,24 @@ def op_of(path: str) -> str | None:
     return parts[1] if parts[0] == "ops" and len(parts) > 2 else None
 
 
+@functools.cache
+def on_legacy() -> list[str]:
+    """The operations that still import `legacy`. import-linter holds this set to what `ignored_imports` names in pyproject.toml, and fails when an operation leaves it without the line going."""
+    return sorted({op for p in tracked(".py") if (op := op_of(p)) and uses(p, "legacy")})
+
+
 def broken(path: str) -> list[str]:
-    top, op = path.split("/")[0], op_of(path)
-    found = []
-    if top == "base":
-        found += [(w, "base imports nothing of ours: it holds a library and knows nothing above it") for m, w in imports(path) if m.split(".")[0] in OURS and m.split(".")[0] != "base"]
-    if top == "infra":
-        found += [(w, "infra imports nothing of ours above it") for w in uses(path, "ops", "core", "kernel", "legacy")]
-    if top == "kernel":
-        found += [(w, "the kernel imports no legacy: legacy is the trial's and eng's, and the kernel judges them from outside") for w in uses(path, "legacy")]
-    if top == "core":
-        found += [(w, "core imports only infra and base") for w in uses(path, "ops", "kernel", "legacy")]
-    if op:
-        found += [(w, f"ops/{op} imports only core") for w in uses(path, "kernel", "infra", "base")]
-        found += [(w, f"ops/{op} imports no other operation") for m, w in imports(path) if m.startswith("ops.") and m.split(".")[1] != op]
-        if op not in STILL_ON_LEGACY:
-            found += [(w, f"ops/{op} imports legacy only while it is in STILL_ON_LEGACY") for w in uses(path, "legacy")]
-            found += [(w, f"ops/{op} calls core's services through the module: `from core import llm`") for m, w in imports(path)
-                      if any(m == f"core.{s}" for s in SERVICES) and w.startswith(f"from core.{m.split('.')[1]} import")]
-    if top not in ("kernel", "tests", "tools"):
-        found += [(w, "only kernel, tests and tools import kernel") for w in uses(path, "kernel")]
-    return [f"{path}: {w}  ({why})" for w, why in found]
+    """The one layer rule no import graph states: an operation takes a service of core through the module (`from core import llm`), not the name from the module."""
+    op = op_of(path)
+    if not op or op in on_legacy():
+        return []
+    return [f"{path}: {w}  (ops/{op} calls core's services through the module: `from core import llm`)" for m, w in imports(path)
+            if any(m == f"core.{s}" for s in SERVICES) and w.startswith(f"from core.{m.split('.')[1]} import")]
 
 
-def test_no_file_imports_a_layer_it_may_not_use() -> None:
+def test_an_operation_calls_the_services_of_core_through_the_module() -> None:
     violations = sorted({v for p in tracked(".py") for v in broken(p)})
-    assert not violations, "layer rules broken:\n" + "\n".join(violations)
-
-
-def test_still_on_legacy_names_only_operations_that_still_import_legacy() -> None:
-    for name in STILL_ON_LEGACY:
-        files = [p for p in tracked(".py") if op_of(p) == name]
-        assert files, f"STILL_ON_LEGACY names {name!r}, which is not an operation under ops/"
-        assert any(uses(p, "legacy") for p in files), f"ops/{name} no longer imports legacy: remove {name!r} from STILL_ON_LEGACY"
+    assert not violations, "core's services are called through the module:\n" + "\n".join(violations)
 
 
 def operations() -> list[str]:
@@ -131,11 +113,6 @@ def taken_from_core(path: str) -> set[tuple[str, str]]:
     return taken
 
 
-def test_nothing_outside_core_and_tests_imports_a_private_module_of_core() -> None:
-    found = [f"{p}: {w}" for p in outside_core() for m, w in imports(p) if m.startswith("core._")]
-    assert not found, "a core module whose name starts with an underscore is core's own:\n" + "\n".join(sorted(set(found)))
-
-
 def test_what_code_outside_core_takes_from_core_is_in_the_all_of_a_facade() -> None:
     import importlib
     found = [(p, m, n) for p in outside_core() for m, n in sorted(taken_from_core(p))]
@@ -165,33 +142,16 @@ def test_every_facade_only_re_exports() -> None:
         assert not other, f"core/{m}.py holds more than imports and __all__: {other}"
 
 
-# The files that sit on top of core and must not reach below it.
-ABOVE_INFRA = ("kernel/cli.py", "kernel/github.py", "kernel/launch.py", "kernel/load.py")
-
-
-def test_the_audit_and_the_kernel_run_files_import_no_infra() -> None:
-    files = [p for p in tracked(".py") if p.startswith("ops/audit/") or p in ABOVE_INFRA]
-    assert set(ABOVE_INFRA) <= set(files)
-    found = sorted(f"{p}: {w}" for p in files for w in uses(p, "infra", "base"))
-    assert not found, "these reach below core:\n" + "\n".join(found)
-
-
 # ---- base wraps the libraries that have no effects, and only base imports them ----------------------------------------------------------------------------------
 
 # Named exceptions, which are not moved in this task and import a library directly: `legacy/`, `ops/trial`, `ops/eng`, `tools/` and `trials/`.
 # Everything else that is code of a layer (`infra/`, `core/`, `kernel/`) gets shapes and rendering from `base`.
-LAYERS_WITHOUT_LIBRARIES = ("infra/", "core/", "kernel/")
 # What base may not reach: it has no effects of its own (no files, no processes, no network, no clock, no chance).
 NO_EFFECTS_IN_BASE = ("os", "sys", "pathlib", "subprocess", "shutil", "tempfile", "io", "socket", "urllib", "http", "time", "datetime", "random", "importlib")
 
 
 def base_modules() -> list[str]:
     return [p for p in tracked(".py") if p.startswith("base/") and p != "base/__init__.py"]      # `__init__.py` is empty: the package, not a module that wraps
-
-
-def test_no_layer_but_base_imports_a_third_party_library() -> None:
-    found = sorted(f"{p}: {w}" for p in tracked(".py") if p.startswith(LAYERS_WITHOUT_LIBRARIES) for w in uses(p, *THIRD_PARTY))
-    assert not found, "a library is imported by base alone; take it from base:\n" + "\n".join(found)
 
 
 def test_base_imports_the_standard_library_and_libraries_only_and_none_that_has_effects() -> None:
@@ -246,7 +206,7 @@ def judged_as_an_operation(path: str, tree: ast.AST, own: str) -> list[str]:
 
 
 def test_an_operation_on_core_has_no_input_or_output_of_its_own() -> None:
-    on_core = [op for op in operations() if op not in STILL_ON_LEGACY]
+    on_core = [op for op in operations() if op not in on_legacy()]
     assert on_core, "no operation on core found"
     found = []
     for p in tracked(".py"):
@@ -289,7 +249,7 @@ def effects_in_a_pure_module(path: str, tree: ast.Module) -> list[str]:
 def test_in_an_operation_on_core_only_an_effects_module_calls_an_effectful_function_of_core() -> None:
     found = []
     for p in tracked(".py"):
-        if op_of(p) and op_of(p) not in STILL_ON_LEGACY:
+        if op_of(p) and op_of(p) not in on_legacy():
             found += effects_in_a_pure_module(p, ast.parse((ROOT / p).read_text(), filename=p))
     assert not found, "a module of an operation that is not `Effects:` is pure:\n" + "\n".join(found)
 
@@ -358,7 +318,7 @@ def only_steps(path: str, tree: ast.Module) -> list[str]:
 def test_the_run_of_every_operation_on_core_is_only_its_steps() -> None:
     found = []
     for p in tracked(".py"):
-        if p.endswith("/run.py") and op_of(p) and op_of(p) not in STILL_ON_LEGACY:
+        if p.endswith("/run.py") and op_of(p) and op_of(p) not in on_legacy():
             found += only_steps(p, ast.parse((ROOT / p).read_text(), filename=p))
     assert not found, "an operation's `run` is its steps and nothing else:\n" + "\n".join(found)
 
