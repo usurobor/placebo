@@ -1,0 +1,10 @@
+written: ops/audit/asking.py
+written: ops/audit/findings.py
+written: ops/audit/report.py
+written: ops/audit/run.py
+written: ops/audit/shapes.py
+./ops/audit/asking.py
+./ops/audit/findings.py
+./ops/audit/report.py
+./ops/audit/run.py
+./ops/audit/shapes.py

@@ -1,0 +1,6 @@
+  48 ops/audit/asking.py
+  21 ops/audit/findings.py
+  21 ops/audit/report.py
+  15 ops/audit/run.py
+  51 ops/audit/shapes.py
+ 156 total
