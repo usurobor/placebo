@@ -43,9 +43,13 @@ def run(step: Step[Out, Ctx, Chk, Ren], ctx: Ctx, extra: str = "", model: Model 
     try:
         for _ in range(step.settings.rounds):
             got = call(step.settings, prompt, str(root))
+            for _ in range(step.settings.call_attempts - 1):      # a failure from the outside is tried again; a reply that came back is never asked for twice here
+                if not isinstance(got, CallFailed):
+                    break
+                got = call(step.settings, prompt, str(root))
             if isinstance(got, CallFailed):
                 err = "model call failed: " + got.error
-                return Failed(changed(rec, error=err), err)
+                return Failed(changed(rec, error=err), err, outside=True)
             rec = changed(rec, attempts=rec.attempts + (Attempt(reply=got.reply, turns=got.turns, cost_usd=got.cost_usd, models=got.models),))
             value, why = step.output.read(got.reply)
             if value is not None:

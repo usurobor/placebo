@@ -1088,6 +1088,21 @@ def test_a_failed_model_call_is_a_failed_step_with_its_record() -> None:
     assert isinstance(outcome, Failed) and "no network" in outcome.error and outcome.record.attempts == ()
 
 
+def test_a_call_that_fails_from_the_outside_is_tried_again_up_to_the_attempts_the_step_allows() -> None:
+    step = num_step(lambda o, c: Accepted(NumChecked()), lambda o, c, m: "done")
+    for allowed, fails, calls, ends_failed in ((3, 2, 3, False), (3, 3, 3, True), (3, 9, 3, True), (1, 1, 1, True)):
+        seen: list[str] = []
+
+        def model(s: Settings, t: str, cwd: str | None) -> Reply | CallFailed:
+            seen.append(t)
+            return CallFailed("timed out after 1800 s") if len(seen) <= fails else Reply('{"n": 1}', 1, 0.0, ())
+        retrying = dataclasses.replace(step, settings=dataclasses.replace(step.settings, call_attempts=allowed))
+        outcome = loop.run(retrying, None, "", model)
+        assert len(seen) == calls and isinstance(outcome, Failed) == ends_failed, (allowed, fails)
+        assert not isinstance(outcome, Failed) or outcome.outside, "a failed call is marked as one that failed from the outside"
+    assert step.settings.call_attempts == 1      # a step that does not ask for attempts calls once, as before
+
+
 def test_solve_scorer_reads_the_reply() -> None:
     task = NumberTask(id="wrong", prompt="p", number=NumberSpec(label="COUNT", min=0, max=10, truth=0.4))
     ctx = solve.SolveCtx(task)

@@ -29,6 +29,7 @@ class Settings:
     system: str | None = None
     files: tuple[str, ...] = ()                  # repository files shown to the model after the instruction
     rounds: int = 2                              # model calls at most: each rejection is sent back with its reason
+    call_attempts: int = 1                       # a call that fails from the outside (a timeout, the CLI's own error) is made again until this many attempts have been made in all
 
 
 @dataclass(frozen=True)
@@ -86,6 +87,7 @@ class Failed:
     """The step did not finish: the model call failed, two replies were rejected, or a script raised (`record.traceback` is set)."""
     record: StepRecord
     error: str
+    outside: bool = False      # True when the model call itself failed on every attempt: a fault of the outside world, not of the model's reply or of a script
 
 
 def failure_text(rec: StepRecord) -> str:
