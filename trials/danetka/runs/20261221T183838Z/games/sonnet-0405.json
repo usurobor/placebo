@@ -1,0 +1,36 @@
+{
+ "puzzle": 405,
+ "title": "Two Bags",
+ "level": "medium",
+ "label": "4/10 MEDIUM",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "The marbles can't be split 2:1 in separate bags, because 100 isn't divisible by 3 (it would be 33⅓ and 66⅔). The trick is to put one bag inside the other. Put 50 marbles in bag A, put 50 in bag B, then place bag A inside bag B. Bag B now holds all 100 marbles, counting the 50 in the bag inside it, and bag A holds 50. So one bag contains twice as many marbles as the other, while the total across the two bags is still 100.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 3,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Does the puzzle's trick depend on the bags not being required to hold whole, equal-sized groups, i.e., is the answer just a simple split like 66 and 34 or similar arithmetic?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the answer involve one bag being placed inside the other bag?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "Put 50 marbles in each bag, then place one bag inside the other. The inner bag holds 50 marbles. The outer bag holds its own 50 plus the inner bag with its 50, so it contains 100 marbles, which is twice as many as the inner bag.",
+    "result": "solved"
+   }
+  ],
+  "calls": 6
+ },
+ "seconds": 19.0
+}

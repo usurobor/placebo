@@ -1,0 +1,146 @@
+{
+ "puzzle": 131,
+ "title": "Bowling ball",
+ "level": "hard",
+ "label": "7/10 HARD",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The man was holding a bowling ball, probably while lifting or repositioning it, and it slipped from his grip. It fell onto his foot, most likely his toes, crushing or breaking bones. The injury was serious enough that he was taken to the hospital for treatment.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "unsolved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did the man intentionally drop the bowling ball on purpose?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man holding the bowling ball over something or someone when he let go, such as a balcony, a stairwell, or a hole in the floor?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's bowling ball release connected to a medical emergency, such as him suffering a sudden injury or illness while holding it?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man let go of the bowling ball because it was slipping or falling out of his hand accidentally, with the release itself being the cause of his later hospitalization?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the bowling ball land on the man's own body, such as his foot or toes, after he let go of it?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man let go of the bowling ball in order to stop it from hurting or harming someone else, such as catching a falling or thrown ball would have?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man injured by the bowling ball after it bounced, rolled, or was otherwise sent back toward him, rather than landing directly on his body?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man bowling in a bowling alley, with the ball rolling down a lane?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man throw or release the bowling ball toward a wall, floor, or other hard surface, so that it bounced back at him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the bowling ball fall onto a surface from a height, then rebound upward and strike the man?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man in a moving vehicle or vessel when he let go, so that the ball's motion carried it back toward him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the bowling ball hit some other object or person before it came back toward the man?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the bowling ball attached to something, such as a rope, cord, or chain, so that it swung back toward the man after he let go?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the bowling ball attached to a fixed point, such as a ceiling, beam, or tree, so that it swung like a pendulum back toward the man?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man deliberately pushing the suspended bowling ball away from himself, like starting a swing, before he let go?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man holding the suspended bowling ball close to his own face or head when he let go, so that the swing brought it back into his head?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man himself attach the bowling ball to the fixed point, such as a ceiling or beam, before he picked it up?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man deliberately testing or demonstrating the swinging ball, such as a physics experiment or a trust exercise, when he let go while holding it near his face?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "A man set up a bowling ball hanging from a fixed point, such as a ceiling beam, on a rope or chain. He deliberately tested it as a physics demonstration or trust exercise by holding the ball close to his face and letting go, without pushing it first. The ball swung like a pendulum back toward him and struck his head or face, so he was rushed to the hospital. He did not drop it, it did not hit anything else on the way back, and it was not a bowling alley or a medical emergency.",
+    "result": "wrong"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man testing the swinging ball with someone else, who was supposed to stop or catch it before it reached him, but failed to do so?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man expect the swinging ball to stop short of him, and was he wrong about that?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "A man rigged a bowling ball on a rope or chain hanging from a fixed point, such as a ceiling beam. He held the ball close to his own face and let go on purpose as a test. Nobody else was involved, and he did not push the ball first. He expected the ball to swing out and stop short of him, but he was wrong. It swung back like a pendulum, struck his face or head, and he was rushed to the hospital. He had misjudged how the ball would move, so the test ended with the injury.",
+    "result": "wrong"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man expect the ball to stop short because he believed it would lose energy to friction or air resistance, which is a misunderstanding of how the pendulum behaves?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man relying on a safety mechanism, such as a stop, restraint, or pad, that was supposed to halt the ball, but it was missing or failed?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "A man hung a bowling ball from a fixed point, such as a ceiling beam, on a rope or chain, then held it against his own face and released it on purpose as a physics test or trust exercise. He pushed nothing and no one else was involved. He expected the ball to swing away and stop short of him, but a released pendulum returns to the height it was released from, so it swung back and struck his face or head. He was rushed to the hospital. This is my best guess, not a confirmed reconstruction, since I have used up my questions.",
+    "result": "wrong"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 151.7
+}

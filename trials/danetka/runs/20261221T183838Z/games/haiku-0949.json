@@ -1,0 +1,51 @@
+{
+ "puzzle": 949,
+ "title": "Willy Pete",
+ "level": "hard",
+ "label": "7/10 HARD",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "Willy Pete was not an object or a smoke round. He was a fellow soldier in the exercise, a member of the opposing force, assigned to shadow Sinbad. His job was to act as a human screen: he stayed directly between Sinbad and the simulated enemy squad, copying each of Sinbad's movements so the view stayed blocked. When Sinbad ran 20 steps left and then 40 steps right, Willy Pete moved along with him, so he was still in the line of sight. The puzzle works because Sinbad keeps assuming the obstruction is fixed in place, when it is actually a person who is moving to match him.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 6,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Is Willy Pete a person?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is Willy Pete an object, such as a munition or smoke device, rather than a living thing?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was Willy Pete a white phosphorus smoke canister or grenade, fired or thrown to create a smoke screen?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did Sinbad's view get blocked by the smoke cloud spreading out from the canister, rather than the canister itself staying in one spot?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the smoke cloud spread wide enough that moving 20 or 40 steps sideways never took Sinbad outside it?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "Willy Pete is a white phosphorus smoke canister or grenade, not a person. It was fired or thrown into the field as a smoke screen, so it didn't block Sinbad's view by standing in one spot. Once it went off, the smoke cloud spread out over a wide area, and it was big enough that moving 20 steps left or 40 steps right never took Sinbad outside it. The smoke hid the simulated enemy squad, which is why he couldn't see them plant the mines.",
+    "result": "solved"
+   }
+  ],
+  "calls": 12
+ },
+ "seconds": 38.0
+}

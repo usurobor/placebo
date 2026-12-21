@@ -1,0 +1,51 @@
+{
+ "puzzle": 91,
+ "title": "The Hanged Man",
+ "level": "easy",
+ "label": "3/10 EASY",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The man killed himself. Late last night he walked out to the lonely tree, carrying or dragging a big block of ice. He stood on the block, put the noose around his neck and over a branch, and stepped off, or the block slid or melted away under him. He was left hanging and strangled. Fresh snow fell during the night and filled in his footprints and any drag marks. The ice block melted away or was buried by the snow, so it left nothing to suggest a stool or a helper. Only John's fresh footprints, made after the snowfall stopped, were visible. This was not murder, and no other person had been there. John's tracks were the only ones because the dead man's own tracks had been covered over and the ice he stood on had disappeared.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 6,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did the man die by hanging himself (suicide) while standing on something that later disappeared, such as a block of ice?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man die somewhere else, and was his body brought to the tree before the snow fell (or in a way that left no tracks)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did fresh snow fall after the man died, covering his own tracks and any other tracks around the tree?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by John (John is the murderer who left the tracks)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man arrive at the tree from the air (for example by parachute, balloon, or falling from an aircraft), so that no footprints led to the tree?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The man was a parachutist (skydiver). During the previous night he jumped or fell from an aircraft, and his parachute drifted over the lonely tree. The parachute lines or harness straps tangled in the branches and caught around his neck, so he was strangled and left hanging there. He came down from the air, so no footprints led to the tree. The only tracks in the snow were John's, made when he walked up and found the body. It was an accident: nobody murdered him and he did not commit suicide.",
+    "result": "solved"
+   }
+  ],
+  "calls": 12
+ },
+ "seconds": 31.8
+}

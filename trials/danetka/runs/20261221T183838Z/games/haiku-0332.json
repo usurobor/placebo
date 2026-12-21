@@ -1,0 +1,146 @@
+{
+ "puzzle": 332,
+ "title": "Early or Late?",
+ "level": "easy",
+ "label": "3/10 EASY",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "She isn't worried because she already knows exactly why he's late. Her husband is a commercial airline pilot, and his trip home was delayed by weather at the destination airport. He texted her before takeoff that the flight might land late, and she tracks the flight on an app. The plane landed about an hour behind schedule, and he's still in the airport's taxi and bag-claim process. She expects him home within the hour, so the dinner she set simply runs late without any cause for alarm.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "unsolved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Is the husband dead or otherwise unable to come home, with the wife already aware of it?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband alive and well, and is he simply running late or delayed rather than having been prevented from coming home by an accident or emergency?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband's trip or journey itself the thing that matters, such that the wife knows he is coming home by some other means or at a different time than expected?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the wife aware that her husband is on his way home and will arrive soon, such that she has been informed by him (e.g., a text or call) that he is coming?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband already in the house or nearby, without the wife having noticed him arrive?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the wife's reason for not worrying related to the dinner itself, such that she expects the husband to be late for dinner because of something he does on purpose or has arranged in advance?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the wife a widow-to-be or otherwise aware that the husband's return is not something she needs to worry about because she has already received news that he is safe, even though he has not yet arrived?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the reason tied to the wife herself rather than the husband, such as her having a condition or circumstance that keeps her from worrying?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband actually unable to come home tonight, but the wife doesn't yet know it, so her calm comes from not being aware of the problem?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the wife have a way of knowing where her husband is without him telling her directly, such as a tracking app, a shared location, or a supernatural sense?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband someone who was already dead before this day, such that the wife knows he won't be coming home, and her calm comes from that knowledge?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the wife's lack of worry because she no longer cares whether her husband comes home, such as because the couple is separated or divorcing?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the explanation involve the wife's own belief about the date or time, such as her thinking it's a different day or hour than it actually is?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the 'husband' something other than an ordinary living human man, such as a pet, a ghost, a fictional or virtual figure, or someone the wife knows is not physically returning in the usual sense?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the wife not worried because she is talking to or seeing her husband through a live call or video, so he is effectively already 'with' her for dinner?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Has the wife been told by a third party, such as a neighbor, colleague, airline, or other outside source, rather than by the husband himself, that he is delayed but safe?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the reason related to time measurement itself, such as time zones, a wrong clock, or the hour meaning something other than the usual clock time?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the reason tied to the husband's job, so that being late is normal for someone in his line of work?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the explanation involve something about the table or the meal itself, such as a place setting, the food, or the occasion, rather than anything about the husband or his trip?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the wife's calm based on something the husband arranged before he left, such as a check-in schedule, a safety plan, or a set routine, rather than on anything she learned during the day?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the wife herself do something earlier in the day, such as calling or texting the husband, that settled her concern, rather than anyone else informing her?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the wife herself responsible for the husband's delay, for example because she arranged a surprise for him that is keeping him away or making him late?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the husband leave her a note or message that she has already read, telling her what to expect for his return?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Is the wife's calm connected to a state she is in, such as sleep, a dream, a hallucination, or intoxication, rather than anything real about the husband, his trip, or the world?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "I couldn't pin this down. The host's answers ruled out the most obvious explanations: the husband being dead, delayed, or already home; the wife having been told he's safe; a tracking method; time or date confusion; and a separation. The answers marked 'irrelevant' (that he texted her, that she can track him, that he left a note) suggest the answer lies somewhere I never asked about. My best guess is that the husband is safe and on his way, but the wife's calm comes from a fact about the husband or the dinner that I didn't test, not from any of the ways I explored. I'm not confident in this, and I would need more questions to narrow it down.",
+    "result": "wrong"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 251.5
+}

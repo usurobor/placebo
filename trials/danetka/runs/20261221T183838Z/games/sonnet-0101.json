@@ -1,0 +1,31 @@
+{
+ "puzzle": 101,
+ "title": "Burning Island",
+ "level": "hard",
+ "label": "8/10 HARD",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "The wind blows from the west, so the fire started at the west end is driven eastward across the island toward the man. He goes to the east end, the downwind side, and starts a backfire (a controlled burn) there, or lights the forest near him. The wind pushes this small fire eastward, away from him, and it burns off the fuel around him and leaves a burnt-out area. He then stands on this already-burned, bare ground. When the main fire arrives, it has nothing left to burn there, so it dies out or passes by, and he survives. If the burnt patch is not big enough, he can keep burning a wider firebreak downwind or stand at the cliff edge on the cleared ground, away from the flames. He can light the fire with the same fire that is burning, or with a burning branch taken from the main fire, or by friction, or a lens.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 2,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Does the man survive by starting a second fire (a backfire) himself so that the area around him is already burned when the main fire arrives?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The man lights his own fire at the east (downwind) end of the island, near him. The westerly wind blows his fire eastward, away from him, so it burns the forest ahead of him and leaves a burned-out area. He then moves onto the already burned ground. When the main fire arrives from the west, it has nothing left to burn there, so he survives.",
+    "result": "solved"
+   }
+  ],
+  "calls": 4
+ },
+ "seconds": 12.5
+}

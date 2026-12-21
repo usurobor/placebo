@@ -1,0 +1,56 @@
+{
+ "puzzle": 931,
+ "title": "The Purple Stain",
+ "level": "hard",
+ "label": "7/10 HARD",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "I am a sheep (a ewe) whose woolly 'fur coat' is white. A farmer sprayed a purple marker dye on my back earlier, which looked horrifying to me. It was a livestock marking, put on to show that I was one of the animals to keep, for example because I was pregnant, had been treated by the vet, or was kept as breeding stock. Today the farmer loaded the unmarked sheep onto the truck for the slaughterhouse, close to the holiday feast. Because of the purple mark I was left behind in the field, so the stain saved my life, and I am grateful to the farmer who stained me.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 7,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Am I an animal (not a human)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Am I a wild animal that is hunted by humans (e.g., a hunted animal whose fur was marked or stained)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the purple stain put on me by a human who wanted to protect me from hunters (e.g., a conservationist or researcher marking me with dye)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the purple stain what made hunters recognize me as a protected animal they must not shoot (e.g., a marked animal), so they spared me today?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Am I a mammal that lives in a forest (such as a fox, deer or wolf) rather than a farm animal?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Am I a seal (for example a harp seal pup whose white fur was dyed so it is worthless to hunters)?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "I am a harp seal pup. My white fur coat is valuable to seal hunters. Conservationists (animal rights activists) sprayed my fur with purple dye, which ruins the pelt so it is worthless to hunters. Today hunters came to the ice, saw my purple-stained coat, recognized it was commercially worthless and did not kill me, so the stain saved my life.",
+    "result": "solved"
+   }
+  ],
+  "calls": 14
+ },
+ "seconds": 37.7
+}

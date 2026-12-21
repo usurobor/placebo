@@ -1,0 +1,121 @@
+{
+ "puzzle": 512,
+ "title": "Neat Clean Man",
+ "level": "medium",
+ "label": "4/10 MEDIUM",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The scientist was a chemist who worked with a poison that he handled carefully, and he really did wash his hands thoroughly before dinner, so his hands were not the source of contamination. But someone who wanted him dead (a colleague, rival, or spouse) had secretly put the same poison into his food or drink, knowing he would be eating after work. Since he had been working with that poison all day, the victim's symptoms looked like an occupational accident, and no one suspected murder at first. He ate his dinner, swallowed the poisoned food, and died suddenly. So washing his hands did not protect him, because the poison got into his body through the meal itself and not from his hands. The death was a deliberate poisoning disguised as a lab accident.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 20,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did the poison on his hands (or his body) get into his food despite the washing, i.e., was the poison he died of introduced by his own work contamination?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison remain on his hands because he washed them with something that did not actually remove it (for example, the washing itself was ineffective or even spread the poison)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison enter his body through the water he used to wash his hands (for example, the water or the washing process itself was contaminated with poison)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison get into his food from something he touched after washing his hands (for example, a utensil, doorknob, or the food's container), rather than from his hands themselves?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison that got into his food on a part of his body other than his hands (for example his face, beard, hair, or clothing)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison he died of something that was in or on the soap, towel, or other washing supplies he used (rather than from his own work materials)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was he wearing gloves (with the poison on them) when he washed his hands, so that the washing never cleaned his actual hands or the poison?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison still on his hands (e.g., under a ring, fingernails, or in a cut) after he washed them?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison get into the food before he washed his hands, for example while he was preparing or handling the food earlier?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the washing itself (the contact with water) change the poison, for example by reacting with it or making it more dangerous, so that the washing contributed to his death?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was his death deliberate, meaning either he or someone else intended to poison him at dinner?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did he eat his dinner in the same place where he works with the poison (e.g., in the laboratory), so that the poison reached his food from the surroundings or air?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison enter his body before he washed his hands (for example through his skin or breathing during work), so that the food at dinner was not the route of poisoning?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison that killed him unrelated to the poison he works with (for example, a natural toxin or allergen in the dinner itself)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the food prepared by someone other than the scientist, with the poison reaching it through the scientist's work (for example carried home on his clothes or belongings)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did he die of something other than ingesting the poison, for example choking or an allergic reaction, so that the poison itself was not the direct cause of death?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison reach his food through someone or something other than the scientist, such as another person, an animal, or an object that had been contaminated by his work?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison get onto his hands again after he washed them, for example by him handling the poison or something containing it a second time before eating?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did he recontaminate his clean hands by touching something in the washing process itself, such as the tap handle he turned off after washing, which still carried poison from his earlier work?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The scientist worked with poison, and the tap handle was contaminated with it from his earlier work (his poisoned hands had touched it before). He washed his hands thoroughly, which cleaned them, but then turned off the tap with his clean hands and so touched the contaminated handle, which put poison back on his hands. He then ate his dinner with those hands, so the poison got onto the food or into his mouth and he died. It was an accident: no one intended it, and the poison was the same one he worked with.",
+    "result": "solved"
+   }
+  ],
+  "calls": 40
+ },
+ "seconds": 151.9
+}

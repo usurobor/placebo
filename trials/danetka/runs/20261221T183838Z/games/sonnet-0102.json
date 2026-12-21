@@ -1,0 +1,101 @@
+{
+ "puzzle": 102,
+ "title": "Noseless death",
+ "level": "medium",
+ "label": "5/10 MEDIUM",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The man was walking in the forest when a wild animal, which was rabid, attacked him and bit off his nose. He survived the attack itself and the wound healed or was treated, but the bite also infected him with the rabies virus. Rabies has an incubation period of weeks to months, and the face is close to the brain, so symptoms can show up fairly quickly. He seemed fine for a while. About three months later the disease broke out, with hydrophobia, convulsions and delirium, and he died of rabies. He did not die from losing his nose. The animal's bite carried the fatal infection, and he never received the vaccine or post-exposure treatment in time.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 16,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did the loss of his nose directly cause his death (for example through infection or bleeding)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was his death caused by a person (e.g., murder or an accident involving another person)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was his death related to the wild beast's bite in some other way, such as the beast having rabies or another disease that he contracted from the bite?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's death unrelated to the beast's attack, such as dying from old age or an unrelated illness or accident?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's death something that happened in a way connected to his missing nose being noticed, such as him being recognized or identified (or failing to be) because of the missing nose?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did he die from an illness (as opposed to an accident or violence)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did he die from old age (natural causes without a specific accident or violence)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did he die in an accident (as opposed to violence, suicide, or execution)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was he killed by a wild animal (a different attack from the one that took his nose)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did he die by suicide?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was he executed or killed in war or battle (death by violence from other people)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the man a real human being (not a statue, character in a story, or similar)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is he a character in a fictional work (a book, fairy tale, film or game)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the man an animal (not a human at all), for example a pet or a creature that is only called a man figuratively?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the 'man' an inanimate object or figure (such as a snowman, scarecrow, doll, or robot) rather than a living being?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The 'man' was a snowman built in the forest with a carrot for a nose. A wild animal, such as a hare or a deer, bit off and ate the carrot nose. The animal's bite had nothing to do with what happened next. About three months later, when the weather warmed up in spring, the snowman melted, and that is what 'died' means here.",
+    "result": "solved"
+   }
+  ],
+  "calls": 32
+ },
+ "seconds": 83.1
+}

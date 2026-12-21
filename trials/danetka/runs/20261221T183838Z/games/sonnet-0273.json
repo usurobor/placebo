@@ -1,0 +1,26 @@
+{
+ "puzzle": 273,
+ "title": "Mr. Clutski Goes Blind",
+ "level": "easy",
+ "label": "3/10 EASY",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "Mr. Clutski wears glasses. While he showered-room steam was filling the bathroom, his wife was in a hot shower, so the bathroom was full of warm steam. After he went outside into the freezing cold to clear snow from his car, his glasses got cold. When he rushed back into the warm, humid bathroom, the cold lenses instantly fogged up from the steam, so he suddenly couldn't see. Blinded by the fogged glasses, he tripped over the cat and stumbled into the shower, falling into the tub with his wife, who then joked that he could have waited until she was done.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 1,
+  "turns": [
+   {
+    "kind": "answer",
+    "text": "Mr. Clutski wears glasses. He went out into the freezing cold, then ran back into the bathroom, which was full of warm steam from his wife's shower. The warm, humid air made his cold glasses fog up completely, so he suddenly couldn't see. He tripped over the cat and fell into the shower with his wife.",
+    "result": "solved"
+   }
+  ],
+  "calls": 2
+ },
+ "seconds": 9.1
+}

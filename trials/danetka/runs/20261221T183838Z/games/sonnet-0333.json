@@ -1,0 +1,31 @@
+{
+ "puzzle": 333,
+ "title": "The Test",
+ "level": "easy",
+ "label": "3/10 EASY",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "The written test was a test of following instructions, and the instructions were hidden in it. Its first line told students to read the whole test before starting, and the last line (or an instruction in the middle) said something like: 'Do not answer any of the questions. Fold your arms and hand in a blank sheet of paper when time is up.' Ben read the entire test first, found that instruction, and followed it exactly: he folded his arms, wrote nothing, and handed in a blank page, so the teacher gave him an A. Jerry started answering right away without reading everything, missed the instruction, and wrote out good answers to the questions. Although his answers were correct, he failed the real test, which was reading and following directions, so he got an F.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 2,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Was the test's instruction to not answer any of the questions (for example, a test of following directions)?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The test was a test of following directions. Its written instructions told students to read everything first and not answer any of the questions (for example, the test said to read all the questions before starting and then to answer none of them, or to hand in a blank sheet). Ben read the whole test, saw the instruction, and followed it by leaving the paper blank, so the teacher gave him an A. Jerry started answering right away without reading the instructions carefully, so he did not follow the directions and got an F despite his good answers.",
+    "result": "solved"
+   }
+  ],
+  "calls": 4
+ },
+ "seconds": 13.0
+}

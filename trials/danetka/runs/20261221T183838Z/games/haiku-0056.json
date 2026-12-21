@@ -1,0 +1,146 @@
+{
+ "puzzle": 56,
+ "title": "Deadly scissors",
+ "level": "easy",
+ "label": "2/10 EASY",
+ "player": "haiku",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "The woman was a patient on supplemental oxygen or a ventilator. Someone came into her room and used the scissors to cut her oxygen or breathing tubing, cutting off her air supply. She suffocated, and the scissors were the weapon, but they never touched her body, so she had no cuts or wounds. The killer may have been a visitor, a staff member, or anyone who could enter the room unnoticed. They may have wanted her death to look like a equipment failure or a natural decline in a critically ill patient.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "unsolved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Was the woman killed by something other than the scissors themselves, such as a medical condition or poison?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die from an injury caused by the scissors that happened before she was brought to the hospital, and the scissors were used in a way that left no visible wound on her body?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die from a cause unrelated to the scissors' cutting, such as the scissors being used to open or hold something that caused her death indirectly, like an accident involving a falling or impact injury?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die from an allergic or medical reaction triggered by something the scissors touched or carried, such as a substance on the blades?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die from a physical blow or impact, such as being struck or pushed, rather than from anything the scissors did to her body directly?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die from a sudden medical event that was not caused by anyone, such as a heart attack or stroke, with the scissors being irrelevant to her death?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die because of a deliberate act by another person, such as being restrained or threatened, with the scissors serving mainly as a tool to intimidate or hold her, rather than causing any injury?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die because the scissors were used to cut a medical tube or line attached to her body, such as an IV line or breathing tube?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the woman already dead or near death before the scissors were used, with the scissors cutting a tube or line after she had died?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die because the scissors cut her breathing tube, cutting off her air supply while she was alive?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scissors cut an IV line, allowing air to enter her bloodstream and cause a fatal air embolism?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scissors cut a catheter or line that was carrying blood, so she bled to death from the line itself rather than from a wound on her body?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scissors cut a tube that was delivering something she needed to stay alive, such as oxygen, nutrition, or medication, so that she died from losing that supply?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scissors cut a tube that was holding back a substance, so that a large amount of medication or fluid then flowed into her body and killed her?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scissors cut a chest drain or other tube inside the chest, letting air into the chest cavity and collapsing her lung?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the tube the scissors cut part of a machine keeping her blood circulating, such as an ECMO or heart-lung bypass line?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the tube the scissors cut a drain or shunt inside her head, such that cutting it led to fatal pressure building up in her brain?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the tube the scissors cut connected to a device that regulated her heartbeat, such as a pacemaker wire?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die hours or days after the cut, from a delayed complication of the severed tube, rather than immediately?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the woman die because the scissors cut a nasogastric or feeding tube, and her stomach contents then went into her lungs (aspiration)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scissors cut a tube connected to an external gas supply, so that the released gas, rather than anything lost from her own body, killed her?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scissors cut the cuff inflation line or pilot line of a tracheostomy or breathing tube, so that the tube's seal failed and she suffocated or aspirated?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the tube the scissors cut part of a device that controlled her body temperature, such as an intravascular cooling or warming catheter?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scissors cut a tube supplying a drug whose sudden interruption, rather than an overdose, caused her death, such as insulin, an anesthetic, or a blood thinner?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "I could not pin down the exact mechanism. What the answers establish: the scissors cut a tube or line attached to the woman's body, not her skin. Her death was not immediate and was not caused by a heart, lung, brain, or temperature device, an IV air embolism, an aspiration, a blood or fluid release, or a drug interruption. The pacemaker question was ruled irrelevant, so the tube was probably not a cardiac device wire. The most likely reading is that someone cut a life-supporting or monitoring line, and her death followed from that cut through a route I did not identify. I would guess this was a deliberate act, but I cannot name the specific tube or the exact pathophysiology from these answers alone.",
+    "result": "wrong"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 172.2
+}

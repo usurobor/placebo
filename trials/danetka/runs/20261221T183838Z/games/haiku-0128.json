@@ -1,0 +1,106 @@
+{
+ "puzzle": 128,
+ "title": "Private space",
+ "level": "medium",
+ "label": "5/10 MEDIUM",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The bandit was never a hardened fugitive hiding from the police. He was a Venezuelan man who had been caught and released several times, and each time the police came, he simply locked himself in his bedroom. The arrest warrants were issued only sporadically, and each one covered only his person, not the private rooms of his home. Without a warrant specific to the bedroom and no legal right to force a locked private room, the officers could not break in, so each visit ended with them leaving empty-handed.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 17,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Is the bandit hiding in the bedroom because he is a fugitive who escapes by some other means, rather than the police simply failing to find him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the bandit have some kind of hidden or secret arrangement inside the bedroom, such as a tunnel or hidden exit, that the police don't know about?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the bandit's bedroom door or the police's entry involved in the puzzle in a way that the bandit was not actually in the house when the police searched it, i.e., he was elsewhere and the police found an empty house?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the bandit's protection tied to who he is, such as being a police officer, a government official, or someone with legal immunity?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the obstacle a legal rule about when or how police may enter a home, rather than anything physical about the bedroom or the bandit himself?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the bandit have some hidden physical advantage in the bedroom, such as a bunker, safe room, or reinforced door, that makes it impossible for the police to break in?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the bandit's bedroom located in a place where the police can't physically reach him without causing harm, such as on a high floor or roof, requiring them to climb or use special equipment?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the bandit's choice to lock himself in the bedroom connected to another person, such as a family member or child, who is in the house or bedroom with him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the person who locks himself in the bedroom someone other than the bandit himself, such as a decoy, double, or look-alike?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the bandit a police informant, or someone the police are secretly protecting, so that the raids are staged or known in advance?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the 'bandit' someone or something other than an ordinary living human, such as an animal, a doll, or a picture?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the bedroom itself outside the police's legal reach, for example because it lies across a national border or on foreign-owned or diplomatic ground?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the bedroom inside a foreign embassy or consulate located in Venezuela?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the bedroom lie across the national border, so that part of the house is in a neighboring country (such as Colombia or Brazil) while the rest is in Venezuela?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the bandit standing or lying in the part of the bedroom that lies in the neighboring country, so Venezuelan police cannot legally enter that part?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the neighboring country in question Colombia?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The bandit's house sits right on the Venezuela–Colombia border, and the bedroom is split by the line. The Venezuelan part is under Venezuelan law, but the Colombian part is foreign territory. When police come with a warrant, the bandit goes to the Colombian side of the bedroom, where they have no legal authority to enter. He locks the door and waits, and the police can only leave empty-handed, since a warrant from Venezuela doesn't let them cross into Colombia to arrest him.",
+    "result": "solved"
+   }
+  ],
+  "calls": 34
+ },
+ "seconds": 100.3
+}

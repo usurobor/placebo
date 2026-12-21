@@ -1,0 +1,146 @@
+{
+ "puzzle": 102,
+ "title": "Noseless death",
+ "level": "medium",
+ "label": "5/10 MEDIUM",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "He was a hiker or forest worker who was attacked by a wild animal, probably a bear, that bit off the front of his nose. He survived the attack, was treated, and went through reconstructive surgery, but the wound became infected and the infection spread into his bloodstream. The sepsis, or a complication of his injuries and treatment, killed him about three months after the attack, so the bite was the original cause even though it did not kill him immediately.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "unsolved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Was the man's death caused by something other than the bite itself, such as an infection or medical complication from the injury?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man die by his own hand or as a result of someone else's deliberate action?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man's death occur because of his own pre-existing condition, unrelated to the bite, such as a heart attack or stroke?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's death caused by a medical treatment or procedure intended to help him, such as surgery or medication, rather than by the bite or an accident?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's death caused by an accident or event that happened after the bite and was unrelated to his injuries?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the accident that killed him happen while he was still in the forest or nearby wilderness area where the beast attacked him?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed in a traffic accident, such as being hit by a vehicle?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by an animal or creature other than the beast that bit him, such as a second attack in the wild?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed in a fall from a height, such as a building, cliff, or ladder?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by a falling object, such as a tree, branch, or debris?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man die from drowning or another accident involving water?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man die by being struck by lightning or some other natural weather event, such as extreme cold, heat, or a storm?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by lightning?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by extreme cold, such as freezing or hypothermia during a winter storm or blizzard?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by extreme heat, such as heatstroke or a heat wave?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by a weather-triggered landslide, avalanche, or flood, rather than by lightning, cold, heat, or a falling object?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by high winds, such as a tornado or hurricane, rather than by lightning, cold, heat, or flooding?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by a natural hazard other than weather, such as an earthquake, tsunami, volcanic eruption, or sinkhole?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man electrocuted, for example by a downed power line or electrical wire knocked loose by a storm?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by hail or a hailstorm?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed in a plane crash or other aviation accident caused by bad weather, such as a storm or low visibility?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by a sandstorm, dust storm, or another weather event not already ruled out, such as fog, heavy rain, or drought?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed in a fire, such as a wildfire or building fire, that was started by a natural weather event?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed when a building or other structure collapsed on him during a weather event, such as a roof giving way under snow or wind?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "My best guess is a freak weather-related accident that none of my specific questions covered. The beast bit off his nose in the forest. He survived for three months, then died in an unrelated event outdoors during a storm, probably a weather phenomenon I did not name, such as a rare meteorological event or a strange gust that brought down an object. I could not pin down the exact mechanism. The answers ruled out nearly every common cause, so this reconstruction is a low-confidence guess.",
+    "result": "wrong"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 122.3
+}

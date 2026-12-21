@@ -1,0 +1,146 @@
+{
+ "puzzle": 845,
+ "title": "Radio Program",
+ "level": "medium",
+ "label": "6/10 MEDIUM",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The man was driving to work when he turned on the radio and heard a live call-in or talk show. A woman called in and, within five minutes, he recognized her voice as his wife's. She was talking about something that revealed she was having an affair, for example speaking affectionately to a lover, dedicating a song to him, or describing the secret relationship on air. Realizing his wife was cheating on him, he turned the car around, went home, and divorced her.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did the man hear something on the radio that revealed his wife was unfaithful or lying to him?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man hear his wife's voice on the radio (for example, calling in to a radio show)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man hear the radio broadcast something about his own home or about something happening at his house (for example, a news report about his home)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report say that something happened at his house, such as a fire, an accident or a police incident, that showed another man was there with his wife?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio broadcast something that revealed the wife was at home with a lover or that she had done something at home, such as a message dedicated to her from another man (e.g., a song dedication)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the radio broadcast a song dedication or message from another man to his wife, mentioning her by name and indicating a romantic relationship?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio pick up a live transmission from inside his own house, such as a baby monitor or cordless phone conversation, rather than a normal broadcast?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the broadcast explicitly mention the wife (by name or as the man's wife), as opposed to only describing something happening at his address?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the broadcast reveal that the wife was currently at home with another man (a lover)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the broadcast come from a traffic or news helicopter (or similar live report) that saw the wife with the other man at the man's home?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the person speaking on the radio the wife's lover himself, broadcasting live while at the man's home?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the person on the radio a third party (such as a caller, neighbor or host) who spoke about the wife's affair without knowing the man was listening?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the radio a two-way or dispatch radio used for the man's work (such as police, taxi or CB), rather than an ordinary broadcast station?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio hosts phone the man's house during the broadcast (for example a prank call or contest call) and someone other than the wife answered, revealing the lover?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The man was listening to a radio show whose hosts were phoning random listeners' homes for a live contest or prank call. He heard them dial his own house, and a man answered the phone instead of his wife. The hosts mentioned the wife by name or asked for her as the man's wife, and the man who answered made it clear that he was there with her. Because the call was broadcast live, the man learned from the radio that his wife was at home with a lover. He turned around, drove home, and divorced her.",
+    "result": "wrong"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man who answered the phone during the broadcast say or do something that the man recognized as proof of the affair, such as the man's voice being someone he recognized (e.g., his friend or brother)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man who answered the phone the man's own brother or close friend, whose voice the man recognized on the radio?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man recognize the voice of the person who answered the phone as someone he personally knew (such as a neighbor, coworker or boss)?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man who answered the phone on the radio claim to be the wife's husband (or say he lived at that house)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man who answered the phone say that the wife was busy or unavailable, such as in the shower or in bed, so that it was clear he was there with her?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man who answered the phone on the radio openly say he was the wife's boyfriend or lover (or otherwise state he was in a relationship with her)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man who answered the phone say something on air, such as that the husband was away or that he was waiting for the wife, which made it clear to the listener that the wife was secretly with him at the house?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man who answered the phone state his name on air, and did the husband recognize that name as someone his wife had told him she no longer saw or had never mentioned?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "After the man answered, did the wife herself come on the line and say something on air that revealed she was with another man?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "The man was listening to a radio show whose hosts phoned listeners' homes live on air. He heard them dial his own number, and a man answered. When the hosts asked for his wife by name, the man who answered did not say he was her husband or her lover. He casually said she was there with him, or that he was at the house with her, and the husband recognized his voice. The husband was out driving, so he knew this man had no business being at home with his wife. He realized she was having an affair, turned around, drove home, and divorced her.",
+    "result": "solved"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 139.3
+}

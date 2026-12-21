@@ -1,0 +1,126 @@
+{
+ "puzzle": 91,
+ "title": "The Hanged Man",
+ "level": "easy",
+ "label": "3/10 EASY",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The man hanged himself. He climbed onto a block of ice that he had made or brought to the lonely tree, tied a rope to a high branch, and put the noose around his neck. Then he kicked the ice block away, and it slowly melted overnight. Because the ice melted under the rope and the water soaked into the snow and dried, no footprints or ice remained to show how he got there or that he had stood on anything. The only tracks in the snow were John's, because John was the first person to walk to the tree after the man died. He was not the killer; he just came upon the body and left his own traces.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 21,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did John's presence at the tree cause the man's death, such that the man was killed by something related to John himself?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man already dead before he was hung on the tree?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man hang himself, meaning he died by suicide?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man killed by someone other than John, with the killer's intent being to make it look like a suicide?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's death an accident?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man climbing or working up in the tree when the accident happened?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man using a rope or cord around the tree when the accident happened?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's neck caught in his own scarf, clothing, or a wire while he was moving or falling, with the tree branch or trunk being what held him up?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man attached to some kind of equipment, such as a parachute, paraglider, harness, or sled, that got caught in the tree's branches?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's strangulation caused by the equipment's lines or straps wrapping around his neck when he was caught in the tree?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man paragliding or parachuting when the equipment caught in the tree?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man's paragliding flight take place at night?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man flying alone during the night flight, with no one else present in the air or on the ground with him?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Did snow fall after the man's death, covering any footprints or other traces left before John arrived?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man suspended in the air by his equipment from the moment it snagged in the tree until he died, never touching the ground near the tree?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's night paragliding flight planned in advance, such as a deliberate stunt, race, or recreational flight, rather than a forced or unplanned one?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man crash into the tree because he could not see it in the dark, due to poor visibility or a loss of control?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "answer",
+    "text": "The man was paragliding alone at night over the snowy field. His paraglider's lines snagged in the lone tree's branches, and as he was caught in the air, the lines wrapped around his neck. He hung suspended from the tree without touching the ground and died of strangulation during the night. No one else was involved, and the death was an accident. John arrived the next day and found the body, so the only traces at the scene were his own.",
+    "result": "wrong"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man trying to land in the snowy field when his lines snagged the tree?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man fail to cut or release his lines after they snagged, so his own inaction let the lines tighten around his neck?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "answer",
+    "text": "A man was paragliding alone at night over a snowy field, apparently trying to land. His lines snagged in the branches of the lone tree, and as he was caught in the air, the lines wrapped around his neck. He was left hanging, suspended by his equipment without touching the ground, and died of strangulation during the night. It was an accident with no other person involved. John came across the body the next day, so the only traces at the scene were his own.",
+    "result": "solved"
+   }
+  ],
+  "calls": 42
+ },
+ "seconds": 133.6
+}

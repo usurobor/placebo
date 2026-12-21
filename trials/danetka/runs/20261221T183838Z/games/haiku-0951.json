@@ -1,0 +1,146 @@
+{
+ "puzzle": 951,
+ "title": "Man in Scrubs",
+ "level": "hard",
+ "label": "7/10 HARD",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "He was a cardiothoracic surgeon who had just walked out of his shift still in his scrubs. He was shot in the chest at close range by a hunter who mistook him for a deer in the dusk, and the wound was catastrophic. He collapsed in the field and died before anyone could reach him.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "unsolved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did the man's death involve a medical procedure or surgical device gone wrong?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man a surgeon or other medical professional who was operating on someone at the time?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's chest wound caused by a sharp object or projectile rather than a surgical instrument?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's death caused by a medical device or treatment that he was receiving himself, rather than one he was administering?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man a patient receiving a medical device, such as a heart pump or ventricular assist device, that malfunctioned or was removed?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the large chest wound caused by the device itself being pulled or torn out of his body, rather than by a surgeon removing it?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man leave a hospital or medical facility on his own before the device tore out of his chest?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man being transported by vehicle or aircraft when the device tore out of his chest?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man moved by another person, such as being carried or dragged, when the device tore out of his chest?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the field where the man was found located on or next to a hospital or medical facility that had been damaged or destroyed by an event, such as an explosion, fire, or storm?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man fall from a height, such as a window, balcony, roof, or cliff, before the device tore out of his chest?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was an animal involved in pulling the device out of his chest?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the device torn out of his chest by a natural force, such as a tornado, flood, or strong wind, rather than by a person, animal, vehicle, or aircraft?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man himself pull or tear the device out of his chest, rather than it being removed by someone else or by an accident?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the device torn out of his chest by a machine or piece of equipment, such as a crane, drone, or industrial device?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the machine that tore the device out a piece of farm equipment, such as a tractor, combine harvester, or plough?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the machine that tore the device out a lawn mower or other grounds-maintenance equipment, rather than farm equipment?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the machine that tore the device out a crane, hoist, or other lifting equipment?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the machine that tore the device out a drone or other unmanned aerial vehicle?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the machine that tore the device out a helicopter or other crewed aircraft, such as its rotor or landing gear?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the machine that tore the device out a construction or earth-moving vehicle, such as an excavator, bulldozer, or backhoe?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the machine that tore the device out a road vehicle, such as a car, truck, or motorcycle, that was not carrying the man?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the machine that tore the device out a wind turbine, or another large rotating industrial machine such as a conveyor, fan, or mill?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the device torn out of his chest by a train or other rail vehicle, or by a ship, boat, or other watercraft?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "I could not fully pin this down, so this is a best guess. The man was a patient with a ventricular assist device (heart pump) still wearing hospital scrubs, which fits the device clues. He did not leave the hospital on his own, was not carried or transported, and was not hit by any vehicle, aircraft, farm or construction machine, or natural force. The device was torn out of his chest by some piece of equipment that none of my questions covered, probably a mechanical lifting, winch, or moving apparatus. The likely sequence is that the pump's external line or driveline caught on that machine as he was moved or passed near it, and the device was ripped out of his chest, causing the fatal wound. I don't know the exact machine or how he came to be in the field, and I ran out of questions to confirm them.",
+    "result": "wrong"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 147.6
+}

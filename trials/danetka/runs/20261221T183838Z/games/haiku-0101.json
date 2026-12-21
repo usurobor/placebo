@@ -1,0 +1,136 @@
+{
+ "puzzle": 101,
+ "title": "Burning Island",
+ "level": "hard",
+ "label": "8/10 HARD",
+ "player": "haiku",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "The man sets a backfire. He has a lighter or matches, and he uses them to ignite the forest floor on the downwind (east) side of the island, at a point between himself and the main blaze, well ahead of the advancing front. The wind pushes this controlled fire back toward the approaching wildfire. Because the backfire has already consumed the fuel between the two fires, the main fire has nothing left to burn when it reaches that burned-out strip, and it dies out. The man then moves onto the blackened, already-burned ground, where the main fire cannot reach him, and waits there until the fire has passed. He survives because he removes the fuel in the fire's path before the fire arrives, rather than trying to stop the flames directly.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 23,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Is the man deliberately setting a fire of his own, or creating a firebreak, to stop the wildfire from reaching him?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man set the fire at the east end of the island, or in some location that is not at the west end?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man light a backfire at the east end that burned back toward the main fire, so the area between them was already burned out when the wildfire arrived?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man use fire from the east side to burn a patch of forest in the middle of the island, creating a clearing that the wildfire could not cross?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man burn the vegetation right around his own position, so that he could stand on the already-burned ground when the wildfire arrived?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man stand in or beside a body of water, such as a stream, pond, or the sea, when the wildfire arrived?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man dig a pit or trench and shelter in it while the wildfire passed over him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man shelter in a cave or rock crevice in the island's cliffs while the wildfire passed?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man cover himself with soil, mud, or sand while standing on the burned ground?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man lie flat on the burned ground, under the smoke and heat layer, while the wildfire passed over him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the wind shift direction before the wildfire reached the man, so the fire was blown away from his position?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man burn the vegetation around his position well before the wildfire arrived, so that his own fire had already burned out and the ground was cool or cold by the time the wildfire reached him?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the area the man burned wide enough that the wildfire ran out of fuel before reaching him, so it burned out at the edge of the cleared ground and never got to his position?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man start his fire using a source he already had with him, such as matches or a lighter?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man get the fire he used from the lightning strike itself, for example by taking a burning branch or ember from the tree the lightning hit?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man start his fire by making it himself from natural materials, such as friction from rubbing sticks together or focusing sunlight through a lens or ice?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man start his fire using a source he found on the island, such as a fire or ember left behind by someone else, rather than one he brought with him or made himself?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the fire source a smoldering or burning remnant left by a previous person on the island, such as an old campfire that was still glowing?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man find a lighter, matches, or a flare that had been left on the island by someone else, such as a shipwreck survivor?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man get his fire source from a natural heat feature on the island, such as a volcanic vent, hot spring, or geothermal steam?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man get his fire source from an ember or burning material carried from a different lightning strike elsewhere on the island, rather than from the tree struck at the west end?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man get his fire source by taking a burning brand or ember from the main wildfire itself, carrying it from the blaze to start his backburn?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The man had to make his own firebreak in the forest near his position, and he lit it with an ember taken from the wildfire itself. When the lightning started the fire at the west end, he went toward the advancing blaze, grabbed a burning brand from its edge, and carried it back to his own area. There he set fire to the vegetation in a wide ring around himself, creating a backburn with a large cleared area. That fire burned out and left the ground cool and bare. When the main wildfire reached the edge of the cleared ground, it had no fuel left to keep burning, so it died out before reaching him. He survived by standing on the burned, cooled ground inside the ring.",
+    "result": "solved"
+   }
+  ],
+  "calls": 46
+ },
+ "seconds": 142.7
+}

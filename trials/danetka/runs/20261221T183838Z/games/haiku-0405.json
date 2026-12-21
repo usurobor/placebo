@@ -1,0 +1,51 @@
+{
+ "puzzle": 405,
+ "title": "Two Bags",
+ "level": "medium",
+ "label": "4/10 MEDIUM",
+ "player": "haiku",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "One bag is placed inside the other. The inner bag holds 50 marbles, and the outer bag holds 50 marbles of its own. Counting everything inside the outer bag, including the nested bag and its 50 marbles, it contains 100 marbles, which is twice the 50 in the inner bag. There are 100 marbles in total, and no marble is counted twice.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 6,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Are the two bags physically one inside the other?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the smaller bag placed inside the larger bag, with the marbles counted together as 100 total?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Does the larger bag hold 100 marbles in total, counting the ones inside the smaller bag, while the smaller bag holds 50?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Does the larger bag hold 50 marbles outside the smaller bag, so that its 100 includes the smaller bag's 50 plus its own 50?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the total of 100 marbles counted as distinct marbles, so the smaller bag's 50 are part of the larger bag's 100 and not additional to them?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "Two bags, one nested inside the other. The smaller bag holds 50 marbles and sits inside the larger bag. The larger bag also holds 50 marbles loose, outside the smaller bag. The 100 marbles are all distinct and counted once, so the total is 50 (small bag) + 50 (loose in large bag) = 100. Since the large bag contains everything, including the small bag and its 50 marbles, it is counted as holding 100 marbles, which is twice the small bag's 50. The puzzle works because the containment is counted as part of the larger bag, so the marbles are not double-counted when the bags are described as holding 100 and 50.",
+    "result": "solved"
+   }
+  ],
+  "calls": 12
+ },
+ "seconds": 49.2
+}

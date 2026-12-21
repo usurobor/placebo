@@ -1,0 +1,86 @@
+{
+ "puzzle": 510,
+ "title": "Strike for Less Money",
+ "level": "medium",
+ "label": "4/10 MEDIUM",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The headline is a misreading of a real strike: the workers are not asking for less pay. They are on strike over working hours. Their employer wants to change their schedule, such as cutting shifts or hours, or moving them from salaried or full-time terms to part-time, so their total earnings would fall. The workers are striking to keep their hours and pay, and a sloppy or sensational headline reverses this into 'Want to Make Less Money!' Another way to read the same story: the workers are paid by the hour, and the strike is a protest against being made to work fewer hours or shorter weeks. They do not want to make less money, and the headline mistakenly says they do. The alternative reading, which has the same effect, is that the headline is a deliberate pun. The workers are striking against a pay cut that the company is trying to impose, and the headline's wording is meant to sound absurd to catch the reader's attention.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 13,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Do the workers want their pay reduced because a higher income would cause them to lose something valuable, such as benefits or tax status?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the headline a misprint or misleading, such that the workers actually want to make more money (or the headline's wording misrepresents what they want)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking because their pay is tied to something (like hours or output) such that they want to work fewer hours, resulting in less money as a consequence?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking because they want a colleague or group of other workers (such as a lower-paid group) to be treated fairly, e.g., they want the company's money redistributed so that others get more while they earn less?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking because they want the company to survive or to save jobs (for example, by accepting lower pay to avoid layoffs or closure)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the strike about the workers being paid in a different way (for example, a different currency, a different payment schedule, or payment in kind) rather than about the amount of their wage itself?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Do the workers literally produce money (for example, they work at a mint or print currency), so that \"make less money\" refers to the product they manufacture?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking because they believe producing so much currency is harmful, for example by causing inflation that devalues the money they and others earn?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking because they are paid per unit of money produced (e.g., a piece rate) and want to produce fewer coins/notes, such that they don't want to work as hard?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Do the workers strike because the money they produce is being made with a flawed or dangerous process (for example, unsafe working conditions) that they want to change, rather than being about their own pay?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking because they object to what the money they produce will be used for (for example, funding something they consider immoral)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking because they are being made to produce too much money, meaning their workload or quota is too high?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The strikers work at a mint, producing coins or banknotes. Their quota is too high: they are being made to produce too much money and the workload is too heavy. They strike for a lighter workload and a lower quota, which means they would make less money, meaning less currency as a product. The headline plays on the double meaning of 'make money'.",
+    "result": "solved"
+   }
+  ],
+  "calls": 26
+ },
+ "seconds": 61.3
+}

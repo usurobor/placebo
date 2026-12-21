@@ -1,0 +1,91 @@
+{
+ "puzzle": 131,
+ "title": "Bowling ball",
+ "level": "hard",
+ "label": "7/10 HARD",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The man was a window washer, roofer, or someone otherwise working at height, such as on a high balcony or the roof of a building, who was holding a bowling ball (or moving it, perhaps carrying it up to a high place for a stunt or delivery). He lost his grip and let go of it. The ball fell, but he did not simply watch it fall: it either landed on him or caused an accident that injured him. The most likely version is that he was standing on a ladder or elevated platform and dropped the ball onto his own foot (or the ball rolled and struck him), breaking his toes or foot, so he was rushed to the hospital. Alternatively, he let go of it while bowling with a ball whose finger holes caught his thumb, so that the ball's swing pulled him off balance and he fell and was badly hurt. Either way, releasing the bowling ball led directly to his injury a moment later, and that is why he was taken to the hospital.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 14,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Was the man injured by the bowling ball itself (for example, it fell on him or hit him)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man release the bowling ball while standing at a high place (e.g., above the ground floor, not on a bowling lane)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's injury caused by the bowling ball hitting his own body after he released it, for example because it was still attached to him, bounced back, or rolled back to him?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the bowling ball hit the man's foot (or leg) after he dropped it, for example because he dropped it accidentally while holding it at his side or while lifting it?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man's finger get stuck in the bowling ball's finger hole so that the ball pulled him along or injured his hand when he released it?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the ball roll down a bowling lane normally and then come back to hit the man, for example because of a malfunction in the ball return or the pinsetter?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man's injury happen because he was doing something other than bowling, such as being in a place where the bowling ball was thrown onto him from a vehicle or by another person?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man a passenger in a vehicle (such as a car or truck) when the bowling ball he let go of was involved, for example the ball rolled inside the vehicle and caused an accident?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man let go of the bowling ball while he was on or near a bowling lane, in a way that the ball itself was unusual, such as the ball being a heavy object he was carrying that made him fall (e.g., he lost his balance and fell on it)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man driving or operating a vehicle when he let go of the bowling ball?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man lying down or otherwise below the ball when he let go of it, so that it fell onto his body, for example his chest or face?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the bowling ball connected to the man or to something else by a rope, cord, or similar tether when he let go of it?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the rope attached to the man's body (for example around his leg or hand), so that the ball pulled him or struck him when he let go?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "The man was doing a physics pendulum demonstration, not bowling. A bowling ball hung from the ceiling or a frame on a rope, and he held it against his face or chin and let go. The ball was supposed to swing away and back and stop just short of him, because it can't rise higher than where it started. Instead he flinched, or moved forward, or pushed the ball as he released it. The ball swung back and hit him in the face, and he was rushed to the hospital.",
+    "result": "solved"
+   }
+  ],
+  "calls": 28
+ },
+ "seconds": 70.5
+}

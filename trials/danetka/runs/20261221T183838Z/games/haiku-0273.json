@@ -1,0 +1,51 @@
+{
+ "puzzle": 273,
+ "title": "Mr. Clutski Goes Blind",
+ "level": "easy",
+ "label": "3/10 EASY",
+ "player": "haiku",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "Mr. Clutski had just come in from the freezing cold, so when he burst into the steamy bathroom his glasses instantly fogged over from the hot shower vapor. Blinded, he tripped over the cat and fell into the shower with his wife, who was still in it. He wasn't hurt, just soaked, and that's why she said he could have waited until she was done.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 6,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did Mr. Clutski lose his sight because of a medical condition or physical problem that began in the bathroom, rather than anything caused by someone else?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was Mr. Clutski's loss of sight caused by something he ate or drank that morning?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did Mr. Clutski's glasses fog up when he went back into the steamy bathroom from the freezing cold outside?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the steam fog Mr. Clutski's glasses so completely that he could not see through them at all?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the fogging of his glasses the only thing that stopped Mr. Clutski from seeing, so that he would have seen fine without the steam?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "Mr. Clutski's glasses fogged up when he went back inside. He had just come from the freezing cold outside, and the bathroom was full of steam from his wife's hot shower. The condensation fogged his lenses so completely that he was effectively blind. He could not see the cat, tripped over it, and stumbled into the shower with his wife. His wife's line is a joke about his bad timing: he wanted to tell her something, and he ended up in the tub with her anyway.",
+    "result": "solved"
+   }
+  ],
+  "calls": 12
+ },
+ "seconds": 31.3
+}

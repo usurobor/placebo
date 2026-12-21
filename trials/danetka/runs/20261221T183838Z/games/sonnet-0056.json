@@ -1,0 +1,71 @@
+{
+ "puzzle": 56,
+ "title": "Deadly scissors",
+ "level": "easy",
+ "label": "2/10 EASY",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The woman was a patient in the hospital who had undergone surgery, and a surgeon accidentally left a pair of scissors inside her body. The scissors were never removed and, over time, caused internal damage, such as a perforated organ, internal bleeding, or a fatal infection (sepsis). Because the scissors were inside her body, there were no external cuts or wounds on the body, and the surgical incision had been closed. She died of this medical negligence, so the scissors were the 'murder weapon' even though no outside cut or wound was visible.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 10,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Was the woman killed by something other than a direct physical attack on her body, such as a failure of a hospital procedure or equipment (e.g., scissors used on something connected to her life support)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scissors cut something connected to the woman's life support, such as a power cable or oxygen tube, causing her death?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the woman's death intentional, i.e., did someone deliberately cut the life support cable or tube to kill her?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the woman a patient in the hospital who was on life support at the time she was killed?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the person who cut the life support cable or tube a hospital staff member (e.g., a nurse, doctor, or other employee)?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Was the woman killed by the scissors cutting a power cable that supplied electricity to her life support machine (as opposed to an oxygen or fluid tube)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the woman killed by someone other than herself, who cut the cable knowing it would cause her death, as a deliberate murder rather than an accident?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the cutting of the power cable done with the scissors in a way that caused an electric shock that killed her (e.g., electrocution), rather than simply cutting off power to her machine?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the killer a close relative or acquaintance of the woman who wanted her dead for personal gain, such as an inheritance?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "answer",
+    "text": "The woman was a patient in the hospital, kept alive by a life support machine that ran on mains electricity. Someone deliberately used a pair of scissors to cut the machine's power cable. The machine stopped and she died, but not from electric shock. The scissors were the murder weapon, yet they never touched her body, so she had no cuts or wounds.",
+    "result": "solved"
+   }
+  ],
+  "calls": 20
+ },
+ "seconds": 46.0
+}

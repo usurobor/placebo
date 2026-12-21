@@ -1,0 +1,146 @@
+{
+ "puzzle": 512,
+ "title": "Neat Clean Man",
+ "level": "medium",
+ "label": "4/10 MEDIUM",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The scientist was handling a poison in his laboratory and had washed his hands thoroughly before dinner, so there was no residue on his hands. The poison was not on his hands at all. Instead, it was in his food or drink: someone had tampered with his dinner, or he had accidentally ingested it through a contaminated utensil, plate, or cup that he touched while eating. The clean hands are the clue that rules out skin contact, so he died from poison that had been placed in the food he was eating.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "unsolved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did the scientist wash his hands because he was about to eat, and was the poison already on his hands or somewhere he would touch food, rather than in the dinner itself?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison on the scientist's hands as a result of his own work, such that washing them was what he did to remove it before eating?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scientist's washing remove the poison entirely, so that the poison was actually still present on his hands and transferred to the food he ate, rather than being fully washed away?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scientist die because the poison was in the water or soap he used to wash his hands, rather than on his hands themselves?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison something the scientist had ingested or been exposed to through the air (like a gas or fumes) rather than through touching or eating?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison enter his body through his skin, meaning it was absorbed after the washing rather than being transferred from his hands to the food?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison get onto the utensils or dishes he used to eat, rather than onto his hands or the food itself?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison enter his body through a cut or wound on his hand that was already there before he washed?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scientist die from something other than the poison he worked with, such that the poison was a red herring?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did some of the poison remain on his hands after he washed, and did he transfer it into his body by eating with his fingers or touching his mouth, rather than through the food or utensils?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison in the food he ate, placed there by someone other than the scientist?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scientist deliberately put the poison into his own dinner himself, knowing it would kill him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison already absorbed through his skin during his work, before he washed his hands, so that washing could not stop it?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison in something he drank with his dinner, such as a glass of water, wine, or juice, rather than in the food or on his hands?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison on the plate he ate from, rather than on his hands, utensils, drink, or food?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison somewhere on the scientist's body other than his hands, such as his face, hair, or clothing, that transferred to his food or mouth while he ate?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the poison naturally present in the food he ate, rather than being something added to it by anyone?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scientist die from poison he had inhaled or absorbed during his work earlier, with the effect only appearing at dinner, rather than from anything he touched or ate at dinner?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison remain on his hands after washing and then react with something in his food, drink, or saliva to create a different substance that killed him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison reach the dinner through the scientist's work itself, such as food or an ingredient he had grown, handled, or prepared in his lab, rather than through anything he did while washing or eating?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison enter his body through his eyes or nose, for example by him rubbing his eyes or touching his face while eating?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scientist get the poison onto his food from an object he touched after washing his hands, such as a salt shaker, condiment bottle, or serving utensil shared at the table?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the poison get onto the towel he dried his hands with, and then transfer from the towel to his food or mouth?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the scientist die because the washing itself, such as a reaction between the poison on his hands and the water or soap, released a toxic substance that he then ate or breathed in at dinner?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "I could not reconstruct this with confidence. The 24 answers ruled out nearly every ordinary route: hand-to-food transfer, residue left after washing, the water, soap, towel, utensils, plate, drink, shared objects, eyes and face, inhalation, self-poisoning, third-party tampering, and a reaction producing a toxin. My best unverified guess is that the poison was delivered through a channel none of my questions covered, such as contact with another person or an object outside the dinner setting. Treat this as a guess, not a solution. The host should reveal the actual story.",
+    "result": "wrong"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 221.8
+}

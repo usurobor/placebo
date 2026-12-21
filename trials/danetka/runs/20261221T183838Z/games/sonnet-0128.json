@@ -1,0 +1,56 @@
+{
+ "puzzle": 128,
+ "title": "Private space",
+ "level": "medium",
+ "label": "5/10 MEDIUM",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "The bandit's house stood right on the border between Venezuela and a neighbouring country (Colombia), and the border line ran through the house. His bedroom was on the foreign side. Venezuelan police had a warrant that was valid only in Venezuela. They could enter the Venezuelan part of the house, but when they came, he went into the bedroom, which was in the other country, and locked the door. The police had no jurisdiction there and could not cross the border without causing an international incident or going through extradition. So they could not arrest him and left empty-handed. He simply stepped across the border inside his own house each time they came.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 7,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Is the bandit's locking himself in the bedroom a trick to hide from the police (i.e., he hides there so they can't find him)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the police see the bandit in person when they entered his house?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the bandit actually inside the bedroom when the police were in his house?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the police refrain from breaking into the bedroom because they were unable or not allowed to open it (e.g., legal or physical reasons), rather than being afraid of him?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the bedroom legally outside the police's jurisdiction (for example, located in another country or on diplomatic or protected territory)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Does the bandit's house stand on the border between Venezuela and another country, so that the bedroom is on the other country's side?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The bandit's house stands on the Venezuela–Colombia border (or another neighboring country), and the bedroom lies on the other country's side. When the Venezuelan police entered the house with the warrant, the bandit simply went into the bedroom, which was on foreign territory where Venezuelan police have no jurisdiction. He wasn't hiding from them; he was just stepping out of their legal reach. The police couldn't enter or arrest him there without violating the other country's sovereignty, so they left empty-handed each time.",
+    "result": "solved"
+   }
+  ],
+  "calls": 14
+ },
+ "seconds": 37.7
+}

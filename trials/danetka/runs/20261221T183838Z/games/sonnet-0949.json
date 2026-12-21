@@ -1,0 +1,41 @@
+{
+ "puzzle": 949,
+ "title": "Willy Pete",
+ "level": "hard",
+ "label": "7/10 HARD",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "Willy Pete is not a person. It is military slang for white phosphorus (WP), a smoke-producing munition. During the exercise, a white phosphorus smoke round or grenade landed in front of Sinbad. It could have been fired by the simulated enemy to screen their mine-laying, or it could have been part of the exercise. The round made a thick, wide smoke screen that hid the enemy squad from view. Sinbad ran 20 steps left, and the cloud was still in his line of sight because it was wide and spreading, perhaps pushed along by the wind. He then ran 40 steps back to the right, which put him 20 steps right of where he started, and the smoke still blocked his view. The smoke cloud was wider than the distance he moved in either direction, so he could not see around it to watch the mines being planted.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 4,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Is Willy Pete a smoke screen (white phosphorus smoke) rather than a person?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the smoke screen large enough that it spread wider than the 20 steps Sinbad ran left, so it covered his view in both directions (e.g., a wide smoke cloud deliberately laid down by the simulated enemy)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the smoke screen drift or move along with the wind, following Sinbad as he ran, so that it kept blocking his view?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "answer",
+    "text": "Willy Pete was a white phosphorus smoke screen, not a person. The simulated enemy laid it down as a wide smoke wall, which is why they were planting mines unseen. It stretched more than 20 steps to Sinbad's left and more than 20 steps to his right of where he started. So running 20 steps left, then 40 steps back (ending 20 steps right of his start), kept him behind smoke each time and he never got a view of the squad.",
+    "result": "solved"
+   }
+  ],
+  "calls": 8
+ },
+ "seconds": 25.9
+}

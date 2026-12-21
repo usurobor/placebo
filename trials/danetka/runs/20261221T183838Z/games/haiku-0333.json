@@ -1,0 +1,141 @@
+{
+ "puzzle": 333,
+ "title": "The Test",
+ "level": "easy",
+ "label": "3/10 EASY",
+ "player": "haiku",
+ "recall": {
+  "outcome": "recalled",
+  "answer": "The test's opening instruction told students to read the entire paper before writing anything, and its final item said that anyone who had read the whole test should hand in a blank sheet without answering. Ben read everything, saw that instruction, and obeyed it by folding his arms and submitting a blank page, which showed he had understood and followed the directions. Jerry was so eager to answer that he started writing right away and never reached the instruction, so he did the questions but failed to follow the directions, which earned him an F. The teacher graded on instruction-following, so the blank page got the A and the correct work got the F.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 24,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Is the answer related to Ben and Jerry being a well-known ice cream brand, rather than the two boys being classmates?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the answer related to the test itself, such as the way it was written or what it said, rather than the boys' behavior during the test?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the key issue that the test paper itself was blank or had no questions printed on it, so Ben's blank answer was actually the correct response?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the test contain a trick, such as a note or instruction on the paper saying something like 'Do not answer any questions' or 'Only answer question 1' that Ben followed?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the test paper contain a written instruction, printed on the paper itself, that told the students not to answer the questions but to do something else instead?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction on the test paper written somewhere other than the questions themselves, such as on the back of the page or on a separate cover sheet, so that Ben read it but Jerry did not?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the test paper contain a line near the top or in the header, such as 'Read all the way through before you begin', that Ben followed and Jerry did not?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Was there a question printed on the test that instructed students to do something other than answer the questions, such as writing nothing or handing in the paper blank, and that Ben followed correctly?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction in the first question on the test, which Jerry answered without reading through to see that it told him not to answer the questions?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students to hand in a blank sheet located in the last question on the test?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students to leave the questions unanswered located in question 2?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students to hand in a blank sheet located in question 3?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students to hand in a blank sheet located in question 4?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students not to answer the questions located in question 5?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students not to answer the questions located in a question numbered 6 or higher?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students not to answer the questions located in question 3?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students not to answer the questions located in question 4?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students to leave the questions unanswered and hand in a blank sheet printed after the last numbered question, such as in a footer or closing line below it?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction that Ben followed located in question 1, and did it tell students to do something other than answer the questions, such as writing only their name or handing in the paper blank?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the test contain a numbered question whose text tells the student not to answer any of the questions if they have read through to the end?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the test instruct students to do nothing other than read it, with no writing or answering required?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling the students to only read the test, with no writing, located in the opening sentence or title above question 1?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the instruction telling students to only read the test written within the text of a numbered question, such as in brackets or as part of its wording, rather than as a separate standalone line?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "The test paper contained an instruction telling students to only read it and not write or answer anything, and to hand in the paper as it was. Ben read the whole test, saw this instruction, and followed it by handing in a blank sheet, so the teacher gave him an A. Jerry started answering the questions without reading the whole test, missed the instruction, and handed in his answers, so he got an F. The teacher was testing whether the students followed the instructions, not how well they answered the questions.",
+    "result": "solved"
+   }
+  ],
+  "calls": 48
+ },
+ "seconds": 156.6
+}

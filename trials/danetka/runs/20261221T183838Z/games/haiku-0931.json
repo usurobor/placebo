@@ -1,0 +1,146 @@
+{
+ "puzzle": 931,
+ "title": "The Purple Stain",
+ "level": "hard",
+ "label": "7/10 HARD",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "You are a dog (or similar fur-bearing pet) who was brought to a veterinary clinic with a deep, infected wound, possibly from a bite or an injury. The stainer is the veterinarian or vet tech who treated you. To disinfect the wound and mark the infected area for monitoring, they applied gentian violet, a purple antiseptic dye that also fungal and bacterial infections, which stained the fur around the wound. You found the purple stain horrifying, but the antiseptic treatment and prompt care controlled the infection and saved your life that day.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Are you an animal whose fur coat was stained by a creature or event in the wild?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a living being that is not an animal, such as a human?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are you an inanimate object, such as a piece of clothing or furniture, rather than a living being?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a mythical or fictional creature, such as a unicorn or a dragon?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a living being that is a plant or fungus rather than an animal or human?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a living being that is a microorganism, such as bacteria, that is too small to see with the naked eye?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Were you stained deliberately by a human, for example by a person spraying or marking you?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Were you marked with purple dye by a person for identification or tracking, such as a sheep or livestock marking?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a sheep or other livestock that was marked with purple dye by a farmer, and the marking saved your life, for example by letting rescuers find you or by identifying you as already claimed or inspected?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Were you a wild (non-domestic) animal that was marked with purple dye by wildlife researchers, rangers, or conservationists?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the purple dye help rescuers locate you after you were trapped, injured, or in danger?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the purple dye protect you by making predators or poachers avoid or leave you alone?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a wild animal whose fur or hide is valued by poachers, so the purple dye made you less attractive to them?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a mammal?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a marine mammal, such as a seal, sea otter, or fur seal?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a sea otter?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a fur seal?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a seal (a pinniped other than a fur seal), such as a harbor seal or elephant seal?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a harbor seal (also called a common seal)?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a seal that lives in an inland or freshwater body of water, such as the Caspian seal or Baikal seal?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a monk seal (a seal of the genus Monachus or Neomonachus, such as the Hawaiian monk seal or Mediterranean monk seal)?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a seal that lives in Antarctic or sub-Antarctic waters?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a northern elephant seal, which lives in the North Pacific rather than in Antarctic or sub-Antarctic waters?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Are you a sea lion (an eared seal, such as a California sea lion or Steller sea lion) rather than a true seal?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "You are a wild seal (a true seal, not a fur seal, sea lion, or sea otter, and not an Antarctic species). Researchers or conservationists marked you with purple dye for tracking or monitoring. Poachers who wanted seal pelts avoided you because a dyed pelt is worthless on the market, so the stain protected you from being killed. My best guess is a common (harbor) seal, but the host's 'irrelevant' answers left the exact species open.",
+    "result": "solved"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 150.7
+}

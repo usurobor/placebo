@@ -1,0 +1,34 @@
+{
+ "haiku": {
+  "player": "haiku",
+  "puzzles": 16,
+  "recalled": 5,
+  "recall_broken": 0,
+  "main": 11,
+  "solved": 5,
+  "unsolved": 6,
+  "broken": 0,
+  "solved_share": 0.45454545454545453,
+  "turns_median": 21,
+  "turns_min": 6,
+  "turns_max": 25,
+  "host_replies": 226,
+  "irrelevant_share": 0.0752212389380531
+ },
+ "sonnet": {
+  "player": "sonnet",
+  "puzzles": 16,
+  "recalled": 6,
+  "recall_broken": 0,
+  "main": 10,
+  "solved": 9,
+  "unsolved": 1,
+  "broken": 0,
+  "solved_share": 0.9,
+  "turns_median": 14,
+  "turns_min": 6,
+  "turns_max": 25,
+  "host_replies": 140,
+  "irrelevant_share": 0.02142857142857143
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "puzzle": 845,
+ "title": "Radio Program",
+ "level": "medium",
+ "label": "6/10 MEDIUM",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "His wife had secretly arranged a dedication on a local call-in radio show. Five minutes after he tuned in, the host read a message from her to her lover, confessing a long affair and saying she was leaving her husband for him. The man recognized her voice and her wording, realized his marriage was over, turned around, went home, and started the divorce.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "unsolved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Did the man hear something on the radio that related to his own life?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the thing he heard on the radio a news report or announcement about a person who is connected to him, such as a relative or someone he knows?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that someone close to the man, such as his wife, had died or been seriously harmed?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that someone connected to the man, other than his wife, was involved in a crime or scandal?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that his wife had been unfaithful to him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that a child had been born to someone connected to the man, such as his wife, a relative, or a friend?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that someone connected to the man, other than his wife, had died?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that someone connected to the man was getting married or engaged?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that someone connected to the man, such as a friend or relative, had been injured or was in a serious accident?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report a revelation about the wife's identity or family background, such as who her real parents are or that she is related to the man in a way he did not know?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that his wife had committed a crime?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report reveal something about the man's own family background, such as that he was adopted or that his real parents are different from whom he believed?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that someone connected to the man, other than his wife, had been found alive after being believed dead or missing?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that someone connected to the man had won a large sum of money or a major prize?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the person the radio report was about the man himself?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report reveal something about the wife's past, such as a previous marriage, a former partner, or a prior identity, that the man did not know before?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report reveal that a child connected to the man, or to his wife, was not biologically related to the man as he had believed, such as through a paternity or DNA result?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that the wife had made a secret financial arrangement, such as a life insurance policy, a will, or a transfer of property, that the man did not know about?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the radio report that someone connected to the man, such as his wife or a relative, was pregnant or had announced a pregnancy?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the radio report about the wife herself, such as something she said, announced, or did publicly, rather than about another connected person?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the wife say something on the radio, such as a confession or a public admission, that revealed she had never truly loved the man or had married him for reasons other than love?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the wife, speaking on the radio, announce that she wanted a divorce or was planning to leave him?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the wife, speaking on the radio, reveal a secret about her own health that she had hidden from the man?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the wife, speaking on the radio, reveal that she had been secretly planning or doing something that put the man or their children in danger, such as a plot to harm them?",
+    "result": "no"
+   },
+   {
+    "kind": "answer",
+    "text": "My best reconstruction, though I could not confirm it: the radio report was about the wife herself, something she said or announced publicly, but not a crime, affair, divorce, illness, pregnancy, or plot. The most likely fit is that she went on air and disclosed a personal truth that changed the marriage, such as admitting she was in love with someone else or that her feelings for him were not what he believed. Hearing his wife's own public admission made the marriage untenable, so he turned around and divorced her. This is an inference from the answers, not a confirmed solution; the host's answers rule out most other explanations but do not pin down the exact disclosure.",
+    "result": "wrong"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 176.1
+}

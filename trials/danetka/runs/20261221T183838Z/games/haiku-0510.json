@@ -1,0 +1,126 @@
+{
+ "puzzle": 510,
+ "title": "Strike for Less Money",
+ "level": "medium",
+ "label": "4/10 MEDIUM",
+ "player": "haiku",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "Workers at a factory had been required to work very long mandatory overtime shifts, which made their earnings far above their normal base pay. The overtime was exhausting and dangerous, and several workers had been injured from fatigue. The union went on strike not for higher pay but to end the forced overtime, accepting a lower paycheck in return for a standard 40-hour week and safer conditions. The headline reads as a paradox because the strikers were demanding less total income.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 21,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Is the strike organized by workers who are protesting a pay raise or a demand for higher wages being offered to them?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking in order to get their employer to reduce their working hours or require them to do less work, while keeping their pay the same or close to it?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the strike happening because the workers are being forced to take a pay cut or lose benefits that they did not agree to, and they want their original pay back instead?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking because their employer announced a change that would reduce their working hours, and they are opposing it because the shorter hours come with a pay cut that they say is too large?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking to get fewer hours, with their pay reduced in proportion to those hours?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking to pressure their employer into cutting their own pay, because they want the company to avoid layoffs or closure during financial trouble?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the strike about pay cuts for someone other than the strikers, such as executives or management, rather than a pay cut for the workers themselves?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the headline's \"make less money\" refer to something other than the workers' own pay, such as the company's profits or revenue?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the strike about mandatory overtime or extra shifts, with the workers wanting the employer to end them so they stop earning that extra money?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking to end a bonus, commission, or incentive pay they currently receive, rather than to change their base pay or hours?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Would the workers' total pay stay the same, so that the 'less money' refers only to a lower hourly rate, because they are working fewer hours for the same weekly or monthly pay?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the strike about reducing working hours, where pay drops but by less than the percentage cut in hours, so the workers take home slightly less money overall?",
+    "result": "irrelevant"
+   },
+   {
+    "kind": "question",
+    "text": "Is the strike about a cap or limit on how much the workers can earn, set by a union rule, law, or contract, rather than by the employer's pay decisions?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the workers striking to earn less because their current pay pushes them over a government benefit eligibility limit or tax threshold, so that earning less would leave them with more money overall?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the strike about the workers losing tips, overtime premiums, or allowances, while their base pay stays the same?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does 'make less money' refer literally to physical currency, meaning the strikers are workers who produce banknotes or coins, such as at a mint or printing works?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Are the mint or printing-works workers striking to pressure the government or their employer into reducing how many coins or banknotes are produced?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the strike motivated by concern that printing too much money causes inflation, so the workers want the government to stop or reduce currency production?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the mint or printing-works workers striking because producing the coins or banknotes exposes them to a health or safety hazard, such as toxic materials or dangerous machinery?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Are the mint or printing-works workers striking because their production quotas or workload are too heavy, so they want fewer coins or banknotes produced per shift while keeping their current pay?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "Mint or printing-works employees (the workers who produce coins or banknotes) went on strike. Their production quotas and workload were too heavy, so they demanded fewer coins or banknotes produced per shift while keeping their current pay. The headline is a pun: the workers want the government or employer to have them 'make less money,' taken literally as physical currency, rather than wanting a pay cut themselves.",
+    "result": "solved"
+   }
+  ],
+  "calls": 42
+ },
+ "seconds": 139.4
+}

@@ -1,0 +1,101 @@
+{
+ "puzzle": 332,
+ "title": "Early or Late?",
+ "level": "easy",
+ "label": "3/10 EASY",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The woman is a widow-like figure only in the sense of a ritual: she is setting the table for a dinner she knows will be late. Her husband's flight or train from the work trip was delayed, and he phoned or texted her ahead of time to say he would be late, so she isn't worried. She set the table early, expecting him around dinner time, but he had already told her he would arrive later than planned (for example because of a delayed flight or heavy traffic). When an hour passes without him, it matches what he told her, so she calmly waits and keeps the meal warm until he arrives.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "solved",
+  "detail": "",
+  "turns_used": 16,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Is the husband dead?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the husband let her know ahead of time that he would be late or delayed?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband already at home (e.g., he arrived earlier and is in the house)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband someone who is not expected to be physically present, for example, is she setting the table for a husband who is a ghost, a memory, or an imagined person?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Does the lady know that her husband is going to be late or not arrive at the expected time because of a reason she is aware of (e.g., she knows his flight/train is delayed)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband's lateness something she expected or considers normal, for example because she knows he is not due to arrive until later than the dinner time she set the table for?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the lady setting the table for a time much later than when her husband is expected to arrive, for example because she is preparing for a later meal such as a late dinner?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the lady in a place or situation where time works differently for her, such as a different time zone, so that the hour that passed doesn't mean he is late?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband expected to arrive later than the time she set the table, such that she knows he won't be home until after the hour has passed (e.g., she set the table early in advance)?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband expected to arrive home on a later night or day than the one she set the table for (e.g., she set the table on a different day than his arrival)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband expected to arrive home later that same night, after dinner time, so that the table was set early and she simply knows he will arrive later than the hour that passed?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Did the lady set the table early on purpose because she was busy later, with the husband's arrival time simply being later than the usual dinner time (e.g., his flight lands late at night)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Is she simply not worried because the husband isn't due home yet (his scheduled arrival is still later), with nothing else unusual about the situation?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Is the husband's expected arrival time later than the time she sets the table because she set the table at a time when she thought he would be home sooner, but then learned his arrival was later (e.g., she was told after setting the table)?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did she simply set the table well ahead of the time he was due, so that the hour that passed was still before his expected arrival?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "The woman set the table well in advance of her husband's expected arrival. He is returning from a work trip later that night and is not due home until after the hour has passed. He is not dead, not already home, and not delayed. Nothing unusual has happened. He is simply not late. Since his scheduled arrival time hasn't come yet, she has no reason to worry.",
+    "result": "solved"
+   }
+  ],
+  "calls": 32
+ },
+ "seconds": 67.9
+}

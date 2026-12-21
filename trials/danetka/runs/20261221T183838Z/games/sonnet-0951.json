@@ -1,0 +1,146 @@
+{
+ "puzzle": 951,
+ "title": "Man in Scrubs",
+ "level": "hard",
+ "label": "7/10 HARD",
+ "player": "sonnet",
+ "recall": {
+  "outcome": "not_recalled",
+  "answer": "The man was a surgeon (or other medical worker) who was a heart or organ-transplant courier/surgeon flying in a medical helicopter or small plane to retrieve a donor organ. The aircraft crashed in a field, and he was killed in the crash. The hole in his chest was caused by impact: a piece of the wreckage, such as a broken rotor blade, strut or fuselage fragment, impaled him. He was in scrubs because he was heading straight to or from an operation, and he was in a field because that is where the aircraft went down.",
+  "calls": 2
+ },
+ "game": {
+  "outcome": "unsolved",
+  "detail": "",
+  "turns_used": 25,
+  "turns": [
+   {
+    "kind": "question",
+    "text": "Was the man a surgeon or other medical worker who was working at the time of his death?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man a skydiver or otherwise falling from a height when he died?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's death caused by a crime, such as being shot or attacked by another person?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's death an accident involving a vehicle or aircraft, such as a plane or helicopter crash?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the large hole in his chest the direct cause of his death?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man's death caused by an animal, such as being attacked or eaten by a wild animal?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the hole in his chest caused by something striking or passing through him from outside, such as a projectile, debris, or lightning?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the hole in his chest caused by something that originated inside his own body or that he carried or had inside him, such as an explosion or a burst device?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man a patient or someone who had recently had a medical procedure or implanted device, such as a pacemaker or surgical device, that caused the hole?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the man wearing scrubs because he was a hospital patient who had left the hospital, and did his death occur in a field because he wandered or traveled there after a procedure or device implantation?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did an implanted device or object inside his body malfunction or explode, tearing the hole in his chest?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the hole in his chest made by a medical procedure performed on him, such as surgery to remove or replace an organ?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the hole in his chest caused by a disease or medical condition (such as an infection, tumor, or tissue decay) rather than by an object or an injury?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the hole in his chest come from an explosion of something he was carrying or had inside him, such as a bomb, explosive or pressurized container?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the hole in his chest caused by something living that grew or emerged from inside his body, such as a parasite or creature bursting out?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man himself deliberately cause the hole in his chest, such as by shooting himself or cutting into his own chest?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the hole in his chest come from a surgical wound or incision from a recent operation that reopened or failed to heal, rather than being cut fresh?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did his own organ, such as his heart, rupture or burst through his chest wall to create the hole?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the hole in his chest come from something he took, swallowed or was injected with, such as a drug or chemical, rather than from a physical device or an injury?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the hole in his chest left because something that had been inside or attached to his chest (such as an organ, device, or artificial heart) was removed or came out of him?",
+    "result": "yes"
+   },
+   {
+    "kind": "question",
+    "text": "Was the object that left the hole in his chest (such as an organ or device) removed by another person, rather than by the man himself or by accident?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Did the man himself pull or tear the object out of his chest, whether in panic, confusion, or by accident?",
+    "result": "no"
+   },
+   {
+    "kind": "question",
+    "text": "Was the object that left the hole in his chest pulled or forced out by a machine, tool or device that was attached to him, rather than by a person or an animal?",
+    "result": "yes"
+   },
+   {
+    "kind": "answer",
+    "text": "He was a patient with an implanted or attached medical device in his chest, such as a ventricular assist device or artificial heart, which was connected by a tube or cable to a machine. He was in a field in hospital-style scrubs, probably because he was outdoors under his own power, not because he had wandered off after a procedure. The machine tethered to him pulled or tore the device out of his chest, perhaps because it moved, was dragged, or kept running while he stayed put. The device did not malfunction or explode, and no other person or animal removed it. The hole left where it was torn out was the direct cause of his death, and it was an accident.",
+    "result": "wrong"
+   },
+   {
+    "kind": "answer",
+    "text": "The man had a metal medical implant in his chest, such as a pacemaker, defibrillator or shrapnel-like metal device, and he was wearing scrubs, perhaps after a medical appointment or scan. He was in a field, near or on his way to a powerful industrial electromagnet, such as a crane or scrap-lifting magnet, or a similar machine. The magnet's force ripped the metal object out of his chest, leaving a large hole. That hole killed him directly, and it was an accident. No person, animal, crime, vehicle, explosion or disease was involved, and the implant did not malfunction.",
+    "result": "wrong"
+   }
+  ],
+  "calls": 50
+ },
+ "seconds": 148.8
+}
