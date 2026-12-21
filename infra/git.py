@@ -21,7 +21,7 @@ class Committed(Shape):
 
 def call(root: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str] | Failed:
     try:
-        r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+        r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, check=False)
     except OSError as e:
         return Failed(code=-1, stderr=str(e))
     return r if r.returncode == 0 else Failed(code=r.returncode, stderr=r.stderr, stdout=r.stdout)

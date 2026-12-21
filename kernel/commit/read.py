@@ -21,4 +21,4 @@ def since(root: pathlib.Path) -> str:
     """The marker as a git range start (`<hash>..`), or "" when this clone does not hold it (a shallow clone, or a sandbox)."""
     path = root / MARKER
     sha = path.read_text().strip() if path.exists() else ""
-    return f"{sha}.." if sha and subprocess.run(["git", "-C", str(root), "cat-file", "-e", sha], capture_output=True).returncode == 0 else ""
+    return f"{sha}.." if sha and subprocess.run(["git", "-C", str(root), "cat-file", "-e", sha], capture_output=True, check=False).returncode == 0 else ""

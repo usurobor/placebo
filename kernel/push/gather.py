@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def git(*a: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *a], capture_output=True, text=True)
+    return subprocess.run(["git", *a], capture_output=True, text=True, check=False)
 
 
 def clean_env() -> dict[str, str]:
@@ -31,8 +31,8 @@ def tests_of(sha: str) -> Tests:
     with tempfile.TemporaryDirectory() as tmp:
         tree = pathlib.Path(tmp) / "tree"
         git("worktree", "add", "--detach", str(tree), sha)
-        r = subprocess.run([sys.executable, "tools/test_tools.py"], cwd=tree, env=clean_env(), capture_output=True, text=True)
-        p = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q"], cwd=tree, env=clean_env(), capture_output=True, text=True) if (tree / "tests").is_dir() else None
+        r = subprocess.run([sys.executable, "tools/test_tools.py"], cwd=tree, env=clean_env(), capture_output=True, text=True, check=False)
+        p = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q"], cwd=tree, env=clean_env(), capture_output=True, text=True, check=False) if (tree / "tests").is_dir() else None
         git("worktree", "remove", "--force", str(tree))
     out = r.stdout + r.stderr
     fails = (tuple(l for l in out.splitlines() if l.startswith("FAIL")) or ("FAIL (the test run crashed)\n" + out[-500:],)) if r.returncode else ()

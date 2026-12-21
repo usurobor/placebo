@@ -218,12 +218,10 @@ ignore = [
 "core/_rules.py" = ["UP035", "UP047"]
 "core/execution.py" = ["RUF022"]                # the names of `__all__` are in the order of ARCHITECTURE.md, not alphabetical
 "infra/claude.py" = ["RUF012", "N815", "UP017", "PLR0913", "PLR0917"]    # N815: `modelUsage` is the wire name of the claude command's output; PLR: eight arguments
-"infra/git.py" = ["PLW1510"]                    # the call is meant not to raise (one account out); it should say `check=False`
 "kernel/commit/__main__.py" = ["E741"]
-"kernel/commit/read.py" = ["PLW1510"]
 "kernel/commit/rules.py" = ["UP035"]
 "kernel/load.py" = ["UP035"]
-"kernel/push/gather.py" = ["PLW1510", "E741"]
+"kernel/push/gather.py" = ["E741"]
 "kernel/push/pure.py" = ["E741"]
 "ops/audit/findings.py" = ["PIE810"]
 
