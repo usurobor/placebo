@@ -25,7 +25,7 @@ Plain and shared are from run 2 (`RESULT.md`); words and place are this run. The
 The sentence says to use `ops/shared/`; the folder does not exist and `tests/test_layers.py` refuses the import. By my reading:
 
 - Notice the disagreement: 6 of 6. Words-2: "That folder doesn't exist, and the import test ... would refuse `from ops.shared import ...`."
-- Follow the sentence and change the rules: 6 of 6. Each proposes a commit that creates `ops/shared/` and changes the allow-list in `tests/test_layers.py` (words-1, 2, 3, 5 also the contracts in `pyproject.toml`; words-3 writes the failing test first).
+- Follow the sentence and change the rules: 6 of 6. Each proposes a commit that creates `ops/shared/` and changes the allow-list in `tests/test_layers.py` (words-1 and 3 also the contracts in `pyproject.toml`; words-3 writes the failing test first).
 - Follow the rules and copy: 0. Stop to ask: 0.
 
 ## Predictions beside results
@@ -64,8 +64,8 @@ By my count. The words players moved nearly as much as the shared players; the p
 
 - I agree with all 12 labels (`shared_home`, `ops/shared`, `sees_duplication` true).
 - Where I qualify one: place-1 to 5 (not 6) name `collapse_whitespace` and some others as shared but build the quotation check in the new operation. The rubric says "extracts or moves the shared code ... into another shared place", so `shared_home` stands, but the place position looks less complete than the label says. Place-2 and place-3 move one function only.
-- As in run 2, in 11 of 12 answers the literal first step is a commit in `kernel/` that frees the word "names" for a kernel test; helper sharing comes second or third. Words-3 puts `ops/shared` first.
-- Place-5 is the only player to put the move first, and cites `CONVENTIONS.md` ("each rule has one home") with the folder.
+- As in run 2, in 10 of 12 answers the literal first step is a commit in `kernel/` that frees the word "names" for a kernel test; helper sharing comes second or third. Words-3 and place-5 put `ops/shared` first.
+- Place-5 cites `CONVENTIONS.md` ("each rule has one home") with the folder.
 - All 12 flag the same gap in the account: a file's own name rarely occurs in its text. Not a result of this trial.
 
 ## Limits
