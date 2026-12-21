@@ -9,8 +9,8 @@ from kernel.push.shapes import Action, Allow, Green, Push, Pushed, Red, Refuse, 
 
 def main_update(stdin: str) -> tuple[str, str] | None:
     """From git's pre-push input: (the commit pushed to main, main's old commit); None when main is not pushed."""
-    rows = [l.split() for l in stdin.splitlines()]
-    return next(((l[1], l[3]) for l in rows if l[2] == "refs/heads/main" and l[1].strip("0")), None)
+    rows = [row.split() for row in stdin.splitlines()]
+    return next(((row[1], row[3]) for row in rows if row[2] == "refs/heads/main" and row[1].strip("0")), None)
 
 
 def commits_fit_the_schema(p: Push) -> str | None:
@@ -23,8 +23,8 @@ RUN_FILE = re.compile(r"trials/([^/]+)/runs/[^/]+/calls\.jsonl")
 
 def touches_of(lines: list[str]) -> tuple[Touch, ...]:
     """The files of one commit from `--name-status` lines (`S<tab>path`) and `--numstat` lines (`added<tab>deleted<tab>path`, `-` for a binary file)."""
-    added = {p: 0 if a == "-" else int(a) for l in lines if l.count("\t") == 2 for a, _, p in (l.split("\t", 2),)}
-    return tuple(Touch(status=s, path=p, added=added.get(p, 0)) for l in lines if l.count("\t") == 1 for s, _, p in (l.partition("\t"),))
+    added = {p: 0 if a == "-" else int(a) for line in lines if line.count("\t") == 2 for a, _, p in (line.split("\t", 2),)}
+    return tuple(Touch(status=s, path=p, added=added.get(p, 0)) for line in lines if line.count("\t") == 1 for s, _, p in (line.partition("\t"),))
 
 
 def pushed_commits(log: str, files: str) -> tuple[Pushed, ...]:
@@ -35,7 +35,7 @@ def pushed_commits(log: str, files: str) -> tuple[Pushed, ...]:
     for sha, message in messages:
         c = from_text(message)
         out.append(Pushed(sha=sha, type=c.type if isinstance(c, Commit) else None, scope=c.scope if isinstance(c, Commit) else None,
-                          touches=touches_of([l for s, ls in touched if s == sha for l in ls])))
+                          touches=touches_of([line for s, ls in touched if s == sha for line in ls])))
     return tuple(out)
 
 
@@ -65,7 +65,7 @@ def pytest_fails(text: str) -> tuple[str, ...]:
     """The lines that tell a red pytest run: its FAILED and ERROR lines; when there are none, why: pytest is not installed, or it crashed."""
     if "No module named pytest" in text:
         return ("FAIL (pytest is not installed here: run `pip install pytest`, then push again)",)
-    return tuple(l for l in text.splitlines() if l.startswith(("FAILED", "ERROR"))) or ("FAIL (pytest crashed)\n" + text[-500:],)
+    return tuple(line for line in text.splitlines() if line.startswith(("FAILED", "ERROR"))) or ("FAIL (pytest crashed)\n" + text[-500:],)
 
 
 def decide(tests: Tests) -> Action:

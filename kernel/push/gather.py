@@ -35,7 +35,7 @@ def tests_of(sha: str) -> Tests:
         p = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q"], cwd=tree, env=clean_env(), capture_output=True, text=True, check=False) if (tree / "tests").is_dir() else None
         git("worktree", "remove", "--force", str(tree))
     out = r.stdout + r.stderr
-    fails = (tuple(l for l in out.splitlines() if l.startswith("FAIL")) or ("FAIL (the test run crashed)\n" + out[-500:],)) if r.returncode else ()
+    fails = (tuple(line for line in out.splitlines() if line.startswith("FAIL")) or ("FAIL (the test run crashed)\n" + out[-500:],)) if r.returncode else ()
     if p is not None and p.returncode:
         fails += pytest_fails(p.stdout + p.stderr)
     return Red(fails=fails) if fails else Green()

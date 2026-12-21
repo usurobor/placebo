@@ -208,7 +208,7 @@ ignore = [
 "kernel/push/act.py" = ["T201"]
 "base/shape.py" = ["PLC0414"]                   # `import x as x` is how a re-export is written for mypy --strict; intended
 "base/template.py" = ["UP035"]                  # Mapping from typing
-"core/_commit.py" = ["UP035", "FURB167", "E741"]
+"core/_commit.py" = ["UP035", "FURB167"]
 "core/_execution.py" = [
     "N818",     # `Fault` is the name ARCHITECTURE.md gives the one exception; it is not renamed for a suffix
     "ARG001", "ARG005", "E731",   # the effects of the state table share one signature and one line each, and some ignore the life or the message
@@ -218,11 +218,8 @@ ignore = [
 "core/_rules.py" = ["UP035", "UP047"]
 "core/execution.py" = ["RUF022"]                # the names of `__all__` are in the order of ARCHITECTURE.md, not alphabetical
 "infra/claude.py" = ["RUF012", "N815", "UP017", "PLR0913", "PLR0917"]    # N815: `modelUsage` is the wire name of the claude command's output; PLR: eight arguments
-"kernel/commit/__main__.py" = ["E741"]
 "kernel/commit/rules.py" = ["UP035"]
 "kernel/load.py" = ["UP035"]
-"kernel/push/gather.py" = ["E741"]
-"kernel/push/pure.py" = ["E741"]
 "ops/audit/findings.py" = ["PIE810"]
 
 [tool.ruff.lint.mccabe]

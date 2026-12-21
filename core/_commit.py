@@ -63,11 +63,11 @@ def read(text: str) -> Message:
     start = len(ls) if start == len(ls) or ls[start - 1] else start
     h = _HEAD.fullmatch(ls[0])
     return Message(lines=tuple(ls), head=h.groups() if h else None, start=start,      # type: ignore[arg-type]
-                   trailers=tuple((n, t[1], t[2]) for n, l in enumerate(ls[start:], start + 1) if (t := _TRAILER.fullmatch(l))))
+                   trailers=tuple((n, t[1], t[2]) for n, line in enumerate(ls[start:], start + 1) if (t := _TRAILER.fullmatch(line))))
 
 
 def skip_marker(m: Message) -> str | None:
-    return next((f"line {n}: {l!r} tells GitHub to skip its workflows" for n, l in enumerate(m.lines, 1) if _SKIP.search(l)), None)
+    return next((f"line {n}: {line!r} tells GitHub to skip its workflows" for n, line in enumerate(m.lines, 1) if _SKIP.search(line)), None)
 
 
 def header_form(m: Message) -> str | None:
@@ -95,7 +95,7 @@ def trailer_key_is_allowed(m: Message) -> str | None:
 
 
 def trailer_is_in_the_block(m: Message) -> str | None:
-    return next((f"line {n}: {l!r} is not in the trailer block, the last paragraph" for n, l in enumerate(m.lines[:m.start], 1) if n > 2 and re.match(r"(Trail|New): ", l)), None)
+    return next((f"line {n}: {line!r} is not in the trailer block, the last paragraph" for n, line in enumerate(m.lines[:m.start], 1) if n > 2 and re.match(r"(Trail|New): ", line)), None)
 
 
 def build(m: Message) -> Commit | str:

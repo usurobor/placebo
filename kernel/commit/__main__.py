@@ -20,7 +20,7 @@ r.add_argument("--body", default="")
 r.add_argument("--trail", action="append", default=[])
 a = ap.parse_args()
 if a.cmd == "check":
-    text = "\n".join(l for l in pathlib.Path(a.file).read_text().splitlines() if not l.startswith("#"))      # git's own comment lines
+    text = "\n".join(line for line in pathlib.Path(a.file).read_text().splitlines() if not line.startswith("#"))      # git's own comment lines
     if isinstance(bad := parse(text, known(ROOT)), Rejected):
         sys.exit(f"commit refused:\n{bad.reason}\nA valid message:\n\n{example()}\nThe types and what each means: core/_commit.py")
 else:
