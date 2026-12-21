@@ -56,7 +56,7 @@ type = "forbidden"
 source_modules = ["ops"]
 forbidden_modules = ["legacy"]
 allow_indirect_imports = true
-unmatched_ignore_imports_alerting = "error"
+unmatched_ignored_imports_alerting = "error"
 ignored_imports = ["ops.trial.** -> legacy.**", "ops.eng.** -> legacy.**"]
 
 [[tool.importlinter.contracts]]
