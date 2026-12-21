@@ -1,3 +1,4 @@
+import json
 import pathlib
 from unittest.mock import create_autospec
 
@@ -6,7 +7,7 @@ from pydantic import ConfigDict
 
 from core import _execution as execution, _llm as llm
 from core._llm import Answer, Failed
-from base.shape import Shape
+from base.shape import Invalid, Shape
 from infra import claude
 
 import captured
@@ -195,3 +196,33 @@ def test_describe_is_what_legacy_shows_a_model_with_and_without_an_example() -> 
         assert legacy.startswith("\n\n")
         assert llm.describe(Item, example) == legacy[2:]
     assert llm.describe(Item).endswith("One JSON value of the shape above, and nothing else: no code fence, no text before or after it.")
+
+
+class Many(Shape):
+    xs: tuple[int, ...]
+
+
+def told(shape: type[Shape], reply: str) -> list[str]:
+    """What the model is told about a reply that does not fit the shape, one line each."""
+    try:
+        shape.model_validate_json(reply, strict=True)
+    except Invalid as e:
+        return llm.explain(e).split("\n")
+    raise AssertionError("the reply fits")
+
+
+def test_the_model_is_told_where_each_problem_is_what_is_wrong_and_what_it_sent_there() -> None:
+    assert told(Item, '{"n": "1", "name": "a"}') == ["the reply does not fit the shape:", '- `n`: Input should be a valid integer (got "1")']
+    assert told(Item, "[]") == ["the reply does not fit the shape:", "- `(the whole reply)`: Input should be an object (got [])"]
+    assert told(Item, '{"name": "a", "z": 1}') == ["the reply does not fit the shape:", "- `z`: Extra inputs are not permitted", "- `n`: Field required"]      # a field that is missing or not allowed is not quoted back
+
+
+def test_what_the_model_sent_is_quoted_back_in_at_most_80_characters_with_its_letters_as_they_were() -> None:
+    sent = "я" * 100
+    line = told(Item, json.dumps({"n": 1, "name": [sent]}, ensure_ascii=False))[1]
+    assert line == f'- `name`: Input should be a valid string (got ["{"я" * 78})'      # 80 characters of the value's JSON text: the bracket, the quote and 78 letters
+
+
+def test_the_model_is_told_of_the_first_30_problems_only() -> None:
+    lines = told(Many, json.dumps({"xs": ["a"] * 40}))
+    assert len(lines) == 31 and lines[1].startswith("- `xs.0`") and lines[30].startswith("- `xs.29`")
