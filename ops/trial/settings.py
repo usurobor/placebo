@@ -171,14 +171,15 @@ class JudgeInfo(Shape):
 
 
 class Call(Shape):
-    """One line of calls.jsonl. Which of value, right, outcome and answer is present depends on the task's kind; a failed call has `error`."""
+    """One line of calls.jsonl. Which of value, right, outcome and answer is present depends on the task's kind; a failed call has `error`, and one that failed from the outside has `failed_outside` and no `right`."""
     task: str
     arm: str
     repeat: int
     prompt: str | None = None
     reply: str | None = None
     value: Number | None = None
-    right: bool | None = None
+    right: bool | None = None          # none when the call failed from the outside: it is neither right nor wrong
+    failed_outside: bool | None = None      # true when the model call failed on every attempt (a timeout, the CLI's own error): the call is left out of the means and counted
     outcome: Outcome | None = None
     answer: str | None = None
     error: str | None = None

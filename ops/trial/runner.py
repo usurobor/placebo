@@ -29,7 +29,7 @@ from ops.trial.interpret.facts import facts_of, labels_of, rule_effect, facts_sh
 from ops.trial.interpret.step import STEP as INTERPRET, InterpretCtx
 from ops.trial.judge.step import step_for as judge_step
 from ops.trial.run_folder import DRY_MARK, load_run, read_run_predictions
-from ops.trial.score import failed, shown, with_score
+from ops.trial.score import Unanswered, failed, shown, with_score
 from ops.trial.settings import CALL_ATTEMPTS, Call, JudgeInfo, JudgeTask, Task, TextForm, read_predictions, read_trial
 from ops.trial.solve.step import SolveCtx, step_for as solve_step
 
@@ -136,8 +136,8 @@ def main(argv: list[str] | None = None) -> int:
                     attempts=len(rec.attempts), models=tuple(sorted({m for x in rec.attempts for m in x.models})))
         steps = [changed(rec, task=task.id, arm=arm, repeat=rep)]
         match outcome:
-            case Failed(_, error):
-                call = changed(with_score(base, failed(task)), error=error)
+            case Failed(_, error, outside):
+                call = changed(with_score(base, failed(task, outside)), error=error)
             case Done(_, row):
                 call = with_score(base, row.score)
                 if isinstance(form, TextForm):
@@ -150,8 +150,8 @@ def main(argv: list[str] | None = None) -> int:
                     match jout:
                         case Done(_, jrow):
                             call = changed(call, right=jrow.right, judge=JudgeInfo(verdict=jrow.verdict, cost_usd=jrow.cost_usd))
-                        case Failed(_, jerror):
-                            call = changed(call, right=False, judge=JudgeInfo(error=jerror))
+                        case Failed(_, jerror, outside):      # the judge's call that failed from the outside leaves the task neither right nor wrong
+                            call = changed(with_score(call, Unanswered()) if outside else changed(call, right=False), judge=JudgeInfo(error=jerror))
                         case _:
                             assert_never(jout)
             case _:

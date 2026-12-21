@@ -539,10 +539,43 @@ def test_scorer_by_task_kind() -> None:
     assert score.score(integer, None, None) == score.IntegerScore(outcome="no-answer", right=True)          # only wrong is a failure
     judged = JudgeTask(id="j", prompt="p", judge="q")
     assert score.score(judged, None, "text") == score.JudgedScore(answer="text") and score.score(judged, None, None) == score.JudgedScore(answer="")
-    assert score.failed(number) == score.NumberScore(value=None) and score.failed(integer) == score.IntegerScore(outcome="error", right=False) and score.failed(answer) == score.RightScore(right=False)
+    assert score.failed(number, outside=False) == score.NumberScore(value=None) and score.failed(integer, outside=False) == score.IntegerScore(outcome="error", right=False) and score.failed(answer, outside=False) == score.RightScore(right=False)
     verdicts = [judge.verify(judge.JudgeOutput(verdict=v), None) for v in ("PASS", "FAIL")]
     assert verdicts == [Accepted(judge.JudgeChecked(right=True)), Accepted(judge.JudgeChecked(right=False))]
     assert judge.step_for("haiku").output.read('{"verdict": "pass"}')[0] is None      # a verdict is exactly PASS or FAIL
+
+
+def test_a_call_that_failed_from_the_outside_is_neither_right_nor_wrong() -> None:
+    for task in SAMPLE_TASKS:
+        call = score.with_score(Call(task=task.id, arm="none", repeat=1), score.failed(task, outside=True))
+        assert score.failed(task, outside=True) == score.Unanswered() and call.failed_outside is True and call.right is None, type(task).__name__
+        assert score.failed(task, outside=False) != score.Unanswered()      # a reply that came back and was not usable keeps its scoring
+
+
+def test_the_mean_of_right_answers_is_over_the_answered_calls_and_the_failed_calls_are_counted() -> None:
+    trial = read_trial(yaml.safe_dump({"arms": {"none": "", "x": "hi"}, "tasks": [{"id": "a", "prompt": "p", "answer": "1"}, {"id": "i", "prompt": "p", "integer": 1}]}), "sample")
+    def gone(task: str, arm: str, repeat: int) -> Call:
+        return Call(task=task, arm=arm, repeat=repeat, failed_outside=True, outcome="error", error="model call failed: timed out after 1800 s")
+    calls = (Call(task="a", arm="none", repeat=1, right=True), Call(task="a", arm="none", repeat=2, right=False),
+             Call(task="a", arm="x", repeat=1, right=True), gone("a", "x", 2),
+             Call(task="i", arm="none", repeat=1, outcome="correct", right=True), gone("i", "none", 2),
+             Call(task="i", arm="x", repeat=1, outcome="correct", right=True), gone("i", "x", 2))
+    c = results.compute(trial, calls, "t", "r")
+    stat = c.panels[0].stat
+    assert (stat("none").mean, stat("x").mean) == (200 / 3, 100.0) and (len(stat("none").vals), len(stat("x").vals)) == (3, 2)
+    assert (c.failed, c.nonum) == (3, 0) and [c.left_out_in(a) for a in ("none", "x")] == [1, 2]
+
+
+def test_the_tables_of_the_report_leave_a_call_that_failed_from_the_outside_out_of_the_rates() -> None:
+    trial = read_trial(yaml.safe_dump({"arms": {"none": "", "x": "hi"}, "tasks": [{"id": "a", "prompt": "p", "answer": "1"}]}), "sample")
+    cells = (Call(task="a", arm="none", repeat=1, right=True), Call(task="a", arm="none", repeat=2, failed_outside=True, outcome="error", error="e"),
+             Call(task="a", arm="x", repeat=1, right=False), Call(task="a", arm="x", repeat=2, right=True))
+    assert "| a | 1/1 | 1/2 |" in report.render(results.compute(trial, cells, "t", "r"), None, report.RunFiles(False, (), None))
+    group = read_trial(yaml.safe_dump({"arms": {"none": "", "x": "hi"}, "tasks": [{"id": "i", "prompt": "p", "integer": 1, "group": "g"}]}), "sample")
+    outcomes: tuple[Outcome, Outcome] = ("wrong", "error")
+    ints = tuple(Call(task="i", arm=a, repeat=r, outcome=o, right=o != "wrong", failed_outside=True if o == "error" else None) for a in ("none", "x") for r, o in enumerate(outcomes, 1))
+    md = report.render(results.compute(group, ints, "t", "r"), None, report.RunFiles(False, (), None))
+    assert "| g | 2 | 0 | 0 | 1 | 0 | 1 | 100% |" in md      # two runs, one failed from the outside: the one that answered was wrong
 
 
 def test_judged_task_dry_run_records_the_verdict() -> None:
