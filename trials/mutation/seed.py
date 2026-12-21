@@ -12,7 +12,7 @@ def pytest_configure(config: object) -> None:
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=here.parent, capture_output=True, text=True, check=True).stdout.split("\0")
     for p in tracked:
         src, dst = here.parent / p, here / p
-        if p and not dst.exists() and src.is_file() and not p.startswith(("trials/", "legacy/", "tools/")):
+        if p and not dst.exists() and src.is_file() and not p.startswith("trials/"):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=here, check=True)
