@@ -242,3 +242,11 @@ ignore_names = [
     "tag",                 # the discriminator of the claude command's events (infra/claude.py)
     "proposed", "when", "left_out", "by_file",             # fields of the audit's report data, read by the template ops/audit/report.md.j2
 ]
+
+# ---- mutation testing (trials/mutation, run on GitHub only, branch test/mutation-**) ----
+[tool.mutmut]
+source_paths = ["core/", "ops/audit/"]
+do_not_mutate = ["ops/audit/runs/*"]
+pytest_add_cli_args_test_selection = ["tests/core", "tests/ops", "tests/integration"]
+pytest_add_cli_args = ["-p", "seed", "-q"]
+also_copy = ["pyproject.toml", "base/", "infra/", "kernel/", "ops/__init__.py", "trials/mutation/seed.py"]

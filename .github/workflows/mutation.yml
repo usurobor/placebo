@@ -1,0 +1,40 @@
+name: mutation
+# Mutation testing of core/ and ops/audit/ with mutmut. Starts on a push to test/mutation-** that changes trials/mutation/RUN, or by hand.
+# The mutation step reads the repository and nothing else: contents: read, no stored credentials, and every test works in temporary repositories whose remote is a local folder.
+on:
+  push:
+    branches: ["test/mutation-**"]
+    paths: ["trials/mutation/RUN"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mutate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install --quiet pyyaml pydantic jinja2 pytest mutmut
+      - run: pip list 2>/dev/null | grep -i -E "^(mutmut|pytest|python) "; python3 --version
+      - name: Mutate
+        env:
+          PYTHONPATH: ${{ github.workspace }}/trials/mutation
+        run: |
+          date -u +%FT%TZ > /tmp/start
+          mutmut run 2>&1 | tail -c 20000 || true
+          date -u +%FT%TZ >> /tmp/start
+          cat /tmp/start
+      - name: Summary
+        if: always()
+        env:
+          PYTHONPATH: ${{ github.workspace }}/trials/mutation
+        run: python3 trials/mutation/summarise.py | tee mutation-summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-results
+          path: |
+            mutants/
+            mutation-summary.txt
