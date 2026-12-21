@@ -64,6 +64,18 @@ class RunFiles:
     dry: bool = False                    # the run was a dry run
 
 
+def left_out_lines(c: Computed) -> list[str]:
+    """Per version, the calls that failed from the outside and are left out of its means, and a warning when the versions differ in that number. Nothing when no call failed so."""
+    counts = [(c.label(a), c.left_out_in(a)) for a in c.trial.arm_ids()]
+    if not any(n for _, n in counts):
+        return []
+    each = ", ".join(f"{name} {n}" for name, n in counts)
+    lines = [f"Failed from the outside and left out of the means: {each}."]
+    if len({n for _, n in counts}) > 1:
+        lines.append(f"Warning: the versions differ in how many calls failed from the outside ({each}); their means rest on different numbers of calls.")
+    return lines
+
+
 def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
     t, panels, arms = c.trial, c.panels, c.trial.arm_ids()
     lab, recs, repeats, rw, base = c.label, c.calls, c.repeats, c.rw, c.base
@@ -146,6 +158,7 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
                 L += ["## Predictions", "", f"Written before the run, in {where}.", "", "| # | Predicted | Measured | Verdict |", "|---|---|---|---|"]
                 L += [f"| {x.n} | {esc(x.predicted)} | {esc(x.measured or '')} | {x.verdict} |" for x in rows] + [""]
         left = [f"{c.failed} calls failed and {c.nonum} replies gave no number in range; they are left out of the means."] if c.failed + c.nonum else []
+        left += left_out_lines(c)
         if failed_note is not None:
             left += [f"A model was asked to interpret this run and the step failed ({failed_note}); this report has no interpretation."]
         items: list[str] = []
@@ -161,6 +174,7 @@ def render(c: Computed, interpretation: Prose | None, files: RunFiles) -> str:
         if failed_note is not None:
             L += [f"- A model was asked to interpret this run and the step failed ({failed_note}); this report has no interpretation."]
         L += [f"- {c.failed} calls failed and {c.nonum} replies gave no number in range; " + ("these are left out of the means." if c.failed + c.nonum else "nothing was left out.")]
+        L += [f"- {x}" for x in left_out_lines(c)]
         L += ["- An interval says how far the mean would move with other copies of the same model. It says nothing about other models or questions.", ""]
 
     L += ["## Details", ""]

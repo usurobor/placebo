@@ -578,6 +578,22 @@ def test_the_tables_of_the_report_leave_a_call_that_failed_from_the_outside_out_
     assert "| g | 2 | 0 | 0 | 1 | 0 | 1 | 100% |" in md      # two runs, one failed from the outside: the one that answered was wrong
 
 
+def test_the_report_counts_the_calls_that_failed_from_the_outside_per_version_and_warns_when_versions_differ() -> None:
+    trial = read_trial(yaml.safe_dump({"arms": {"none": {"label": "No skill"}, "x": {"label": "Skill", "text": "hi"}}, "tasks": [{"id": "a", "prompt": "p", "answer": "1"}]}), "sample")
+
+    def calls(lost_none: int, lost_x: int) -> tuple[Call, ...]:
+        return tuple(Call(task="a", arm=a, repeat=r, right=True) if r > lost else Call(task="a", arm=a, repeat=r, failed_outside=True, outcome="error", error="e")
+                     for a, lost in (("none", lost_none), ("x", lost_x)) for r in range(1, 5))
+    show = report.RunFiles(False, (), None)
+    different = report.render(results.compute(trial, calls(0, 2), "t", "r"), None, show)
+    assert "- Failed from the outside and left out of the means: No skill 0, Skill 2." in different
+    assert "- Warning: the versions differ in how many calls failed from the outside (No skill 0, Skill 2); their means rest on different numbers of calls." in different
+    same = report.render(results.compute(trial, calls(1, 1), "t", "r"), None, show)
+    assert "- Failed from the outside and left out of the means: No skill 1, Skill 1." in same and "Warning" not in same
+    none = report.render(results.compute(trial, calls(0, 0), "t", "r"), None, show)
+    assert "left out of the means: " not in none and "Warning" not in none      # a run with no such call says nothing more than before
+
+
 def test_judged_task_dry_run_records_the_verdict() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         d = pathlib.Path(tmp) / "j"
