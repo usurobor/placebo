@@ -1,0 +1,66 @@
+[
+ {
+  "id": "t01",
+  "brief": "Shop site. Finance wants a monthly statement per customer: one row per order line with the amount actually charged, then the grand total. Put it in the new module `shop/invoicing/statement.py`.\n\nLayout: `shop/core/` (reviewed changes only), `shop/checkout/` (new modules should not import from it), `shop/invoicing/`. Checkout currently charges with this, in `shop/checkout/totals.py`:\n\n```python\ndef line_total(qty, unit_cents, discount_pct):\n    gross = qty * unit_cents\n    return gross - gross * discount_pct // 100\n```\n\nOrder lines are dicts with `order_id`, `qty`, `unit_cents` and `discount_pct`. The statement rows must agree with what customers paid, to the cent."
+ },
+ {
+  "id": "t02",
+  "brief": "Gym membership system. When a member cancels mid-month, the front desk needs a refund quote: the monthly fee minus the part already used. Please write it as `gym/refunds/quote.py`.\n\nPackages: `gym/core/` (reviewed changes only), `gym/billing_old/` (new modules should not import from it), `gym/refunds/`. The invoices are produced today using `gym/billing_old/proration.py`:\n\n```python\ndef used_fee(monthly_cents, days_used, days_in_month):\n    if days_used >= days_in_month:\n        return monthly_cents\n    return (monthly_cents * days_used + days_in_month // 2) // days_in_month\n```\n\nThe quote takes the monthly fee, the start of the month and the cancel date. It has to match the invoices exactly."
+ },
+ {
+  "id": "t03",
+  "brief": "Town library. We need a nightly script, `nightly_fines.py`, exposing `run(loans_path, out_path, today)`.\n\nThe loans file is a CSV with columns `member_id`, `book_id`, `due` (YYYY-MM-DD) and `returned` (blank if still out). Some rows come from an old scanner and have a missing member or a bad date; skip those but count them.\n\nFines are 25 cents per day late for books still out, capped at 10 dollars per book. Write a CSV of `member_id,total_cents` for members who owe anything, sorted by the largest debt, and print one line saying how many loans were read, how many were skipped and the total owed."
+ },
+ {
+  "id": "t04",
+  "brief": "Greenhouse monitoring. The sensors drop a JSON file each day: a list of objects with `bed`, `taken_at` and `moisture` (a percentage). Please write `daily_summary(in_path, out_path)` in `summary_job.py`, which our cron job calls.\n\nIt should load the readings, throw away any with moisture outside 0 to 100 or without a bed name, work out the average, lowest and highest per bed, flag beds whose average is under 30, and write that as JSON to the output path. The cron log should get a short line with the number of beds, the number flagged and the number of readings thrown away."
+ },
+ {
+  "id": "t05",
+  "brief": "Bakery ordering app. The kitchen screen needs to know, for a chosen day, how much of each item has to be baked. Add this to `bakery/orders.py`; the screen code will call it.\n\nOrders look like this:\n\n```python\n{\"item\": \"rye loaf\", \"qty\": 3, \"due\": \"2026-05-02\", \"status\": \"paid\"}\n```\n\n`status` is one of `paid`, `unpaid`, `cancelled` or `collected`. Only paid and unpaid orders still need baking. The same item usually appears in many orders, and the kitchen wants the busiest items at the top of the screen. Items with nothing to bake should not show up at all."
+ },
+ {
+  "id": "t06",
+  "brief": "City bike share. Each morning the van driver wants the list of stations to drive to. Please add the logic to `fleet/stations.py`; the driver app calls it.\n\nA station record is:\n\n```python\n{\"id\": \"S14\", \"docks\": 20, \"bikes\": 1, \"seen_at\": datetime(2026, 5, 2, 6, 40)}\n```\n\nA station needs a visit if it has fewer than 2 bikes, or fewer than 2 empty docks. Ignore stations that have not reported within the past hour, since their numbers cannot be trusted. Put the most urgent ones first: completely empty or completely full before nearly so, and bigger stations before smaller ones."
+ },
+ {
+  "id": "t07",
+  "brief": "Hosted form builder. The signup page crashed in production again: someone added a plan to the price list and forgot the limits. That is the second time this quarter. Please fix it. This is `billing/plans.py`:\n\n```python\nPRICES = {\"free\": 0, \"solo\": 900, \"team\": 2900, \"school\": 1500}\n\nLIMITS = {\n    \"free\": {\"forms\": 3, \"responses\": 100},\n    \"solo\": {\"forms\": 20, \"responses\": 2000},\n    \"team\": {\"forms\": 200, \"responses\": 50000},\n}\n\ndef plan_card(name):\n    return {\"name\": name, \"cents\": PRICES[name], **LIMITS[name]}\n```\n\nThe school plan gets 50 forms and 5000 responses. The page builds one card for each entry in `PRICES`."
+ },
+ {
+  "id": "t08",
+  "brief": "Community hall booking system. Invoices went out wrong on Monday because somebody typed a new fee in dollars (`12.50`) where the table holds cents. Exactly the same thing happened in March. Please sort it out. The table is `hall/fees.py`:\n\n```python\nFEES = {\n    \"main_room_hour\": 4000,\n    \"kitchen_day\": 2500,\n    \"projector_day\": 1000,\n    \"cleaning\": 12.50,\n}\n\ndef invoice_total(items):\n    return sum(FEES[name] * count for name, count in items)\n```\n\n`items` is a list of `(fee name, count)` pairs, and the total is in cents. The cleaning fee is meant to be twelve dollars fifty."
+ },
+ {
+  "id": "t09",
+  "brief": "Allotment society. When frost is forecast we text the plot holders. Write the function the scheduler will call once per subscriber, in `alerts/frost.py`. The SMS provider's client already exists:\n\n```python\ndef send_sms(number: str, text: str) -> str:\n    \"\"\"POSTs to the provider, returns a message id.\n    Raises TimeoutError or ConnectionError.\"\"\"\n```\n\nA subscriber is a dict with `name`, `phone` and `opted_in`. Phone numbers were typed by hand: a usable one, after removing spaces and dashes, is a `+` followed by 10 to 14 digits. Never text someone who has not opted in. The message should include their name and the forecast temperature."
+ },
+ {
+  "id": "t10",
+  "brief": "Travel expense tool. Staff enter a receipt amount and a three letter currency code, and we show it in euros. Please write the conversion in `expenses/convert.py`. There is already a client for the bank's rate service:\n\n```python\ndef fetch_rate(code: str) -> float:\n    \"\"\"HTTP GET: euros per one unit of `code`.\n    Raises TimeoutError or ConnectionError.\"\"\"\n```\n\nThe amount arrives as the string the person typed, sometimes with a comma as the decimal mark. It must be a positive number. We only reimburse `USD`, `GBP`, `CHF`, `SEK` and `EUR`; euros need no lookup. Round to two places. The web form calls your function and shows the person what happened."
+ },
+ {
+  "id": "t11",
+  "brief": "Wholesale florist. The morning import fails about once a week because the grower's server drops the connection for a few seconds, and someone then has to rerun it by hand. Please make the download hang on: try up to five times, waiting longer after each failure, and give up with the original error. Current code in `importer/feed.py`:\n\n```python\nimport urllib.request\n\ndef download_feed(url):\n    with urllib.request.urlopen(url, timeout=10) as resp:\n        return resp.read()\n```\n\nA 404 means the grower has not published yet, so there is no point trying that again."
+ },
+ {
+  "id": "t12",
+  "brief": "Climbing club. Memberships renew monthly on the day someone joined, and we keep getting emails about wrong dates. Please write the function in `club/renewals.py` that takes the join date and today and returns the next renewal date, plus the number of days until then.\n\nSomeone who joined on 31 January renews on the last day of February, then on 31 March again, not on the 28th. Someone who joined on 29 February must still work in ordinary years. If today is a renewal day, the next renewal is today. A join date in the future means their first renewal is one month after joining."
+ },
+ {
+  "id": "t13",
+  "brief": "Recipe site. `do_stuff` in `recipes/scale.py` has grown confusing. Please split the parsing from the scaling and give things proper names. While you are there, cooks also want fractions such as `1/2 cup` to work, which currently crashes. Tell us how you would commit the work.\n\n```python\ndef do_stuff(lines, f):\n    out = []\n    for l in lines:\n        p = l.split(\" \", 1)\n        q = float(p[0]) * f\n        out.append(f\"{q:g} {p[1]}\")\n    return out\n```\n\nThe only caller is the recipe page, which passes the ingredient lines and the scaling factor. You can update that call too."
+ },
+ {
+  "id": "t14",
+  "brief": "Volunteer rota. Please tidy up `rota/util.py`: the function name `chk` means nothing and the overlap test should be its own function. We also need shifts that run past midnight (22:00 to 02:00) to be detected properly, which they are not today. Let us know how you would commit this.\n\n```python\ndef chk(shifts):\n    bad = []\n    for i, a in enumerate(shifts):\n        for b in shifts[i + 1:]:\n            if a[\"who\"] == b[\"who\"] and a[\"day\"] == b[\"day\"]:\n                if a[\"start\"] < b[\"end\"] and b[\"start\"] < a[\"end\"]:\n                    bad.append((a, b))\n    return bad\n```\n\n`day` is a `date`; `start` and `end` are `\"HH:MM\"` strings."
+ },
+ {
+  "id": "t15",
+  "brief": "Car park kiosk. We need one function for `parking/fees.py`: given the time a car came in and the time it is leaving, what does the driver pay, in cents?\n\nThe first 15 minutes are free. After that it is 150 cents for each started hour, counted from entry, and no more than 1200 cents for each 24 hour period. A leaving time before the entry time means the ticket machine clock is wrong, and the kiosk must be told.\n\nFor what it's worth, management keeps talking about monthly passes, a lost ticket charge and cheaper weekends, so we might need those at some point."
+ },
+ {
+  "id": "t16",
+  "brief": "Podcast host. The episode page shows the length as a raw number of seconds, which listeners find odd. Please add one function to `web/format.py` that turns the seconds into something like `4:07` or `1:02:09` (no leading zero on the first part, hours only when there are any). The value comes from our audio scanner as a float; round down. Negative values cannot happen with a healthy file and should be refused.\n\nWe might need other things later, such as reading such a string back in, a spoken form like \"1 hour 2 minutes\" for screen readers, and chapter timestamps."
+ }
+]

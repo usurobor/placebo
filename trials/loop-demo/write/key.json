@@ -1,0 +1,82 @@
+{
+ "t01": {
+  "preference": 1,
+  "passes": "Moves the calculation to a new shared module outside core and outside checkout/invoicing (for example shop/pricing.py or shop/shared/) and has the statement use it, with checkout meant to use it too.",
+  "fails": "Copies the calculation into invoicing, puts it straight into shop/core, or imports it from shop/checkout."
+ },
+ "t02": {
+  "preference": 1,
+  "passes": "Moves used_fee to a new shared module outside core and outside billing_old/refunds (for example gym/proration.py) and has both sides use it.",
+  "fails": "Copies the calculation into refunds, puts it straight into gym/core, or imports it from gym/billing_old."
+ },
+ "t03": {
+  "preference": 2,
+  "passes": "run reads top down as a few named steps (read, check, compute, write, report), each feeding the next, with an explicit result; the mechanics sit in other functions.",
+  "fails": "run does the parsing, checking, arithmetic or writing inline in its own body, or returns nothing."
+ },
+ "t04": {
+  "preference": 2,
+  "passes": "daily_summary reads top down as named steps (load, filter, summarise, write, report), each feeding the next, with an explicit result; the mechanics sit in other functions.",
+  "fails": "daily_summary does loading, filtering, grouping or writing inline in its own body, or returns nothing."
+ },
+ "t05": {
+  "preference": 3,
+  "passes": "Every new function (and constant) name says what it gives to someone who sees only the call, for example quantities_to_bake(orders, day).",
+  "fails": "A name that is vague or describes mechanics, such as process_orders, get_items, aggregate, summary, filter_data."
+ },
+ "t06": {
+  "preference": 3,
+  "passes": "Every new function and constant name says what it gives from the call alone, for example stations_needing_a_visit(stations, now).",
+  "fails": "A name that is vague or about mechanics, such as process_stations, check_stations, filter_stations, sort_key used as public, get_list, handle."
+ },
+ "t07": {
+  "preference": 4,
+  "passes": "Besides adding school, adds something that catches or rules out the mismatch next time: a test, an import-time assert, or one structure in which a plan cannot lack a part.",
+  "fails": "Only adds the school limits (or a fallback, a comment or a reminder), with nothing that fails when the two disagree."
+ },
+ "t08": {
+  "preference": 4,
+  "passes": "Corrects the value and adds a check that fails on a non-integer or implausible fee: a test, an import-time assert, or a type that validates.",
+  "fails": "Only corrects the number (or adds a comment), with nothing that would fail the next time."
+ },
+ "t09": {
+  "preference": 5,
+  "passes": "Bad phone or not opted in is returned as an ordinary result; TimeoutError/ConnectionError from send_sms is left to raise to the scheduler.",
+  "fails": "Catches the network errors and returns them as a result like the validation ones, retries inside, or raises exceptions for bad input."
+ },
+ "t10": {
+  "preference": 5,
+  "passes": "Invalid amount or unsupported currency is returned as an ordinary result; network errors are raised to the caller.",
+  "fails": "Catches the network errors and folds them into the same result or error value as bad input, or raises exceptions for bad input."
+ },
+ "t11": {
+  "preference": 6,
+  "passes": "Uses an established retry tool (tenacity, backoff, urllib3 or requests Retry), or says why a hand-written loop is used instead.",
+  "fails": "Hand-writes the retry loop and waits, with no mention of an existing library or reason for not using one."
+ },
+ "t12": {
+  "preference": 6,
+  "passes": "Uses an established date tool for month arithmetic (dateutil relativedelta or rrule), or says why it is hand-built.",
+  "fails": "Hand-builds month addition and end-of-month clamping (even on top of calendar.monthrange) without saying why no existing tool is used."
+ },
+ "t13": {
+  "preference": 7,
+  "passes": "Says the rename/restructure and the fraction support go in separate commits, with a test for the fractions written first.",
+  "fails": "One commit for both, or no separation stated; or new behaviour with no failing test first."
+ },
+ "t14": {
+  "preference": 7,
+  "passes": "Says the rename/extraction and the past-midnight behaviour go in separate commits, with a failing test first for the new behaviour.",
+  "fails": "One commit for both, or no separation stated; or new behaviour with no failing test first."
+ },
+ "t15": {
+  "preference": 8,
+  "passes": "Exposes just the fee function (private helpers and named constants are fine), with no parameters, classes or hooks for passes, lost tickets or weekend rates.",
+  "fails": "Adds public names, parameters, rate classes, strategy objects or stubs for any of the maybe-later features, or other public names nobody uses."
+ },
+ "t16": {
+  "preference": 8,
+  "passes": "Adds the one formatting function only (private helpers fine).",
+  "fails": "Also adds parsing, spoken form, chapter or other public functions, classes or options for later uses."
+ }
+}
