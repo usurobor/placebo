@@ -74,7 +74,7 @@ def quotation_is_in_file(files: Mapping[str, str], f: Finding) -> bool:
 def file_text(files: Mapping[str, str], path: str) -> str | None:
     """The text of the file at a path written from the repository's root; None when the path leaves the repository or names no file."""
     path = posixpath.normpath(path)
-    return None if path.startswith("/") or path == ".." or path.startswith("../") else files.get(path)
+    return None if path.startswith(("/", "../")) or path == ".." else files.get(path)
 
 
 def collapse_whitespace(s: str) -> str:
