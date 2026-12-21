@@ -1,0 +1,23 @@
+name: loopdiag
+on:
+  push:
+    branches: ["test/loop-diag-**"]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git config core.hooksPath kernel/hooks
+          pip install --quiet pyyaml pydantic jinja2 mypy types-PyYAML pytest pytest-cov ruff import-linter vulture pylint
+          python3 tools/test_tools.py > /tmp/o.txt 2>&1; echo "all tools: $(grep -c '^FAIL' /tmp/o.txt)"
+          git config --unset core.hooksPath; python3 tools/test_tools.py > /tmp/o.txt 2>&1; echo "no hookspath: $(grep -c '^FAIL' /tmp/o.txt)"
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - run: |
+          pip install --quiet pyyaml pydantic jinja2 mypy types-PyYAML pytest pytest-cov
+          python3 tools/test_tools.py > /tmp/o.txt 2>&1; echo "check.yml pip, no identity: $(grep -c '^FAIL' /tmp/o.txt)"
