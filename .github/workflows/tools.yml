@@ -1,0 +1,12 @@
+name: tools
+# The standard tools that judge the code's structure: import-linter, ruff, mypy, vulture and a duplication checker. One job each, so one failure hides no other.
+on:
+  push:
+    branches: ["test/standard-tools-**"]
+jobs:
+  import-linter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet import-linter pyyaml pydantic jinja2
+      - run: lint-imports

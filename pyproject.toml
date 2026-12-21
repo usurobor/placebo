@@ -14,3 +14,109 @@ testpaths = ["tests"]
 [tool.coverage.report]
 # The layers that have earned trust are the ones measured, on GitHub, by the check (pytest-cov --cov=.).
 include = ["base/*", "infra/*", "core/*", "ops/audit/*", "kernel/load.py", "kernel/cli.py", "kernel/github.py", "kernel/launch.py"]
+
+# ---- import-linter: who may import whom (ARCHITECTURE.md, "Five layers"). Run: `lint-imports` -------------------------------------------------------------------------
+# Only direct imports count (allow_indirect_imports): `ops` reaches `infra` through `core` by design, and the rule is about what a file names.
+# Replaces the import reading of tests/test_layers.py. tools/ and tests/ may import anything and are not roots here.
+[tool.importlinter]
+root_packages = ["base", "infra", "core", "kernel", "ops", "legacy", "pydantic", "jinja2", "yaml"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "base imports nothing of ours: it holds a library and knows nothing above it"
+type = "forbidden"
+source_modules = ["base"]
+forbidden_modules = ["infra", "core", "kernel", "ops", "legacy"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "infra imports base only: it must never need to know what placebo is"
+type = "forbidden"
+source_modules = ["infra"]
+forbidden_modules = ["core", "kernel", "ops", "legacy"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "core imports infra and base only: it must never know which operations exist"
+type = "forbidden"
+source_modules = ["core"]
+forbidden_modules = ["kernel", "ops", "legacy"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "an operation imports core only: not the kernel, infra or base"
+type = "forbidden"
+source_modules = ["ops"]
+forbidden_modules = ["kernel", "infra", "base"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "an operation imports legacy only while it is still on it (trial, eng); this list only shrinks, and the tool fails when a line here no longer matches"
+type = "forbidden"
+source_modules = ["ops"]
+forbidden_modules = ["legacy"]
+allow_indirect_imports = true
+ignore_imports = ["ops.trial.** -> legacy.**", "ops.eng.** -> legacy.**"]
+
+[[tool.importlinter.contracts]]
+name = "ops.audit imports no other operation: each is its own program"
+type = "forbidden"
+source_modules = ["ops.audit"]
+forbidden_modules = ["ops.eng", "ops.trial"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "ops.eng imports no other operation: each is its own program"
+type = "forbidden"
+source_modules = ["ops.eng"]
+forbidden_modules = ["ops.audit", "ops.trial"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "ops.trial imports no other operation: each is its own program"
+type = "forbidden"
+source_modules = ["ops.trial"]
+forbidden_modules = ["ops.audit", "ops.eng"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "nothing outside core imports a private module of core: the modules that work are core's alone, the public ones are facades"
+type = "forbidden"
+source_modules = ["base", "infra", "kernel", "ops", "legacy"]
+forbidden_modules = ["core._commit", "core._execution", "core._llm", "core._repo", "core._rules", "core._template", "core._trail"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "nothing but the kernel imports the kernel: uses point downward"
+type = "forbidden"
+source_modules = ["base", "infra", "core", "ops", "legacy"]
+forbidden_modules = ["kernel"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "the kernel imports no legacy: legacy is the trial's and eng's, and the kernel judges them from outside"
+type = "forbidden"
+source_modules = ["kernel"]
+forbidden_modules = ["legacy"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "the run files of the kernel sit on top of core and import neither infra nor base"
+type = "forbidden"
+source_modules = ["kernel.cli", "kernel.github", "kernel.launch", "kernel.load"]
+forbidden_modules = ["infra", "base"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "only base imports a third-party library, so that a library is replaced in one place"
+type = "forbidden"
+source_modules = ["infra", "core", "kernel"]
+forbidden_modules = ["pydantic", "jinja2", "yaml"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "an operation on core is given its input and output by core: it has no yaml or jinja2 of its own"
+type = "forbidden"
+source_modules = ["ops.audit"]
+forbidden_modules = ["yaml", "jinja2"]
+allow_indirect_imports = true
