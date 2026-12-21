@@ -41,9 +41,9 @@ include = ["base/*", "infra/*", "core/*", "ops/audit/*", "kernel/load.py", "kern
 
 # ---- import-linter: who may import whom (ARCHITECTURE.md, "Five layers"). Run: `lint-imports` -------------------------------------------------------------------------
 # Only direct imports count (allow_indirect_imports): `ops` reaches `infra` through `core` by design, and the rule is about what a file names.
-# Replaces the import reading of tests/test_layers.py. tools/ and tests/ may import anything and are not roots here.
+# Replaces the import reading of tests/test_layers.py. tools/ and tests/ may import anything; they are roots only so that no layer can import them.
 [tool.importlinter]
-root_packages = ["base", "infra", "core", "kernel", "ops", "legacy", "pydantic", "jinja2", "yaml"]
+root_packages = ["base", "infra", "core", "kernel", "ops", "legacy", "tools", "trials", "pydantic", "jinja2", "yaml"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
@@ -116,6 +116,13 @@ name = "nothing but the kernel imports the kernel: uses point downward"
 type = "forbidden"
 source_modules = ["base", "infra", "core", "ops", "legacy"]
 forbidden_modules = ["kernel"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "no layer imports tools or trials: they are written on top of the layers and the layers do not know them"
+type = "forbidden"
+source_modules = ["base", "infra", "core", "kernel", "ops", "legacy"]
+forbidden_modules = ["tools", "trials"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
